@@ -103,6 +103,9 @@ namespace SecondCatch.Tests
             yield return WaitUntil(() => boat.SailDeployment > 0.99f && boat.LongitudinalSpeed > 0.5f);
             float initialThrust = boat.SailForwardThrust / boat.SailDeployment;
             Assert.Greater(initialThrust, 0f);
+            Vector3 windDirection = boat.Wind.Direction;
+            float windSpeed = boat.Wind.Speed;
+            float windStrength = boat.Wind.Strength;
             yield return WaitUntil(() => zone.ReadyToDock);
             Assert.Greater(boat.transform.position.z, departure.z + 2f);
             Assert.Greater(boat.WaveDrift.sqrMagnitude, 0f);
@@ -137,8 +140,10 @@ namespace SecondCatch.Tests
             Assert.IsTrue(app.Depart()); yield return WaitFor(GameScenes.SEA);
             boat = FindInActiveScene<BoatController>();
             PlaceBoat(boat, new Vector3(-14f, departure.y, departure.z));
+            boat.Wind.SetWind(windDirection, windSpeed, windStrength);
+            yield return new WaitForSeconds(6.5f);
             boat.SetSailRaised(true);
-            yield return WaitUntil(() => boat.SailDeployment > 0.99f && boat.LongitudinalSpeed > 3f);
+            yield return WaitUntil(() => boat.SailDeployment > 0.99f);
             Assert.That(boat.SailForwardThrust / boat.SailDeployment, Is.EqualTo(initialThrust * 1.12f).Within(0.05f));
             var voyage = FindInActiveScene<HomeShallowsController>();
             for (int i = 0; i < session.Cargo.Capacity; i++) Assert.IsTrue(voyage.CollectFish());

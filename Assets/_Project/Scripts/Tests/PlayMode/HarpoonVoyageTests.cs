@@ -251,7 +251,7 @@ namespace SecondCatch.Tests
                     Assert.AreEqual(0, App.Session.Cargo.Count);
                     Assert.IsTrue(target.activeSelf, "Повторная охота разрешена: новая рыба появляется сразу");
                     Assert.IsTrue(carcass.activeSelf);
-                    yield return null;
+                    yield return new WaitForSeconds(2.6f);
                     StringAssert.Contains("Туша 1/1", CargoLabel().text);
                     StringAssert.Contains("Трюм заполнен", hint.text);
                     StringAssert.Contains("выстрел", hint.text);

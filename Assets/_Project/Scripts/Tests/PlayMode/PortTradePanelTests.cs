@@ -81,7 +81,7 @@ namespace SecondCatch.Tests
             Assert.IsFalse(ButtonIn(panel, "BuyUpgrade").interactable);
             Assert.IsTrue(HasText(panel, "Улов 0/200"));
             Assert.IsTrue(HasText(panel, "Монеты: 0"));
-            Assert.IsTrue(HasText(panel, "тяга ×1.00"));
+            Assert.IsTrue(HasText(panel, $"тяга ×{1f:0.00}"));
             string firstOffer = $"Купить · {SoloGameSession.SpeedUpgradePrices[0]} монет";
             Assert.AreEqual(firstOffer, ButtonIn(panel, "BuyUpgrade").GetComponentInChildren<Text>().text);
             Click(close);

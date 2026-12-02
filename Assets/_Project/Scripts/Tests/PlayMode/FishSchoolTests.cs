@@ -161,7 +161,7 @@ namespace SecondCatch.Tests
                     Random.state = randomState;
                 }
 
-                while (session.Cargo.First.Count < session.Cargo.First.Capacity)
+                while (session.Cargo.Count < session.Cargo.Capacity)
                     Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
                 FishOnDeck rejected = PickableFish(deck, camera);
                 yield return Click(mouse, camera.WorldToScreenPoint(rejected.transform.position));
@@ -183,7 +183,7 @@ namespace SecondCatch.Tests
                 finally { Time.timeScale = originalTimeScale; }
                 Assert.IsFalse(session.AtSea);
                 Assert.AreEqual(0, session.DeckFishCount);
-                Assert.AreEqual(session.Cargo.First.Capacity, session.Cargo.Count, "Docking must preserve the barrel");
+                Assert.AreEqual(session.Cargo.Capacity, session.Cargo.Count, "Docking must preserve the barrel");
             }
             finally
             {
