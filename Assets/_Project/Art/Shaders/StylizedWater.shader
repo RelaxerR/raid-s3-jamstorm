@@ -3,7 +3,7 @@
 // depth texture. Transparent. URP 17 (Unity 6).
 // Scripts For Unity, MIT licensed.
 // Patched: multi-frequency waves, two-layer warped foam, depth gradient,
-// crest shading, soft shore foam — all with adjustable parameters.
+// crest shading, soft shore foam вЂ” all with adjustable parameters.
 Shader "Scripts For Unity/Stylized Water"
 {
     Properties
@@ -18,6 +18,7 @@ Shader "Scripts For Unity/Stylized Water"
         _ShallowColor ("Shallow Color", Color) = (0.08, 0.25, 0.28, 0.9)
         _DepthFadeDistance ("Depth Fade Distance (m)", Range(0.1, 10)) = 3
 
+        [HideInInspector] _UseOceanWaves ("Use voyage waves", Float) = 0
         [Header(Waves)]
         _WaveHeight ("Wave Height", Range(0, 1)) = 0.12
         _WaveFrequency ("Wave Frequency", Range(0.1, 5)) = 1.2
@@ -86,7 +87,12 @@ Shader "Scripts For Unity/Stylized Water"
                 float _ShoreSoftness;
                 float _ShoreNoiseStrength;
                 float _DepthGradient;
+                float _UseOceanWaves;
+                float _WaveTime;
+                float _Steepness;
             CBUFFER_END
+
+            #include "Assets/Plugins/OceanPro/Runtime/OceanSurface.hlsl"
 
             float SfuHash13(float3 p)
             {
@@ -169,7 +175,18 @@ Shader "Scripts For Unity/Stylized Water"
                 float slopeX = (dW1x + dW2x + dW3x) / 1.85 * _WaveHeight;
                 float slopeZ = (dW1z + dW2z + dW3z) / 1.85 * _WaveHeight;
 
-                positionWS.y += wave * _WaveHeight;
+                if (_UseOceanWaves > 0.5)
+                {
+                    float3 p = SampleSurface(positionWS);
+                    slopeX = (SampleSurface(positionWS + float3(0.02, 0, 0)).y - p.y) / 0.02;
+                    slopeZ = (SampleSurface(positionWS + float3(0, 0, 0.02)).y - p.y) / 0.02;
+                    wave = (p.y - positionWS.y) / max(0.001, _WaveHeight * AmplitudeScale(positionWS.xz));
+                    positionWS = p;
+                }
+                else
+                {
+                    positionWS.y += wave * _WaveHeight;
+                }
 
                 output.positionWS = positionWS;
                 output.positionCS = TransformWorldToHClip(positionWS);
@@ -236,11 +253,14 @@ Shader "Scripts For Unity/Stylized Water"
                 foam = max(foam, shoreEdge);
             #endif
 
+                if (_UseOceanWaves > 0.5)
+                    foam = max(foam, OceanWakeFoam(input.positionWS.xz));
+
                 // --- Sun glint ---
                 Light mainLight = GetMainLight();
                 float3 halfDirWS = normalize(mainLight.direction + viewDirWS);
                 float glintBase = pow(saturate(dot(normalWS, halfDirWS)), 64.0);
-                // Более мягкий порог (0.80 - 0.98 вместо 0.92 - 0.95) + разбиваем шумом
+                // Р‘РѕР»РµРµ РјСЏРіРєРёР№ РїРѕСЂРѕРі (0.80 - 0.98 РІРјРµСЃС‚Рѕ 0.92 - 0.95) + СЂР°Р·Р±РёРІР°РµРј С€СѓРјРѕРј
                 float glint = smoothstep(0.80, 0.98, glintBase) * noise * _GlintStrength * 2.0; 
 
                 float3 color = lerp(water.rgb, _FoamColor.rgb, foam) + glint * mainLight.color;

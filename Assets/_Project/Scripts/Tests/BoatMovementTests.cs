@@ -6,6 +6,52 @@ namespace SecondCatch.Tests
 {
     public sealed class BoatMovementTests : BoatTestFixture
     {
+        [Test]
+        public void CoastStopsTheBowAndAllowsReverseRowing()
+        {
+            ConfigureCoast(new Vector3(0f, 0f, 3f), new Vector3(10f, 5f, 0.1f));
+            Row(1f);
+            for (int i = 0; i < 250; i++) Call(Boat, "AdvanceMotion", 0.04f);
+            float contactZ = Boat.transform.position.z;
+            Assert.That(contactZ, Is.InRange(0.85f, 0.95f));
+            Row(-1f);
+            for (int i = 0; i < 150; i++)
+            {
+                Call(Helm, "Advance", 0.04f);
+                Call(Boat, "AdvanceMotion", 0.04f);
+            }
+            Assert.Less(Boat.transform.position.z, contactZ - 0.5f);
+        }
+
+        [Test]
+        public void HullCannotRotateIntoAPierAlongside()
+        {
+            ConfigureCoast(new Vector3(1.09f, 0f, 0f), new Vector3(0.1f, 5f, 20f));
+            Set(Boat, "_propulsionVelocity", Vector3.forward);
+            Helm.SetActive(true);
+            Helm.SetSteering(1f);
+            Call(Helm, "Advance", 1f);
+            for (int i = 0; i < 100; i++) Call(Boat, "AdvanceYaw", 0.04f);
+            float heading = Mathf.DeltaAngle(0f, Boat.transform.eulerAngles.y);
+            Assert.That(heading, Is.InRange(0f, 1.2f));
+            Assert.AreEqual(0f, Boat.YawSpeed);
+        }
+
+        private void ConfigureCoast(Vector3 position, Vector3 size)
+        {
+            var hull = Create("Hull", Boat.transform).AddComponent<BoxCollider>();
+            hull.size = new Vector3(2f, 0.1f, 4f);
+            Set(Boat, "_coastHull", hull);
+            int layer = LayerMask.NameToLayer("VoyageCoast");
+            Assert.GreaterOrEqual(layer, 0);
+            Set(Boat, "_coastLayers", (LayerMask)(1 << layer));
+            var coast = Create("Coast").AddComponent<BoxCollider>();
+            coast.transform.position = position;
+            coast.size = size;
+            coast.gameObject.layer = layer;
+            Physics.SyncTransforms();
+        }
+
         [TestCase(1f, 0.6f)]
         [TestCase(-1f, -0.2f)]
         public void RowingWorksWithFoldedSail(float input, float expected)

@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: 8dd2f17b6e3f8174390967bc55ead836, type: 2}
+  m_SkyboxMaterial: {fileID: 2100000, guid: b064b5b29cb742638231dba0501819ca, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -489,7 +489,7 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
+  m_RenderPostProcessing: 1
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
@@ -1348,6 +1348,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1921809612}
   - component: {fileID: 1921809611}
+  - component: {fileID: 2818000002}
   m_Layer: 0
   m_Name: DayNightCycle
   m_TagString: Untagged
@@ -1366,11 +1367,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e579616ec7610da4d85058ccd17fcfee, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DayNightCycle
+  m_EditorClassIdentifier: Runtime::SecondCatch.World.DayNightCycle
   dayLengthInSeconds: 120
-  timeOfDay: 0.25
+  timeOfDay: 0.4
   directionalLight: {fileID: 168192257}
-  skyboxMaterial: {fileID: 2100000, guid: e0a21ebc98cee4e46bbae873ec0be703, type: 2}
   skyboxBlendCurve:
     serializedVersion: 2
     m_Curve:
@@ -1591,6 +1591,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 57.691, y: -51.086, z: -18.05}
+--- !u!114 &2818000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1921809610}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_IsGlobal: 1
+  priority: 1
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 186714bcbe32f904cb5470063813feed, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

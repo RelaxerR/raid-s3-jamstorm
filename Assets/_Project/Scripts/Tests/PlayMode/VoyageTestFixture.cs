@@ -106,7 +106,7 @@ namespace SecondCatch.Tests
         }
 
         protected static FishSchool[] Schools() => Object.FindObjectsByType<FishSchool>(FindObjectsInactive.Include)
-            .OrderBy(school => school.transform.position.z).ToArray();
+            .OrderBy(school => school.SchoolId).ToArray();
 
         protected static Text CargoLabel() => SceneComponent<GameplayHud>()
             .GetComponentsInChildren<Text>(true).Single(text => text.text.StartsWith("Улов "));
