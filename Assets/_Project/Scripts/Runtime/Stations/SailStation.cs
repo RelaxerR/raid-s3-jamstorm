@@ -50,11 +50,20 @@ namespace SecondCatch.Stations
         }
 
         public void SetPosition(SailPosition position) => _position = (SailPosition)Mathf.Clamp((int)position, 0, 2);
+        internal Vector2 AngleLimits
+        {
+            get
+            {
+                float limit = Boat != null ? Boat.MaxSailAngle : 180f;
+                return new Vector2(Mathf.Clamp(Mathf.Min(_angleRange.x, _angleRange.y), -limit, limit),
+                    Mathf.Clamp(Mathf.Max(_angleRange.x, _angleRange.y), -limit, limit));
+            }
+        }
+
         public void SetAngle(float angle)
         {
-            float limit = Boat != null ? Boat.MaxSailAngle : 180f;
-            _angle = Mathf.Clamp(angle, Mathf.Clamp(Mathf.Min(_angleRange.x, _angleRange.y), -limit, limit),
-                Mathf.Clamp(Mathf.Max(_angleRange.x, _angleRange.y), -limit, limit));
+            Vector2 limits = AngleLimits;
+            _angle = Mathf.Clamp(angle, limits.x, limits.y);
         }
 
         public override void HandleInput(Vector2 input)
