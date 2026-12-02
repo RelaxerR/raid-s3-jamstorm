@@ -558,7 +558,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 663081295612980215, guid: 39ad25add89fa9240b9d6e21f04b0f0b, type: 3}
       propertyPath: 'm_Materials.Array.data[6]'
-      value: 
+      value:
       objectReference: {fileID: 2100000, guid: 9bc6d1c00710acf468d0dd0817981c61, type: 2}
     - target: {fileID: 685842143458091136, guid: 39ad25add89fa9240b9d6e21f04b0f0b, type: 3}
       propertyPath: m_Layer
@@ -2229,7 +2229,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -2273,7 +2273,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -2317,7 +2317,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -2361,7 +2361,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -2432,7 +2432,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -2503,7 +2503,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -2547,7 +2547,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -2591,7 +2591,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -2635,7 +2635,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -2679,7 +2679,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -2723,7 +2723,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -2767,7 +2767,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -2811,7 +2811,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -2855,7 +2855,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -2926,7 +2926,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -2970,7 +2970,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -3014,7 +3014,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -3058,7 +3058,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -3102,7 +3102,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -3146,7 +3146,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -3190,7 +3190,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -3234,7 +3234,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -3278,7 +3278,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -3322,7 +3322,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -3366,7 +3366,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -3410,7 +3410,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -3535,7 +3535,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -3579,7 +3579,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -3623,7 +3623,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -3667,7 +3667,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -3711,7 +3711,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -3755,7 +3755,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -3799,7 +3799,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -3843,7 +3843,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -3914,7 +3914,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -3958,7 +3958,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4002,7 +4002,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4046,7 +4046,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4090,7 +4090,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4134,7 +4134,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -4178,7 +4178,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4222,7 +4222,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4266,7 +4266,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4310,7 +4310,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -4354,7 +4354,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4425,7 +4425,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4469,7 +4469,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4513,7 +4513,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4557,7 +4557,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4601,7 +4601,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4645,7 +4645,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4689,7 +4689,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4733,7 +4733,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4777,7 +4777,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4821,7 +4821,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4865,7 +4865,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4909,7 +4909,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -4953,7 +4953,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -4997,7 +4997,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -5041,7 +5041,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -5112,7 +5112,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -5156,7 +5156,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -5200,7 +5200,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -5244,7 +5244,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -5288,7 +5288,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -5332,7 +5332,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -5376,7 +5376,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -5420,7 +5420,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -5464,7 +5464,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -5508,7 +5508,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -5552,7 +5552,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -5596,7 +5596,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -5640,7 +5640,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -5684,7 +5684,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -5728,7 +5728,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -5772,7 +5772,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -5843,7 +5843,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -5887,7 +5887,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -5931,7 +5931,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -5975,7 +5975,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -6100,7 +6100,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -6144,7 +6144,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -6188,7 +6188,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -6232,7 +6232,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -6276,7 +6276,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -6320,7 +6320,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -6364,7 +6364,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -6435,7 +6435,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -6479,7 +6479,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -6523,7 +6523,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -6567,7 +6567,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -6611,7 +6611,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -6682,7 +6682,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -6726,7 +6726,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -6770,7 +6770,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -6841,7 +6841,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -6885,7 +6885,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -6929,7 +6929,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -6973,7 +6973,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -7017,7 +7017,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -7061,7 +7061,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -7105,7 +7105,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -7149,7 +7149,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -7193,7 +7193,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -7237,7 +7237,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -7281,7 +7281,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -7325,7 +7325,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -7369,7 +7369,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -7413,7 +7413,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -7457,7 +7457,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -7501,7 +7501,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -7550,7 +7550,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -7594,7 +7594,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -7638,7 +7638,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -7682,7 +7682,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -7726,7 +7726,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -7770,7 +7770,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -7814,7 +7814,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -7858,7 +7858,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -7902,7 +7902,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -7946,7 +7946,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -7990,7 +7990,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -8034,7 +8034,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -8132,7 +8132,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -8176,7 +8176,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -8220,7 +8220,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -8264,7 +8264,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -8308,7 +8308,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -8352,7 +8352,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -8396,7 +8396,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -8440,7 +8440,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -8484,7 +8484,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -8528,7 +8528,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -8572,7 +8572,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -8616,7 +8616,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -8660,7 +8660,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -8704,7 +8704,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -8748,7 +8748,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -8792,7 +8792,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -8836,7 +8836,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -8880,7 +8880,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -8924,7 +8924,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -8968,7 +8968,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -9012,7 +9012,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -9056,7 +9056,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -9100,7 +9100,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -9144,7 +9144,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -9188,7 +9188,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -9232,7 +9232,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -9276,7 +9276,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -9320,7 +9320,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -9364,7 +9364,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -9408,7 +9408,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -9452,7 +9452,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -9496,7 +9496,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -9540,7 +9540,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -9584,7 +9584,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -9628,7 +9628,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -9672,7 +9672,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -9743,7 +9743,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -9787,7 +9787,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -9831,7 +9831,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -9875,7 +9875,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -9919,7 +9919,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -9963,7 +9963,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -10007,7 +10007,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -10051,7 +10051,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -10095,7 +10095,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -10139,7 +10139,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -10183,7 +10183,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -10227,7 +10227,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -10271,7 +10271,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -10342,7 +10342,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -10386,7 +10386,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -10430,7 +10430,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -10474,7 +10474,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -10518,7 +10518,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -10562,7 +10562,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -10606,7 +10606,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -10650,7 +10650,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -10694,7 +10694,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -10738,7 +10738,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -10782,7 +10782,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15
@@ -10826,7 +10826,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -10870,7 +10870,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
@@ -10941,7 +10941,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 2
   _reefDamage: 15

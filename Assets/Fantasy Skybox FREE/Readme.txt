@@ -26,7 +26,7 @@ Fantasy Skybox FREE 1.6.5
 		4. If you want to prevent the skybox from affecting ambient lighting, change the Source field from Skybox to Color, then adjust the ambient color as needed.
 
 	Available on the Unity Asset Store:
-	
+
 		• Fantasy Skybox
 			See the complete collection, the high-res resolution.
 			https://assetstore.unity.com/packages/2d/textures-materials/sky/fantasy-skybox-18216

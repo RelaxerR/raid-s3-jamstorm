@@ -35,7 +35,6 @@ Shader "OceanPro/Depth Foam Water"
             fixed4 _ShallowColor;
             fixed4 _DeepColor;
             fixed4 _FoamColor;
-            float3 _FieldCenter;
             float _WaveHeight;
             float _WaveSpeed;
             float _WaveTime;

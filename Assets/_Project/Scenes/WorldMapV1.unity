@@ -147,7 +147,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -354,7 +354,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -476,7 +476,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
   m_RenderShadows: 1
   m_RequiresDepthTextureOption: 2
@@ -650,7 +650,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -1009,7 +1009,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8417361359673230750, guid: ac8945e47c8360f4a9cb0ef7ef1efa3f, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value: 
+      value:
       objectReference: {fileID: 2100000, guid: bc651ec972a2c704baf8f2d55076c865, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1078,7 +1078,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 663081295612980215, guid: 39ad25add89fa9240b9d6e21f04b0f0b, type: 3}
       propertyPath: 'm_Materials.Array.data[6]'
-      value: 
+      value:
       objectReference: {fileID: 2100000, guid: 9bc6d1c00710acf468d0dd0817981c61, type: 2}
     - target: {fileID: 919132149155446097, guid: 39ad25add89fa9240b9d6e21f04b0f0b, type: 3}
       propertyPath: m_Name
@@ -1183,7 +1183,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: afc76720f228e144086eb9066e577235, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value: 
+      value:
       objectReference: {fileID: 2100000, guid: 38e0741d81274064085557b871be6e0d, type: 2}
     - target: {fileID: 919132149155446097, guid: afc76720f228e144086eb9066e577235, type: 3}
       propertyPath: m_Name
@@ -1244,11 +1244,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -1827532282806431646, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value: 
+      value:
       objectReference: {fileID: 2100000, guid: d2b30fcb19ef5f7468e8c8257ebce09b, type: 2}
     - target: {fileID: -1827532282806431646, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
-      value: 
+      value:
       objectReference: {fileID: 2100000, guid: d2b30fcb19ef5f7468e8c8257ebce09b, type: 2}
     - target: {fileID: 919132149155446097, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
       propertyPath: m_Name
@@ -1256,11 +1256,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1451753745916945953, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value: 
+      value:
       objectReference: {fileID: 2100000, guid: d2b30fcb19ef5f7468e8c8257ebce09b, type: 2}
     - target: {fileID: 3915216608675425717, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value: 
+      value:
       objectReference: {fileID: 2100000, guid: d2b30fcb19ef5f7468e8c8257ebce09b, type: 2}
     m_RemovedComponents:
     - {fileID: 1451753745916945953, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
@@ -1366,7 +1366,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e579616ec7610da4d85058ccd17fcfee, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.World.DayNightCycle
   dayLengthInSeconds: 120
   timeOfDay: 0.4
@@ -1492,7 +1492,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2

@@ -261,7 +261,7 @@ Shader "Scripts For Unity/Stylized Water"
                 float3 halfDirWS = normalize(mainLight.direction + viewDirWS);
                 float glintBase = pow(saturate(dot(normalWS, halfDirWS)), 64.0);
                 // Более мягкий порог (0.80 - 0.98 вместо 0.92 - 0.95) + разбиваем шумом
-                float glint = smoothstep(0.80, 0.98, glintBase) * noise * _GlintStrength * 2.0; 
+                float glint = smoothstep(0.80, 0.98, glintBase) * noise * _GlintStrength * 2.0;
 
                 float3 color = lerp(water.rgb, _FoamColor.rgb, foam) + glint * mainLight.color;
                 float alpha = saturate(max(water.a, foam * _FoamColor.a) + glint);
