@@ -27,19 +27,22 @@ namespace SecondCatch.UI
             SetVisible(_spiritAppeared, false);
         }
 
-        public void SetCargo(SoloGameSession session) => Show(_cargo,
-            $"Улов · Бочка 1 {DescribeBarrel(session.Cargo.First)}\nБочка 2 {DescribeBarrel(session.Cargo.Second)}"
-            + $"\nТуша {session.UniqueFishCount}/{session.UniqueFishCapacity}");
+        public void SetCargo(SoloGameSession session)
+        {
+            string text = $"Улов · Бочка 1 {DescribeBarrel(session.Cargo.First)}\nБочка 2 {DescribeBarrel(session.Cargo.Second)}";
+            if (session.Cargo.HasExtraBarrel) text += $"\nБочка 3 {DescribeBarrel(session.Cargo.Extra)}";
+            Show(_cargo, text + $"\nТуша {session.UniqueFishCount}/{session.UniqueFishCapacity}");
+        }
 
         internal static string DescribeBarrel(FishBarrel barrel) =>
             $"{barrel.Count}/{barrel.Capacity} · {FishCargo.SpeciesName(barrel.FishId)}";
         public void SetWood(int count) => Show(_wood, $"Древесина: {count}");
-        public void SetHarpoonLine(float tension, float length, float progress)
+        public void SetHarpoonLine(float tension, float length, float progress, float maxLength)
         {
             if (_tension != null)
                 _tension.color = tension >= HarpoonLine.WarningTension ? new Color(1f, 0.42f, 0.38f) : new Color(0.9f, 0.97f, 1f);
             Show(_tension, $"Натяжение троса: {Mathf.Clamp01(tension):0%}");
-            Show(_reeling, $"Леска: {length:0.0}/{HarpoonLine.MaximumLength:0} · Вываживание: {Mathf.Clamp01(progress):0%}");
+            Show(_reeling, $"Леска: {length:0.0}/{maxLength:0} · Вываживание: {Mathf.Clamp01(progress):0%}");
         }
 
         public void HideHarpoonLine()

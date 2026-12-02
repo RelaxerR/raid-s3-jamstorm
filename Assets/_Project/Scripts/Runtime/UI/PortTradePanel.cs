@@ -30,6 +30,10 @@ namespace SecondCatch.UI
 
         private SoloGameSession _renderedSession;
         private long _renderedRevision = long.MinValue;
+        private Button _buyBarrel;
+        private Button _buyHarpoonLine;
+        private Text _buyBarrelLabel;
+        private Text _buyHarpoonLineLabel;
 
         private void Awake()
         {
@@ -43,7 +47,34 @@ namespace SecondCatch.UI
             _buyWood.onClick.AddListener(BuyWood);
             _depart.onClick.AddListener(Depart);
             _menu.onClick.AddListener(OpenMenu);
+            EnsureExtraPurchaseRow();
             Close();
+        }
+
+        // Ряд покупок бочки и лески достраивается из шаблона BuyWood, чтобы не пересобирать префаб вручную.
+        private void EnsureExtraPurchaseRow()
+        {
+            var body = (RectTransform)_tradeBody.transform;
+            body.sizeDelta += new Vector2(0f, 45f);
+            body.anchoredPosition -= new Vector2(0f, 22.5f);
+            ((RectTransform)_close.transform).anchoredPosition -= new Vector2(0f, 45f);
+
+            (_buyBarrel, _buyBarrelLabel) = ClonePurchaseButton("BuyBarrel", new Vector2(-118f, -167f), 232f);
+            (_buyHarpoonLine, _buyHarpoonLineLabel) = ClonePurchaseButton("BuyHarpoonLine", new Vector2(118f, -167f), 224f);
+            _buyBarrel.onClick.AddListener(() => { _port?.BuyBarrel(); Refresh(); });
+            _buyHarpoonLine.onClick.AddListener(() => { _port?.BuyHarpoonLine(); Refresh(); });
+        }
+
+        private (Button button, Text label) ClonePurchaseButton(string name, Vector2 position, float width)
+        {
+            var copy = Instantiate(_buyWood.gameObject, _buyWood.transform.parent);
+            copy.name = name;
+            var rect = (RectTransform)copy.transform;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);
+            var button = copy.GetComponent<Button>();
+            button.onClick = new Button.ButtonClickedEvent();
+            return (button, copy.GetComponentInChildren<Text>());
         }
 
         private void OnEnable() => Refresh();
@@ -126,18 +157,28 @@ namespace SecondCatch.UI
             SetAvailable(_sellUnique, session?.CanSellFish(SoloGameSession.UNIQUE_FISH_ID) == true);
             SetAvailable(_buyUpgrade, session?.CanBuySpeedUpgrade == true);
             SetAvailable(_buyWood, session?.CanBuyWood == true);
+            SetAvailable(_buyBarrel, session?.CanBuyExtraBarrel == true);
+            SetAvailable(_buyHarpoonLine, session?.CanBuyHarpoonLineUpgrade == true);
             if (!ready) return;
 
-            _cargo.text = $"Улов {session.Cargo.Count}/{session.Cargo.Capacity} · {SoloGameSession.FISH_PRICE} монет за рыбу\n"
-                + $"1: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.First)}     2: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.Second)}\n"
-                + $"Багряная рыба {session.UniqueFishCount}/{session.UniqueFishCapacity} · {SoloGameSession.UNIQUE_FISH_PRICE} монет";
+            string barrels = $"1: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.First)}     2: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.Second)}";
+            if (session.Cargo.HasExtraBarrel) barrels += $"     3: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.Extra)}";
+            _cargo.text = $"Улов {session.Cargo.Count}/{session.Cargo.Capacity} · лазурная {SoloGameSession.AZURE_FISH_PRICE} · янтарная {SoloGameSession.AMBER_FISH_PRICE} монет\n"
+                + barrels + "\n"
+                + $"Багряная рыба {session.UniqueFishCount}/{session.UniqueFishCapacity} · {SoloGameSession.UNIQUE_FISH_PRICE} монет + плавник";
             _coins.text = $"Монеты: {session.Coins}";
-            _wood.text = $"Древесина: {session.Wood}";
+            _wood.text = $"Древесина: {session.Wood} · Плавники: {session.CrimsonFins}";
             _buyWoodLabel.text = $"Купить древесину · {session.WoodPrice} монет";
-            _speedUpgrade.text = $"Улучшение скорости · тяга ×{BoatState.UPGRADED_SPEED_MULTIPLIER:0.0}";
-            _buyUpgradeLabel.text = session.Boat.SpeedUpgrade
-                ? "Куплено"
-                : $"Купить · {SoloGameSession.UPGRADE_PRICE} монет";
+            _speedUpgrade.text = $"Скорость {session.Boat.SpeedLevel}/{BoatState.MaxSpeedLevel} · тяга ×{session.Boat.SpeedMultiplier:0.00}";
+            _buyUpgradeLabel.text = session.Boat.SpeedLevel < BoatState.MaxSpeedLevel
+                ? $"Купить · {SoloGameSession.SpeedUpgradePrices[session.Boat.SpeedLevel]} монет"
+                : "Куплено";
+            _buyBarrelLabel.text = session.Cargo.HasExtraBarrel
+                ? "Бочка куплена"
+                : $"Купить бочку · {SoloGameSession.EXTRA_BARREL_PRICE} монет";
+            _buyHarpoonLineLabel.text = session.HarpoonLineUpgraded
+                ? "Леска удлинена"
+                : $"Леска +5 м · {SoloGameSession.HARPOON_LINE_FIN_COST} плавник";
         }
     }
 }

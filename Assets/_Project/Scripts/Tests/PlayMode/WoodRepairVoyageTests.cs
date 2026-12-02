@@ -52,13 +52,13 @@ namespace SecondCatch.Tests
             Click(ButtonIn(panel, "OpenTrade"));
             yield return null;
             Click(ButtonIn(panel, "SellFish"));
-            Assert.That(session.Coins, Is.EqualTo(100));
+            Assert.That(session.Coins, Is.EqualTo(30));
             long revision = session.Revision;
             Click(ButtonIn(panel, "BuyWood"));
-            Assert.That(session.Coins, Is.EqualTo(90));
+            Assert.That(session.Coins, Is.EqualTo(15));
             Assert.That(session.Wood, Is.EqualTo(1));
             Assert.That(session.Revision, Is.EqualTo(revision + 1));
-            Assert.IsTrue(HasText(panel, "Монеты: 90"));
+            Assert.IsTrue(HasText(panel, "Монеты: 15"));
             Assert.IsTrue(HasText(panel, "Древесина: 1"));
             Click(ButtonIn(panel, "Depart"));
 
@@ -66,7 +66,7 @@ namespace SecondCatch.Tests
             var voyage = SceneComponent<HomeShallowsController>();
             Assert.AreSame(session, voyage.Session);
             Assert.IsFalse(session.BuyWood());
-            Assert.That(session.Coins, Is.EqualTo(90));
+            Assert.That(session.Coins, Is.EqualTo(15));
             var hud = SceneComponent<GameplayHud>();
             Text wood = hud.GetComponentsInChildren<Text>(true).Single(label => label.text == "Древесина: 1");
             Assert.IsTrue(wood.gameObject.activeInHierarchy);

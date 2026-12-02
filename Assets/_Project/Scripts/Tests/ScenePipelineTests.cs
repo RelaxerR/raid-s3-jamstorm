@@ -111,7 +111,7 @@ namespace SecondCatch.Tests
             yield return HitObstacle(boat, "Reef", new Vector3(-0.6f, 0f, 0.8f), BoatZone.FrontLeft, 45);
             yield return HitObstacle(boat, "WaterDebris", new Vector3(0.6f, 0f, 0.8f), BoatZone.FrontRight, 40);
             yield return HitObstacle(boat, "Rock", new Vector3(-0.6f, 0f, -0.8f), BoatZone.RearLeft, 15);
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < 20; i++)
                 Assert.IsTrue(FindInActiveScene<HomeShallowsController>().CollectFish());
 
             Assert.IsTrue(app.OpenMenu());
@@ -126,22 +126,22 @@ namespace SecondCatch.Tests
             PlaceBoat(boat, departure);
             yield return WaitFor(GameScenes.PORT);
             Assert.AreSame(session, app.Session);
-            Assert.IsFalse(session.AtSea); Assert.AreEqual(10, session.Cargo.Count);
+            Assert.IsFalse(session.AtSea); Assert.AreEqual(20, session.Cargo.Count);
             Assert.AreEqual(15, session.Boat.Hp);
             var port = FindInActiveScene<HomePortController>();
             Assert.IsTrue(port.Sell());
-            Assert.AreEqual(100, session.Coins);
+            Assert.AreEqual(60, session.Coins);
             Assert.IsTrue(port.BuyUpgrade());
             Assert.IsFalse(port.BuyUpgrade());
-            Assert.AreEqual(0, session.Coins);
+            Assert.AreEqual(10, session.Coins);
             Assert.IsTrue(app.Depart()); yield return WaitFor(GameScenes.SEA);
             boat = FindInActiveScene<BoatController>();
             PlaceBoat(boat, new Vector3(-14f, departure.y, departure.z));
             boat.SetSailRaised(true);
             yield return WaitUntil(() => boat.SailDeployment > 0.99f && boat.LongitudinalSpeed > 3f);
-            Assert.That(boat.SailForwardThrust / boat.SailDeployment, Is.EqualTo(initialThrust * 1.4f).Within(0.05f));
+            Assert.That(boat.SailForwardThrust / boat.SailDeployment, Is.EqualTo(initialThrust * 1.12f).Within(0.05f));
             var voyage = FindInActiveScene<HomeShallowsController>();
-            for (int i = 0; i < session.Cargo.First.Capacity; i++) Assert.IsTrue(voyage.CollectFish());
+            for (int i = 0; i < session.Cargo.Capacity; i++) Assert.IsTrue(voyage.CollectFish());
             Assert.IsFalse(voyage.CollectFish());
 
             int portLoads = 0;
@@ -159,7 +159,7 @@ namespace SecondCatch.Tests
             Assert.AreEqual(1, portLoads);
             Assert.AreEqual(beforeDamage + 1, session.Revision);
             Assert.AreEqual(18, session.Boat.Hp);
-            Assert.AreEqual(50, session.Cargo.Count);
+            Assert.AreEqual(100, session.Cargo.Count);
             Assert.IsFalse(app.ReturnToPort());
 
             yield return SceneManager.LoadSceneAsync(GameScenes.Path(GameScenes.BOOT), LoadSceneMode.Additive);

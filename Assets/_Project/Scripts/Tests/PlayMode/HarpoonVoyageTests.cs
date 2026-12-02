@@ -249,14 +249,14 @@ namespace SecondCatch.Tests
                     Assert.AreEqual(1, App.Session.UniqueFishCount);
                     Assert.IsTrue(App.Session.UniqueFishCaughtThisVoyage);
                     Assert.AreEqual(0, App.Session.Cargo.Count);
-                    Assert.IsFalse(target.activeSelf);
+                    Assert.IsTrue(target.activeSelf, "Повторная охота разрешена: новая рыба появляется сразу");
                     Assert.IsTrue(carcass.activeSelf);
                     yield return null;
                     StringAssert.Contains("Туша 1/1", CargoLabel().text);
-                    StringAssert.Contains("в новый рейс", hint.text);
+                    StringAssert.Contains("Трюм заполнен", hint.text);
+                    StringAssert.Contains("выстрел", hint.text);
                     StringAssert.Contains("Esc / E — выйти", hint.text);
-                    StringAssert.DoesNotContain("выстрел", hint.text);
-                    Assert.IsFalse(App.Session.TryStowUniqueFish(replace: true));
+                    Assert.IsTrue(App.Session.TryStowUniqueFish(replace: true));
 
                     yield return WaitFor(() => SceneComponent<PortZone>().ReadyToDock, "Port zone was not armed");
                     PlaceBoat(boat, departure);
@@ -272,6 +272,7 @@ namespace SecondCatch.Tests
                 Assert.IsFalse(ButtonIn(panel, "SellFish").interactable);
                 Click(sellUnique);
                 Assert.AreEqual(SoloGameSession.UNIQUE_FISH_PRICE, App.Session.Coins);
+                Assert.AreEqual(1, App.Session.CrimsonFins);
                 Assert.AreEqual(0, App.Session.UniqueFishCount);
                 Assert.IsFalse(sellUnique.interactable);
                 Assert.IsFalse(SceneComponent<HomePortController>().SellFish(SoloGameSession.UNIQUE_FISH_ID));

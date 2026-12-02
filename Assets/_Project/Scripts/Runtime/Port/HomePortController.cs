@@ -26,6 +26,8 @@ namespace SecondCatch.Application
         public bool Sell() => ConfirmTrade(Session?.Sell() == true, _sellSound);
         public bool SellFish(string fishId) => ConfirmTrade(Session?.SellFish(fishId) == true, _sellSound);
         public bool BuyUpgrade() => ConfirmTrade(Session?.BuySpeedUpgrade() == true, _purchaseSound);
+        public bool BuyBarrel() => ConfirmTrade(Session?.BuyExtraBarrel() == true, _purchaseSound);
+        public bool BuyHarpoonLine() => ConfirmTrade(Session?.BuyHarpoonLineUpgrade() == true, _purchaseSound);
         public bool HireHelmsman() => ConfirmTrade(Session?.HireHelmsman() == true, _purchaseSound);
         public bool AssignHelmsman() => Session?.AssignHelmsman() == true;
         public bool BuyWood() => ConfirmTrade(Session?.BuyWood() == true, _purchaseSound);

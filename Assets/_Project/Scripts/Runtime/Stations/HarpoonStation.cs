@@ -55,6 +55,9 @@ namespace SecondCatch.Stations
         public bool CardOpen { get; private set; }
         public bool CaughtThisVoyage => _voyage?.Session?.UniqueFishCaughtThisVoyage == true;
         public bool WillReplace => _voyage?.Session?.UniqueFishFull == true;
+        public float LineLength => _voyage?.Session?.HarpoonLineUpgraded == true
+            ? HarpoonLine.UpgradedMaximumLength
+            : HarpoonLine.BaseMaximumLength;
         public bool Running => _fight?.Running == true;
         public int RunDirection { get; private set; }
         public float Tension => _fight?.Tension ?? 0f;
@@ -65,7 +68,7 @@ namespace SecondCatch.Stations
         public string Status => TakingLine ? "Рыба отходит от борта" : Fighting ? (Running ? $"Рывок {(RunDirection < 0 ? "←" : "→")}" : "Рыба отдыхает")
             : Secured ? "Рыба зафиксирована у борта"
             : Time.time < _feedbackUntil ? _feedback
-            : CaughtThisVoyage ? "Рыба этого рейса уже поймана"
+            : CaughtThisVoyage ? (WillReplace ? "Трюм заполнен. E — выйти" : "Трюм свободен. E — выйти")
             : OnTarget ? "Рыба в прицеле" : "Наведите курсор на багряную рыбу";
 
         private Vector3 Muzzle => _launcher.TransformPoint(Vector3.forward * 0.55f);
@@ -113,7 +116,7 @@ namespace SecondCatch.Stations
             var session = _voyage.Session;
             bool voyaging = _voyage.Voyaging;
             _carcass.SetActive(session?.UniqueFishCount > 0);
-            _target.gameObject.SetActive(voyaging && !session.UniqueFishCaughtThisVoyage
+            _target.gameObject.SetActive(voyaging
                 && (RecentLoss == null || Time.time >= _feedbackUntil));
             if (!voyaging || Boat.IsRespawning)
             {
@@ -181,7 +184,7 @@ namespace SecondCatch.Stations
             Physics.SyncTransforms();
             bool blocked = Physics.Raycast(ray, out RaycastHit obstacle, _camera.farClipPlane,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            aimPoint = blocked ? obstacle.point : ray.GetPoint(HarpoonLine.MaximumLength + Vector3.Distance(ray.origin, Muzzle));
+            aimPoint = blocked ? obstacle.point : ray.GetPoint(LineLength + Vector3.Distance(ray.origin, Muzzle));
             if (!_target.gameObject.activeSelf || !_target.Raycast(ray, out RaycastHit impact, blocked ? obstacle.distance : _camera.farClipPlane))
                 return false;
             hitPoint = aimPoint = impact.point;
@@ -199,14 +202,14 @@ namespace SecondCatch.Stations
 
             Vector3 muzzle = Muzzle;
             OnTarget = TryAim(pointer, out Vector3 aimPoint, out Vector3 hitPoint)
-                && Vector3.Distance(muzzle, hitPoint) <= HarpoonLine.MaximumLength
+                && Vector3.Distance(muzzle, hitPoint) <= LineLength
                 && !Physics.Linecast(muzzle, hitPoint, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            if (!shot || Time.time < _nextShot || _voyage.Session.UniqueFishCaughtThisVoyage) return;
+            if (!shot || Time.time < _nextShot) return;
             _nextShot = Time.time + ShotCooldown;
             _traceUntil = Time.time + TraceSeconds;
             _voyage.Audio?.Play(_shotSound, 0.5f);
             _shotOrigin = muzzle;
-            _shotEnd = Vector3.MoveTowards(muzzle, aimPoint, HarpoonLine.MaximumLength);
+            _shotEnd = Vector3.MoveTowards(muzzle, aimPoint, LineLength);
             _missed = !OnTarget;
             _cast = OnTarget;
             if (_missed) SetFeedback("Промах · подойдите ближе или наведите курсор");
@@ -216,7 +219,7 @@ namespace SecondCatch.Stations
         {
             // The hit was checked at firing time. Account for the distance to the fish's centre as it takes the line.
             Vector3 muzzle = Muzzle;
-            Vector3 position = Vector3.MoveTowards(muzzle, _target.transform.position, HarpoonLine.MaximumLength - 0.12f);
+            Vector3 position = Vector3.MoveTowards(muzzle, _target.transform.position, LineLength - 0.12f);
             MoveFish(position, Vector3.zero);
             Vector3 offset = _target.transform.position - muzzle;
             Vector3 horizontal = Vector3.ProjectOnPlane(offset, Vector3.up);
@@ -242,7 +245,7 @@ namespace SecondCatch.Stations
 
         private void BeginFight(Vector3 horizontal, float height)
         {
-            _fight = new HarpoonLine(horizontal.magnitude, height);
+            _fight = new HarpoonLine(horizontal.magnitude, height, LineLength);
             _tensionWarning = false;
             UpdateRunDirection(horizontal);
         }
@@ -270,7 +273,7 @@ namespace SecondCatch.Stations
             Vector3 destination = muzzle + horizontal;
             MoveFish(destination, Vector3.ProjectOnPlane(destination - position, Vector3.up));
             if (outcome == HarpoonOutcome.Fighting
-                && Vector3.Distance(muzzle, _target.transform.position) >= HarpoonLine.MaximumLength)
+                && Vector3.Distance(muzzle, _target.transform.position) >= LineLength)
                 outcome = HarpoonOutcome.Escaped;
             if (outcome == HarpoonOutcome.Fighting)
             {
@@ -320,7 +323,8 @@ namespace SecondCatch.Stations
             _nextShot = Time.time + ShotCooldown;
             if (keep)
             {
-                _target.gameObject.SetActive(false);
+                // Повторная охота разрешена: новая рыба появляется сразу, замена — через карточку.
+                _target.gameObject.SetActive(true);
                 _carcass.SetActive(true);
             }
             SetFeedback(keep ? (replacing ? "Туша заменена" : "Багряная рыба на палубе") : "Багряная рыба отпущена");

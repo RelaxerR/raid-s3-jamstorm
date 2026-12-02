@@ -20,9 +20,10 @@ namespace SecondCatch.Solo
         public int MaxHp { get; } = 60;
         public int UniqueFishCapacity => 1;
         public int Hp { get; private set; } = 60;
-        public bool SpeedUpgrade { get; internal set; }
-        public const float UPGRADED_SPEED_MULTIPLIER = 1.4f;
-        public float SpeedMultiplier => SpeedUpgrade ? UPGRADED_SPEED_MULTIPLIER : 1f;
+        public const int MaxSpeedLevel = 3;
+        public const float SpeedStepMultiplier = 1.12f;
+        public int SpeedLevel { get; internal set; }
+        public float SpeedMultiplier => (float)Math.Pow(SpeedStepMultiplier, SpeedLevel);
 
         public int GetZoneMaxHp(BoatZone zone) => IsZone(zone) ? ZoneSpecs[(int)zone].MaxHp : 0;
         public int GetZoneHp(BoatZone zone) => IsZone(zone) ? _zoneHp[(int)zone] : 0;

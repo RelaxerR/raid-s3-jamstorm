@@ -100,7 +100,7 @@ namespace SecondCatch.Tests
             Assert.IsFalse(App.Session.AtSea);
             Assert.IsTrue(player == null, "The voyage camera and its operator left with the sea scene");
             Assert.IsTrue(SceneComponent<HomePortController>().Sell());
-            Assert.AreEqual(2000, App.Session.Coins);
+            Assert.AreEqual(800, App.Session.Coins);
             Assert.IsFalse(SceneComponent<HomePortController>().Sell());
         }
 

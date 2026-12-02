@@ -49,30 +49,33 @@ namespace SecondCatch.Tests
             Assert.IsFalse(session.CatchFish(FishCargo.AzureFish));
             Assert.IsTrue(session.Depart());
             Assert.IsFalse(session.Depart());
-            for (int i = 0; i < 12; i++) Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
+            for (int i = 0; i < 20; i++) Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
             Assert.IsFalse(session.Sell());
             Assert.IsTrue(session.Dock());
             Assert.IsTrue(session.Sell());
             Assert.IsFalse(session.Sell());
-            Assert.AreEqual(120, session.Coins);
+            Assert.AreEqual(60, session.Coins);
             Assert.IsTrue(session.BuySpeedUpgrade());
             Assert.IsFalse(session.BuySpeedUpgrade());
-            Assert.AreEqual(20, session.Coins);
+            Assert.AreEqual(10, session.Coins);
             Assert.IsTrue(session.Depart());
-            Assert.AreEqual(1.4f, session.Boat.SpeedMultiplier);
+            Assert.AreEqual(1.12f, session.Boat.SpeedMultiplier);
             Assert.AreEqual(0, session.Cargo.Count);
         }
         [Test]
-        public void BarrelRejectsOtherSpeciesAndOverflow()
+        public void BarrelOverflowUsesEmptyBarrelAndRejectsUnknownSpecies()
         {
             var session = new SoloGameSession(); session.Depart();
             Assert.IsFalse(session.CatchFish("other"));
             for (int i = 0; i < 100; i++) Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
-            Assert.IsFalse(session.Cargo.IsFull);
             Assert.AreEqual(100, session.Cargo.First.Count);
             Assert.IsNull(session.Cargo.Second.FishId);
+            Assert.IsTrue(session.CatchFish(FishCargo.AzureFish), "Переполнение занимает пустую бочку");
+            Assert.AreEqual(1, session.Cargo.Second.Count);
+            for (int i = 0; i < 99; i++) Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
+            Assert.IsTrue(session.Cargo.IsFull);
             Assert.IsFalse(session.CatchFish(FishCargo.AzureFish));
-            Assert.AreEqual(100, session.Cargo.Count);
+            Assert.AreEqual(200, session.Cargo.Count);
         }
         [Test]
         public void SaleByTypeRejectsWrongTypeAndUpdatesCargoCoinsAndRevisionTogether()
@@ -92,7 +95,7 @@ namespace SecondCatch.Tests
             Assert.IsTrue(session.SellFish(fishId));
             Assert.AreEqual(revision + 1, session.Revision);
             Assert.AreEqual(0, session.Cargo.Count);
-            Assert.AreEqual(100, session.Coins);
+            Assert.AreEqual(30, session.Coins);
             Assert.IsFalse(session.SellFish(fishId));
             Assert.IsFalse(session.Sell());
             Assert.AreEqual(revision + 1, session.Revision);
@@ -124,10 +127,10 @@ namespace SecondCatch.Tests
 
             Assert.IsTrue(session.SellFish(FishCargo.AmberFish));
             Assert.IsFalse(session.SellFish(FishCargo.AmberFish));
-            Assert.AreEqual(10, session.Coins);
+            Assert.AreEqual(5, session.Coins);
             Assert.AreEqual(2, session.Cargo.Count);
             Assert.IsTrue(session.Sell());
-            Assert.AreEqual(30, session.Coins);
+            Assert.AreEqual(11, session.Coins);
         }
 
         [Test]
@@ -164,7 +167,8 @@ namespace SecondCatch.Tests
             Assert.IsFalse(session.CanSell);
             Assert.IsTrue(session.Dock());
             Assert.IsTrue(session.Sell());
-            Assert.AreEqual(SoloGameSession.FISH_PRICE + SoloGameSession.UNIQUE_FISH_PRICE, session.Coins);
+            Assert.AreEqual(SoloGameSession.AMBER_FISH_PRICE + SoloGameSession.UNIQUE_FISH_PRICE, session.Coins);
+            Assert.AreEqual(1, session.CrimsonFins);
             Assert.AreEqual(0, session.Cargo.Count);
             Assert.AreEqual(0, session.UniqueFishCount);
             Assert.IsFalse(session.Sell());

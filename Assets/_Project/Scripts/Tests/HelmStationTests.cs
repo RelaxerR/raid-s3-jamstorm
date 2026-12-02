@@ -18,7 +18,7 @@ namespace SecondCatch.Tests
             if (hired)
             {
                 session.Depart();
-                session.CatchSchool(1, 10);
+                session.CatchSchool(1, 50);
                 session.Dock();
                 session.Sell();
                 Assert.IsTrue(session.HireHelmsman());

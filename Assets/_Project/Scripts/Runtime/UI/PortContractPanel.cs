@@ -33,8 +33,9 @@ namespace SecondCatch.UI
             _action.image.color = _action.interactable ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
             if (session == null) return;
 
-            string species = FishCargo.SpeciesName(FishContract.FishId);
-            _terms.text = $"{species} рыба · {FishContract.Target} шт. · награда {FishContract.Reward} монет";
+            var contract = session.Contract;
+            string species = FishCargo.SpeciesName(contract.FishId);
+            _terms.text = $"{species} рыба · {FishContract.Target} шт. · награда {contract.Reward} монет";
             switch (session.Contract.State)
             {
                 case FishContractState.Available:

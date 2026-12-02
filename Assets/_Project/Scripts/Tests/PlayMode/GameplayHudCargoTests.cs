@@ -38,7 +38,7 @@ namespace SecondCatch.Tests
 
             var session = App.Session;
             Assert.IsTrue(session.Depart());
-            Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
+            for (int i = 0; i < 5; i++) Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
             Assert.IsTrue(session.Dock());
             Assert.IsTrue(session.Sell());
             Assert.IsTrue(session.BuyWood());

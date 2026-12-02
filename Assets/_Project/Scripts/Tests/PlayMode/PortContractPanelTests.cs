@@ -17,7 +17,7 @@ namespace SecondCatch.Tests
             var session = App.Session;
             var panel = SceneComponent<PortTradePanel>();
             var action = ButtonIn(panel, "ContractAction");
-            Assert.IsTrue(HasText(panel, $"{FishContract.Reward} монет"));
+            Assert.IsTrue(HasText(panel, $"{session.Contract.Reward} монет"));
             Click(action);
             Assert.IsTrue(HasText(panel, $"0/{FishContract.Target}"));
             Assert.IsFalse(action.interactable);
@@ -41,10 +41,12 @@ namespace SecondCatch.Tests
             Assert.IsTrue(HasText(panel, $"{FishContract.Target}/{FishContract.Target}"));
             action = ButtonIn(panel, "ContractAction");
             Click(action);
-            Assert.IsTrue(HasText(panel, "Контракт закрыт"));
-            Assert.IsFalse(action.interactable);
-            Assert.AreEqual(10 - FishContract.Target, session.Cargo.Count);
-            Assert.AreEqual(FishContract.Reward, session.Coins);
+            Assert.AreEqual(0, session.Cargo.Count);
+            Assert.AreEqual(36, session.Coins);
+            Assert.IsTrue(HasText(panel, "Янтарная рыба · 10 шт. · награда 60 монет"),
+                "Сдача первого контракта открывает второй");
+            Assert.IsTrue(HasText(panel, "Принять контракт"));
+            Assert.IsTrue(action.interactable);
         }
     }
 }

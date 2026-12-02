@@ -6,7 +6,8 @@ namespace SecondCatch.Fishing
 
     internal sealed class HarpoonLine
     {
-        public const float MaximumLength = 20f;
+        public const float BaseMaximumLength = 20f;
+        public const float UpgradedMaximumLength = 25f;
         public const float WarningTension = 0.8f;
         private const float AlongsideDistance = 2.3f;
         private const float RunSeconds = 2.1f;
@@ -19,12 +20,14 @@ namespace SecondCatch.Fishing
         private readonly float _startDistance;
         private float _elapsed;
 
-        public HarpoonLine(float horizontal, float height)
+        public HarpoonLine(float horizontal, float height, float maximumLength = BaseMaximumLength)
         {
+            MaximumLength = maximumLength;
             _startDistance = horizontal;
             Length = Mathf.Min(MaximumLength, ActualDistance(horizontal, height) + InitialSlack);
         }
 
+        public float MaximumLength { get; }
         public float Tension { get; private set; } = 0.5f;
         public float Length { get; private set; }
         public bool Running => _elapsed % CycleSeconds < RunSeconds;

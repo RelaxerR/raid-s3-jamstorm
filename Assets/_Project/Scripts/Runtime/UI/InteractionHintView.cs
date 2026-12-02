@@ -34,11 +34,6 @@ namespace SecondCatch.UI
             if (player == null) { _label.text = "Управление недоступно"; return; }
             if (player.ActiveStation is HarpoonStation harpoon)
             {
-                if (harpoon.CaughtThisVoyage)
-                {
-                    _label.text = "Рыба этого рейса поймана. За следующей вернитесь в порт и выйдите в новый рейс.\nEsc / E — выйти";
-                    return;
-                }
                 string controls = harpoon.TakingLine ? "Следите за направлением рывка" : harpoon.Fighting
                     ? (harpoon.Running
                         ? (harpoon.RunDirection < 0 ? "Ведите мышь вправо →" : "Ведите мышь влево ←") + " · S — ослабить трос"
