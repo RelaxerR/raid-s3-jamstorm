@@ -74,7 +74,14 @@ namespace SecondCatch.Tests
             yield return SceneManager.LoadSceneAsync(GameScenes.Path(GameScenes.BOOT));
             yield return WaitForScene(GameScenes.MENU);
             SceneComponent<MainMenuController>().NewGame();
-            yield return WaitForScene(GameScenes.PORT);
+            yield return WaitForPort();
+        }
+
+        protected static IEnumerator WaitForPort()
+        {
+            yield return WaitFor(() => App != null && !App.IsLoading && App.PortMode,
+                "Timed out entering port mode");
+            yield return null;
         }
 
         protected static IEnumerator WaitForScene(string scene)

@@ -1,4 +1,5 @@
 using SecondCatch.Boat;
+using SecondCatch.Fishing;
 using SecondCatch.Player;
 using SecondCatch.Solo;
 using UnityEngine;
@@ -21,6 +22,19 @@ namespace SecondCatch.Application
         internal VoyageAudio Audio => _audio;
 
         public bool Voyaging => _session != null && _session.AtSea && !_application.IsLoading;
+
+        private bool _wasAtSea;
+
+        private void Update()
+        {
+            if (_session != null && _boat != null)
+                _boat.PropulsionMultiplier = _session.Boat.SpeedMultiplier;
+            bool atSea = _session != null && _session.AtSea;
+            if (atSea && !_wasAtSea)
+                foreach (var school in Object.FindObjectsByType<FishSchool>(FindObjectsInactive.Include))
+                    school.RefreshAvailability();
+            _wasAtSea = atSea;
+        }
 
         /// <summary>Лодка уничтожена в этом рейсе; ввод заблокирован до подтверждения возврата в порт.</summary>
         public bool IsDestroyed { get; private set; }

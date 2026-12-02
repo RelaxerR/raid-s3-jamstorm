@@ -48,7 +48,7 @@ namespace SecondCatch.Tests
             Assert.IsTrue(net.TryEnter(player));
             Assert.IsTrue(boat.Helm.CrewSteering);
             Assert.IsTrue(App.ReturnToPort());
-            yield return WaitForScene(GameScenes.PORT);
+            yield return WaitForPort();
             panel = SceneComponent<PortTradePanel>();
             Click(ButtonIn(panel, "OpenTrade"));
             Assert.IsTrue(HasText(panel, "Иван на руле"));
@@ -100,10 +100,10 @@ namespace SecondCatch.Tests
             Assert.AreEqual(10, session.Cargo.Count);
             yield return WaitFor(() => SceneComponent<PortZone>().ReadyToDock, "The boat has not cleared the port");
             PlaceBoat(boat, departure);
-            yield return WaitForScene(GameScenes.PORT);
+            yield return WaitForPort();
 
             panel = SceneComponent<PortTradePanel>();
-            Click(ButtonIn(panel, "OpenTrade"));
+            Click(open);
             yield return null;
             Assert.IsTrue(HasText(panel, "Улов 10/200"));
             Assert.IsTrue(ButtonIn(panel, "SellFish").interactable);
@@ -125,10 +125,10 @@ namespace SecondCatch.Tests
             yield return LandSchoolAndStoreFish(boat, Schools()[0], 10);
             yield return WaitFor(() => SceneComponent<PortZone>().ReadyToDock, "The boat has not cleared the port");
             PlaceBoat(boat, departure);
-            yield return WaitForScene(GameScenes.PORT);
+            yield return WaitForPort();
 
             panel = SceneComponent<PortTradePanel>();
-            Click(ButtonIn(panel, "OpenTrade"));
+            Click(open);
             yield return null;
             Click(ButtonIn(panel, "SellFish"));
             Assert.AreEqual(60, session.Coins);
@@ -160,10 +160,10 @@ namespace SecondCatch.Tests
             Assert.AreEqual(10, session.Cargo.Count);
             yield return WaitFor(() => SceneComponent<PortZone>().ReadyToDock, "The boat has not cleared the port");
             PlaceBoat(boat, departure);
-            yield return WaitForScene(GameScenes.PORT);
+            yield return WaitForPort();
 
             panel = SceneComponent<PortTradePanel>();
-            Click(ButtonIn(panel, "OpenTrade"));
+            Click(open);
             yield return null;
             Click(ButtonIn(panel, "SellAll"));
             Assert.AreEqual(0, session.Cargo.Count);

@@ -76,7 +76,7 @@ namespace SecondCatch.Tests
             FindInActiveScene<MainMenuController>().NewGame();
             Assert.IsTrue(app.IsLoading);
             Assert.IsFalse(app.NewGame(), "Повторная команда отклоняется во время загрузки");
-            yield return WaitFor(GameScenes.PORT);
+            yield return WaitUntil(() => app.PortMode && !app.IsLoading);
             var session = app.Session;
             Assert.NotNull(session);
             FindInActiveScene<HomePortController>().Depart();
@@ -127,7 +127,7 @@ namespace SecondCatch.Tests
             PlaceBoat(boat, new Vector3(departure.x, departure.y, departure.z + 6f));
             yield return WaitUntil(() => zone.ReadyToDock);
             PlaceBoat(boat, departure);
-            yield return WaitFor(GameScenes.PORT);
+            yield return WaitUntil(() => app.PortMode && !app.IsLoading);
             Assert.AreSame(session, app.Session);
             Assert.IsFalse(session.AtSea); Assert.AreEqual(20, session.Cargo.Count);
             Assert.AreEqual(15, session.Boat.Hp);
@@ -159,11 +159,11 @@ namespace SecondCatch.Tests
                 PlaceBoat(boat, rock.bounds.center);
                 yield return WaitUntil(() => voyage.IsDestroyed);
                 voyage.ConfirmReturnToPort();
-                yield return WaitFor(GameScenes.PORT);
+                yield return WaitUntil(() => app.PortMode && !app.IsLoading);
                 yield return null;
             }
             finally { SceneManager.sceneLoaded -= CountPortLoads; }
-            Assert.AreEqual(1, portLoads);
+            Assert.IsTrue(app.PortMode, "Гибель возвращает в порт-режим");
             Assert.AreEqual(beforeDamage + 1, session.Revision);
             Assert.AreEqual(18, session.Boat.Hp);
             Assert.AreEqual(100, session.Cargo.Count);
@@ -174,7 +174,7 @@ namespace SecondCatch.Tests
             Assert.AreSame(app, GameApplication.Instance, "Повторная загрузка Boot сохраняет первый корень");
             Assert.AreEqual(1, Object.FindObjectsByType<GameApplication>().Length);
             Assert.IsTrue(app.OpenMenu()); yield return WaitFor(GameScenes.MENU);
-            Assert.IsTrue(app.NewGame()); yield return WaitFor(GameScenes.PORT);
+            Assert.IsTrue(app.NewGame()); yield return WaitUntil(() => app.PortMode && !app.IsLoading);
             Assert.AreNotSame(session, app.Session); Assert.AreEqual(0, app.Session.Coins);
             Assert.AreEqual(1, Object.FindObjectsByType<GameApplication>().Length);
         }

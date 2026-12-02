@@ -36,6 +36,13 @@ namespace SecondCatch.Fishing
 
         private void OnTriggerEnter(Collider other) => TryCollect(other);
 
+        public void RefreshAvailability()
+        {
+            bool collected = _voyage != null && _voyage.WasSchoolCollected(_schoolId);
+            gameObject.SetActive(!collected);
+            _takenOnPass = false;
+        }
+
         private void OnTriggerStay(Collider other) => TryCollect(other);
 
         private void OnTriggerExit(Collider other)

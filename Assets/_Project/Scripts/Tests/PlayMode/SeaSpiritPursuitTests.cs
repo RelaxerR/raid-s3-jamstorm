@@ -96,9 +96,9 @@ namespace SecondCatch.Tests
             PlacePlayer(player, net);
             Assert.IsTrue(net.TryEnter(player));
             PlaceBoat(boat, departure);
-            yield return WaitForScene(GameScenes.PORT);
+            yield return WaitForPort();
             Assert.IsFalse(App.Session.AtSea);
-            Assert.IsTrue(player == null, "The voyage camera and its operator left with the sea scene");
+            Assert.IsFalse(player == null, "Оператор остаётся в сцене HomeShallows при inline-порте");
             Assert.IsTrue(SceneComponent<HomePortController>().Sell());
             Assert.AreEqual(800, App.Session.Coins);
             Assert.IsFalse(SceneComponent<HomePortController>().Sell());
@@ -143,7 +143,7 @@ namespace SecondCatch.Tests
             var voyage = SceneComponent<HomeShallowsController>();
             yield return WaitFor(() => voyage.IsDestroyed, "The spirit did not sink the boat");
             voyage.ConfirmReturnToPort();
-            yield return WaitForScene(GameScenes.PORT);
+            yield return WaitForPort();
             Assert.AreSame(session, App.Session);
             Assert.IsFalse(session.AtSea);
             Assert.That(session.Boat.Hp, Is.EqualTo(18));

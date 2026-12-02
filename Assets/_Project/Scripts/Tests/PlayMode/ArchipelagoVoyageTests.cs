@@ -42,7 +42,7 @@ namespace SecondCatch.Tests
             Assert.AreEqual(10, App.Session.Cargo.Count);
             yield return WaitFor(() => SceneComponent<PortZone>().ReadyToDock, "Boat did not leave the berth");
             PlaceBoat(boat, berth);
-            yield return WaitForScene(GameScenes.PORT);
+            yield return WaitForPort();
             Assert.AreEqual(10, App.Session.Cargo.Count);
             Assert.IsTrue(SceneComponent<HomePortController>().Sell());
         }

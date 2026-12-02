@@ -13,6 +13,7 @@ namespace SecondCatch.Application
         public static GameApplication Instance { get; private set; }
         public SoloGameSession Session { get; private set; }
         public bool IsLoading { get; private set; }
+        public bool PortMode { get; private set; }
         public string Error { get; private set; }
         private void Awake()
         {
@@ -23,11 +24,32 @@ namespace SecondCatch.Application
         private void Start() { if (Instance == this) OpenMenu(); }
         private void OnDestroy() { if (Instance == this) Instance = null; }
         public bool OpenMenu() => Navigate(GameScenes.MENU, null);
-        public bool NewGame() => Navigate(GameScenes.PORT, () => Session = new SoloGameSession(_woodPrice));
-        public bool ContinueGame() => Session != null && Navigate(Session.AtSea ? GameScenes.SEA : GameScenes.PORT, null);
-        public bool Depart() => Session != null && !Session.AtSea && Navigate(GameScenes.SEA, () => Session.Depart());
-        public bool ReturnToPort() => Session != null && SceneManager.GetActiveScene().path == GameScenes.Path(GameScenes.SEA)
-            && Navigate(GameScenes.PORT, () => Session.Dock());
+        public bool NewGame()
+        {
+            if (IsLoading) return false;
+            Session = new SoloGameSession(_woodPrice);
+            PortMode = true;
+            return Navigate(GameScenes.SEA, null);
+        }
+        public bool ContinueGame() => Session != null && Navigate(GameScenes.SEA, () => PortMode = !Session.AtSea);
+        public bool Depart()
+        {
+            if (Session == null || Session.AtSea) return false;
+            Session.Depart();
+            PortMode = false;
+            var hub = UnityEngine.Object.FindAnyObjectByType<SecondCatch.UI.SeaPortHub>();
+            if (hub != null) hub.ExitPort();
+            return true;
+        }
+        public bool ReturnToPort()
+        {
+            if (Session == null || PortMode) return false;
+            Session.Dock();
+            PortMode = true;
+            var hub = UnityEngine.Object.FindAnyObjectByType<SecondCatch.UI.SeaPortHub>();
+            if (hub != null) hub.EnterPort();
+            return true;
+        }
         private bool Navigate(string scene, Action commit)
         {
             if (IsLoading) return false;

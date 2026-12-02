@@ -35,7 +35,7 @@ namespace SecondCatch.Tests
             yield return LandSchoolAndStoreFish(boat, Schools()[0], 10);
             yield return WaitFor(() => SceneComponent<PortZone>().ReadyToDock, "Boat must clear the port");
             PlaceBoat(boat, departure);
-            yield return WaitForScene(GameScenes.PORT);
+            yield return WaitForPort();
 
             panel = SceneComponent<PortTradePanel>();
             Assert.IsTrue(HasText(panel, $"{FishContract.Target}/{FishContract.Target}"));

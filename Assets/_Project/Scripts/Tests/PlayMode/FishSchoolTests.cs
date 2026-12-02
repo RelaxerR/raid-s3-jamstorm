@@ -174,7 +174,7 @@ namespace SecondCatch.Tests
 
                 // Телепортируем в порт: тест про сохранение груза, а не про навигацию сквозь препятствия.
                 PlaceBoat(boat, departure);
-                yield return WaitForScene(GameScenes.PORT);
+                yield return WaitForPort();
                 Assert.IsFalse(session.AtSea);
                 Assert.AreEqual(0, session.DeckFishCount);
                 Assert.AreEqual(session.Cargo.Capacity, session.Cargo.Count, "Docking must preserve the barrel");

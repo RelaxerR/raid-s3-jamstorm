@@ -285,7 +285,7 @@ namespace SecondCatch.Tests
 
                     yield return WaitFor(() => SceneComponent<PortZone>().ReadyToDock, "Port zone was not armed");
                     PlaceBoat(boat, departure);
-                    yield return WaitForScene(GameScenes.PORT);
+                    yield return WaitForPort();
                     Assert.AreEqual(1, App.Session.UniqueFishCount);
                 }
 

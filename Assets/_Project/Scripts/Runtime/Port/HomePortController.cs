@@ -11,11 +11,6 @@ namespace SecondCatch.Application
         [SerializeField] private AudioClip _sellSound;
         [SerializeField] private AudioClip _purchaseSound;
 
-        private void Awake()
-        {
-            if (GetComponent<PortIslandHub>() == null) gameObject.AddComponent<PortIslandHub>();
-        }
-
         public SoloGameSession Session
         {
             get

@@ -38,7 +38,7 @@ namespace SecondCatch.Tests
 
             var button = GameObject.Find("ReturnToPortButton").GetComponent<Button>();
             button.onClick.Invoke();
-            yield return WaitForScene(GameScenes.PORT);
+            yield return WaitForPort();
 
             Assert.IsFalse(session.AtSea);
             Assert.AreEqual(18, session.Boat.Hp, "Boat returns with 30% HP");
