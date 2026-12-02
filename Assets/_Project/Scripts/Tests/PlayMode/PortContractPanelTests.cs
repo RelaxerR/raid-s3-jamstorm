@@ -16,19 +16,15 @@ namespace SecondCatch.Tests
             yield return StartNewGame();
             var session = App.Session;
             var panel = SceneComponent<PortTradePanel>();
+            panel.ShowContract();
+            yield return null;
             var action = ButtonIn(panel, "ContractAction");
             Assert.IsTrue(HasText(panel, $"{session.Contract.Reward} монет"));
             Click(action);
             Assert.IsTrue(HasText(panel, $"0/{FishContract.Target}"));
             Assert.IsFalse(action.interactable);
-            Click(ButtonIn(panel, "OpenTrade"));
-            yield return null;
-            Assert.IsFalse(action.gameObject.activeInHierarchy);
-            Click(ButtonIn(panel, "CloseTrade"));
-            yield return null;
-            Assert.IsTrue(action.gameObject.activeInHierarchy);
 
-            Click(ButtonIn(panel, "Depart"));
+            Assert.IsTrue(App.Depart());
             yield return WaitForScene(GameScenes.SEA);
             var boat = SceneComponent<BoatController>();
             var departure = boat.transform.position;
@@ -38,6 +34,8 @@ namespace SecondCatch.Tests
             yield return WaitForPort();
 
             panel = SceneComponent<PortTradePanel>();
+            panel.ShowContract();
+            yield return null;
             Assert.IsTrue(HasText(panel, $"{FishContract.Target}/{FishContract.Target}"));
             action = ButtonIn(panel, "ContractAction");
             Click(action);

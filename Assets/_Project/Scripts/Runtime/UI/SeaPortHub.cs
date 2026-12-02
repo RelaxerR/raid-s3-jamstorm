@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.Camera;
@@ -16,22 +15,14 @@ namespace SecondCatch.UI
     /// </summary>
     public sealed class SeaPortHub : MonoBehaviour
     {
-        private sealed class Building
-        {
-            public Transform Root;
-            public Vector3 FocusPosition;
-            public Vector3 FocusTarget;
-            public System.Action Action;
-        }
-
         private BoatController _boat;
         private UnityEngine.Camera _camera;
         private BoatCameraController _boatCamera;
         private HomePortController _port;
         private PortTradePanel _trade;
+        private GameplayHud _hud;
         private ShipyardPanel _shipyard;
         private Transform _buildingsRoot;
-        private readonly List<Building> _buildings = new();
         private Vector3 _overviewPosition;
         private Vector3 _overviewTarget;
         private Vector3 _desiredPosition;
@@ -39,6 +30,8 @@ namespace SecondCatch.UI
         private Vector3 _currentTarget;
         private Vector3 _voyageCameraPosition;
         private Quaternion _voyageCameraRotation;
+        private Rigidbody _boatBody;
+        private RigidbodyConstraints _boatConstraints;
         private bool _portMode;
         private bool _panelOpen;
 
@@ -48,16 +41,26 @@ namespace SecondCatch.UI
         {
             _port = GetComponent<HomePortController>();
             _boat = GetComponentInChildren<BoatController>(true);
+            if (_boat == null) _boat = Object.FindAnyObjectByType<BoatController>();
+            if (_boat != null) _boatBody = _boat.GetComponent<Rigidbody>();
             _camera = GetComponentInChildren<UnityEngine.Camera>(true);
             if (_camera == null) _camera = UnityEngine.Camera.main;
             if (_camera == null) _camera = Object.FindAnyObjectByType<UnityEngine.Camera>();
             _boatCamera = GetComponentInChildren<BoatCameraController>(true);
+            if (_boatCamera == null) _boatCamera = Object.FindAnyObjectByType<BoatCameraController>();
             _trade = GetComponentInChildren<PortTradePanel>(true);
+            if (_trade == null) _trade = Object.FindAnyObjectByType<PortTradePanel>();
+            _hud = GetComponentInChildren<GameplayHud>(true);
+            if (_hud == null) _hud = Object.FindAnyObjectByType<GameplayHud>();
             _buildingsRoot = transform.Find("PortBuildings");
+            if (_buildingsRoot == null)
+            {
+                // Здания стоят корневым объектом сцены, а не дочерним у корня рейса.
+                var buildings = GameObject.Find("PortBuildings");
+                if (buildings != null) _buildingsRoot = buildings.transform;
+            }
             CreateShipyard();
-            MapBuildings();
             ComputeOverview();
-            if (_buildingsRoot != null) _buildingsRoot.gameObject.SetActive(false);
             if (GameApplication.Instance != null && GameApplication.Instance.PortMode) EnterPort();
             else SetTradeVisible(false);
         }
@@ -67,34 +70,6 @@ namespace SecondCatch.UI
             if (_trade == null) return;
             var canvas = _trade.GetComponent<Canvas>();
             if (canvas != null) canvas.enabled = visible;
-        }
-
-        private void MapBuildings()
-        {
-            if (_buildingsRoot == null) return;
-            foreach (Transform child in _buildingsRoot)
-            {
-                System.Action action = child.name switch
-                {
-                    "Скупщик" => () => { if (_trade != null) _trade.Open(); },
-                    "Верфь" => () => { if (_shipyard != null) _shipyard.Open(); },
-                    "Найм" => () => InvokeButton("CrewAction"),
-                    "Контракты" => () => InvokeButton("ContractAction"),
-                    "Причал" => Depart,
-                    _ => null
-                };
-                if (action == null) continue;
-                Vector3 pos = child.position;
-                Vector3 outward = (pos - new Vector3(0f, pos.y, 0f));
-                outward = outward.sqrMagnitude > 0.01f ? outward.normalized : Vector3.forward;
-                _buildings.Add(new Building
-                {
-                    Root = child,
-                    FocusPosition = pos - outward * 4f + Vector3.up * 3f,
-                    FocusTarget = pos + Vector3.up * 1f,
-                    Action = action
-                });
-            }
         }
 
         private void ComputeOverview()
@@ -117,14 +92,22 @@ namespace SecondCatch.UI
             {
                 _voyageCameraPosition = _camera.transform.position;
                 _voyageCameraRotation = _camera.transform.rotation;
+                _camera.transform.SetParent(null, true);
             }
             if (_boatCamera != null) _boatCamera.enabled = false;
-            if (_buildingsRoot != null) _buildingsRoot.gameObject.SetActive(true);
+            if (_boatBody != null)
+            {
+                _boatConstraints = _boatBody.constraints;
+                _boatBody.linearVelocity = Vector3.zero;
+                _boatBody.angularVelocity = Vector3.zero;
+                _boatBody.constraints = RigidbodyConstraints.FreezeAll;
+            }
             _desiredPosition = _overviewPosition;
             _desiredTarget = _overviewTarget;
             _currentTarget = _overviewTarget;
             SetTradeVisible(true);
-            if (_trade != null) _trade.Close();
+            if (_trade != null) { _trade.SetHubMode(true); _trade.Close(); }
+            if (_hud != null) _hud.gameObject.SetActive(false);
             if (_shipyard != null) _shipyard.Close();
             var ambience = _port != null ? _port.GetComponent<AudioSource>() : null;
             if (ambience != null && ambience.clip != null) ambience.Play();
@@ -134,13 +117,15 @@ namespace SecondCatch.UI
         {
             _portMode = false;
             if (_boatCamera != null) _boatCamera.enabled = true;
-            if (_buildingsRoot != null) _buildingsRoot.gameObject.SetActive(false);
+            if (_boatBody != null) _boatBody.constraints = _boatConstraints;
             SetTradeVisible(false);
+            if (_hud != null) _hud.gameObject.SetActive(true);
             if (_shipyard != null) _shipyard.Close();
             var ambience = _port != null ? _port.GetComponent<AudioSource>() : null;
             if (ambience != null) ambience.Stop();
             if (_camera != null)
             {
+                // BoatCameraController сам отцепляет камеру от лодки и ведёт её в мировых координатах.
                 _camera.transform.position = _voyageCameraPosition;
                 _camera.transform.rotation = _voyageCameraRotation;
             }
@@ -162,7 +147,7 @@ namespace SecondCatch.UI
             _currentTarget = Vector3.Lerp(_currentTarget, _desiredTarget, t);
             _camera.transform.LookAt(_currentTarget);
 
-            bool anyPanel = (_trade != null && _trade.IsBodyOpen) || (_shipyard != null && _shipyard.IsOpen);
+            bool anyPanel = (_trade != null && _trade.IsAnyServiceOpen) || (_shipyard != null && _shipyard.IsOpen);
             if (_panelOpen && !anyPanel)
             {
                 _desiredPosition = _overviewPosition;
@@ -178,27 +163,37 @@ namespace SecondCatch.UI
         private void HandleClick()
         {
             Ray ray = _camera.ScreenPointToRay(Mouse.current.position.ReadValue());
-            if (!Physics.Raycast(ray, out RaycastHit hit, 300f)) return;
-            foreach (Building building in _buildings)
+            if (!Physics.Raycast(ray, out RaycastHit hit, 300f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
+                return;
+            for (Transform t = hit.collider.transform; t != null; t = t.parent)
             {
-                if (hit.collider.transform.IsChildOf(building.Root))
-                {
-                    _desiredPosition = building.FocusPosition;
-                    _desiredTarget = building.FocusTarget;
-                    building.Action?.Invoke();
-                    _panelOpen = true;
-                    return;
-                }
+                System.Action action = ResolveAction(t.name);
+                if (action == null) continue;
+                Vector3 center = hit.collider.bounds.center;
+                _desiredTarget = center;
+                _desiredPosition = center + new Vector3(0f, 4f, 6f);
+                action();
+                _panelOpen = true;
+                return;
             }
         }
 
+        private System.Action ResolveAction(string name) => name switch
+        {
+            "Скупщик" => () => { if (_trade != null) _trade.Open(); },
+            "Верфь" => () => { if (_shipyard != null) _shipyard.Open(); },
+            "Найм" => () => InvokeButton("CrewAction"),
+            "Контракты" => () => { if (_trade != null) _trade.ShowContract(); },
+            "Причал" or "Пирс_главный" or "Пирс_западный" or "Пирс_главный_deck" or "Пирс_западный_deck" => Depart,
+            _ => null
+        };
+
         private void CreateShipyard()
         {
-            var canvas = GetComponentInChildren<Canvas>(true);
-            if (canvas == null) return;
+            var parent = _trade != null ? _trade.transform : transform;
             var go = new GameObject("ShipyardPanel", typeof(RectTransform));
             go.layer = gameObject.layer;
-            go.transform.SetParent(canvas.transform, false);
+            go.transform.SetParent(parent, false);
             _shipyard = go.AddComponent<ShipyardPanel>();
             _shipyard.Build(_port);
         }

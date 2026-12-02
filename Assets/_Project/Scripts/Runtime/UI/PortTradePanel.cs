@@ -31,6 +31,8 @@ namespace SecondCatch.UI
         private SoloGameSession _renderedSession;
         private long _renderedRevision = long.MinValue;
         public bool IsBodyOpen => _tradeBody != null && _tradeBody.activeSelf;
+        public bool IsContractOpen => _contract != null && _contract.gameObject.activeSelf;
+        public bool IsAnyServiceOpen => IsBodyOpen || IsContractOpen;
         private Button _buyBarrel;
         private Button _buyHarpoonLine;
         private Text _buyBarrelLabel;
@@ -93,9 +95,28 @@ namespace SecondCatch.UI
         public void Close()
         {
             _tradeBody.SetActive(false);
-            _contract.gameObject.SetActive(true);
-            _open.gameObject.SetActive(true);
+            _contract.gameObject.SetActive(!_hubMode);
+            _open.gameObject.SetActive(!_hubMode);
         }
+
+        private bool _hubMode;
+
+        /// <summary>Режим 3D-хаба: навигацию задают здания острова, 2D-кнопки скрыты, тело лавки центрируется.</summary>
+        public void SetHubMode(bool hub)
+        {
+            _hubMode = hub;
+            _open.gameObject.SetActive(!hub);
+            _depart.gameObject.SetActive(!hub);
+            _menu.gameObject.SetActive(!hub);
+            if (hub)
+            {
+                _contract.gameObject.SetActive(false);
+                var body = (RectTransform)_tradeBody.transform;
+                body.anchoredPosition = new Vector2(0f, 10f);
+            }
+        }
+
+        public void ShowContract() => _contract.gameObject.SetActive(true);
 
         private void SellFish(string fishId)
         {

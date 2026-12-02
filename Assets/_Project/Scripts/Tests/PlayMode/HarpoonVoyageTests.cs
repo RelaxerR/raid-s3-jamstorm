@@ -290,7 +290,7 @@ namespace SecondCatch.Tests
                 }
 
                 var panel = SceneComponent<PortTradePanel>();
-                Click(ButtonIn(panel, "OpenTrade"));
+                panel.Open();
                 yield return null;
                 var sellUnique = ButtonIn(panel, "SellUnique");
                 Assert.IsTrue(sellUnique.interactable);

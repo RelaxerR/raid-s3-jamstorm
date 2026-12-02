@@ -34,11 +34,11 @@ namespace SecondCatch.Tests
 
             var session = App.Session;
             var panel = SceneComponent<PortTradePanel>();
-            Click(ButtonIn(panel, "OpenTrade"));
+            panel.Open();
             yield return null;
             Assert.IsTrue(HasText(panel, "Древесина: 0"));
             Assert.IsFalse(ButtonIn(panel, "BuyWood").interactable);
-            Click(ButtonIn(panel, "Depart"));
+            Assert.IsTrue(App.Depart());
 
             yield return WaitForScene(GameScenes.SEA);
             var boat = SceneComponent<BoatController>();
@@ -49,7 +49,7 @@ namespace SecondCatch.Tests
             yield return WaitForPort();
 
             panel = SceneComponent<PortTradePanel>();
-            Click(ButtonIn(panel, "OpenTrade"));
+            panel.Open();
             yield return null;
             Click(ButtonIn(panel, "SellFish"));
             Assert.That(session.Coins, Is.EqualTo(30));
@@ -60,7 +60,7 @@ namespace SecondCatch.Tests
             Assert.That(session.Revision, Is.EqualTo(revision + 1));
             Assert.IsTrue(HasText(panel, "Монеты: 15"));
             Assert.IsTrue(HasText(panel, "Древесина: 1"));
-            Click(ButtonIn(panel, "Depart"));
+            Assert.IsTrue(App.Depart());
 
             yield return WaitForScene(GameScenes.SEA);
             var voyage = SceneComponent<HomeShallowsController>();
@@ -198,7 +198,7 @@ namespace SecondCatch.Tests
             PlaceBoat(boat, departure);
             yield return WaitForPort();
             panel = SceneComponent<PortTradePanel>();
-            Click(ButtonIn(panel, "OpenTrade"));
+            panel.Open();
             yield return null;
             Assert.IsTrue(HasText(panel, "Древесина: 0"));
             Assert.That(session.Boat.Hp, Is.EqualTo(55));

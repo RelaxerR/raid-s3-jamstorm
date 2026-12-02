@@ -13,6 +13,7 @@ using SecondCatch.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -79,8 +80,16 @@ namespace SecondCatch.Tests
 
         protected static IEnumerator WaitForPort()
         {
-            yield return WaitFor(() => App != null && !App.IsLoading && App.PortMode,
-                "Timed out entering port mode");
+            using var input = new GameViewInputScope();
+            float deadline = Time.realtimeSinceStartup + 15f;
+            var keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+            while (!(App != null && !App.IsLoading && App.PortMode))
+            {
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+                Assert.Less(Time.realtimeSinceStartup, deadline, "Timed out entering port mode");
+                yield return null;
+            }
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
             yield return null;
         }
 

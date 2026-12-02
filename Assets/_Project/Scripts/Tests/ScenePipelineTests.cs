@@ -10,6 +10,8 @@ using SecondCatch.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
@@ -27,8 +29,8 @@ namespace SecondCatch.Tests
         [Test]
         public void BuildOrderAndSceneReferencesAreValid()
         {
-            var expected = new[] { GameScenes.BOOT, GameScenes.MENU, GameScenes.PORT, GameScenes.SEA };
-            Assert.AreEqual(4, EditorBuildSettings.scenes.Length);
+            var expected = new[] { GameScenes.BOOT, GameScenes.MENU, GameScenes.SEA };
+            Assert.AreEqual(3, EditorBuildSettings.scenes.Length);
             var setup = EditorSceneManager.GetSceneManagerSetup();
             try
             {
@@ -41,7 +43,7 @@ namespace SecondCatch.Tests
                     foreach (var root in roots)
                         foreach (var component in root.GetComponentsInChildren<Transform>(true))
                             Assert.AreEqual(0, GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(component.gameObject));
-                    if (expected[i] == GameScenes.MENU || expected[i] == GameScenes.PORT)
+                    if (expected[i] == GameScenes.MENU)
                         Assert.IsTrue(Array.Exists(roots, root => root.TryGetComponent<UnityEngine.Camera>(out var camera)
                             && camera.isActiveAndEnabled), $"Для отрисовки IMGUI в Player нужна камера в {scene.name}");
                     if (expected[i] == GameScenes.SEA)
@@ -127,7 +129,7 @@ namespace SecondCatch.Tests
             PlaceBoat(boat, new Vector3(departure.x, departure.y, departure.z + 6f));
             yield return WaitUntil(() => zone.ReadyToDock);
             PlaceBoat(boat, departure);
-            yield return WaitUntil(() => app.PortMode && !app.IsLoading);
+            yield return WaitForDock(zone);
             Assert.AreSame(session, app.Session);
             Assert.IsFalse(session.AtSea); Assert.AreEqual(20, session.Cargo.Count);
             Assert.AreEqual(15, session.Boat.Hp);
@@ -149,9 +151,9 @@ namespace SecondCatch.Tests
             for (int i = 0; i < session.Cargo.Capacity; i++) Assert.IsTrue(voyage.CollectFish());
             Assert.IsFalse(voyage.CollectFish());
 
-            int portLoads = 0;
-            void CountPortLoads(Scene scene, LoadSceneMode mode) { if (scene.name == GameScenes.PORT) portLoads++; }
-            SceneManager.sceneLoaded += CountPortLoads;
+            int seaLoads = 0;
+            void CountSeaLoads(Scene scene, LoadSceneMode mode) { if (scene.name == GameScenes.SEA) seaLoads++; }
+            SceneManager.sceneLoaded += CountSeaLoads;
             long beforeDamage = session.Revision;
             try
             {
@@ -162,8 +164,9 @@ namespace SecondCatch.Tests
                 yield return WaitUntil(() => app.PortMode && !app.IsLoading);
                 yield return null;
             }
-            finally { SceneManager.sceneLoaded -= CountPortLoads; }
+            finally { SceneManager.sceneLoaded -= CountSeaLoads; }
             Assert.IsTrue(app.PortMode, "Гибель возвращает в порт-режим");
+            Assert.AreEqual(0, seaLoads, "Inline-порт не перезагружает сцену моря");
             Assert.AreEqual(beforeDamage + 1, session.Revision);
             Assert.AreEqual(18, session.Boat.Hp);
             Assert.AreEqual(100, session.Cargo.Count);
@@ -222,6 +225,39 @@ namespace SecondCatch.Tests
             {
                 Assert.Less(Time.realtimeSinceStartup, deadline);
                 yield return null;
+            }
+        }
+
+        private static IEnumerator WaitForDock(PortZone zone)
+        {
+            // Без фокуса на Game view синтетические клавиши не доходят до игры.
+            InputSettings settings = InputSystem.settings;
+            var background = settings.backgroundBehavior;
+            var editorInput = settings.editorInputBehaviorInPlayMode;
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode =
+                InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            try
+            {
+                float deadline = Time.realtimeSinceStartup + 20f;
+                // В EditMode-прогоне устройства клавиатуры нет: без неё удержание E нечем нажать.
+                var keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+                var app = GameApplication.Instance;
+                while (!(app.PortMode && !app.IsLoading))
+                {
+                    if (keyboard != null) InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+                    Assert.Less(Time.realtimeSinceStartup, deadline,
+                        $"Лодка не пришвартовалась удержанием E: keyboard={keyboard != null}, " +
+                        $"ready={zone.ReadyToDock}, canDock={zone.CanDock}, held={SecondCatch.Input.GameplayInput.InteractHeld}");
+                    yield return null;
+                }
+                if (keyboard != null) InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+            }
+            finally
+            {
+                settings.backgroundBehavior = background;
+                settings.editorInputBehaviorInPlayMode = editorInput;
             }
         }
         [Test]
