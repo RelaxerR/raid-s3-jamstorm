@@ -217,6 +217,8 @@ namespace SecondCatch.Tests
                     var target = GameObject.Find("CrimsonFish");
                     var carcass = boat.transform.Find("CrimsonFishOnDeck").gameObject;
                     yield return EnterHarpoon(player, harpoon, keyboard);
+                    var hint = SceneComponent<InteractionHintView>().GetComponentInChildren<Text>();
+                    StringAssert.Contains("ЛКМ — выстрел", hint.text);
                     yield return LandFish(mouse, keyboard, camera, target, harpoon);
                     Assert.AreEqual(voyage, App.Session.UniqueFishCount, "Securing does not stow a fish");
                     Assert.IsFalse(harpoon.CardOpen);
@@ -251,6 +253,9 @@ namespace SecondCatch.Tests
                     Assert.IsTrue(carcass.activeSelf);
                     yield return null;
                     StringAssert.Contains("Туша 1/1", CargoLabel().text);
+                    StringAssert.Contains("в новый рейс", hint.text);
+                    StringAssert.Contains("Esc / E — выйти", hint.text);
+                    StringAssert.DoesNotContain("выстрел", hint.text);
                     Assert.IsFalse(App.Session.TryStowUniqueFish(replace: true));
 
                     yield return WaitFor(() => SceneComponent<PortZone>().ReadyToDock, "Port zone was not armed");

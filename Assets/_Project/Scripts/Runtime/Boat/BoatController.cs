@@ -90,20 +90,55 @@ namespace SecondCatch.Boat
         }
         public Vector3 SailDirection => Quaternion.AngleAxis(SailAngle, Vector3.up) * HullDirection;
         public Vector3 MovementDirection => Velocity.normalized;
+        public HelmStation Helm => _helm;
+        public WaveController Waves => _waves != null && _waves.isActiveAndEnabled ? _waves : null;
         public bool HelmActive => _helm != null && _helm.Active;
         public bool IsRowing => RowingAvailable && Mathf.Abs(RowingInput) > 0.001f;
         public float Steering => _helm != null ? _helm.Steering : 0f;
         public float RudderAngle => _helm != null ? _helm.RudderAngle : 0f;
-        private float WindCapture => Wind == null ? 0f : Mathf.Lerp(_minimumSailEfficiency, 1f,
-            Mathf.Pow(Mathf.Clamp01(Vector3.Dot(Wind.Direction, SailDirection)),
-                Mathf.Max(0.01f, _sailEfficiencyExponent)));
-        private Vector3 ForceDirection => Wind == null ? Vector3.zero
-            : Vector3.Lerp(Wind.Direction, SailDirection, _sailDirectionInfluence).normalized;
-        public float SailEfficiency => Wind == null ? 0f
-            : Wind.SailExposure * WindCapture * Mathf.Max(0f, Vector3.Dot(ForceDirection, HullDirection));
+        private float WindCapture(Vector3 sailDirection) => Mathf.Lerp(_minimumSailEfficiency, 1f,
+            Mathf.Pow(Mathf.Clamp01(Vector3.Dot(Wind.Direction, sailDirection)), Mathf.Max(0.01f, _sailEfficiencyExponent)));
+        private Vector3 ForceDirection(Vector3 sailDirection) =>
+            Vector3.Lerp(Wind.Direction, sailDirection, _sailDirectionInfluence).normalized;
+        private float SailEfficiencyFor(Vector3 sailDirection) => Wind == null ? 0f
+            : Wind.SailExposure * WindCapture(sailDirection) * Mathf.Max(0f, Vector3.Dot(ForceDirection(sailDirection), HullDirection));
+        // A reachable trim depends on the wind relative to the hull, independently of the current sail angle.
+        private float _lastTrimWindAngle = float.NaN;
+        private Vector2 _lastTrimLimits;
+        private float _bestTrimAngle;
+        private const float UsefulSailEfficiency = 0.02f;
+
+        public bool SailCatchesWind => SailEfficiency >= UsefulSailEfficiency;
+
+        internal bool TryFindWorkingTrim(out float angle)
+        {
+            Vector2 limits = _sail.AngleLimits;
+            Vector3 hull = HullDirection;
+            float relativeWindAngle = Vector3.SignedAngle(hull, Wind.Direction, Vector3.up);
+            if (relativeWindAngle != _lastTrimWindAngle || limits != _lastTrimLimits)
+            {
+                float bestEfficiency = 0f;
+                _bestTrimAngle = float.NaN;
+                int steps = Mathf.Max(1, Mathf.CeilToInt((limits.y - limits.x) / 5f));
+                for (int step = 0; step <= steps; step++)
+                {
+                    float candidate = Mathf.Lerp(limits.x, limits.y, (float)step / steps);
+                    float efficiency = SailEfficiencyFor(Quaternion.AngleAxis(candidate, Vector3.up) * hull);
+                    if (efficiency < UsefulSailEfficiency || efficiency <= bestEfficiency) continue;
+                    bestEfficiency = efficiency;
+                    _bestTrimAngle = candidate;
+                }
+                _lastTrimWindAngle = relativeWindAngle;
+                _lastTrimLimits = limits;
+            }
+            angle = _bestTrimAngle;
+            return !float.IsNaN(angle);
+        }
+
+        public float SailEfficiency => SailEfficiencyFor(SailDirection);
         public Vector3 SailForce => Wind == null || _sail == null ? Vector3.zero
-            : ForceDirection * (Wind.Speed * Wind.Strength * Wind.SailInfluence * Wind.SailExposure * Mathf.Max(0f, _sailSpeedMultiplier)
-                * WindCapture * _sail.ThrustMultiplier * PropulsionMultiplier);
+            : ForceDirection(SailDirection) * (Wind.Speed * Wind.Strength * Wind.SailInfluence * Wind.SailExposure * Mathf.Max(0f, _sailSpeedMultiplier)
+                * WindCapture(SailDirection) * _sail.ThrustMultiplier * PropulsionMultiplier);
         public float SailSpeedContribution => Mathf.Max(0f, Vector3.Dot(SailForce, HullDirection));
         public float ForwardRowingContribution => IsRowing ? Mathf.Max(0f, _helm.RowingInput) * _rowingSpeed * PropulsionMultiplier : 0f;
         public float ReverseRowingContribution => IsRowing ? Mathf.Max(0f, -_helm.RowingInput) * _reverseRowingSpeed * PropulsionMultiplier : 0f;

@@ -1,3 +1,4 @@
+using SecondCatch.Boat;
 using SecondCatch.Fishing;
 using SecondCatch.Player;
 using SecondCatch.Stations;
@@ -13,12 +14,31 @@ namespace SecondCatch.UI
 
         private const string CameraHint = "\nПКМ + мышь — обзор · колесо — приближение · V — вернуть камеру";
 
+        private static string SailHint(BoatController boat)
+        {
+            var wind = boat.Wind;
+            if (wind != null && wind.IsInOuterCalm) return "Внешний штиль. У руля гребите к острову";
+            if (wind == null || wind.SailInfluence <= 0f || wind.Speed * wind.Strength <= 0f)
+                return "Нет ветра. Перейдите к рулю для гребли";
+            if (!boat.SailRaised) return "Парус сложен. Нажмите W, чтобы поднять";
+            if (wind.SailExposure < 1f) return "После внешнего штиля тяга постепенно возвращается";
+            if (boat.SailCatchesWind) return "Ветер наполняет парус";
+            if (!boat.TryFindWorkingTrim(out float trim))
+                return "Парус не тянет вперёд. Измените курс у руля";
+            return boat.SailAngle > trim ? "Нет тяги. A — поверните парус влево" : "Нет тяги. D — поверните парус вправо";
+        }
+
         public void Render(PlayerController player, DeckCatch deckCatch = null, HarpoonStation stationFeedback = null)
         {
             if (_label == null) return;
             if (player == null) { _label.text = "Управление недоступно"; return; }
             if (player.ActiveStation is HarpoonStation harpoon)
             {
+                if (harpoon.CaughtThisVoyage)
+                {
+                    _label.text = "Рыба этого рейса поймана. За следующей вернитесь в порт и выйдите в новый рейс.\nEsc / E — выйти";
+                    return;
+                }
                 string controls = harpoon.TakingLine ? "Следите за направлением рывка" : harpoon.Fighting
                     ? (harpoon.Running
                         ? (harpoon.RunDirection < 0 ? "Ведите мышь вправо →" : "Ведите мышь влево ←") + " · S — ослабить трос"
@@ -39,10 +59,12 @@ namespace SecondCatch.UI
             switch (player.ControlMode)
             {
                 case PlayerControlMode.Helm:
-                    _label.text = lossHint + "W/S — гребля вперёд / назад · A/D — инерционный руль\nEsc / E — выйти (тяга и руль плавно затухают)" + "\n" + player.Boat.RowingAvailabilityText + CameraHint;
+                    _label.text = lossHint + "W/S — гребля · A/D — руль · " + player.Boat.RowingAvailabilityText
+                        + "\n" + player.Boat.Helm.ExitHint + "\nПКМ — обзор · колесо — приближение · V — вернуть камеру";
                     return;
                 case PlayerControlMode.Sail:
-                    _label.text = lossHint + "W/S — больше / меньше паруса · A/D — разгон поворота\nEsc / E — выйти (угол сохраняется после выбега)" + CameraHint;
+                    _label.text = lossHint + SailHint(player.Boat)
+                        + "\nW/S — поднять / сложить · A/D — повернуть · Esc / E — выйти" + CameraHint;
                     return;
             }
             StationInteraction station = player.GetAvailableStation();

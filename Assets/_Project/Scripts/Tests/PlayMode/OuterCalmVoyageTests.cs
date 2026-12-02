@@ -42,6 +42,7 @@ namespace SecondCatch.Tests
             Assert.That(boat.WaveDrift.z, Is.LessThan(0f));
             yield return WaitFor(() => status.text.Contains("Внешний штиль · тяга 0"), "HUD did not show the outer calm");
             StringAssert.Contains("→ 000°", status.text);
+            StringAssert.Contains("К острову на вёслах", status.text);
             Assert.That(Vector3.Angle(flag.forward, wind.Direction), Is.LessThan(1f));
 
             yield return WaitFor(() => boat.Velocity.z < 0f, "Full outward rowing overcame wave drift");
