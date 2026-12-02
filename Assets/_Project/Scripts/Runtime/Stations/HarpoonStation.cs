@@ -53,6 +53,7 @@ namespace SecondCatch.Stations
         public bool Fighting => _fight != null;
         public bool Secured { get; private set; }
         public bool CardOpen { get; private set; }
+        public bool CaughtThisVoyage => _voyage?.Session?.UniqueFishCaughtThisVoyage == true;
         public bool WillReplace => _voyage?.Session?.UniqueFishFull == true;
         public bool Running => _fight?.Running == true;
         public int RunDirection { get; private set; }
@@ -64,7 +65,7 @@ namespace SecondCatch.Stations
         public string Status => TakingLine ? "Рыба отходит от борта" : Fighting ? (Running ? $"Рывок {(RunDirection < 0 ? "←" : "→")}" : "Рыба отдыхает")
             : Secured ? "Рыба зафиксирована у борта"
             : Time.time < _feedbackUntil ? _feedback
-            : _voyage?.Session?.UniqueFishCaughtThisVoyage == true ? "Рыба этого рейса уже поймана"
+            : CaughtThisVoyage ? "Рыба этого рейса уже поймана"
             : OnTarget ? "Рыба в прицеле" : "Наведите курсор на багряную рыбу";
 
         private Vector3 Muzzle => _launcher.TransformPoint(Vector3.forward * 0.55f);
