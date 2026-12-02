@@ -41,11 +41,11 @@ namespace SecondCatch.Tests
             Vector3 destination = (Vector3)Call(camera, "OrbitPosition");
             VectorEqual(Vector3.Lerp(position, destination, 1f - Mathf.Exp(-8f * 0.02f)), camera.transform.position);
             Assert.Greater(Vector3.Distance(destination, camera.transform.position), 0.01f);
-            Assert.AreEqual(7.4f, Get<float>(camera, "_targetDistance"));
+            Assert.AreEqual(6.29f, Get<float>(camera, "_targetDistance"), 0.001f);
             for (int i = 0; i < 300; i++) Call(camera, "Advance", Vector2.zero, 0f, false, 0.02f);
             Assert.Less(Mathf.Abs(Mathf.DeltaAngle(0f, Get<float>(camera, "_azimuth"))), 0.01f);
             Assert.AreEqual(42f, Get<float>(camera, "_elevation"), 0.01f);
-            Assert.AreEqual(7.4f, Get<float>(camera, "_distance"), 0.01f);
+            Assert.AreEqual(6.29f, Get<float>(camera, "_distance"), 0.01f);
         }
 
         [Test]
@@ -57,10 +57,10 @@ namespace SecondCatch.Tests
             Set(camera, "_defaultElevation", 53f);
             Call(camera, "OnEnable");
 
-            var net = Create("Net", Boat.transform).AddComponent<NetStation>();
-            Set(net, "_boat", Boat);
-            Set(net, "_cameraProfile", new StationCameraProfile { Azimuth = 48f, Elevation = 37f, Distance = 7f });
-            Assert.IsTrue(net.TryEnter(Player));
+            var sail = Create("Sail", Boat.transform).AddComponent<SailStation>();
+            Set(sail, "_boat", Boat);
+            Set(sail, "_cameraProfile", new StationCameraProfile { Azimuth = 48f, Elevation = 37f, Distance = 7f });
+            Assert.IsTrue(sail.TryEnter(Player));
             Call(camera, "Advance", Vector2.zero, 0f, false, 0.02f);
             Assert.That(Get<float>(camera, "_elevation"), Is.InRange(37.1f, 52.9f));
             for (int i = 0; i < 20; i++) Call(camera, "Advance", Vector2.zero, 0f, false, 0.02f);
@@ -82,7 +82,7 @@ namespace SecondCatch.Tests
             Assert.IsTrue(Boat.IsRespawning);
             Call(camera, "Advance", Vector2.zero, 0f, false, 0.02f);
             Assert.IsNull(Get<StationInteraction>(camera, "_station"));
-            Assert.AreEqual(7.4f, Get<float>(camera, "_targetDistance"), 0.001f);
+            Assert.AreEqual(6.29f, Get<float>(camera, "_targetDistance"), 0.001f);
         }
 
         [Test]

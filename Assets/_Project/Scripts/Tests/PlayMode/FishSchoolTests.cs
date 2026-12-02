@@ -54,19 +54,20 @@ namespace SecondCatch.Tests
                 Assert.AreEqual(NetState.Stowed, net.State);
                 StringAssert.Contains("0/100", Hint());
 
-                yield return Press(keyboard, Key.E);
+                yield return Press(keyboard, Key.W);
                 Assert.AreSame(net, player.ActiveStation);
                 Assert.AreEqual(NetState.Lowering, net.State);
                 yield return WaitFor(() => net.State == NetState.Deployed, "Net did not lower");
-                yield return Press(keyboard, Key.Escape);
+                yield return Press(keyboard, Key.E);
                 Assert.AreEqual(PlayerControlMode.Walking, player.ControlMode);
                 StringAssert.DoesNotContain("Сеть:", Hint());
                 Assert.AreEqual(NetState.Deployed, net.State);
 
                 player.transform.localPosition = new Vector3(0f, player.transform.localPosition.y, 0f);
                 Assert.IsTrue(sail.TryEnter(player));
-                // С запасом проходим западнее центрального рифа: пока игрок у сети, волна доворачивает свободный руль.
-                boat.transform.rotation = Quaternion.Euler(0f, -25f, 0f);
+                // целимся в первый косяк, чтобы тест не зависел от его позиции на уровне.
+                Vector3 toSchool = Vector3.ProjectOnPlane(school.transform.position - boat.transform.position, Vector3.up);
+                boat.transform.rotation = Quaternion.LookRotation(toSchool, Vector3.up);
                 boat.SetSailRaised(true);
                 player.ExitStation();
                 PlacePlayer(player, net);
@@ -80,11 +81,11 @@ namespace SecondCatch.Tests
                 Assert.AreEqual(10, net.Count);
                 Assert.AreEqual(0, session.Cargo.Count);
                 Assert.AreEqual(0, session.DeckFishCount);
-                yield return Press(keyboard, Key.E);
+                yield return Press(keyboard, Key.S);
+                Assert.AreEqual(NetState.Raising, net.State);
+                yield return Press(keyboard, Key.S);
                 Assert.AreEqual(NetState.Raising, net.State);
                 yield return Press(keyboard, Key.E);
-                Assert.AreEqual(NetState.Raising, net.State);
-                yield return Press(keyboard, Key.Escape);
                 Assert.AreEqual(PlayerControlMode.Walking, player.ControlMode);
 
                 yield return WaitFor(() => deck.GetComponentsInChildren<FishOnDeck>().Length == 10, "Raise did not spawn deck fish");
@@ -171,16 +172,9 @@ namespace SecondCatch.Tests
                 Assert.IsTrue(rejected.GetComponent<Collider>().enabled);
                 Assert.AreEqual(9, session.DeckFishCount);
 
-                Vector3 homeward = Vector3.ProjectOnPlane(departure - boat.transform.position, Vector3.up).normalized;
-                boat.transform.rotation = Quaternion.LookRotation(homeward, Vector3.up);
-                boat.SetHelmActive(true);
-                boat.SetRowing(true);
-                try
-                {
-                    Time.timeScale = 4f;
-                    yield return WaitForScene(GameScenes.PORT);
-                }
-                finally { Time.timeScale = originalTimeScale; }
+                // Телепортируем в порт: тест про сохранение груза, а не про навигацию сквозь препятствия.
+                PlaceBoat(boat, departure);
+                yield return WaitForScene(GameScenes.PORT);
                 Assert.IsFalse(session.AtSea);
                 Assert.AreEqual(0, session.DeckFishCount);
                 Assert.AreEqual(session.Cargo.Capacity, session.Cargo.Count, "Docking must preserve the barrel");

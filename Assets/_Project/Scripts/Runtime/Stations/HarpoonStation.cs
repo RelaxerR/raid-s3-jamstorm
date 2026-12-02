@@ -49,7 +49,8 @@ namespace SecondCatch.Stations
 
         public override PlayerControlMode ControlMode => PlayerControlMode.Harpoon;
         public bool TakingLine => _openingDistanceLeft > 0f;
-        public override bool AllowsCameraOrbit => !TakingLine && !Fighting && !CardOpen;
+        public override bool AllowsCameraOrbit => false;
+        public Transform CameraAnchor => _launcher;
         public bool Fighting => _fight != null;
         public bool Secured { get; private set; }
         public bool CardOpen { get; private set; }
@@ -256,7 +257,7 @@ namespace SecondCatch.Stations
             Vector3 position = _target.transform.position;
             Vector3 horizontal = Vector3.ProjectOnPlane(position - muzzle, Vector3.up);
             float vertical = position.y - muzzle.y;
-            float mouse = Operator == null ? 0f : GameplayInput.LookDelta.x;
+            float mouse = Operator == null ? 0f : FightInput();
             if (Mathf.Abs(mouse) < 0.01f) mouse = 0f;
             float reelInput = Operator == null ? 0f : GameplayInput.Movement.y;
 
@@ -313,6 +314,8 @@ namespace SecondCatch.Stations
             int projection = Vector3.Dot(sideways, _camera.transform.right) < 0 ? -1 : 1;
             RunDirection = _fight.RunDirection * projection;
         }
+
+        private float FightInput() => GameplayInput.Movement.x;
 
         public void ResolveCatch(bool keep)
         {

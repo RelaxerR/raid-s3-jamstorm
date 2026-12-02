@@ -120,7 +120,9 @@ namespace SecondCatch.Tests
 
         protected static IEnumerator SetNetState(NetStation net, NetState expected)
         {
-            Assert.IsTrue(net.TryInteract());
+            Vector2 input = expected == NetState.Deployed ? Vector2.up
+                : expected == NetState.Stowed ? Vector2.down : Vector2.zero;
+            net.HandleInput(input);
             yield return WaitFor(() => net.State == expected, $"Net did not reach {expected}");
         }
 

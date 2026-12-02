@@ -119,13 +119,15 @@ namespace SecondCatch.Tests
             Assert.AreSame(net, player.ActiveStation);
             yield return AssertInterrupted(repair, track, visual, boat, 49);
             yield return Keys();
-            yield return Keys(Key.E);
-            yield return WaitFor(() => net.State == NetState.Deployed, "E did not lower the net");
+            yield return Keys(Key.W);
+            yield return WaitFor(() => net.State == NetState.Deployed, "W did not lower the net");
             Assert.AreSame(net, player.ActiveStation);
             yield return Keys();
-            yield return Keys(Key.Escape);
+            yield return Keys(Key.E);
             Assert.IsNull(player.ActiveStation);
             yield return Keys();
+            // Ждём усадки камеры после фиксированного вида сети, иначе подсказка ремонта уплывает за кадр.
+            yield return new WaitForSeconds(1f);
 
             SetDeckPosition(player, -0.8f, 0.79f);
             yield return WaitFor(() => repair.SelectedZone == BoatZone.FrontLeft && prompt.gameObject.activeInHierarchy,

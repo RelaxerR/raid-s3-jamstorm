@@ -36,7 +36,7 @@ namespace SecondCatch.UI
             {
                 string controls = harpoon.TakingLine ? "Следите за направлением рывка" : harpoon.Fighting
                     ? (harpoon.Running
-                        ? (harpoon.RunDirection < 0 ? "Ведите мышь вправо →" : "Ведите мышь влево ←") + " · S — ослабить трос"
+                        ? (harpoon.RunDirection < 0 ? "Тяни вправо (D)" : "Тяни влево (A)") + " · S — ослабить трос"
                         : "Удерживайте W — подтянуть · S — ослабить трос")
                     : harpoon.CardOpen ? "Выберите действие"
                     : harpoon.Secured ? "ЛКМ по рыбе — открыть карточку"
@@ -48,7 +48,7 @@ namespace SecondCatch.UI
             if (stationFeedback?.RecentLoss is string loss) lossHint += loss + " · ";
             if (player.ActiveStation is NetStation net)
             {
-                _label.text = lossHint + net.Status + "\n" + net.ActionHint + " · Esc — выйти" + CameraHint;
+                _label.text = lossHint + net.Status + "\n" + net.ActionHint + " · E — выйти" + CameraHint;
                 return;
             }
             switch (player.ControlMode)
