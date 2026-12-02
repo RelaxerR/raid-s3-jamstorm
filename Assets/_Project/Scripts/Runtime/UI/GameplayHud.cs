@@ -62,6 +62,13 @@ namespace SecondCatch.UI
                 widgetGo.transform.SetParent(transform, false);
                 widgetGo.AddComponent<HarpoonFightWidget>().Build(_harpoon, font);
             }
+            if (_voyage != null)
+            {
+                var deathGo = new GameObject("DeathSummaryView", typeof(RectTransform));
+                deathGo.layer = gameObject.layer;
+                deathGo.transform.SetParent(transform, false);
+                deathGo.AddComponent<DeathSummaryView>().Build(_voyage, font);
+            }
         }
 
         private void OnEnable()

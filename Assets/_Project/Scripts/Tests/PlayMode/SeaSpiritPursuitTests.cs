@@ -140,6 +140,9 @@ namespace SecondCatch.Tests
                     Assert.That(session.Boat.GetZoneHp(BoatZone.Mast), Is.Zero);
             }
 
+            var voyage = SceneComponent<HomeShallowsController>();
+            yield return WaitFor(() => voyage.IsDestroyed, "The spirit did not sink the boat");
+            voyage.ConfirmReturnToPort();
             yield return WaitForScene(GameScenes.PORT);
             Assert.AreSame(session, App.Session);
             Assert.IsFalse(session.AtSea);

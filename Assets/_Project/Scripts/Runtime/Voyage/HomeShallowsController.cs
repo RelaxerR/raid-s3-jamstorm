@@ -22,6 +22,11 @@ namespace SecondCatch.Application
 
         public bool Voyaging => _session != null && _session.AtSea && !_application.IsLoading;
 
+        /// <summary>Лодка уничтожена в этом рейсе; ввод заблокирован до подтверждения возврата в порт.</summary>
+        public bool IsDestroyed { get; private set; }
+        public int LastCargoLost { get; private set; }
+        public event System.Action Destroyed;
+
         private void Awake()
         {
             _application = GameApplication.Instance;
@@ -46,6 +51,12 @@ namespace SecondCatch.Application
             if (Voyaging && _application.ReturnToPort()) _player?.ExitStation();
         }
 
+        /// <summary>Подтверждение возврата в порт после гибели. Штраф уже применён один раз в сессии.</summary>
+        public void ConfirmReturnToPort()
+        {
+            if (IsDestroyed) _application.ReturnToPort();
+        }
+
         internal bool TryRepair(BoatZone zone)
         {
             if (!Voyaging || !_session.TryRepairZone(zone)) return false;
@@ -57,13 +68,16 @@ namespace SecondCatch.Application
         {
             if (!Voyaging) return 0;
             int before = _session.Boat.Hp;
+            int cargoBefore = _session.Cargo.Count + _session.UniqueFishCount;
             BoatZone? zone = worldImpact.HasValue && _repair != null ? _repair.ZoneAt(worldImpact.Value) : null;
             if (!_session.Damage(amount, zone)) return before - _session.Boat.Hp;
 
+            LastCargoLost = cargoBefore - (_session.Cargo.Count + _session.UniqueFishCount);
+            IsDestroyed = true;
             _boat.IsRespawning = true;
             _player?.ExitStation();
             _boat.ResetMotion();
-            _application.ReturnToPort();
+            Destroyed?.Invoke();
             return before;
         }
     }

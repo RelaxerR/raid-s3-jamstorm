@@ -157,6 +157,8 @@ namespace SecondCatch.Tests
             {
                 Collider rock = GameObject.Find("Rock").GetComponent<Collider>();
                 PlaceBoat(boat, rock.bounds.center);
+                yield return WaitUntil(() => voyage.IsDestroyed);
+                voyage.ConfirmReturnToPort();
                 yield return WaitFor(GameScenes.PORT);
                 yield return null;
             }
