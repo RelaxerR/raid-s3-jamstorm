@@ -19,6 +19,8 @@ namespace SecondCatch.Fishing
         [SerializeField, Min(1)] private int _schoolId = 1;
         [SerializeField, Min(1)] private int _portion = 10;
 
+        public int SchoolId => _schoolId;
+
         private void Awake()
         {
             if (_markerMaterial == null) return;

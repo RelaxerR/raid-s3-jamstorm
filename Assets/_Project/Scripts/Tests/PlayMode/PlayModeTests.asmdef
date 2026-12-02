@@ -2,6 +2,7 @@
     "name": "PlayModeTests",
     "references": [
         "Runtime",
+        "OceanPro",
         "UnityEngine.UI",
         "Unity.InputSystem",
         "UnityEngine.TestRunner"

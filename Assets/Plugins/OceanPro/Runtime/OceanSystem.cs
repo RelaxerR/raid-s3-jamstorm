@@ -9,6 +9,8 @@ public class OceanSystem : MonoBehaviour
 {
     [Header("Поверхность")]
     [SerializeField] private Shader surfaceShader;
+    [Tooltip("Optional stylized surface material using the OceanSurface wave field.")]
+    [SerializeField] private Material surfaceMaterial;
     [Min(10f)] [SerializeField] private float oceanSize = 1000f;
     [Range(32, 256)] [SerializeField] private int resolution = 256;
     [Min(0.05f)] [SerializeField] private float waveHeight = 1.8f;
@@ -199,28 +201,36 @@ public class OceanSystem : MonoBehaviour
         generatedMesh.name = "Ocean Surface (generated)";
         filter.sharedMesh = generatedMesh;
 
-        Shader shader = surfaceShader != null ? surfaceShader : Shader.Find("OceanPro/Depth Foam Water");
-        if (shader == null)
+        if (surfaceMaterial != null)
         {
-            Debug.LogError("OceanPro: shader OceanPro/Depth Foam Water not found. Check that OceanDepthFoam.shader imported without errors.", this);
-            return;
+            generatedMaterial = new Material(surfaceMaterial) { name = surfaceMaterial.name + " (voyage)" };
+            generatedMaterial.SetFloat("_UseOceanWaves", 1f);
         }
+        else
+        {
+            Shader shader = surfaceShader != null ? surfaceShader : Shader.Find("OceanPro/Depth Foam Water");
+            if (shader == null)
+            {
+                Debug.LogError("OceanPro: shader OceanPro/Depth Foam Water not found. Check that OceanDepthFoam.shader imported without errors.", this);
+                return;
+            }
 
-        generatedMaterial = new Material(shader) { name = "OceanPro Water (runtime)" };
-        generatedMaterial.SetColor("_ShallowColor", shallowColor);
-        generatedMaterial.SetColor("_DeepColor", deepColor);
-        generatedMaterial.SetColor("_FoamColor", foamColor);
-        generatedMaterial.SetFloat("_WaveHeight", waveHeight);
-        generatedMaterial.SetFloat("_WaveSpeed", Mathf.Max(0f, waveSpeed));
-        generatedMaterial.SetFloat("_WaveTime", Time.time);
-        generatedMaterial.SetFloat("_Steepness", waveSteepness);
-        generatedMaterial.SetFloat("_DepthDensity", depthDensity);
-        generatedMaterial.SetFloat("_Opacity", opacity);
-        generatedMaterial.SetFloat("_FresnelStrength", fresnelStrength);
-        generatedMaterial.SetFloat("_FoamDepth", foamDepth);
-        generatedMaterial.SetFloat("_CrestFoamStrength", crestFoamStrength);
-        generatedMaterial.SetFloat("_IntersectionFoamStrength", intersectionFoamStrength);
-        generatedMaterial.SetFloat("_FoamScale", foamScale);
+            generatedMaterial = new Material(shader) { name = "OceanPro Water (runtime)" };
+            generatedMaterial.SetColor("_ShallowColor", shallowColor);
+            generatedMaterial.SetColor("_DeepColor", deepColor);
+            generatedMaterial.SetColor("_FoamColor", foamColor);
+            generatedMaterial.SetFloat("_WaveHeight", waveHeight);
+            generatedMaterial.SetFloat("_WaveSpeed", Mathf.Max(0f, waveSpeed));
+            generatedMaterial.SetFloat("_WaveTime", Time.time);
+            generatedMaterial.SetFloat("_Steepness", waveSteepness);
+            generatedMaterial.SetFloat("_DepthDensity", depthDensity);
+            generatedMaterial.SetFloat("_Opacity", opacity);
+            generatedMaterial.SetFloat("_FresnelStrength", fresnelStrength);
+            generatedMaterial.SetFloat("_FoamDepth", foamDepth);
+            generatedMaterial.SetFloat("_CrestFoamStrength", crestFoamStrength);
+            generatedMaterial.SetFloat("_IntersectionFoamStrength", intersectionFoamStrength);
+            generatedMaterial.SetFloat("_FoamScale", foamScale);
+        }
         UpdateWaveMaterial();
         meshRenderer.sharedMaterial = generatedMaterial;
         meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;

@@ -26,6 +26,8 @@ namespace SecondCatch.Boat
         private void OnCollisionEnter(Collision collision) => DamageOnContact(collision);
         private void OnCollisionStay(Collision collision) => DamageOnContact(collision);
 
+        internal void HitHull(Collider hull, Vector3 contact) => ApplyDamage(hull, contact);
+
         private void DamageOnContact(Collision collision) => ApplyDamage(collision.collider,
             collision.contactCount > 0 ? collision.GetContact(0).point : (Vector3?)null);
 

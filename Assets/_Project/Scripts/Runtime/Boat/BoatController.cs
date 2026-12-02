@@ -11,6 +11,8 @@ namespace SecondCatch.Boat
     {
         [SerializeField] private WindController _wind;
         [SerializeField] private WaveController _waves;
+        [SerializeField] private BoxCollider _coastHull;
+        [SerializeField] private LayerMask _coastLayers;
         private Vector3 _waveVelocity;
         private Vector3 _propulsionVelocity;
         private Vector3 _lastHullDirection = Vector3.forward;
@@ -191,7 +193,37 @@ namespace SecondCatch.Boat
             ApplyWaveField(dt);
             _lastHullDirection = HullDirection;
             _longitudinalSpeed = Vector3.Dot(_propulsionVelocity, _lastHullDirection);
-            transform.position += Velocity * dt;
+            MoveHull(Velocity * dt);
+        }
+
+        private Vector3 CoastHalfSize => Vector3.Scale(_coastHull.size, _coastHull.transform.lossyScale) * 0.5f;
+
+        private void MoveHull(Vector3 displacement)
+        {
+            float distance = displacement.magnitude;
+            if (_coastHull == null || distance < 0.00001f)
+            {
+                transform.position += displacement;
+                return;
+            }
+
+            // Проверяем весь путь корпуса до перемещения, чтобы не перескочить через тонкий пирс.
+            Transform hull = _coastHull.transform;
+            Vector3 halfSize = CoastHalfSize;
+            Vector3 direction = displacement / distance;
+            const float skin = 0.025f;
+            if (Physics.BoxCast(hull.TransformPoint(_coastHull.center), halfSize, direction, out RaycastHit hit,
+                hull.rotation, distance + skin, _coastLayers, QueryTriggerInteraction.Ignore))
+            {
+                transform.position += direction * Mathf.Max(0f, hit.distance - skin);
+                _propulsionVelocity = Vector3.zero;
+                _waveVelocity = Vector3.zero;
+                _longitudinalSpeed = 0f;
+                if (hit.collider.TryGetComponent<BoatDamageSource>(out var hazard))
+                    hazard.HitHull(_coastHull, hit.point);
+                return;
+            }
+            transform.position += displacement;
         }
 
         private void AdvancePropulsion(float dt)
@@ -228,7 +260,22 @@ namespace SecondCatch.Boat
             _yawSpeed = Mathf.MoveTowards(_yawSpeed, targetYaw,
                 Mathf.Max(0.01f, maximumYaw) / (Mathf.Max(0.01f, turnTime) * inertia) * dt);
             // Поворачивается корпус; оба мировых вектора скорости сохраняют свой импульс.
-            transform.Rotate(Vector3.up, _yawSpeed * dt, Space.World);
+            float angle = _yawSpeed * dt;
+            if (Mathf.Abs(angle) < 0.00001f) return;
+            Quaternion turn = Quaternion.AngleAxis(angle, Vector3.up);
+            if (_coastHull != null)
+            {
+                Transform hull = _coastHull.transform;
+                Vector3 center = hull.TransformPoint(_coastHull.center);
+                Vector3 nextCenter = transform.position + turn * (center - transform.position);
+                if (Physics.CheckBox(nextCenter, CoastHalfSize, turn * hull.rotation, _coastLayers,
+                    QueryTriggerInteraction.Ignore))
+                {
+                    _yawSpeed = 0f;
+                    return;
+                }
+            }
+            transform.rotation = turn * transform.rotation;
         }
 
         private void ApplyWaveField(float dt)

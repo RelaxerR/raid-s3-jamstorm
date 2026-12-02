@@ -11,6 +11,7 @@ PACKAGE_SCENE_SCRIPTS = {
     'com.unity.render-pipelines.universal': {
         'a79441f348de89743a2939f4d699eac1',  # UniversalAdditionalCameraData
         '474bcb49853aa07438625e644c072ee6',  # UniversalAdditionalLightData
+        '172515602e62fb746b5d573b38a5fe58',  # Volume (required render-pipelines.core dependency)
     },
     'com.unity.ugui': {'76c392e42b5098c458856cdf6ecaaaa1'},  # EventSystem
     'com.unity.inputsystem': {'01614664b831546d2ae94a42149d80ac'},  # InputSystemUIInputModule
