@@ -22,13 +22,9 @@ namespace SecondCatch.UI
                 return "Нет ветра. Перейдите к рулю для гребли";
             if (!boat.SailRaised) return "Парус сложен. Нажмите W, чтобы поднять";
             if (wind.SailExposure < 1f) return "После внешнего штиля тяга постепенно возвращается";
-            if (boat.SailEfficiency >= 0.02f) return "Ветер наполняет парус";
-            float windAngle = Vector3.SignedAngle(boat.HullDirection, wind.Direction, Vector3.up);
-            // Halfway between wind and heading, the sail can catch a crosswind and still pull forward.
-            float trim = windAngle * 0.5f;
-            Vector3 direction = Quaternion.AngleAxis(trim, Vector3.up) * boat.HullDirection;
-            if (boat.SailEfficiencyFor(direction) < 0.02f)
-                return "Ветер встречный. Измените курс у руля";
+            if (boat.SailCatchesWind) return "Ветер наполняет парус";
+            if (!boat.TryFindWorkingTrim(out float trim))
+                return "Парус не тянет вперёд. Измените курс у руля";
             return boat.SailAngle > trim ? "Нет тяги. A — поверните парус влево" : "Нет тяги. D — поверните парус вправо";
         }
 
