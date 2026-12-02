@@ -30,6 +30,7 @@ namespace SecondCatch.UI
 
         private SoloGameSession _renderedSession;
         private long _renderedRevision = long.MinValue;
+        public bool IsBodyOpen => _tradeBody != null && _tradeBody.activeSelf;
         private Button _buyBarrel;
         private Button _buyHarpoonLine;
         private Text _buyBarrelLabel;

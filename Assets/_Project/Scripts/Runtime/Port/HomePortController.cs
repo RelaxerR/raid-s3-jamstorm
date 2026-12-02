@@ -1,4 +1,5 @@
 using SecondCatch.Solo;
+using SecondCatch.UI;
 using UnityEngine;
 
 namespace SecondCatch.Application
@@ -9,6 +10,11 @@ namespace SecondCatch.Application
         [SerializeField] private AudioSource _tradeAudio;
         [SerializeField] private AudioClip _sellSound;
         [SerializeField] private AudioClip _purchaseSound;
+
+        private void Awake()
+        {
+            if (GetComponent<PortIslandHub>() == null) gameObject.AddComponent<PortIslandHub>();
+        }
 
         public SoloGameSession Session
         {
