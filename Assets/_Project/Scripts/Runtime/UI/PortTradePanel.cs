@@ -14,10 +14,13 @@ namespace SecondCatch.UI
         [SerializeField] private Text _coins;
         [SerializeField] private Text _wood;
         [SerializeField] private Text _buyWoodLabel;
+        [SerializeField] private Text _buyUpgradeLabel;
         [SerializeField] private Text _speedUpgrade;
         [SerializeField] private Button _open;
         [SerializeField] private Button _close;
         [SerializeField] private Button _sellFish;
+        [SerializeField] private Button _sellAmber;
+        [SerializeField] private Button _sellUnique;
         [SerializeField] private Button _sellAll;
         [SerializeField] private Button _buyUpgrade;
         [SerializeField] private Button _buyWood;
@@ -31,7 +34,9 @@ namespace SecondCatch.UI
         {
             _open.onClick.AddListener(Open);
             _close.onClick.AddListener(Close);
-            _sellFish.onClick.AddListener(SellFish);
+            _sellFish.onClick.AddListener(() => SellFish(FishCargo.AzureFish));
+            _sellAmber.onClick.AddListener(() => SellFish(FishCargo.AmberFish));
+            _sellUnique.onClick.AddListener(() => SellFish(SoloGameSession.UNIQUE_FISH_ID));
             _sellAll.onClick.AddListener(SellAll);
             _buyUpgrade.onClick.AddListener(BuyUpgrade);
             _buyWood.onClick.AddListener(BuyWood);
@@ -57,10 +62,9 @@ namespace SecondCatch.UI
             _open.gameObject.SetActive(true);
         }
 
-        private void SellFish()
+        private void SellFish(string fishId)
         {
-            var session = _port != null ? _port.Session : null;
-            if (session != null) _port.SellFish(session.Cargo.FishId);
+            _port?.SellFish(fishId);
             Refresh();
         }
 
@@ -94,6 +98,12 @@ namespace SecondCatch.UI
             Refresh();
         }
 
+        private static void SetAvailable(Button button, bool available)
+        {
+            button.interactable = available;
+            button.image.color = available ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
+        }
+
         private void Refresh()
         {
             var session = _port != null ? _port.Session : null;
@@ -103,21 +113,27 @@ namespace SecondCatch.UI
             _renderedRevision = revision;
 
             bool ready = session != null && !session.AtSea;
-            _open.interactable = ready;
-            _depart.interactable = ready;
-            _menu.interactable = ready;
-            _sellAll.interactable = _sellFish.interactable = session?.CanSell == true;
-            _buyUpgrade.interactable = session?.CanBuySpeedUpgrade == true;
-            _buyWood.interactable = session?.CanBuyWood == true;
+            SetAvailable(_open, ready);
+            SetAvailable(_depart, ready);
+            SetAvailable(_menu, ready);
+            SetAvailable(_sellAll, session?.CanSell == true);
+            SetAvailable(_sellFish, session?.CanSellFish(FishCargo.AzureFish) == true);
+            SetAvailable(_sellAmber, session?.CanSellFish(FishCargo.AmberFish) == true);
+            SetAvailable(_sellUnique, session?.CanSellFish(SoloGameSession.UNIQUE_FISH_ID) == true);
+            SetAvailable(_buyUpgrade, session?.CanBuySpeedUpgrade == true);
+            SetAvailable(_buyWood, session?.CanBuyWood == true);
             if (!ready) return;
 
-            _cargo.text = $"Улов {session.Cargo.Count}/{session.Cargo.Capacity} · {SoloGameSession.FISH_PRICE} монет за рыбу";
+            _cargo.text = $"Улов {session.Cargo.Count}/{session.Cargo.Capacity} · {SoloGameSession.FISH_PRICE} монет за рыбу\n"
+                + $"1: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.First)}     2: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.Second)}\n"
+                + $"Багряная рыба {session.UniqueFishCount}/{session.UniqueFishCapacity} · {SoloGameSession.UNIQUE_FISH_PRICE} монет";
             _coins.text = $"Монеты: {session.Coins}";
             _wood.text = $"Древесина: {session.Wood}";
             _buyWoodLabel.text = $"Купить древесину · {session.WoodPrice} монет";
-            _speedUpgrade.text = session.Boat.SpeedUpgrade
-                ? $"Куплено · скорость ×{session.Boat.SpeedMultiplier:0.0}"
-                : $"Улучшение скорости · {SoloGameSession.UPGRADE_PRICE} монет";
+            _speedUpgrade.text = $"Улучшение скорости · тяга ×{BoatState.UPGRADED_SPEED_MULTIPLIER:0.0}";
+            _buyUpgradeLabel.text = session.Boat.SpeedUpgrade
+                ? "Куплено"
+                : $"Купить · {SoloGameSession.UPGRADE_PRICE} монет";
         }
     }
 }

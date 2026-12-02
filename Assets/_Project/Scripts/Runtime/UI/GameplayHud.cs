@@ -2,7 +2,9 @@ using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.Fishing;
 using SecondCatch.Player;
+using SecondCatch.Stations;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace SecondCatch.UI
 {
@@ -15,6 +17,7 @@ namespace SecondCatch.UI
         [SerializeField] private HomeShallowsController _voyage;
         [SerializeField] private PlayerController _player;
         [SerializeField] private DeckCatch _deckCatch;
+        [SerializeField] private HarpoonStation _harpoon;
         [SerializeField] private Transform _mapCenter;
         [SerializeField] private BoatStatusPanel _boatStatus;
         [SerializeField] private InteractionHintView _interactionHint;
@@ -24,6 +27,17 @@ namespace SecondCatch.UI
         [SerializeField] private FutureGameplayIndicators _futureIndicators;
         [SerializeField] private BoatRepairView _repairView;
         [SerializeField] private UnityEngine.Camera _repairCamera;
+
+        [SerializeField] private Sprite _cardBackground;
+        [SerializeField] private Sprite _slot;
+        [SerializeField] private Sprite _catchIcon;
+        [SerializeField] private Sprite _normalButton;
+        [SerializeField] private Sprite _hoverButton;
+        [SerializeField] private Sprite _pressedButton;
+
+        private GameObject _catchCard;
+        private Text _catchDetails;
+        private Text _keepLabel;
 
         /// <summary>Подключает prefab HUD к контроллерам другой сцены без поиска объектов.</summary>
         public void Bind(BoatController boat, PlayerController player, Transform mapCenter = null)
@@ -38,8 +52,9 @@ namespace SecondCatch.UI
         {
             // Встроенный шрифт Unity поддерживает русский текст без внешних ассетов.
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            foreach (UnityEngine.UI.Text label in GetComponentsInChildren<UnityEngine.UI.Text>(true))
+            foreach (Text label in GetComponentsInChildren<Text>(true))
                 label.font = font;
+            if (_harpoon != null) CreateCatchCard(font);
         }
 
         private void OnEnable()
@@ -55,8 +70,12 @@ namespace SecondCatch.UI
             var session = _voyage != null ? _voyage.Session : null;
             if (_futureIndicators != null && session != null)
             {
-                _futureIndicators.SetCargo(session.Cargo.Count, session.Cargo.Capacity);
+                _futureIndicators.SetCargo(session);
                 _futureIndicators.SetWood(session.Wood);
+                if (_player != null && _player.ActiveStation is HarpoonStation { Fighting: true } harpoon)
+                    _futureIndicators.SetHarpoonLine(harpoon.Tension, harpoon.Length, harpoon.Progress);
+                else
+                    _futureIndicators.HideHarpoonLine();
             }
             if (_repairView != null) _repairView.Render(_voyage != null ? _voyage.Repair : null, _repairCamera);
 
@@ -64,10 +83,96 @@ namespace SecondCatch.UI
             bool playerAvailable = boatAvailable && !_boat.IsRespawning && _player != null && _player.isActiveAndEnabled;
             if (_boatStatus != null) _boatStatus.Render(boatAvailable ? _boat : null);
             if (_controlMode != null) _controlMode.Render(playerAvailable ? _player.ControlMode : PlayerControlMode.Walking, playerAvailable);
-            if (_interactionHint != null) _interactionHint.Render(playerAvailable ? _player : null, _deckCatch);
+            if (_interactionHint != null) _interactionHint.Render(playerAvailable ? _player : null, _deckCatch, _harpoon);
+            if (_catchCard != null)
+            {
+                bool showCard = playerAvailable && _harpoon.CardOpen;
+                if (showCard && !_catchCard.activeSelf)
+                {
+                    bool replace = _harpoon.WillReplace;
+                    _catchDetails.text = "Багряная рыба\nВес 18 кг · Редкая"
+                        + (replace ? "\nМесто занято.\nЗаменить тушу на палубе?" : "");
+                    _keepLabel.text = replace ? "Заменить" : "Забрать";
+                }
+                _catchCard.SetActive(showCard);
+            }
             if (_compass != null) _compass.Render(boatAvailable ? _boat.transform.forward : Vector3.zero);
             if (_minimap != null)
                 _minimap.Render(boatAvailable ? _boat.transform : null, _mapCenter != null ? _mapCenter.position : Vector3.zero);
+        }
+
+        private void CreateCatchCard(Font font)
+        {
+            gameObject.AddComponent<GraphicRaycaster>();
+            _catchCard = new GameObject("HarpoonCatchCard", typeof(RectTransform), typeof(Image));
+            _catchCard.layer = gameObject.layer;
+            var panel = (RectTransform)_catchCard.transform;
+            panel.SetParent(transform, false);
+            panel.sizeDelta = new Vector2(600f, 268f);
+            var background = _catchCard.GetComponent<Image>();
+            background.sprite = _cardBackground;
+            background.type = Image.Type.Sliced;
+            background.pixelsPerUnitMultiplier = 5f;
+
+            var slot = AddCatchImage(panel, "FishSlot", _slot, new Vector2(-211f, 28f), 116f);
+            AddCatchImage(slot.rectTransform, "UniqueFishIcon", _catchIcon, Vector2.zero, 100f);
+
+            _catchDetails = new GameObject("CatchDetails", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            _catchDetails.gameObject.layer = gameObject.layer;
+            _catchDetails.rectTransform.SetParent(panel, false);
+            _catchDetails.rectTransform.anchoredPosition = new Vector2(65f, 30f);
+            _catchDetails.rectTransform.sizeDelta = new Vector2(416f, 180f);
+            _catchDetails.font = font;
+            _catchDetails.fontSize = 26;
+            _catchDetails.alignment = TextAnchor.MiddleCenter;
+            _catchDetails.raycastTarget = false;
+            _catchDetails.color = new Color(0.11f, 0.07f, 0.04f);
+
+            AddCatchButton(panel, font, "ReleaseFish", "Отпустить", -112f, false);
+            _keepLabel = AddCatchButton(panel, font, "KeepFish", "Забрать", 112f, true);
+            _catchCard.SetActive(false);
+        }
+
+        private Image AddCatchImage(RectTransform parent, string name, Sprite sprite, Vector2 position, float size)
+        {
+            var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            image.gameObject.layer = gameObject.layer;
+            image.rectTransform.SetParent(parent, false);
+            image.rectTransform.anchoredPosition = position;
+            image.rectTransform.sizeDelta = new Vector2(size, size);
+            image.sprite = sprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private Text AddCatchButton(RectTransform panel, Font font, string name, string caption, float x, bool keep)
+        {
+            GameObject control = DefaultControls.CreateButton(new DefaultControls.Resources());
+            control.name = name;
+            control.layer = gameObject.layer;
+            var bounds = (RectTransform)control.transform;
+            bounds.SetParent(panel, false);
+            bounds.anchoredPosition = new Vector2(x, -94f);
+            bounds.sizeDelta = new Vector2(196f, 44f);
+            var button = control.GetComponent<Button>();
+            button.image.sprite = _normalButton;
+            button.transition = Selectable.Transition.SpriteSwap;
+            button.spriteState = new SpriteState
+            {
+                highlightedSprite = _hoverButton,
+                selectedSprite = _hoverButton,
+                pressedSprite = _pressedButton
+            };
+            button.onClick.AddListener(() => _harpoon.ResolveCatch(keep));
+            var label = control.GetComponentInChildren<Text>();
+            label.gameObject.layer = gameObject.layer;
+            label.font = font;
+            label.color = Color.white;
+            label.fontSize = 24;
+            label.raycastTarget = false;
+            label.text = caption;
+            return label;
         }
     }
 }
