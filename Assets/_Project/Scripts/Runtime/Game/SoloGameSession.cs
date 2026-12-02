@@ -52,6 +52,7 @@ namespace SecondCatch.Solo
         public const int EXTRA_BARREL_PRICE = 150;
         public const int HARPOON_LINE_FIN_COST = 1;
         public static readonly int[] SpeedUpgradePrices = { 50, 100, 150 };
+        public static readonly int[] HullUpgradePrices = { 150, 300, 500 };
 
         public static int PriceOf(string fishId) => fishId switch
         {
@@ -65,6 +66,8 @@ namespace SecondCatch.Solo
         public bool HarpoonLineUpgraded { get; private set; }
         public bool CanBuyHarpoonLineUpgrade => !AtSea && !HarpoonLineUpgraded && CrimsonFins >= HARPOON_LINE_FIN_COST;
         public bool CanBuyExtraBarrel => !AtSea && !Cargo.HasExtraBarrel && Coins >= EXTRA_BARREL_PRICE;
+        public bool CanBuyHullUpgrade => !AtSea && Boat.HullLevel < BoatState.MaxHullLevel
+            && Coins >= HullUpgradePrices[Boat.HullLevel];
 
         public SoloGameSession(int woodPrice = DEFAULT_WOOD_PRICE)
         {
@@ -315,6 +318,15 @@ namespace SecondCatch.Solo
             if (!CanBuySpeedUpgrade) return false;
             Coins -= SpeedUpgradePrices[Boat.SpeedLevel];
             Boat.SpeedLevel++;
+            Revision++;
+            return true;
+        }
+
+        public bool BuyHullUpgrade()
+        {
+            if (!CanBuyHullUpgrade) return false;
+            Coins -= HullUpgradePrices[Boat.HullLevel];
+            Boat.UpgradeHull();
             Revision++;
             return true;
         }

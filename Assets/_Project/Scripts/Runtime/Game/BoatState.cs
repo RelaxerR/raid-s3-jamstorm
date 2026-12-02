@@ -17,13 +17,24 @@ namespace SecondCatch.Solo
         };
         private readonly int[] _zoneHp = Array.ConvertAll(ZoneSpecs, spec => spec.MaxHp);
 
-        public int MaxHp { get; } = 60;
+        public int MaxHp => BaseHp + HullLevel * HullHpPerLevel;
+        public const int BaseHp = 60;
+        public const int MaxHullLevel = 3;
+        public const int HullHpPerLevel = 30;
+        public int HullLevel { get; internal set; }
         public int UniqueFishCapacity => 1;
-        public int Hp { get; private set; } = 60;
+        public int Hp { get; private set; } = BaseHp;
         public const int MaxSpeedLevel = 3;
         public const float SpeedStepMultiplier = 1.12f;
         public int SpeedLevel { get; internal set; }
         public float SpeedMultiplier => (float)Math.Pow(SpeedStepMultiplier, SpeedLevel);
+
+        internal void UpgradeHull()
+        {
+            if (HullLevel >= MaxHullLevel) return;
+            HullLevel++;
+            Hp += HullHpPerLevel;
+        }
 
         public int GetZoneMaxHp(BoatZone zone) => IsZone(zone) ? ZoneSpecs[(int)zone].MaxHp : 0;
         public int GetZoneHp(BoatZone zone) => IsZone(zone) ? _zoneHp[(int)zone] : 0;
