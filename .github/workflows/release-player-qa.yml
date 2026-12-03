@@ -9,6 +9,10 @@ permissions:
   contents: read
 jobs:
   voyage:
+    strategy:
+      fail-fast: false
+      matrix:
+        turn-ms: [2300, 3400]
     runs-on: windows-2022
     timeout-minutes: 12
     steps:
@@ -18,9 +22,9 @@ jobs:
           sparse-checkout: docs/qa/v0.2.4
       - name: Download and exercise the published Windows Player
         shell: pwsh
-        run: ./docs/qa/v0.2.4/play-windows.ps1
+        run: ./docs/qa/v0.2.4/play-windows.ps1 -TurnMs ${{ matrix.turn-ms }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: published-windows-player-qa
+          name: published-windows-player-qa-${{ matrix.turn-ms }}
           path: qa-evidence/

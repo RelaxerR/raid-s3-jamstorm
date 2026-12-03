@@ -1,3 +1,4 @@
+param([int]$TurnMs = 2300)
 $ErrorActionPreference = 'Stop'
 $archive = Join-Path $env:RUNNER_TEMP 'second-catch-v0.2.4.zip'
 $build = Join-Path $env:RUNNER_TEMP 'second-catch-player'
@@ -103,7 +104,12 @@ try {
     HoldKey E 150
     Start-Sleep -Milliseconds 800
     WalkToHelm
-    HoldKey W 29000
+    KeyState W $true
+    try {
+        Start-Sleep -Seconds 3
+        HoldKey D $TurnMs
+        Start-Sleep -Seconds 24
+    } finally { KeyState W $false }
     Snapshot 'fish-02-school'
     HoldKey E 150
     Start-Sleep -Milliseconds 850
@@ -121,11 +127,27 @@ try {
     }
     Snapshot 'fish-05-loaded'
     WalkToHelm
+    $ref = [Drawing.Bitmap]::FromFile((Resolve-Path 'docs/qa/v0.2.4/windows-return-hints.png'))
+    function DockPromptVisible([string]$file) {
+        $bmp=[Drawing.Bitmap]::FromFile($file)
+        try {
+            $matched=0; $total=0
+            foreach ($y in 535..545) {
+                foreach ($x in 544..782) {
+                    if ($ref.GetPixel($x,$y).R -lt 190) { continue }
+                    $total++
+                    if ($bmp.GetPixel($x,$y).R -gt 165) { $matched++ }
+                }
+            }
+            return $total -gt 70 -and ($matched / $total) -gt 0.77
+        } finally { $bmp.Dispose() }
+    }
     KeyState S $true
     try {
-        foreach ($t in 1..8) {
+        foreach ($t in 1..22) {
             Start-Sleep -Seconds 3
             Snapshot "fish-06-return-$t"
+            if (DockPromptVisible (Join-Path $out "fish-06-return-$t.png")) { break }
         }
     } finally { KeyState S $false }
     HoldKey E 120
