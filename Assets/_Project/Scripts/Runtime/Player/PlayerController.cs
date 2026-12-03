@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SecondCatch.Boat;
 using SecondCatch.Input;
 using SecondCatch.Fishing;
@@ -26,6 +27,7 @@ namespace SecondCatch.Player
 
         public Vector3 LocalWalkDirection { get; private set; }
         public BoatController Boat => _boat;
+        internal IReadOnlyList<CargoHold> Barrels => _barrels;
         public StationInteraction ActiveStation => _activeStation;
         public PlayerControlMode ControlMode { get; private set; } = PlayerControlMode.Walking;
         /// <summary>Множитель скорости для будущего бега; Shift пока не обрабатывается.</summary>

@@ -88,6 +88,7 @@ namespace SecondCatch.Tests
             yield return WaitFor(() => SceneComponent<PortZone>().ReadyToDock, "Boat must clear the port");
             PlaceBoat(boat, departure);
             yield return WaitForPort();
+            Assert.IsFalse(SceneComponent<PortZone>().ReadyToDock);
 
             panel = SceneComponent<PortTradePanel>();
             panel.ShowContract();
@@ -101,6 +102,19 @@ namespace SecondCatch.Tests
                 "Сдача первого контракта открывает второй");
             Assert.IsTrue(HasText(panel, "Принять контракт"));
             Assert.IsTrue(action.interactable);
+            Click(action);
+            Click(ButtonIn(panel, "CloseContract"));
+            Assert.IsTrue(App.Depart());
+            yield return LandSchoolAndStoreFish(boat, Schools().Single(school => school.SchoolId == 102), 10);
+            yield return WaitFor(() => SceneComponent<PortZone>().ReadyToDock, "Second voyage must clear the port");
+            PlaceBoat(boat, departure);
+            yield return WaitForPort();
+            panel.ShowContract();
+            yield return null;
+            Click(action);
+            Assert.AreEqual(FishContractState.Closed, session.Contract.State);
+            Assert.AreEqual(96, session.Coins);
+            Assert.AreEqual(0, session.Cargo.Count);
         }
     }
 }

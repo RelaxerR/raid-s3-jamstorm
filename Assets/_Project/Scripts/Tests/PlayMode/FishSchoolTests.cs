@@ -436,11 +436,18 @@ namespace SecondCatch.Tests
         }
 
         [UnityTest]
-        public IEnumerator OverflowAnimatesIntoSecondBarrelAndStoresExtraBarrelWithoutAVisual()
+        public IEnumerator OverflowAnimatesIntoOwnedBarrelsAndHoldingEReleasesTheThird()
         {
             yield return StartNewGame();
             var session = App.Session;
             Assert.IsTrue(App.Depart());
+            var player = SceneComponent<PlayerController>();
+            var extra = player.Boat.GetComponentsInChildren<CargoHold>().Single(hold => hold.BarrelIndex == 2);
+            var position = extra.transform.localPosition;
+            position.y = player.transform.localPosition.y;
+            player.transform.localPosition = position;
+            Assert.IsEmpty(extra.GetComponentsInChildren<Renderer>());
+            Assert.AreNotSame(extra, player.GetAvailableBarrel());
             Assert.AreEqual(50, session.CatchSchool(80, 50));
             Assert.IsTrue(App.ReturnToPort());
             Assert.IsTrue(session.Sell());
@@ -459,9 +466,25 @@ namespace SecondCatch.Tests
             Assert.AreEqual(99, session.CatchSchool(83, 99));
             Assert.AreEqual(DeckFishStoreResult.Stored, fish[1].TryStore(session));
             Assert.AreEqual(1, session.Cargo.Extra.Count);
-            Assert.IsFalse(fish[1].gameObject.activeSelf);
-            Assert.AreSame(deck.transform, fish[1].transform.parent);
+            Assert.AreSame(extra.transform, fish[1].transform.parent);
             Assert.AreEqual(0, session.DeckFishCount);
+            yield return WaitFor(() => extra.GetComponentsInChildren<CargoFish>().Length == 1,
+                "The purchased barrel must show the transferred catch");
+            Assert.AreSame(extra, player.GetAvailableBarrel());
+            yield return WaitFor(() => CargoLabel().text.Contains("Бочка 3 1/100"), "HUD must report the third barrel");
+            Assert.LessOrEqual(CargoLabel().preferredHeight, CargoLabel().rectTransform.rect.height);
+            using var input = new GameViewInputScope();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+                yield return WaitFor(() => session.Cargo.Extra.Count == 0, "Holding E must empty the third barrel");
+                Assert.AreEqual(100, session.Cargo.First.Count);
+                Assert.AreEqual(100, session.Cargo.Second.Count);
+                yield return WaitFor(() => extra.GetComponentsInChildren<CargoFish>().Length == 0,
+                    "Released fish must leave the third barrel");
+            }
+            finally { InputSystem.RemoveDevice(keyboard); }
         }
 
         private static void LandFullDeck()

@@ -43,19 +43,20 @@ namespace SecondCatch.Application
 
         private void FixedUpdate()
         {
-            // В порту лодка стоит в зоне: готовность взводится только после выхода в рейс.
-            if (GameApplication.Instance != null && GameApplication.Instance.PortMode)
-            {
-                ReadyToDock = false;
-                return;
-            }
+            if (!_voyage.Voyaging) return;
             if (!ReadyToDock && !_zone.bounds.Intersects(_hull.bounds)) ReadyToDock = true;
+        }
+
+        internal void ResetForPort()
+        {
+            ReadyToDock = false;
+            _heldFor = 0f;
         }
 
         private void Update()
         {
             // Касание E выходит со станции; швартует только удержание.
-            _heldFor = CanDock && GameplayInput.InteractHeld ? _heldFor + Time.deltaTime : 0f;
+            _heldFor = _voyage.Voyaging && CanDock && GameplayInput.InteractHeld ? _heldFor + Time.deltaTime : 0f;
             if (_heldFor >= DockHoldSeconds) _voyage.ReturnToPort();
         }
 

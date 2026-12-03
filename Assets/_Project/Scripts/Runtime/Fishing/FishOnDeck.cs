@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using SecondCatch.Solo;
 using UnityEngine;
 
@@ -13,22 +14,20 @@ namespace SecondCatch.Fishing
         private Vector3 _restPosition;
         private Quaternion _restRotation;
         private float _phase;
-        private CargoHold _firstBarrel;
-        private CargoHold _secondBarrel;
+        private IReadOnlyList<CargoHold> _barrels;
 
         internal bool IsResolved { get; private set; }
         private bool IsAvailable => !IsResolved && isActiveAndEnabled;
 
         internal int Species { get; private set; }
 
-        internal void Configure(int species, Material amberMaterial, CargoHold firstBarrel, CargoHold secondBarrel)
+        internal void Configure(int species, Material amberMaterial, IReadOnlyList<CargoHold> barrels)
         {
             Species = species;
             _fishId = species == 0 ? FishCargo.AzureFish : FishCargo.AmberFish;
             if (species == 1 && amberMaterial != null)
                 GetComponentInChildren<Renderer>().sharedMaterial = amberMaterial;
-            _firstBarrel = firstBarrel;
-            _secondBarrel = secondBarrel;
+            _barrels = barrels;
         }
 
         private void Start()
@@ -53,10 +52,18 @@ namespace SecondCatch.Fishing
             if (result != DeckFishStoreResult.Stored) return result;
 
             Resolve();
-            CargoHold hold = barrelIndex switch { 0 => _firstBarrel, 1 => _secondBarrel, _ => null };
+            CargoHold hold = FindHold(barrelIndex);
             if (hold == null || !hold.TryAnimateTransfer(this, session.Cargo.GetBarrel(barrelIndex).Count - 1))
                 Remove();
             return result;
+        }
+
+        private CargoHold FindHold(int index)
+        {
+            if (_barrels != null)
+                foreach (CargoHold hold in _barrels)
+                    if (hold != null && hold.BarrelIndex == index) return hold;
+            return null;
         }
 
         public bool TryLose(SoloGameSession session, Vector3 overboard)

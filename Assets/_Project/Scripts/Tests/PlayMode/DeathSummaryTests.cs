@@ -102,7 +102,11 @@ namespace SecondCatch.Tests
             yield return SetNetState(net, NetState.Deployed);
             boat.SetSailRaised(true);
             yield return WaitFor(() => boat.CurrentSpeed > 0.1f, "The boat must be moving before docking");
+            var zone = SceneComponent<PortZone>();
+            PlaceBoat(boat, boat.transform.position + Vector3.right * 15f);
+            yield return WaitFor(() => zone.ReadyToDock && boat.CurrentSpeed > 0f, "Dock must be armed");
             Assert.IsTrue(App.ReturnToPort());
+            Assert.IsFalse(zone.ReadyToDock, "Docking resets readiness before another physics tick");
             var position = boat.transform.position;
             var rotation = boat.transform.rotation;
             SceneComponent<PortTradePanel>().Open();

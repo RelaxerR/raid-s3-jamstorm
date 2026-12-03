@@ -17,6 +17,7 @@ namespace SecondCatch.Application
         [SerializeField] private VoyageAudio _audio;
         [SerializeField] private SeaPortHub _port;
         [SerializeField] private NetStation _net;
+        [SerializeField] private PortZone _portZone;
 
         private PlayerController _player;
         private GameApplication _application;
@@ -76,6 +77,7 @@ namespace SecondCatch.Application
             if (!_session.Dock()) return false;
             _player?.ExitStation();
             _net.ResetForPort();
+            _portZone.ResetForPort();
             SetBoatPhase();
             if (recovering)
             {
