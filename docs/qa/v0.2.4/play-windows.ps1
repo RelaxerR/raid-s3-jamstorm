@@ -49,14 +49,14 @@ function Snapshot([string]$name) {
     } finally { $gfx.Dispose(); $bmp.Dispose() }
     Write-Host "Captured $name ($($r.Right)x$($r.Bottom))"
 }
-function ClickGame([int]$x,[int]$y) {
+function ClickGame([int]$x,[int]$y,[int]$dwell = 250) {
     FocusGame
     $p = [GameWindow+Point]::new(); $p.X=$x; $p.Y=$y
     [void][GameWindow]::ClientToScreen($game.MainWindowHandle,[ref]$p)
     [void][GameWindow]::SetCursorPos($p.X,$p.Y)
-    Start-Sleep -Milliseconds 400
+    Start-Sleep -Milliseconds $dwell
     [GameWindow]::mouse_event(2,0,0,0,[UIntPtr]::Zero)
-    Start-Sleep -Milliseconds 250
+    Start-Sleep -Milliseconds $dwell
     [GameWindow]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
 }
 function KeyState([char]$key,[bool]$down) {
@@ -81,22 +81,65 @@ try {
     ClickGame 484 418
     Start-Sleep -Seconds 3
     Snapshot '03-voyage'
+    function WalkToNet {
+        HoldKey W 2450
+        HoldKey A 1600
+        Start-Sleep -Milliseconds 400
+        HoldKey E 150
+        Start-Sleep -Milliseconds 800
+    }
+    function WalkToHelm {
+        HoldKey S 2800
+        HoldKey D 1050
+        HoldKey S 450
+        Start-Sleep -Milliseconds 400
+        HoldKey E 150
+        Start-Sleep -Milliseconds 800
+    }
+    WalkToNet
+    HoldKey W 200
+    Start-Sleep -Seconds 2
+    Snapshot 'fish-01-deployed'
     HoldKey E 150
-    Start-Sleep -Milliseconds 400
-    HoldKey W 22000
-    Snapshot '04-outside'
+    Start-Sleep -Milliseconds 800
+    WalkToHelm
+    HoldKey W 29000
+    Snapshot 'fish-02-school'
+    HoldKey E 150
+    Start-Sleep -Milliseconds 850
+    WalkToNet
+    Snapshot 'fish-03-net'
+    HoldKey S 300
+    Start-Sleep -Seconds 3
+    HoldKey E 150
+    Start-Sleep -Milliseconds 850
+    Snapshot 'fish-04-deck'
+    foreach ($y in @(343,355,367,379,391,403,415,427,439)) {
+        foreach ($x in @(490,505,520,535,550,565,580)) {
+            ClickGame $x $y 75
+        }
+    }
+    Snapshot 'fish-05-loaded'
+    WalkToHelm
     KeyState S $true
     try {
-        Start-Sleep -Seconds 14
-        foreach ($i in 1..6) {
-            Snapshot "05-return-$i"
-            Start-Sleep -Seconds 2
+        foreach ($t in 1..8) {
+            Start-Sleep -Seconds 3
+            Snapshot "fish-06-return-$t"
         }
     } finally { KeyState S $false }
-    Snapshot '06-before-hold'
-    HoldKey E 900
+    HoldKey E 120
+    Start-Sleep -Milliseconds 800
+    HoldKey W 1950
+    HoldKey D 950
+    Snapshot 'fish-07-barrel'
+    HoldKey E 1000
     Start-Sleep -Seconds 2
-    Snapshot '07-after-hold'
+    Snapshot 'fish-08-dock'
+    ClickGame 452 292
+    Start-Sleep -Seconds 2
+    Snapshot 'fish-09-trade'
+
 } finally {
     if (!$game.HasExited) { $game.Kill(); $game.WaitForExit() }
 }
