@@ -2184,7 +2184,13 @@ PrefabInstance:
       addedObject: {fileID: 6349275750780560247}
     - targetCorrespondingSourceObject: {fileID: 6449950239037573034, guid: 39ad25add89fa9240b9d6e21f04b0f0b, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 3000100010}
+    - targetCorrespondingSourceObject: {fileID: 6449950239037573034, guid: 39ad25add89fa9240b9d6e21f04b0f0b, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 6853590755023865797}
+    - targetCorrespondingSourceObject: {fileID: -8244210706770584351, guid: 39ad25add89fa9240b9d6e21f04b0f0b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3000100011}
     - targetCorrespondingSourceObject: {fileID: -8244210706770584351, guid: 39ad25add89fa9240b9d6e21f04b0f0b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5166063514579155939}
@@ -10948,3 +10954,29 @@ MonoBehaviour:
   _rockDamage: 25
   _debrisDamage: 5
   _cooldown: 1
+--- !u!114 &3000100010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1222889271507772348}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff0667a8bb2e418e99a6ffac708d4ef0, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _service: 4
+--- !u!114 &3000100011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4966607045708691703}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff0667a8bb2e418e99a6ffac708d4ef0, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _service: 4

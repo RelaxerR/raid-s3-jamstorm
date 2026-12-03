@@ -3,6 +3,8 @@ using System.Collections.Generic;
 
 namespace SecondCatch.Solo
 {
+    public enum VoyagePhase { InPort, AtSea, AwaitingReturn }
+
     public enum DeckFishStoreResult { Unavailable, Stored, Full, Incompatible }
 
     /// <summary>Единственный источник состояния текущей одиночной игры, без зависимости от сцен.</summary>
@@ -30,7 +32,10 @@ namespace SecondCatch.Solo
         public int UniqueFishCapacity => Boat.UniqueFishCapacity;
         public bool UniqueFishFull => UniqueFishCount >= UniqueFishCapacity;
         public bool UniqueFishCaughtThisVoyage { get; private set; }
-        public bool AtSea { get; private set; }
+        public VoyagePhase Phase { get; private set; }
+        public bool AtSea => Phase == VoyagePhase.AtSea;
+        public bool InPort => Phase == VoyagePhase.InPort;
+        public int LastCargoLost { get; private set; }
         public long Coins { get; private set; }
         public int Wood { get; private set; }
         public int WoodPrice { get; }
@@ -40,15 +45,34 @@ namespace SecondCatch.Solo
         public const string HELM_ID = "helm.1";
         public bool HasHelmsman { get; private set; }
         public bool HelmsmanAssigned => _crewStations.OperatorAt(HELM_ID) == HELMSMAN_ID;
-        public bool CanHireHelmsman => !AtSea && !HasHelmsman && Coins >= HELMSMAN_PRICE;
-        public bool CanAssignHelmsman => !AtSea && HasHelmsman && !HelmsmanAssigned;
+        public bool CanHireHelmsman => InPort && !HasHelmsman && Coins >= HELMSMAN_PRICE;
+        public bool CanAssignHelmsman => InPort && HasHelmsman && !HelmsmanAssigned;
 
         public long Revision { get; private set; }
-        public const int FISH_PRICE = 10;
+        public const int AZURE_FISH_PRICE = 3;
+        public const int AMBER_FISH_PRICE = 5;
         public const string UNIQUE_FISH_ID = "fish.crimson";
-        public const int UNIQUE_FISH_PRICE = 50;
-        public const int UPGRADE_PRICE = 100;
-        public const int DEFAULT_WOOD_PRICE = 10;
+        public const int UNIQUE_FISH_PRICE = 100;
+        public const int DEFAULT_WOOD_PRICE = 15;
+        public const int EXTRA_BARREL_PRICE = 150;
+        public const int HARPOON_LINE_FIN_COST = 1;
+        public static readonly int[] SpeedUpgradePrices = { 50, 100, 150 };
+        public static readonly int[] HullUpgradePrices = { 150, 300, 500 };
+
+        public static int PriceOf(string fishId) => fishId switch
+        {
+            FishCargo.AzureFish => AZURE_FISH_PRICE,
+            FishCargo.AmberFish => AMBER_FISH_PRICE,
+            UNIQUE_FISH_ID => UNIQUE_FISH_PRICE,
+            _ => 0
+        };
+
+        public int CrimsonFins { get; private set; }
+        public bool HarpoonLineUpgraded { get; private set; }
+        public bool CanBuyHarpoonLineUpgrade => InPort && !HarpoonLineUpgraded && CrimsonFins >= HARPOON_LINE_FIN_COST;
+        public bool CanBuyExtraBarrel => InPort && !Cargo.HasExtraBarrel && Coins >= EXTRA_BARREL_PRICE;
+        public bool CanBuyHullUpgrade => InPort && Boat.HullLevel < BoatState.MaxHullLevel
+            && Coins >= HullUpgradePrices[Boat.HullLevel];
 
         public SoloGameSession(int woodPrice = DEFAULT_WOOD_PRICE)
         {
@@ -57,24 +81,25 @@ namespace SecondCatch.Solo
 
         public bool Depart()
         {
-            if (AtSea) return false;
+            if (!InPort) return false;
             _collectedSchools.Clear();
             _schoolCatch.Clear();
             UniqueFishCaughtThisVoyage = false;
-            AtSea = true; Revision++; return true;
+            Phase = VoyagePhase.AtSea; Revision++; return true;
         }
         public bool Dock()
         {
-            if (!AtSea) return false;
+            if (InPort) return false;
             ClearLooseFish();
-            AtSea = false; Revision++; return true;
+            Phase = VoyagePhase.InPort; Revision++; return true;
         }
-        public bool CatchFish(string fishId) => CatchFish(fishId, 1) == 1;
+        public bool CatchFish(string fishId) => CatchFish(fishId, 1, out _) == 1;
 
-        private int CatchFish(string fishId, int requested)
+        private int CatchFish(string fishId, int requested, out int barrelIndex)
         {
+            barrelIndex = -1;
             if (!AtSea) return 0;
-            int accepted = Cargo.Add(fishId, requested);
+            int accepted = Cargo.Add(fishId, requested, out barrelIndex);
             if (accepted > 0) Revision++;
             return accepted;
         }
@@ -84,7 +109,7 @@ namespace SecondCatch.Solo
         public int CatchSchool(int schoolId, int requested)
         {
             if (schoolId <= 0 || WasSchoolCollected(schoolId)) return 0;
-            int accepted = CatchFish(FishCargo.AzureFish, requested);
+            int accepted = CatchFish(FishCargo.AzureFish, requested, out _);
             if (accepted > 0) _collectedSchools.Add(schoolId);
             return accepted;
         }
@@ -127,13 +152,16 @@ namespace SecondCatch.Solo
             Revision++;
         }
 
-        public DeckFishStoreResult StoreDeckFish(string fishId)
+        public DeckFishStoreResult StoreDeckFish(string fishId) => StoreDeckFish(fishId, out _);
+
+        public DeckFishStoreResult StoreDeckFish(string fishId, out int barrelIndex)
         {
+            barrelIndex = -1;
             if (!AtSea || DeckFishCount == 0) return DeckFishStoreResult.Unavailable;
             int species = FishCargo.SpeciesIndex(fishId);
             if (species < 0) return DeckFishStoreResult.Incompatible;
             if (_deckFish[species] == 0) return DeckFishStoreResult.Unavailable;
-            if (!CatchFish(fishId)) return DeckFishStoreResult.Full;
+            if (CatchFish(fishId, 1, out barrelIndex) == 0) return DeckFishStoreResult.Full;
             _deckFish[species]--;
             return DeckFishStoreResult.Stored;
         }
@@ -164,17 +192,26 @@ namespace SecondCatch.Solo
 
         public bool TryStowUniqueFish(bool replace = false)
         {
-            if (!AtSea || UniqueFishCaughtThisVoyage || (UniqueFishFull && !replace)) return false;
+            if (!AtSea || (!replace && (UniqueFishCaughtThisVoyage || UniqueFishFull))) return false;
             if (!UniqueFishFull) UniqueFishCount++;
             UniqueFishCaughtThisVoyage = true;
             Revision++;
             return true;
         }
 
-        public int ContractProgress => Math.Min(FishContract.Target, Cargo.FindBarrel(FishContract.FishId)?.Count ?? 0);
-        public bool CanAcceptContract => !AtSea && Contract.State == FishContractState.Available;
-        public bool CanDeliverContract => !AtSea && Contract.State == FishContractState.Active
-            && ContractProgress == FishContract.Target && Coins <= long.MaxValue - FishContract.Reward;
+        public int ContractProgress
+        {
+            get
+            {
+                int count = 0;
+                foreach (FishBarrel barrel in Cargo.Barrels)
+                    if (barrel.FishId == Contract.FishId) count += barrel.Count;
+                return Math.Min(FishContract.Target, count);
+            }
+        }
+        public bool CanAcceptContract => InPort && Contract.State == FishContractState.Available;
+        public bool CanDeliverContract => InPort && Contract.State == FishContractState.Active
+            && ContractProgress == FishContract.Target && Coins <= long.MaxValue - Contract.Reward;
 
         public bool AcceptContract()
         {
@@ -187,23 +224,42 @@ namespace SecondCatch.Solo
         public bool DeliverContract()
         {
             if (!CanDeliverContract) return false;
-            Cargo.FindBarrel(FishContract.FishId).Remove(FishContract.Target);
-            Coins += FishContract.Reward;
+            int left = FishContract.Target;
+            foreach (FishBarrel barrel in Cargo.Barrels)
+            {
+                if (left == 0) break;
+                if (barrel.FishId != Contract.FishId) continue;
+                int take = Math.Min(left, barrel.Count);
+                barrel.Remove(take);
+                left -= take;
+            }
+            Coins += Contract.Reward;
             Contract.State = FishContractState.Closed;
+            Contract.Advance();
             Revision++;
             return true;
         }
 
-        public bool CanSell => !AtSea && SaleValue > 0 && Coins <= long.MaxValue - SaleValue;
-        public long SaleValue => (long)Cargo.Count * FISH_PRICE + UniqueSaleValue;
+        public bool CanSell => InPort && SaleValue > 0 && Coins <= long.MaxValue - SaleValue;
+        public long SaleValue
+        {
+            get
+            {
+                long value = UniqueSaleValue;
+                foreach (FishBarrel barrel in Cargo.Barrels) value += (long)barrel.Count * PriceOf(barrel.FishId);
+                return value;
+            }
+        }
         private long UniqueSaleValue => (long)UniqueFishCount * UNIQUE_FISH_PRICE;
-        public bool CanBuySpeedUpgrade => !AtSea && !Boat.SpeedUpgrade && Coins >= UPGRADE_PRICE;
-        public bool CanBuyWood => !AtSea && Coins >= WoodPrice && Wood < int.MaxValue;
+        public bool CanBuySpeedUpgrade => InPort && Boat.SpeedLevel < BoatState.MaxSpeedLevel
+            && Coins >= SpeedUpgradePrices[Boat.SpeedLevel];
+        public bool CanBuyWood => InPort && Coins >= WoodPrice && Wood < int.MaxValue;
 
         public bool Sell()
         {
             if (!CanSell) return false;
             Coins += SaleValue;
+            CrimsonFins += UniqueFishCount;
             Cargo.Clear();
             UniqueFishCount = 0;
             Revision++;
@@ -212,9 +268,9 @@ namespace SecondCatch.Solo
 
         public bool CanSellFish(string fishId) => fishId == UNIQUE_FISH_ID
             ? CanSellUnique
-            : CanSellBarrel(Cargo.FindBarrel(fishId));
+            : CanSellSpecies(fishId);
 
-        private bool CanSellUnique => !AtSea && UniqueFishCount > 0 && Coins <= long.MaxValue - UniqueSaleValue;
+        private bool CanSellUnique => InPort && UniqueFishCount > 0 && Coins <= long.MaxValue - UniqueSaleValue;
 
         public bool SellFish(string fishId)
         {
@@ -222,21 +278,30 @@ namespace SecondCatch.Solo
             {
                 if (!CanSellUnique) return false;
                 Coins += UniqueSaleValue;
+                CrimsonFins += UniqueFishCount;
                 UniqueFishCount = 0;
                 Revision++;
                 return true;
             }
 
-            FishBarrel barrel = Cargo.FindBarrel(fishId);
-            if (!CanSellBarrel(barrel)) return false;
-            Coins += (long)barrel.Count * FISH_PRICE;
-            barrel.Remove(barrel.Count);
+            if (!CanSellSpecies(fishId)) return false;
+            Coins += SpeciesValue(fishId);
+            foreach (FishBarrel barrel in Cargo.Barrels)
+                if (barrel.FishId == fishId) barrel.Remove(barrel.Count);
             Revision++;
             return true;
         }
 
-        private bool CanSellBarrel(FishBarrel barrel) =>
-            !AtSea && barrel != null && Coins <= long.MaxValue - (long)barrel.Count * FISH_PRICE;
+        private long SpeciesValue(string fishId)
+        {
+            long value = 0;
+            foreach (FishBarrel barrel in Cargo.Barrels)
+                if (barrel.FishId == fishId) value += (long)barrel.Count * PriceOf(fishId);
+            return value;
+        }
+
+        private bool CanSellSpecies(string fishId) =>
+            InPort && SpeciesValue(fishId) > 0 && Coins <= long.MaxValue - SpeciesValue(fishId);
 
         public bool HireHelmsman()
         {
@@ -260,7 +325,37 @@ namespace SecondCatch.Solo
         public bool BuySpeedUpgrade()
         {
             if (!CanBuySpeedUpgrade) return false;
-            Coins -= UPGRADE_PRICE; Boat.SpeedUpgrade = true; Revision++; return true;
+            Coins -= SpeedUpgradePrices[Boat.SpeedLevel];
+            Boat.SpeedLevel++;
+            Revision++;
+            return true;
+        }
+
+        public bool BuyHullUpgrade()
+        {
+            if (!CanBuyHullUpgrade) return false;
+            Coins -= HullUpgradePrices[Boat.HullLevel];
+            Boat.UpgradeHull();
+            Revision++;
+            return true;
+        }
+
+        public bool BuyExtraBarrel()
+        {
+            if (!CanBuyExtraBarrel) return false;
+            Coins -= EXTRA_BARREL_PRICE;
+            Cargo.AddExtraBarrel();
+            Revision++;
+            return true;
+        }
+
+        public bool BuyHarpoonLineUpgrade()
+        {
+            if (!CanBuyHarpoonLineUpgrade) return false;
+            CrimsonFins -= HARPOON_LINE_FIN_COST;
+            HarpoonLineUpgraded = true;
+            Revision++;
+            return true;
         }
 
         public bool BuyWood()
@@ -280,7 +375,7 @@ namespace SecondCatch.Solo
             return true;
         }
 
-        /// <summary>Возвращает true при гибели. Портовую сцену загружает контроллер рейса.</summary>
+        /// <summary>Возвращает true при гибели. Штраф применяется до подтверждения возврата.</summary>
         public bool Damage(int amount, BoatZone? zone = null)
         {
             if (!AtSea || amount <= 0 || (zone.HasValue && !BoatState.IsZone(zone.Value))) return false;
@@ -288,11 +383,13 @@ namespace SecondCatch.Solo
             bool sunk = Boat.Hp == 0;
             if (sunk)
             {
+                int cargoBefore = Cargo.Count + UniqueFishCount;
                 Boat.Respawn();
                 Cargo.LoseHalf();
                 UniqueFishCount /= 2;
                 ClearLooseFish();
-                AtSea = false;
+                LastCargoLost = cargoBefore - Cargo.Count - UniqueFishCount;
+                Phase = VoyagePhase.AwaitingReturn;
             }
             Revision++; return sunk;
         }

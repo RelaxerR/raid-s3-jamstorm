@@ -16,6 +16,7 @@ namespace SecondCatch.Fishing
         [SerializeField] private Material _amberMaterial;
         [SerializeField] private AudioClip _insertSound;
         [SerializeField] private int _barrelIndex;
+        [SerializeField] private GameObject _purchasedModel;
         [SerializeField, Min(0.1f)] private float _releaseRadius = 0.55f;
         [SerializeField, Min(0.1f)] private float _releaseSeconds = 1.2f;
 
@@ -25,6 +26,7 @@ namespace SecondCatch.Fishing
         private float _feedbackUntil;
         private string _feedback;
 
+        public int BarrelIndex => _barrelIndex;
         private FishBarrel Barrel => _voyage != null ? _voyage.Session?.Cargo.GetBarrel(_barrelIndex) : null;
         public string ReleaseHint => Time.time < _feedbackUntil ? _feedback
             : _holdTime > 0f ? $"Выпуск рыбы · {_holdTime / _releaseSeconds:0%}"
@@ -35,7 +37,7 @@ namespace SecondCatch.Fishing
         {
             Vector3 offset = player.transform.localPosition - transform.localPosition;
             distance = offset.x * offset.x + offset.z * offset.z;
-            return isActiveAndEnabled && _voyage != null && _voyage.Voyaging
+            return isActiveAndEnabled && Barrel != null && _voyage.Voyaging
                 && distance <= _releaseRadius * _releaseRadius;
         }
 
@@ -61,6 +63,8 @@ namespace SecondCatch.Fishing
         private void LateUpdate()
         {
             FishBarrel barrel = Barrel;
+            if (_purchasedModel != null && _purchasedModel.activeSelf != (barrel != null))
+                _purchasedModel.SetActive(barrel != null);
             if (barrel == null || _fishPrefab == null) return;
             SyncVisuals(barrel.Count);
             _initialized = true;

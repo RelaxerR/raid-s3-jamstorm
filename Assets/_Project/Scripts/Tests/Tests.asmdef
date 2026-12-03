@@ -6,7 +6,8 @@
         "UnityEditor.TestRunner",
         "Runtime",
         "OceanPro",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"

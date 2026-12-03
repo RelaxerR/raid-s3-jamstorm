@@ -35,6 +35,24 @@ namespace SecondCatch.Spirit
             if (_boat == null) _boat = FindAnyObjectByType<BoatController>();
         }
 
+        private void OnEnable()
+        {
+            if (_voyage != null) _voyage.VoyageEnded += EndVoyage;
+        }
+
+        private void OnDisable()
+        {
+            if (_voyage != null) _voyage.VoyageEnded -= EndVoyage;
+            EndVoyage();
+        }
+
+        private void EndVoyage()
+        {
+            PursuitRequested = false;
+            ClearSpirit();
+            _spawnedThisVoyage = false;
+        }
+
         private void Update()
         {
             var app = GameApplication.Instance;
@@ -42,9 +60,7 @@ namespace SecondCatch.Spirit
             bool activeVoyage = app != null && !app.IsLoading && session != null && session.AtSea;
             if (!activeVoyage)
             {
-                PursuitRequested = false;
-                ClearSpirit();
-                _spawnedThisVoyage = false;
+                EndVoyage();
                 return;
             }
 
@@ -99,6 +115,7 @@ namespace SecondCatch.Spirit
         private void ClearSpirit()
         {
             if (_activeSpirit == null) return;
+            _activeSpirit.SetActive(false);
             Destroy(_activeSpirit);
             _activeSpirit = null;
             _spiritAudio = null;

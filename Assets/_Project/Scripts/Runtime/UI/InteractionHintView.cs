@@ -1,3 +1,4 @@
+using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.Fishing;
 using SecondCatch.Player;
@@ -11,6 +12,7 @@ namespace SecondCatch.UI
     public sealed class InteractionHintView : MonoBehaviour
     {
         [SerializeField] private Text _label;
+        private PortZone _portZone;
 
         private const string CameraHint = "\nПКМ + мышь — обзор · колесо — приближение · V — вернуть камеру";
 
@@ -34,14 +36,9 @@ namespace SecondCatch.UI
             if (player == null) { _label.text = "Управление недоступно"; return; }
             if (player.ActiveStation is HarpoonStation harpoon)
             {
-                if (harpoon.CaughtThisVoyage)
-                {
-                    _label.text = "Рыба этого рейса поймана. За следующей вернитесь в порт и выйдите в новый рейс.\nEsc / E — выйти";
-                    return;
-                }
                 string controls = harpoon.TakingLine ? "Следите за направлением рывка" : harpoon.Fighting
                     ? (harpoon.Running
-                        ? (harpoon.RunDirection < 0 ? "Ведите мышь вправо →" : "Ведите мышь влево ←") + " · S — ослабить трос"
+                        ? (harpoon.RunDirection < 0 ? "Тяни вправо (D)" : "Тяни влево (A)") + " · S — ослабить трос"
                         : "Удерживайте W — подтянуть · S — ослабить трос")
                     : harpoon.CardOpen ? "Выберите действие"
                     : harpoon.Secured ? "ЛКМ по рыбе — открыть карточку"
@@ -53,7 +50,7 @@ namespace SecondCatch.UI
             if (stationFeedback?.RecentLoss is string loss) lossHint += loss + " · ";
             if (player.ActiveStation is NetStation net)
             {
-                _label.text = lossHint + net.Status + "\n" + net.ActionHint + " · Esc — выйти" + CameraHint;
+                _label.text = lossHint + net.Status + "\n" + net.ActionHint + " · E — выйти" + CameraHint;
                 return;
             }
             switch (player.ControlMode)
@@ -68,6 +65,8 @@ namespace SecondCatch.UI
                     return;
             }
             StationInteraction station = player.GetAvailableStation();
+            if (_portZone == null) _portZone = Object.FindAnyObjectByType<PortZone>();
+            string dockHint = _portZone != null && _portZone.CanDock ? "E (удерживать) — пришвартоваться\n" : "";
             string action = station == null ? "" : station is HelmStation ? "\nE — управлять рулём"
                 : station is SailStation ? "\nE — управлять парусом"
                 : station is HarpoonStation ? "\nE — занять гарпун"
@@ -77,10 +76,10 @@ namespace SecondCatch.UI
             if (deckCatch != null && deckCatch.Count > 0)
             {
                 string catchHint = deckCatch.Feedback ?? $"ЛКМ по рыбе — в бочку · На палубе {deckCatch.Count}";
-                _label.text = lossHint + "WASD — перемещение" + action + "\n" + catchHint + CameraHint;
+                _label.text = lossHint + dockHint + "WASD — перемещение" + action + "\n" + catchHint + CameraHint;
                 return;
             }
-            _label.text = lossHint + "WASD — перемещение" + action + CameraHint;
+            _label.text = lossHint + dockHint + "WASD — перемещение" + action + CameraHint;
         }
     }
 }

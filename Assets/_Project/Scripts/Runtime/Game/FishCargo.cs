@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace SecondCatch.Solo
 {
@@ -32,11 +33,23 @@ namespace SecondCatch.Solo
 
         public FishBarrel First { get; } = new();
         public FishBarrel Second { get; } = new();
-        public int Capacity => First.Capacity + Second.Capacity;
-        public int Count => First.Count + Second.Count;
+        public FishBarrel Extra { get; private set; }
+        public bool HasExtraBarrel => Extra != null;
+        public int Capacity => First.Capacity + Second.Capacity + (Extra?.Capacity ?? 0);
+        public int Count => First.Count + Second.Count + (Extra?.Count ?? 0);
         public bool IsFull => Count == Capacity;
 
-        public FishBarrel GetBarrel(int index) => index switch { 0 => First, 1 => Second, _ => null };
+        public IEnumerable<FishBarrel> Barrels
+        {
+            get
+            {
+                yield return First;
+                yield return Second;
+                if (Extra != null) yield return Extra;
+            }
+        }
+
+        public FishBarrel GetBarrel(int index) => index switch { 0 => First, 1 => Second, 2 => Extra, _ => null };
 
         public static int SpeciesIndex(string fishId) => fishId switch
         {
@@ -52,28 +65,57 @@ namespace SecondCatch.Solo
             _ => "пусто"
         };
 
-        public FishBarrel FindBarrel(string fishId) =>
-            fishId == null ? null : First.FishId == fishId ? First : Second.FishId == fishId ? Second : null;
-
-        internal int Add(string fishId, int requested)
+        public FishBarrel FindBarrel(string fishId)
         {
+            if (fishId == null) return null;
+            if (First.FishId == fishId) return First;
+            if (Second.FishId == fishId) return Second;
+            return Extra != null && Extra.FishId == fishId ? Extra : null;
+        }
+
+        internal int Add(string fishId, int requested, out int barrelIndex)
+        {
+            barrelIndex = -1;
             if (SpeciesIndex(fishId) < 0 || requested <= 0) return 0;
-            FishBarrel barrel = FindBarrel(fishId) ?? (First.Count == 0 ? First : Second);
-            return barrel.Add(fishId, requested);
+            int emptyIndex = -1;
+            for (int index = 0; GetBarrel(index) is FishBarrel barrel; index++)
+            {
+                if (barrel.FishId == fishId && barrel.Count < barrel.Capacity)
+                {
+                    barrelIndex = index;
+                    return barrel.Add(fishId, requested);
+                }
+                if (emptyIndex < 0 && barrel.Count == 0) emptyIndex = index;
+            }
+            if (emptyIndex < 0) return 0;
+            barrelIndex = emptyIndex;
+            return GetBarrel(emptyIndex).Add(fishId, requested);
+        }
+
+        internal bool AddExtraBarrel()
+        {
+            if (Extra != null) return false;
+            Extra = new FishBarrel();
+            return true;
         }
 
         internal void Clear()
         {
             First.Remove(First.Count);
             Second.Remove(Second.Count);
+            Extra?.Remove(Extra.Count);
         }
 
         internal void LoseHalf()
         {
-            int firstLoss = (First.Count + 1) / 2;
             int totalLoss = (Count + 1) / 2;
+            int firstLoss = Math.Min(totalLoss, (First.Count + 1) / 2);
             First.Remove(firstLoss);
-            Second.Remove(totalLoss - firstLoss);
+            int remaining = totalLoss - firstLoss;
+            int secondLoss = Math.Min(remaining, Second.Count);
+            Second.Remove(secondLoss);
+            remaining -= secondLoss;
+            if (remaining > 0 && Extra != null) Extra.Remove(Math.Min(remaining, Extra.Count));
         }
     }
 }

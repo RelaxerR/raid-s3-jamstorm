@@ -6,7 +6,8 @@ namespace SecondCatch.Fishing
 
     internal sealed class HarpoonLine
     {
-        public const float MaximumLength = 20f;
+        public const float BaseMaximumLength = 20f;
+        public const float UpgradedMaximumLength = 25f;
         public const float WarningTension = 0.8f;
         private const float AlongsideDistance = 2.3f;
         private const float RunSeconds = 2.1f;
@@ -19,12 +20,14 @@ namespace SecondCatch.Fishing
         private readonly float _startDistance;
         private float _elapsed;
 
-        public HarpoonLine(float horizontal, float height)
+        public HarpoonLine(float horizontal, float height, float maximumLength = BaseMaximumLength)
         {
+            MaximumLength = maximumLength;
             _startDistance = horizontal;
             Length = Mathf.Min(MaximumLength, ActualDistance(horizontal, height) + InitialSlack);
         }
 
+        public float MaximumLength { get; }
         public float Tension { get; private set; } = 0.5f;
         public float Length { get; private set; }
         public bool Running => _elapsed % CycleSeconds < RunSeconds;
@@ -43,10 +46,12 @@ namespace SecondCatch.Fishing
             if (Running)
             {
                 bool resisting = mouseAgainstRun > 0f;
-                sideSpeed = resisting ? 0.35f : 2.2f;
-                float escapeSpeed = resisting ? 0f : mouseAgainstRun < 0f ? EscapeSpeed : 1.25f;
+                bool yielding = mouseAgainstRun < 0f;
+                sideSpeed = resisting ? 0.3f : 2.2f;
+                // Против хода рыба не забирает леску, но натяжение быстро растёт; по ходу — прогресс тает.
+                float escapeSpeed = resisting ? 0f : yielding ? EscapeSpeed : 1.5f;
                 range += Mathf.Min(escapeSpeed * seconds, Mathf.Max(0f, Length - ActualDistance(distance, height)));
-                tensionRate = resisting ? 0.34f : mouseAgainstRun < 0f ? 0.04f : 0.19f;
+                tensionRate = resisting ? 0.20f : yielding ? -0.12f : 0.10f;
             }
             else if (reelInput > 0f)
             {

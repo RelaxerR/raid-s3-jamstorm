@@ -99,6 +99,8 @@ namespace SecondCatch.Tests
             var zones = (BoatZone[])Enum.GetValues(typeof(BoatZone));
             Assert.That(zones.Sum(session.Boat.GetZoneDamage), Is.EqualTo(42));
             Assert.That(session.Wood, Is.EqualTo(1));
+            Assert.IsFalse(session.Depart());
+            Assert.IsTrue(session.Dock());
             Assert.IsTrue(session.Depart());
             int damage = session.Boat.GetZoneDamage(BoatZone.RearRight);
             Assert.IsTrue(session.TryRepairZone(BoatZone.RearRight));
@@ -110,7 +112,7 @@ namespace SecondCatch.Tests
         {
             var session = new SoloGameSession();
             Assert.IsTrue(session.Depart());
-            Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
+            for (int i = 0; i < 5; i++) Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
             Assert.IsTrue(session.Dock());
             Assert.IsTrue(session.Sell());
             Assert.IsTrue(session.BuyWood());

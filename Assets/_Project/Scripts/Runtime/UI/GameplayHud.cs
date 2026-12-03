@@ -54,7 +54,21 @@ namespace SecondCatch.UI
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             foreach (Text label in GetComponentsInChildren<Text>(true))
                 label.font = font;
-            if (_harpoon != null) CreateCatchCard(font);
+            if (_harpoon != null)
+            {
+                CreateCatchCard(font);
+                var widgetGo = new GameObject("HarpoonFightWidget", typeof(RectTransform));
+                widgetGo.layer = gameObject.layer;
+                widgetGo.transform.SetParent(transform, false);
+                widgetGo.AddComponent<HarpoonFightWidget>().Build(_harpoon, font);
+            }
+            if (_voyage != null)
+            {
+                var deathGo = new GameObject("DeathSummaryView", typeof(RectTransform));
+                deathGo.layer = gameObject.layer;
+                deathGo.transform.SetParent(transform, false);
+                deathGo.AddComponent<DeathSummaryView>().Build(_voyage, font);
+            }
         }
 
         private void OnEnable()
@@ -73,7 +87,7 @@ namespace SecondCatch.UI
                 _futureIndicators.SetCargo(session);
                 _futureIndicators.SetWood(session.Wood);
                 if (_player != null && _player.ActiveStation is HarpoonStation { Fighting: true } harpoon)
-                    _futureIndicators.SetHarpoonLine(harpoon.Tension, harpoon.Length, harpoon.Progress);
+                    _futureIndicators.SetHarpoonLine(harpoon.Tension, harpoon.Length, harpoon.Progress, harpoon.LineLength);
                 else
                     _futureIndicators.HideHarpoonLine();
             }

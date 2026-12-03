@@ -16,8 +16,6 @@ namespace SecondCatch.Fishing
         [SerializeField] private PlayerController _player;
         [SerializeField] private UnityEngine.Camera _camera;
         [SerializeField] private FishOnDeck _fishPrefab;
-        [SerializeField] private CargoHold _cargoHold;
-        [SerializeField] private CargoHold _secondBarrel;
         [SerializeField] private Material _amberMaterial;
         [SerializeField] private AudioSource _feedbackAudio;
         [SerializeField] private AudioClip _pickupSound;
@@ -152,7 +150,7 @@ namespace SecondCatch.Fishing
                     (slot / Columns - 2) * 0.33f + Random.Range(-0.022f, 0.022f));
                 FishOnDeck fish = Instantiate(_fishPrefab, transform);
                 fish.transform.SetLocalPositionAndRotation(position, Quaternion.Euler(0f, Random.Range(-25f, 25f), 0f));
-                fish.Configure(species, _amberMaterial, _cargoHold, _secondBarrel);
+                fish.Configure(species, _amberMaterial, _player.Barrels);
                 _slots[slot] = fish;
             }
         }

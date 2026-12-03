@@ -34,11 +34,11 @@ namespace SecondCatch.Tests
 
             var session = App.Session;
             var panel = SceneComponent<PortTradePanel>();
-            Click(ButtonIn(panel, "OpenTrade"));
+            panel.Open();
             yield return null;
             Assert.IsTrue(HasText(panel, "Древесина: 0"));
             Assert.IsFalse(ButtonIn(panel, "BuyWood").interactable);
-            Click(ButtonIn(panel, "Depart"));
+            Assert.IsTrue(App.Depart());
 
             yield return WaitForScene(GameScenes.SEA);
             var boat = SceneComponent<BoatController>();
@@ -46,27 +46,27 @@ namespace SecondCatch.Tests
             yield return LandSchoolAndStoreFish(boat, Schools()[0], 10);
             yield return WaitFor(() => SceneComponent<PortZone>().ReadyToDock, "The boat has not cleared the port");
             PlaceBoat(boat, departure);
-            yield return WaitForScene(GameScenes.PORT);
+            yield return WaitForPort();
 
             panel = SceneComponent<PortTradePanel>();
-            Click(ButtonIn(panel, "OpenTrade"));
+            panel.Open();
             yield return null;
             Click(ButtonIn(panel, "SellFish"));
-            Assert.That(session.Coins, Is.EqualTo(100));
+            Assert.That(session.Coins, Is.EqualTo(30));
             long revision = session.Revision;
             Click(ButtonIn(panel, "BuyWood"));
-            Assert.That(session.Coins, Is.EqualTo(90));
+            Assert.That(session.Coins, Is.EqualTo(15));
             Assert.That(session.Wood, Is.EqualTo(1));
             Assert.That(session.Revision, Is.EqualTo(revision + 1));
-            Assert.IsTrue(HasText(panel, "Монеты: 90"));
+            Assert.IsTrue(HasText(panel, "Монеты: 15"));
             Assert.IsTrue(HasText(panel, "Древесина: 1"));
-            Click(ButtonIn(panel, "Depart"));
+            Assert.IsTrue(App.Depart());
 
             yield return WaitForScene(GameScenes.SEA);
             var voyage = SceneComponent<HomeShallowsController>();
             Assert.AreSame(session, voyage.Session);
             Assert.IsFalse(session.BuyWood());
-            Assert.That(session.Coins, Is.EqualTo(90));
+            Assert.That(session.Coins, Is.EqualTo(15));
             var hud = SceneComponent<GameplayHud>();
             Text wood = hud.GetComponentsInChildren<Text>(true).Single(label => label.text == "Древесина: 1");
             Assert.IsTrue(wood.gameObject.activeInHierarchy);
@@ -119,13 +119,15 @@ namespace SecondCatch.Tests
             Assert.AreSame(net, player.ActiveStation);
             yield return AssertInterrupted(repair, track, visual, boat, 49);
             yield return Keys();
-            yield return Keys(Key.E);
-            yield return WaitFor(() => net.State == NetState.Deployed, "E did not lower the net");
+            yield return Keys(Key.W);
+            yield return WaitFor(() => net.State == NetState.Deployed, "W did not lower the net");
             Assert.AreSame(net, player.ActiveStation);
             yield return Keys();
-            yield return Keys(Key.Escape);
+            yield return Keys(Key.E);
             Assert.IsNull(player.ActiveStation);
             yield return Keys();
+            // Ждём усадки камеры после фиксированного вида сети, иначе подсказка ремонта уплывает за кадр.
+            yield return new WaitForSeconds(1f);
 
             SetDeckPosition(player, -0.8f, 0.79f);
             yield return WaitFor(() => repair.SelectedZone == BoatZone.FrontLeft && prompt.gameObject.activeInHierarchy,
@@ -194,9 +196,9 @@ namespace SecondCatch.Tests
             yield return Keys();
 
             PlaceBoat(boat, departure);
-            yield return WaitForScene(GameScenes.PORT);
+            yield return WaitForPort();
             panel = SceneComponent<PortTradePanel>();
-            Click(ButtonIn(panel, "OpenTrade"));
+            panel.Open();
             yield return null;
             Assert.IsTrue(HasText(panel, "Древесина: 0"));
             Assert.That(session.Boat.Hp, Is.EqualTo(55));

@@ -1,9 +1,13 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.Solo;
 using SecondCatch.UI;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 
 namespace SecondCatch.Tests
@@ -11,40 +15,106 @@ namespace SecondCatch.Tests
     public sealed class PortContractPanelTests : VoyageTestFixture
     {
         [UnityTest]
+        public IEnumerator RenamingPortBuildingsPreservesContractAndDepartureClicks()
+        {
+            yield return StartNewGame();
+            var panel = SceneComponent<PortTradePanel>();
+            var buildings = Object.FindObjectsByType<PortBuilding>();
+            var contracts = buildings.Single(building => building.Service == PortService.Contracts);
+            var piers = buildings.Where(building => building.Service == PortService.Pier).ToArray();
+            Assert.AreEqual(3, piers.Length, "The marked pier and both model decks must support departure");
+            var pier = piers.Single(building => building.GetComponent<Collider>() == null);
+            contracts.name = "Renamed contract building";
+            pier.name = "Renamed pier";
+
+            using var input = new GameViewInputScope();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                yield return ClickBuilding(contracts, mouse);
+                Assert.IsTrue(panel.IsContractOpen);
+                Click(ButtonIn(panel, "CloseContract"));
+                Assert.IsFalse(panel.IsAnyServiceOpen);
+                yield return new WaitForSeconds(0.5f);
+                yield return ClickBuilding(pier, mouse);
+                Assert.IsTrue(App.Session.AtSea);
+            }
+            finally { InputSystem.RemoveDevice(mouse); }
+        }
+
+        private static IEnumerator ClickBuilding(PortBuilding building, Mouse mouse)
+        {
+            Physics.SyncTransforms();
+            var camera = SceneComponent<UnityEngine.Camera>();
+            foreach (var collider in building.GetComponentsInChildren<Collider>())
+            {
+                Vector3 target = camera.WorldToScreenPoint(collider.bounds.center);
+                if (target.z <= 0f || !camera.pixelRect.Contains(target)) continue;
+                Ray ray = camera.ScreenPointToRay(target);
+                if (!Physics.Raycast(ray, out var hit, 300f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                    || hit.collider.GetComponentInParent<PortBuilding>() != building) continue;
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = target });
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = target }.WithButton(MouseButton.Left));
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = target });
+                yield return null;
+                yield break;
+            }
+            Assert.Fail($"{building.Service} lacks a visible clickable collider");
+        }
+
+        [UnityTest]
         public IEnumerator PortMasterAcceptsStoredNetCatchAfterReturningToPort()
         {
             yield return StartNewGame();
             var session = App.Session;
             var panel = SceneComponent<PortTradePanel>();
+            panel.ShowContract();
+            yield return null;
             var action = ButtonIn(panel, "ContractAction");
-            Assert.IsTrue(HasText(panel, $"{FishContract.Reward} монет"));
+            Assert.IsTrue(HasText(panel, $"{session.Contract.Reward} монет"));
             Click(action);
             Assert.IsTrue(HasText(panel, $"0/{FishContract.Target}"));
             Assert.IsFalse(action.interactable);
-            Click(ButtonIn(panel, "OpenTrade"));
-            yield return null;
-            Assert.IsFalse(action.gameObject.activeInHierarchy);
-            Click(ButtonIn(panel, "CloseTrade"));
-            yield return null;
-            Assert.IsTrue(action.gameObject.activeInHierarchy);
 
-            Click(ButtonIn(panel, "Depart"));
+            Click(ButtonIn(panel, "CloseContract"));
+            Assert.IsFalse(panel.IsAnyServiceOpen);
+            Assert.IsTrue(App.Depart());
             yield return WaitForScene(GameScenes.SEA);
             var boat = SceneComponent<BoatController>();
             var departure = boat.transform.position;
             yield return LandSchoolAndStoreFish(boat, Schools()[0], 10);
             yield return WaitFor(() => SceneComponent<PortZone>().ReadyToDock, "Boat must clear the port");
             PlaceBoat(boat, departure);
-            yield return WaitForScene(GameScenes.PORT);
+            yield return WaitForPort();
+            Assert.IsFalse(SceneComponent<PortZone>().ReadyToDock);
 
             panel = SceneComponent<PortTradePanel>();
+            panel.ShowContract();
+            yield return null;
             Assert.IsTrue(HasText(panel, $"{FishContract.Target}/{FishContract.Target}"));
             action = ButtonIn(panel, "ContractAction");
             Click(action);
-            Assert.IsTrue(HasText(panel, "Контракт закрыт"));
-            Assert.IsFalse(action.interactable);
-            Assert.AreEqual(10 - FishContract.Target, session.Cargo.Count);
-            Assert.AreEqual(FishContract.Reward, session.Coins);
+            Assert.AreEqual(0, session.Cargo.Count);
+            Assert.AreEqual(36, session.Coins);
+            Assert.IsTrue(HasText(panel, "Янтарная рыба · 10 шт. · награда 60 монет"),
+                "Сдача первого контракта открывает второй");
+            Assert.IsTrue(HasText(panel, "Принять контракт"));
+            Assert.IsTrue(action.interactable);
+            Click(action);
+            Click(ButtonIn(panel, "CloseContract"));
+            Assert.IsTrue(App.Depart());
+            yield return LandSchoolAndStoreFish(boat, Schools().Single(school => school.SchoolId == 102), 10);
+            yield return WaitFor(() => SceneComponent<PortZone>().ReadyToDock, "Second voyage must clear the port");
+            PlaceBoat(boat, departure);
+            yield return WaitForPort();
+            panel.ShowContract();
+            yield return null;
+            Click(action);
+            Assert.AreEqual(FishContractState.Closed, session.Contract.State);
+            Assert.AreEqual(96, session.Coins);
+            Assert.AreEqual(0, session.Cargo.Count);
         }
     }
 }

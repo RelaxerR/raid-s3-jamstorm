@@ -9,7 +9,7 @@ namespace SecondCatch.UI
         {
             var app = GameApplication.Instance;
             var sea = GetComponent<HomeShallowsController>();
-            if (app != null && GetComponent<HomePortController>() != null) return;
+            if (app != null && sea == null && GetComponent<HomePortController>() != null) return;
             GUILayout.BeginArea(sea != null && app != null
                 ? new Rect(12, Screen.height - 82, Mathf.Min(300f, Screen.width * 0.30f), 80)
                 : new Rect(30, 120, 600, 600));
@@ -29,7 +29,7 @@ namespace SecondCatch.UI
             }
             else if (sea != null && app.Session != null)
             {
-                GUILayout.Label("Для швартовки выйдите за створ,\nзатем войдите между тумбами.");
+                if (sea.Voyaging) GUILayout.Label("Вернитесь к причалу и удерживайте E.");
                 if (GUILayout.Button("Главное меню", GUILayout.Width(150))) app.OpenMenu();
             }
             GUI.enabled = true;

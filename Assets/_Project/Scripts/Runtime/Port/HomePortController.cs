@@ -1,4 +1,5 @@
 using SecondCatch.Solo;
+using SecondCatch.UI;
 using UnityEngine;
 
 namespace SecondCatch.Application
@@ -26,6 +27,15 @@ namespace SecondCatch.Application
         public bool Sell() => ConfirmTrade(Session?.Sell() == true, _sellSound);
         public bool SellFish(string fishId) => ConfirmTrade(Session?.SellFish(fishId) == true, _sellSound);
         public bool BuyUpgrade() => ConfirmTrade(Session?.BuySpeedUpgrade() == true, _purchaseSound);
+        public bool BuyHullUpgrade() => ConfirmTrade(Session?.BuyHullUpgrade() == true, _purchaseSound);
+        public bool BuyBarrel() => ConfirmTrade(Session?.BuyExtraBarrel() == true, _purchaseSound);
+        public bool BuyHarpoonLine() => ConfirmTrade(Session?.BuyHarpoonLineUpgrade() == true, _purchaseSound);
+        public void SelectHelmsman()
+        {
+            if (Session?.HasHelmsman == true) AssignHelmsman();
+            else HireHelmsman();
+        }
+
         public bool HireHelmsman() => ConfirmTrade(Session?.HireHelmsman() == true, _purchaseSound);
         public bool AssignHelmsman() => Session?.AssignHelmsman() == true;
         public bool BuyWood() => ConfirmTrade(Session?.BuyWood() == true, _purchaseSound);

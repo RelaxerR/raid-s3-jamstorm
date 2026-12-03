@@ -14,6 +14,18 @@ namespace SecondCatch.UI
 
         private void Awake() => _action.onClick.AddListener(UseContract);
 
+        internal void AddCloseButton(Button template, UnityEngine.Events.UnityAction closePanel)
+        {
+            var close = Instantiate(template, transform);
+            close.name = "CloseContract";
+            close.onClick = new Button.ButtonClickedEvent();
+            close.onClick.AddListener(closePanel);
+            var actionRect = (RectTransform)_action.transform;
+            actionRect.anchoredPosition = new Vector2(-114f, actionRect.anchoredPosition.y);
+            ((RectTransform)close.transform).anchoredPosition = new Vector2(114f, actionRect.anchoredPosition.y);
+            close.gameObject.SetActive(true);
+        }
+
         private void UseContract()
         {
             var session = _port != null ? _port.Session : null;
@@ -33,8 +45,9 @@ namespace SecondCatch.UI
             _action.image.color = _action.interactable ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
             if (session == null) return;
 
-            string species = FishCargo.SpeciesName(FishContract.FishId);
-            _terms.text = $"{species} рыба · {FishContract.Target} шт. · награда {FishContract.Reward} монет";
+            var contract = session.Contract;
+            string species = FishCargo.SpeciesName(contract.FishId);
+            _terms.text = $"{species} рыба · {FishContract.Target} шт. · награда {contract.Reward} монет";
             switch (session.Contract.State)
             {
                 case FishContractState.Available:

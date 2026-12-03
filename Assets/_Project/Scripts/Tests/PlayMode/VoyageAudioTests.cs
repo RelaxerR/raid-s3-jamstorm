@@ -21,7 +21,7 @@ namespace SecondCatch.Tests
 
             port.Depart();
             yield return WaitForScene(GameScenes.SEA);
-            Assert.IsTrue(portAmbience == null, "Port ambience survived the scene transition");
+            Assert.IsFalse(portAmbience.isPlaying, "Port ambience stops at departure");
             var voyage = SceneComponent<VoyageAudio>();
             var ocean = FindLoop(voyage, "amb_common_ocean");
             var shore = FindLoop(voyage, "amb_shore_waves");

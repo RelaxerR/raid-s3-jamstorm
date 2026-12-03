@@ -11,7 +11,7 @@ namespace SecondCatch.Tests
             Assert.IsFalse(session.AssignHelmsman());
             Assert.IsFalse(session.HireHelmsman());
             session.Depart();
-            session.CatchSchool(1, 15);
+            session.CatchSchool(1, 50);
             session.Dock();
             Assert.IsTrue(session.Sell());
             session.Depart();

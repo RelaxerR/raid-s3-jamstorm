@@ -10,6 +10,8 @@ using SecondCatch.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
@@ -27,8 +29,8 @@ namespace SecondCatch.Tests
         [Test]
         public void BuildOrderAndSceneReferencesAreValid()
         {
-            var expected = new[] { GameScenes.BOOT, GameScenes.MENU, GameScenes.PORT, GameScenes.SEA };
-            Assert.AreEqual(4, EditorBuildSettings.scenes.Length);
+            var expected = new[] { GameScenes.BOOT, GameScenes.MENU, GameScenes.SEA };
+            Assert.AreEqual(3, EditorBuildSettings.scenes.Length);
             var setup = EditorSceneManager.GetSceneManagerSetup();
             try
             {
@@ -41,7 +43,7 @@ namespace SecondCatch.Tests
                     foreach (var root in roots)
                         foreach (var component in root.GetComponentsInChildren<Transform>(true))
                             Assert.AreEqual(0, GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(component.gameObject));
-                    if (expected[i] == GameScenes.MENU || expected[i] == GameScenes.PORT)
+                    if (expected[i] == GameScenes.MENU)
                         Assert.IsTrue(Array.Exists(roots, root => root.TryGetComponent<UnityEngine.Camera>(out var camera)
                             && camera.isActiveAndEnabled), $"Для отрисовки IMGUI в Player нужна камера в {scene.name}");
                     if (expected[i] == GameScenes.SEA)
@@ -76,7 +78,7 @@ namespace SecondCatch.Tests
             FindInActiveScene<MainMenuController>().NewGame();
             Assert.IsTrue(app.IsLoading);
             Assert.IsFalse(app.NewGame(), "Повторная команда отклоняется во время загрузки");
-            yield return WaitFor(GameScenes.PORT);
+            yield return WaitUntil(() => app.PortMode && !app.IsLoading);
             var session = app.Session;
             Assert.NotNull(session);
             FindInActiveScene<HomePortController>().Depart();
@@ -103,6 +105,9 @@ namespace SecondCatch.Tests
             yield return WaitUntil(() => boat.SailDeployment > 0.99f && boat.LongitudinalSpeed > 0.5f);
             float initialThrust = boat.SailForwardThrust / boat.SailDeployment;
             Assert.Greater(initialThrust, 0f);
+            Vector3 windDirection = boat.Wind.Direction;
+            float windSpeed = boat.Wind.Speed;
+            float windStrength = boat.Wind.Strength;
             yield return WaitUntil(() => zone.ReadyToDock);
             Assert.Greater(boat.transform.position.z, departure.z + 2f);
             Assert.Greater(boat.WaveDrift.sqrMagnitude, 0f);
@@ -111,7 +116,7 @@ namespace SecondCatch.Tests
             yield return HitObstacle(boat, "Reef", new Vector3(-0.6f, 0f, 0.8f), BoatZone.FrontLeft, 45);
             yield return HitObstacle(boat, "WaterDebris", new Vector3(0.6f, 0f, 0.8f), BoatZone.FrontRight, 40);
             yield return HitObstacle(boat, "Rock", new Vector3(-0.6f, 0f, -0.8f), BoatZone.RearLeft, 15);
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < 20; i++)
                 Assert.IsTrue(FindInActiveScene<HomeShallowsController>().CollectFish());
 
             Assert.IsTrue(app.OpenMenu());
@@ -124,42 +129,47 @@ namespace SecondCatch.Tests
             PlaceBoat(boat, new Vector3(departure.x, departure.y, departure.z + 6f));
             yield return WaitUntil(() => zone.ReadyToDock);
             PlaceBoat(boat, departure);
-            yield return WaitFor(GameScenes.PORT);
+            yield return WaitForDock(zone);
             Assert.AreSame(session, app.Session);
-            Assert.IsFalse(session.AtSea); Assert.AreEqual(10, session.Cargo.Count);
+            Assert.IsFalse(session.AtSea); Assert.AreEqual(20, session.Cargo.Count);
             Assert.AreEqual(15, session.Boat.Hp);
             var port = FindInActiveScene<HomePortController>();
             Assert.IsTrue(port.Sell());
-            Assert.AreEqual(100, session.Coins);
+            Assert.AreEqual(60, session.Coins);
             Assert.IsTrue(port.BuyUpgrade());
             Assert.IsFalse(port.BuyUpgrade());
-            Assert.AreEqual(0, session.Coins);
+            Assert.AreEqual(10, session.Coins);
             Assert.IsTrue(app.Depart()); yield return WaitFor(GameScenes.SEA);
             boat = FindInActiveScene<BoatController>();
             PlaceBoat(boat, new Vector3(-14f, departure.y, departure.z));
+            boat.Wind.SetWind(windDirection, windSpeed, windStrength);
+            yield return new WaitForSeconds(6.5f);
             boat.SetSailRaised(true);
-            yield return WaitUntil(() => boat.SailDeployment > 0.99f && boat.LongitudinalSpeed > 3f);
-            Assert.That(boat.SailForwardThrust / boat.SailDeployment, Is.EqualTo(initialThrust * 1.4f).Within(0.05f));
+            yield return WaitUntil(() => boat.SailDeployment > 0.99f);
+            Assert.That(boat.SailForwardThrust / boat.SailDeployment, Is.EqualTo(initialThrust * 1.12f).Within(0.05f));
             var voyage = FindInActiveScene<HomeShallowsController>();
-            for (int i = 0; i < session.Cargo.First.Capacity; i++) Assert.IsTrue(voyage.CollectFish());
+            for (int i = 0; i < session.Cargo.Capacity; i++) Assert.IsTrue(voyage.CollectFish());
             Assert.IsFalse(voyage.CollectFish());
 
-            int portLoads = 0;
-            void CountPortLoads(Scene scene, LoadSceneMode mode) { if (scene.name == GameScenes.PORT) portLoads++; }
-            SceneManager.sceneLoaded += CountPortLoads;
+            int seaLoads = 0;
+            void CountSeaLoads(Scene scene, LoadSceneMode mode) { if (scene.name == GameScenes.SEA) seaLoads++; }
+            SceneManager.sceneLoaded += CountSeaLoads;
             long beforeDamage = session.Revision;
             try
             {
                 Collider rock = GameObject.Find("Rock").GetComponent<Collider>();
                 PlaceBoat(boat, rock.bounds.center);
-                yield return WaitFor(GameScenes.PORT);
+                yield return WaitUntil(() => voyage.IsDestroyed);
+                voyage.ConfirmReturnToPort();
+                yield return WaitUntil(() => app.PortMode && !app.IsLoading);
                 yield return null;
             }
-            finally { SceneManager.sceneLoaded -= CountPortLoads; }
-            Assert.AreEqual(1, portLoads);
-            Assert.AreEqual(beforeDamage + 1, session.Revision);
+            finally { SceneManager.sceneLoaded -= CountSeaLoads; }
+            Assert.IsTrue(app.PortMode, "Гибель возвращает в порт-режим");
+            Assert.AreEqual(0, seaLoads, "Inline-порт не перезагружает сцену моря");
+            Assert.AreEqual(beforeDamage + 2, session.Revision, "Гибель и подтверждение возврата");
             Assert.AreEqual(18, session.Boat.Hp);
-            Assert.AreEqual(50, session.Cargo.Count);
+            Assert.AreEqual(100, session.Cargo.Count);
             Assert.IsFalse(app.ReturnToPort());
 
             yield return SceneManager.LoadSceneAsync(GameScenes.Path(GameScenes.BOOT), LoadSceneMode.Additive);
@@ -167,7 +177,15 @@ namespace SecondCatch.Tests
             Assert.AreSame(app, GameApplication.Instance, "Повторная загрузка Boot сохраняет первый корень");
             Assert.AreEqual(1, Object.FindObjectsByType<GameApplication>().Length);
             Assert.IsTrue(app.OpenMenu()); yield return WaitFor(GameScenes.MENU);
-            Assert.IsTrue(app.NewGame()); yield return WaitFor(GameScenes.PORT);
+            Assert.IsFalse(app.Depart());
+            Assert.IsTrue(app.ContinueGame());
+            yield return WaitFor(GameScenes.SEA);
+            Assert.IsTrue(app.PortMode);
+            Assert.AreSame(session, app.Session);
+            Assert.IsTrue(FindInActiveScene<PortTradePanel>().GetComponent<Canvas>().enabled);
+            Assert.IsFalse(FindInActiveScene<BoatController>().enabled);
+            Assert.IsTrue(app.OpenMenu()); yield return WaitFor(GameScenes.MENU);
+            Assert.IsTrue(app.NewGame()); yield return WaitUntil(() => app.PortMode && !app.IsLoading);
             Assert.AreNotSame(session, app.Session); Assert.AreEqual(0, app.Session.Coins);
             Assert.AreEqual(1, Object.FindObjectsByType<GameApplication>().Length);
         }
@@ -215,6 +233,39 @@ namespace SecondCatch.Tests
             {
                 Assert.Less(Time.realtimeSinceStartup, deadline);
                 yield return null;
+            }
+        }
+
+        private static IEnumerator WaitForDock(PortZone zone)
+        {
+            // Без фокуса на Game view синтетические клавиши не доходят до игры.
+            InputSettings settings = InputSystem.settings;
+            var background = settings.backgroundBehavior;
+            var editorInput = settings.editorInputBehaviorInPlayMode;
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode =
+                InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                float deadline = Time.realtimeSinceStartup + 20f;
+                var app = GameApplication.Instance;
+                while (!(app.PortMode && !app.IsLoading))
+                {
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+                    Assert.Less(Time.realtimeSinceStartup, deadline,
+                        $"Лодка не пришвартовалась удержанием E: keyboard={keyboard != null}, " +
+                        $"ready={zone.ReadyToDock}, canDock={zone.CanDock}, held={SecondCatch.Input.GameplayInput.InteractHeld}");
+                    yield return null;
+                }
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+                settings.backgroundBehavior = background;
+                settings.editorInputBehaviorInPlayMode = editorInput;
             }
         }
         [Test]

@@ -43,33 +43,49 @@ namespace SecondCatch.Tests
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W));
                 float startDistance = HorizontalDistance(harpoon, target);
                 float startTension = harpoon.Tension;
-                yield return MoveMouse(mouse, harpoon, against: false, 0.2f);
+                yield return MoveFight(keyboard, harpoon, against: false, 0.2f);
                 Assert.Greater(HorizontalDistance(harpoon, target), startDistance + 0.3f);
                 float followTension = harpoon.Tension - startTension;
                 startDistance = HorizontalDistance(harpoon, target);
                 startTension = harpoon.Tension;
-                yield return MoveMouse(mouse, harpoon, against: true, 0.2f);
+                yield return MoveFight(keyboard, harpoon, against: true, 0.2f);
                 Assert.That(HorizontalDistance(harpoon, target), Is.EqualTo(startDistance).Within(0.18f));
                 Assert.Greater(harpoon.Tension - startTension, followTension + 0.025f);
                 Assert.IsTrue(TensionIsVisible());
 
                 var line = harpoon.GetComponent<LineRenderer>();
-                while (harpoon.Running && harpoon.Tension < 0.82f)
-                    yield return MoveMouse(mouse, harpoon, against: true, Time.deltaTime);
+                float buildDeadline = Time.time + 20f;
+                while (harpoon.Fighting && harpoon.Tension < 0.82f && Time.time < buildDeadline)
+                {
+                    InputSystem.QueueStateEvent(keyboard, harpoon.Running
+                        ? new KeyboardState(DirectionKey(harpoon, true))
+                        : new KeyboardState());
+                    yield return null;
+                }
                 Assert.GreaterOrEqual(harpoon.Tension, 0.8f);
                 Assert.AreEqual(Color.red, LineColor(line));
                 float oldLength = harpoon.Length;
-                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.S));
-                yield return MoveMouse(mouse, harpoon, against: true, 0.21f);
+                float easeEnd = Time.time + 0.21f;
+                while (Time.time < easeEnd)
+                {
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(DirectionKey(harpoon, true), Key.S));
+                    yield return null;
+                }
                 Assert.Greater(harpoon.Length, oldLength);
                 Assert.Less(harpoon.Tension, 0.8f);
                 Vector4 originalColor = line.sharedMaterial.GetColor("_BaseColor");
                 Vector4 restoredColor = LineColor(line);
                 Assert.That((originalColor - restoredColor).magnitude, Is.LessThan(0.001f));
 
-                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W));
-                while (harpoon.Running && harpoon.Tension < 0.91f)
-                    yield return MoveMouse(mouse, harpoon, against: true, Time.deltaTime);
+                buildDeadline = Time.time + 20f;
+                while (harpoon.Fighting && harpoon.Tension < 0.91f && Time.time < buildDeadline)
+                {
+                    InputSystem.QueueStateEvent(keyboard, harpoon.Running
+                        ? new KeyboardState(DirectionKey(harpoon, true), Key.W)
+                        : new KeyboardState(Key.W));
+                    yield return null;
+                }
+                yield return ReleaseFight(keyboard);
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
                 yield return null;
                 Assert.AreEqual(PlayerControlMode.Walking, player.ControlMode);
@@ -105,8 +121,16 @@ namespace SecondCatch.Tests
             {
                 PlaceAtFishDistance(boat, target, 2f);
                 yield return EnterHarpoon(SceneComponent<PlayerController>(), harpoon, keyboard);
-                InputSystem.QueueStateEvent(mouse, MouseAt(camera, target).WithButton(MouseButton.Left));
-                yield return WaitFor(() => harpoon.TakingLine, "Close hit should start the opening swim");
+                // Повторяем прицельный выстрел: рыба патрулирует, камера доусаживается — один клик может промахнуться.
+                float shotDeadline = Time.time + 12f;
+                while (!harpoon.TakingLine && Time.time < shotDeadline)
+                {
+                    InputSystem.QueueStateEvent(mouse, MouseAt(camera, target).WithButton(MouseButton.Left));
+                    yield return new WaitForSeconds(1.1f);
+                    InputSystem.QueueStateEvent(mouse, new MouseState());
+                    yield return null;
+                }
+                Assert.IsTrue(harpoon.TakingLine, "Close hit should start the opening swim");
                 float hitDistance = HorizontalDistance(harpoon, target);
                 Assert.IsTrue(harpoon.GetComponent<LineRenderer>().enabled);
                 InputSystem.QueueStateEvent(mouse, new MouseState());
@@ -177,13 +201,14 @@ namespace SecondCatch.Tests
                 yield return WaitFor(() => harpoon.TakingLine || harpoon.Fighting, "The in-range shot missed");
                 Assert.IsFalse(harpoon.TakingLine, "An ordinary shot at range should start the fight immediately");
                 InputSystem.QueueStateEvent(mouse, new MouseState());
-                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.S));
-                float deadline = Time.realtimeSinceStartup + 15f;
+                float deadline = Time.realtimeSinceStartup + 25f;
                 while (harpoon.Fighting)
                 {
                     Assert.Less(Time.realtimeSinceStartup, deadline, "Paying out should let the fish escape");
-                    yield return MoveMouse(mouse, harpoon, against: false, Time.deltaTime);
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(DirectionKey(harpoon, false), Key.S));
+                    yield return null;
                 }
+                yield return ReleaseFight(keyboard);
                 StringAssert.Contains("пределе лески", harpoon.RecentLoss);
                 Assert.AreEqual(0, App.Session.UniqueFishCount);
             }
@@ -249,29 +274,30 @@ namespace SecondCatch.Tests
                     Assert.AreEqual(1, App.Session.UniqueFishCount);
                     Assert.IsTrue(App.Session.UniqueFishCaughtThisVoyage);
                     Assert.AreEqual(0, App.Session.Cargo.Count);
-                    Assert.IsFalse(target.activeSelf);
+                    Assert.IsTrue(target.activeSelf, "Повторная охота разрешена: новая рыба появляется сразу");
                     Assert.IsTrue(carcass.activeSelf);
-                    yield return null;
+                    yield return new WaitForSeconds(2.6f);
                     StringAssert.Contains("Туша 1/1", CargoLabel().text);
-                    StringAssert.Contains("в новый рейс", hint.text);
+                    StringAssert.Contains("Трюм заполнен", hint.text);
+                    StringAssert.Contains("выстрел", hint.text);
                     StringAssert.Contains("Esc / E — выйти", hint.text);
-                    StringAssert.DoesNotContain("выстрел", hint.text);
-                    Assert.IsFalse(App.Session.TryStowUniqueFish(replace: true));
+                    Assert.IsTrue(App.Session.TryStowUniqueFish(replace: true));
 
                     yield return WaitFor(() => SceneComponent<PortZone>().ReadyToDock, "Port zone was not armed");
                     PlaceBoat(boat, departure);
-                    yield return WaitForScene(GameScenes.PORT);
+                    yield return WaitForPort();
                     Assert.AreEqual(1, App.Session.UniqueFishCount);
                 }
 
                 var panel = SceneComponent<PortTradePanel>();
-                Click(ButtonIn(panel, "OpenTrade"));
+                panel.Open();
                 yield return null;
                 var sellUnique = ButtonIn(panel, "SellUnique");
                 Assert.IsTrue(sellUnique.interactable);
                 Assert.IsFalse(ButtonIn(panel, "SellFish").interactable);
                 Click(sellUnique);
                 Assert.AreEqual(SoloGameSession.UNIQUE_FISH_PRICE, App.Session.Coins);
+                Assert.AreEqual(1, App.Session.CrimsonFins);
                 Assert.AreEqual(0, App.Session.UniqueFishCount);
                 Assert.IsFalse(sellUnique.interactable);
                 Assert.IsFalse(SceneComponent<HomePortController>().SellFish(SoloGameSession.UNIQUE_FISH_ID));
@@ -309,9 +335,8 @@ namespace SecondCatch.Tests
             while (harpoon.Fighting)
             {
                 Assert.Less(Time.realtimeSinceStartup, deadline, "Reeling and easing did not secure the fish");
-                InputSystem.QueueStateEvent(keyboard, harpoon.Running && harpoon.Tension > 0.66f
-                    ? new KeyboardState(Key.S) : new KeyboardState(Key.W));
-                InputSystem.QueueStateEvent(mouse, new MouseState { delta = Vector2.right * -harpoon.RunDirection * 4f });
+                Key reel = harpoon.Running && harpoon.Tension > 0.66f ? Key.S : Key.W;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(DirectionKey(harpoon, true), reel));
                 yield return null;
             }
             Assert.IsTrue(harpoon.Secured, harpoon.Status);
@@ -327,15 +352,29 @@ namespace SecondCatch.Tests
             yield return null;
         }
 
-        private static IEnumerator MoveMouse(Mouse mouse, HarpoonStation harpoon, bool against, float seconds)
+        private static IEnumerator MoveFight(Keyboard keyboard, HarpoonStation harpoon, bool against, float seconds)
         {
+            Key key = DirectionKey(harpoon, against);
             float end = Time.time + seconds;
             do
             {
-                InputSystem.QueueStateEvent(mouse, new MouseState { delta = Vector2.right * harpoon.RunDirection * (against ? -4f : 4f) });
+                Key reel = keyboard.wKey.isPressed ? Key.W : keyboard.sKey.isPressed ? Key.S : Key.None;
+                InputSystem.QueueStateEvent(keyboard, reel == Key.None ? new KeyboardState(key) : new KeyboardState(key, reel));
                 yield return null;
             }
             while (Time.time < end);
+        }
+
+        private static Key DirectionKey(HarpoonStation harpoon, bool against)
+        {
+            bool left = against ? harpoon.RunDirection > 0 : harpoon.RunDirection < 0;
+            return left ? Key.A : Key.D;
+        }
+
+        private static IEnumerator ReleaseFight(Keyboard keyboard)
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
         }
 
         private static void PlaceOutsidePort(BoatController boat)

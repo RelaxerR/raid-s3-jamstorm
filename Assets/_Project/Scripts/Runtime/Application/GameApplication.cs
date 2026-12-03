@@ -13,6 +13,8 @@ namespace SecondCatch.Application
         public static GameApplication Instance { get; private set; }
         public SoloGameSession Session { get; private set; }
         public bool IsLoading { get; private set; }
+        public bool PortMode => _voyage != null && Session?.InPort == true;
+        private HomeShallowsController _voyage;
         public string Error { get; private set; }
         private void Awake()
         {
@@ -23,11 +25,15 @@ namespace SecondCatch.Application
         private void Start() { if (Instance == this) OpenMenu(); }
         private void OnDestroy() { if (Instance == this) Instance = null; }
         public bool OpenMenu() => Navigate(GameScenes.MENU, null);
-        public bool NewGame() => Navigate(GameScenes.PORT, () => Session = new SoloGameSession(_woodPrice));
-        public bool ContinueGame() => Session != null && Navigate(Session.AtSea ? GameScenes.SEA : GameScenes.PORT, null);
-        public bool Depart() => Session != null && !Session.AtSea && Navigate(GameScenes.SEA, () => Session.Depart());
-        public bool ReturnToPort() => Session != null && SceneManager.GetActiveScene().path == GameScenes.Path(GameScenes.SEA)
-            && Navigate(GameScenes.PORT, () => Session.Dock());
+        public bool NewGame()
+        {
+            return Navigate(GameScenes.SEA, () => Session = new SoloGameSession(_woodPrice));
+        }
+        public bool ContinueGame() => Session != null && Navigate(GameScenes.SEA, null);
+        internal void BindVoyage(HomeShallowsController voyage) => _voyage = voyage;
+        public bool Depart() => !IsLoading && _voyage != null && _voyage.TryDepart();
+        public bool ReturnToPort() => !IsLoading && _voyage != null && _voyage.TryDock();
+
         private bool Navigate(string scene, Action commit)
         {
             if (IsLoading) return false;
@@ -45,9 +51,9 @@ namespace SecondCatch.Application
             try { operation = SceneManager.LoadSceneAsync(GameScenes.Path(scene), LoadSceneMode.Single); }
             catch (Exception exception) { Error = exception.Message; Debug.LogException(exception); }
             if (operation == null) { IsLoading = false; yield break; }
-            yield return operation;
-            // Модель меняется только после успешной загрузки; сцены читают её после IsLoading=false.
+            // Инициализируем сессию до Awake загружаемой сцены.
             commit?.Invoke();
+            yield return operation;
             IsLoading = false;
         }
         private void OnGUI()

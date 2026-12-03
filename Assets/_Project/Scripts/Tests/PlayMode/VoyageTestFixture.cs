@@ -13,6 +13,7 @@ using SecondCatch.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -74,7 +75,26 @@ namespace SecondCatch.Tests
             yield return SceneManager.LoadSceneAsync(GameScenes.Path(GameScenes.BOOT));
             yield return WaitForScene(GameScenes.MENU);
             SceneComponent<MainMenuController>().NewGame();
-            yield return WaitForScene(GameScenes.PORT);
+            yield return WaitForPort();
+        }
+
+        protected static IEnumerator WaitForPort()
+        {
+            using var input = new GameViewInputScope();
+            float deadline = Time.realtimeSinceStartup + 15f;
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                while (!(App != null && !App.IsLoading && App.PortMode))
+                {
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+                    Assert.Less(Time.realtimeSinceStartup, deadline, "Timed out entering port mode");
+                    yield return null;
+                }
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+            }
+            finally { InputSystem.RemoveDevice(keyboard); }
         }
 
         protected static IEnumerator WaitForScene(string scene)
@@ -120,7 +140,9 @@ namespace SecondCatch.Tests
 
         protected static IEnumerator SetNetState(NetStation net, NetState expected)
         {
-            Assert.IsTrue(net.TryInteract());
+            Vector2 input = expected == NetState.Deployed ? Vector2.up
+                : expected == NetState.Stowed ? Vector2.down : Vector2.zero;
+            net.HandleInput(input);
             yield return WaitFor(() => net.State == expected, $"Net did not reach {expected}");
         }
 

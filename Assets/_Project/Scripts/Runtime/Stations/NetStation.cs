@@ -35,11 +35,13 @@ namespace SecondCatch.Stations
         public override PlayerControlMode ControlMode => PlayerControlMode.Net;
         public NetState State { get; private set; }
         public int Count => _voyage != null ? _voyage.Session?.NetFishCount ?? 0 : 0;
+        public Transform CameraAnchor => _netVisual;
+        public override bool AllowsCameraOrbit => false;
         public string Status => $"Сеть: {StateLabel} · {Count}/{_capacity}";
         public string ActionHint => State switch
         {
-            NetState.Stowed => "E — опустить сеть",
-            NetState.Deployed => "E — поднять сеть",
+            NetState.Stowed => "W — опустить сеть",
+            NetState.Deployed => "S — поднять сеть",
             _ => "Дождитесь завершения"
         };
         private string StateLabel => State switch
@@ -61,10 +63,12 @@ namespace SecondCatch.Stations
             UpdateVisual();
         }
 
-        public override bool TryInteract()
+        public override bool TryInteract() => false;
+
+        public override void HandleInput(Vector2 input)
         {
-            if (Operator == null || _voyage == null || !_voyage.Voyaging) return true;
-            if (State == NetState.Stowed)
+            if (Operator == null || _voyage == null || !_voyage.Voyaging) return;
+            if (input.y > 0.1f && State == NetState.Stowed)
             {
                 State = NetState.Lowering;
                 _voyage.Audio?.Play(_castSound, 0.45f);
@@ -72,15 +76,12 @@ namespace SecondCatch.Stations
                 _loggedSpill = false;
 #endif
             }
-            else if (State == NetState.Deployed)
+            else if (input.y < -0.1f && State == NetState.Deployed)
             {
                 State = NetState.Raising;
                 _voyage.Audio?.Play(_pullSound, 0.45f);
             }
-            return true;
         }
-
-        public override void HandleInput(Vector2 input) { }
 
         public bool TryCapture(int schoolId, int portion, string fishId)
         {
@@ -150,6 +151,14 @@ namespace SecondCatch.Stations
 #endif
             }
             if (Count == 0) ResetSpill();
+        }
+
+        internal void ResetForPort()
+        {
+            State = NetState.Stowed;
+            _deployment = 0f;
+            ResetSpill();
+            UpdateVisual();
         }
 
         private void ResetSpill()

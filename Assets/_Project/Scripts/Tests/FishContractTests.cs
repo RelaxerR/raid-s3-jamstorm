@@ -9,27 +9,53 @@ namespace SecondCatch.Tests
         public void DeliveryUsesOnlyTheTargetSpeciesAndPaysOnce()
         {
             var session = new SoloGameSession();
+            var contract = session.Contract;
             Assert.IsFalse(session.DeliverContract());
             Assert.IsTrue(session.AcceptContract());
             Assert.IsFalse(session.AcceptContract());
             session.Depart();
             session.CatchFish(FishCargo.AmberFish);
             for (int i = 0; i < FishContract.Target + 1; i++)
-                session.CatchFish(FishContract.FishId);
+                session.CatchFish(contract.FishId);
             Assert.AreEqual(FishContract.Target, session.ContractProgress);
             Assert.IsFalse(session.DeliverContract());
             session.Dock();
 
             long revision = session.Revision;
             Assert.IsTrue(session.DeliverContract());
-            Assert.IsFalse(session.AcceptContract());
             Assert.IsFalse(session.DeliverContract());
             Assert.AreEqual(revision + 1, session.Revision);
-            Assert.AreEqual(1, session.Cargo.FindBarrel(FishContract.FishId).Count);
+            Assert.AreEqual(1, session.Cargo.FindBarrel(FishCargo.AzureFish).Count);
             Assert.AreEqual(1, session.Cargo.FindBarrel(FishCargo.AmberFish).Count);
-            Assert.AreEqual(FishContract.Reward, session.Coins);
-            Assert.AreEqual(FishContractState.Closed, session.Contract.State);
+            Assert.AreEqual(36, session.Coins);
+            Assert.AreEqual(FishContractState.Available, session.Contract.State, "Первый контракт открывает второй");
+            Assert.AreEqual(1, session.Contract.Stage);
+            Assert.AreEqual(FishCargo.AmberFish, session.Contract.FishId);
             Assert.AreEqual(FishContractState.Available, new SoloGameSession().Contract.State);
+        }
+
+        [Test]
+        public void SecondContractPaysAmberPremiumAndClosesTheChain()
+        {
+            var session = new SoloGameSession();
+            session.AcceptContract();
+            session.Depart();
+            for (int i = 0; i < FishContract.Target; i++) session.CatchFish(FishCargo.AzureFish);
+            session.Dock();
+            Assert.IsTrue(session.DeliverContract());
+            Assert.AreEqual(36, session.Coins);
+
+            Assert.IsTrue(session.CanAcceptContract);
+            Assert.IsTrue(session.AcceptContract());
+            Assert.AreEqual(60, session.Contract.Reward);
+            session.Depart();
+            for (int i = 0; i < FishContract.Target; i++) session.CatchFish(FishCargo.AmberFish);
+            session.Dock();
+            Assert.IsTrue(session.DeliverContract());
+            Assert.AreEqual(96, session.Coins);
+            Assert.AreEqual(FishContractState.Closed, session.Contract.State);
+            Assert.IsFalse(session.CanAcceptContract);
+            Assert.IsFalse(session.AcceptContract());
         }
 
         [TestCase(0)]
@@ -43,7 +69,7 @@ namespace SecondCatch.Tests
                 session.CatchFish(FishCargo.AmberFish);
             session.TryStowUniqueFish();
             for (int i = 0; i < targetFish; i++)
-                session.CatchFish(FishContract.FishId);
+                session.CatchFish(session.Contract.FishId);
             session.Dock();
             Assert.IsTrue(session.AcceptContract());
             long revision = session.Revision;
@@ -63,10 +89,10 @@ namespace SecondCatch.Tests
             session.AcceptContract();
             session.Depart();
             for (int i = 0; i < FishContract.Target; i++)
-                session.CatchFish(FishContract.FishId);
+                session.CatchFish(session.Contract.FishId);
             session.Dock();
             Assert.IsTrue(session.CanDeliverContract);
-            Assert.IsTrue(session.SellFish(FishContract.FishId));
+            Assert.IsTrue(session.SellFish(session.Contract.FishId));
             Assert.AreEqual(0, session.ContractProgress);
             Assert.IsFalse(session.DeliverContract());
         }
