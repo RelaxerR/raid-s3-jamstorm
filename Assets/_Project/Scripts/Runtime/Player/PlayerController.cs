@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.Input;
 using SecondCatch.Fishing;
@@ -19,6 +20,9 @@ namespace SecondCatch.Player
         [SerializeField, Min(0f)] private float _edgePadding = 0.18f;
         [SerializeField] private StationInteraction[] _stations;
         [SerializeField] private CargoHold[] _barrels;
+        private PortZone Berth => _boat != null ? _boat.Berth : null;
+        internal bool InBerth => Berth != null && Berth.InBerth;
+        internal bool CanDock => Berth != null && Berth.CanDock;
         private CargoHold _releasingBarrel;
         private StationInteraction _activeStation;
         private float _deckHeight;
@@ -58,17 +62,19 @@ namespace SecondCatch.Player
                 ExitStation();
                 return;
             }
+            bool stationPressed = Berth != null ? Berth.ReadStationPress() : GameplayInput.InteractPressed;
+            if (!_boat.isActiveAndEnabled) return; // Docking completed this frame.
             if (ControlMode != PlayerControlMode.Walking)
             {
                 if (_activeStation == null || !_activeStation.isActiveAndEnabled || GameplayInput.CancelPressed)
                     ExitStation();
-                else if (GameplayInput.InteractPressed && !_activeStation.TryInteract())
+                else if (stationPressed && !_activeStation.TryInteract())
                     ExitStation();
                 else
                     _activeStation.HandleInput(GameplayInput.Movement);
                 return;
             }
-            if (GameplayInput.InteractPressed)
+            if (stationPressed)
             {
                 _releasingBarrel = GetAvailableBarrel();
                 if (_releasingBarrel == null && TryEnterNearestStation()) return;
@@ -105,7 +111,7 @@ namespace SecondCatch.Player
 
         public CargoHold GetAvailableBarrel()
         {
-            if (ControlMode != PlayerControlMode.Walking || _barrels == null) return null;
+            if (InBerth || ControlMode != PlayerControlMode.Walking || _barrels == null) return null;
             StationInteraction station = GetAvailableStation();
             float bestDistance = station != null ? station.DistanceSquared(this) : float.PositiveInfinity;
             CargoHold nearest = null;
@@ -191,6 +197,7 @@ namespace SecondCatch.Player
 
         private void OnDisable()
         {
+            Berth?.CancelHold();
             CancelBarrelRelease();
             ExitStation();
         }

@@ -87,7 +87,9 @@ namespace SecondCatch.Tests
             {
                 while (!(App != null && !App.IsLoading && App.PortMode))
                 {
-                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+                    if (App != null && App.Session?.AtSea == true && !App.IsLoading
+                        && SceneComponent<PortZone>().CanDock)
+                        InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
                     Assert.Less(Time.realtimeSinceStartup, deadline, "Timed out entering port mode");
                     yield return null;
                 }

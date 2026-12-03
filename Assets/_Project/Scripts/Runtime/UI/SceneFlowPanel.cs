@@ -29,7 +29,9 @@ namespace SecondCatch.UI
             }
             else if (sea != null && app.Session != null)
             {
-                if (sea.Voyaging) GUILayout.Label("Вернитесь к причалу и удерживайте E.");
+                if (sea.Voyaging) GUILayout.Label(sea.DockArmed
+                    ? "Вернитесь между тумбами причала."
+                    : "Для возврата сначала выведите лодку целиком за тумбы.");
                 if (GUILayout.Button("Главное меню", GUILayout.Width(150))) app.OpenMenu();
             }
             GUI.enabled = true;

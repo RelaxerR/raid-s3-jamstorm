@@ -1,3 +1,4 @@
+using SecondCatch.Application;
 using SecondCatch.Stations;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -17,6 +18,7 @@ namespace SecondCatch.Boat
         private Vector3 _propulsionVelocity;
         private Vector3 _lastHullDirection = Vector3.forward;
         internal float PropulsionMultiplier { get; set; } = 1f;
+        internal PortZone Berth { get; set; }
         public bool IsRespawning { get; internal set; }
         public Vector3 TotalBoatVelocity => _propulsionVelocity + WaveDrift;
         public Vector3 Velocity => TotalBoatVelocity;
@@ -186,7 +188,7 @@ namespace SecondCatch.Boat
 
         private void AdvanceMotion(float dt)
         {
-            if (IsRespawning || dt <= 0f) return;
+            if (IsRespawning || dt <= 0f || (Berth != null && Berth.HoldingDock)) return;
             // Состояния хода и волн независимы; визуальная поверхность не владеет скоростью лодки.
             AdvancePropulsion(dt);
             AdvanceYaw(dt);

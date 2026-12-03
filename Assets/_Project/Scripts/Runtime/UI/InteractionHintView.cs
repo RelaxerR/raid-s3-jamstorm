@@ -1,4 +1,3 @@
-using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.Fishing;
 using SecondCatch.Player;
@@ -12,7 +11,6 @@ namespace SecondCatch.UI
     public sealed class InteractionHintView : MonoBehaviour
     {
         [SerializeField] private Text _label;
-        private PortZone _portZone;
 
         private const string CameraHint = "\nПКМ + мышь — обзор · колесо — приближение · V — вернуть камеру";
 
@@ -34,6 +32,13 @@ namespace SecondCatch.UI
         {
             if (_label == null) return;
             if (player == null) { _label.text = "Управление недоступно"; return; }
+            if (player.CanDock)
+            {
+                string tap = player.ActiveStation != null ? "Короткое E / Esc — выйти со станции"
+                    : player.GetAvailableStation() != null ? "Короткое E — занять станцию" : "WASD — перемещение";
+                _label.text = "Удерживайте E 0,3 с — пришвартоваться\n" + tap;
+                return;
+            }
             if (player.ActiveStation is HarpoonStation harpoon)
             {
                 string controls = harpoon.TakingLine ? "Следите за направлением рывка" : harpoon.Fighting
@@ -65,8 +70,6 @@ namespace SecondCatch.UI
                     return;
             }
             StationInteraction station = player.GetAvailableStation();
-            if (_portZone == null) _portZone = Object.FindAnyObjectByType<PortZone>();
-            string dockHint = _portZone != null && _portZone.CanDock ? "E (удерживать) — пришвартоваться\n" : "";
             string action = station == null ? "" : station is HelmStation ? "\nE — управлять рулём"
                 : station is SailStation ? "\nE — управлять парусом"
                 : station is HarpoonStation ? "\nE — занять гарпун"
@@ -76,10 +79,10 @@ namespace SecondCatch.UI
             if (deckCatch != null && deckCatch.Count > 0)
             {
                 string catchHint = deckCatch.Feedback ?? $"ЛКМ по рыбе — в бочку · На палубе {deckCatch.Count}";
-                _label.text = lossHint + dockHint + "WASD — перемещение" + action + "\n" + catchHint + CameraHint;
+                _label.text = lossHint + "WASD — перемещение" + action + "\n" + catchHint + CameraHint;
                 return;
             }
-            _label.text = lossHint + dockHint + "WASD — перемещение" + action + CameraHint;
+            _label.text = lossHint + "WASD — перемещение" + action + CameraHint;
         }
     }
 }

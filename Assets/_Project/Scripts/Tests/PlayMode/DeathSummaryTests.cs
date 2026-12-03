@@ -97,6 +97,7 @@ namespace SecondCatch.Tests
             var boat = SceneComponent<BoatController>();
             var player = SceneComponent<PlayerController>();
             var net = SceneComponent<NetStation>();
+            Vector3 berth = boat.transform.position;
             PlacePlayer(player, net);
             Assert.IsTrue(net.TryEnter(player));
             yield return SetNetState(net, NetState.Deployed);
@@ -105,7 +106,26 @@ namespace SecondCatch.Tests
             var zone = SceneComponent<PortZone>();
             PlaceBoat(boat, boat.transform.position + Vector3.right * 15f);
             yield return WaitFor(() => zone.ReadyToDock && boat.CurrentSpeed > 0f, "Dock must be armed");
-            Assert.IsTrue(App.ReturnToPort());
+            PlaceBoat(boat, berth);
+            yield return WaitFor(() => zone.CanDock, "Return the moving boat to the berth");
+            using var input = new GameViewInputScope();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+                yield return null;
+                Assert.AreSame(net, player.ActiveStation, "Pressing E must not leave the net before docking");
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return WaitFor(() => player.ActiveStation == null, "A short tap must still leave the station");
+                Assert.IsTrue(App.Session.AtSea);
+                PlacePlayer(player, boat.Helm);
+                Assert.IsTrue(boat.Helm.TryEnter(player));
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+                yield return null;
+                Assert.AreSame(boat.Helm, player.ActiveStation, "Holding E must retain the helm until docking");
+                yield return WaitFor(() => App.PortMode, "Hold E at the helm to dock");
+            }
+            finally { InputSystem.RemoveDevice(keyboard); }
             Assert.IsFalse(zone.ReadyToDock, "Docking resets readiness before another physics tick");
             var position = boat.transform.position;
             var rotation = boat.transform.rotation;
