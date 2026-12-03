@@ -14,18 +14,18 @@ namespace SecondCatch.Fishing
         private Vector3 _restPosition;
         private Quaternion _restRotation;
         private float _phase;
+        internal const float EscapeDuration = 0.55f;
+        internal LooseFish Catch { get; private set; }
         private IReadOnlyList<CargoHold> _barrels;
 
         internal bool IsResolved { get; private set; }
         private bool IsAvailable => !IsResolved && isActiveAndEnabled;
 
-        internal int Species { get; private set; }
-
-        internal void Configure(int species, Material amberMaterial, IReadOnlyList<CargoHold> barrels)
+        internal void Configure(LooseFish fish, Material amberMaterial, IReadOnlyList<CargoHold> barrels)
         {
-            Species = species;
-            _fishId = species == 0 ? FishCargo.AzureFish : FishCargo.AmberFish;
-            if (species == 1 && amberMaterial != null)
+            Catch = fish;
+            _fishId = fish.FishId;
+            if (_fishId == FishCargo.AmberFish && amberMaterial != null)
                 GetComponentInChildren<Renderer>().sharedMaterial = amberMaterial;
             _barrels = barrels;
         }
@@ -34,21 +34,23 @@ namespace SecondCatch.Fishing
         {
             _restPosition = transform.localPosition;
             _restRotation = transform.localRotation;
-            _phase = _restPosition.x + _restPosition.z;
+            _phase = Random.Range(0f, Mathf.PI * 2f);
         }
 
         private void Update()
         {
             if (IsResolved) return;
             float hop = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Time.time * 5f + _phase)), 4);
-            transform.localPosition = _restPosition + Vector3.up * (hop * 0.06f);
+            Vector3 wiggle = new(Mathf.Sin(Time.time * 2.4f + _phase) * 0.065f,
+                hop * 0.18f, Mathf.Sin(Time.time * 1.8f - _phase) * 0.055f);
+            transform.localPosition = _restPosition + wiggle;
             transform.localRotation = _restRotation * Quaternion.Euler(0f, 0f, hop * 19f);
         }
 
         public DeckFishStoreResult TryStore(SoloGameSession session)
         {
             if (!IsAvailable || session == null) return DeckFishStoreResult.Unavailable;
-            DeckFishStoreResult result = session.StoreDeckFish(_fishId, out int barrelIndex);
+            DeckFishStoreResult result = session.StoreDeckFish(_fishId, Catch, out int barrelIndex);
             if (result != DeckFishStoreResult.Stored) return result;
 
             Resolve();
@@ -68,7 +70,7 @@ namespace SecondCatch.Fishing
 
         public bool TryLose(SoloGameSession session, Vector3 overboard)
         {
-            if (!IsAvailable || session == null || !session.TryLoseDeckFish(_fishId)) return false;
+            if (!IsAvailable || session == null || !session.TryLoseDeckFish(_fishId, Catch)) return false;
 
             Resolve();
             Vector3 destination = transform.parent != null ? transform.parent.InverseTransformPoint(overboard) : overboard;
@@ -78,12 +80,11 @@ namespace SecondCatch.Fishing
 
         private IEnumerator JumpOverboard(Vector3 destination)
         {
-            const float duration = 0.55f;
             Vector3 start = transform.localPosition;
             Quaternion rotation = transform.localRotation;
-            for (float elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)
+            for (float elapsed = 0f; elapsed < EscapeDuration; elapsed += Time.deltaTime)
             {
-                float progress = elapsed / duration;
+                float progress = elapsed / EscapeDuration;
                 float height = progress * (1.8f - 2.7f * progress);
                 transform.SetLocalPositionAndRotation(
                     Vector3.Lerp(start, destination, progress) + Vector3.up * height,

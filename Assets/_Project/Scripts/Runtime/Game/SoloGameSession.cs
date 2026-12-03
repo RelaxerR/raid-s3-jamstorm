@@ -7,22 +7,41 @@ namespace SecondCatch.Solo
 
     public enum DeckFishStoreResult { Unavailable, Stored, Full, Incompatible }
 
+    internal sealed class LooseFish
+    {
+        public readonly string FishId;
+        public readonly float RaisedAt;
+        public bool OnDeck { get; private set; } = true;
+
+        public LooseFish(string fishId, float raisedAt)
+        {
+            FishId = fishId;
+            RaisedAt = raisedAt;
+        }
+
+        public void Remove() => OnDeck = false;
+    }
+
     /// <summary>Единственный источник состояния текущей одиночной игры, без зависимости от сцен.</summary>
     public sealed class SoloGameSession
     {
-        private readonly HashSet<int> _collectedSchools = new();
+        private readonly Dictionary<int, float> _collectedSchools = new();
         private readonly Dictionary<int, int> _schoolCatch = new();
 
         private readonly int[] _netFish = new int[FishCargo.SpeciesCount];
-        private readonly int[] _deckFish = new int[FishCargo.SpeciesCount];
+        private readonly List<LooseFish> _deckFish = new();
+        internal IReadOnlyList<LooseFish> DeckFish => _deckFish;
+        internal float VoyageSeconds { get; private set; }
 
         public int NetFishCount => _netFish[0] + _netFish[1];
-        public int DeckFishCount => _deckFish[0] + _deckFish[1];
+        public int DeckFishCount => _deckFish.Count;
 
         public int DeckCount(string fishId)
         {
-            int species = FishCargo.SpeciesIndex(fishId);
-            return species < 0 ? 0 : _deckFish[species];
+            int count = 0;
+            foreach (LooseFish fish in _deckFish)
+                if (fish.FishId == fishId) count++;
+            return count;
         }
 
         public FishContract Contract { get; } = new();
@@ -84,6 +103,7 @@ namespace SecondCatch.Solo
             if (!InPort) return false;
             _collectedSchools.Clear();
             _schoolCatch.Clear();
+            VoyageSeconds = 0f;
             UniqueFishCaughtThisVoyage = false;
             Phase = VoyagePhase.AtSea; Revision++; return true;
         }
@@ -104,13 +124,28 @@ namespace SecondCatch.Solo
             return accepted;
         }
 
-        public bool WasSchoolCollected(int schoolId) => _collectedSchools.Contains(schoolId);
+        public bool WasSchoolCollected(int schoolId) => _collectedSchools.ContainsKey(schoolId);
+
+        internal void AdvanceVoyageTime(float seconds)
+        {
+            if (AtSea && seconds > 0f) VoyageSeconds += seconds;
+        }
+
+        internal bool TryRepopulateSchool(int schoolId, float delay)
+        {
+            if (!AtSea || !_collectedSchools.TryGetValue(schoolId, out float collectedAt)
+                || VoyageSeconds - collectedAt < delay) return false;
+            _collectedSchools.Remove(schoolId);
+            _schoolCatch.Remove(schoolId);
+            Revision++;
+            return true;
+        }
 
         public int CatchSchool(int schoolId, int requested)
         {
             if (schoolId <= 0 || WasSchoolCollected(schoolId)) return 0;
             int accepted = CatchFish(FishCargo.AzureFish, requested, out _);
-            if (accepted > 0) _collectedSchools.Add(schoolId);
+            if (accepted > 0) _collectedSchools[schoolId] = VoyageSeconds;
             return accepted;
         }
 
@@ -124,7 +159,7 @@ namespace SecondCatch.Solo
 
             taken += accepted;
             _schoolCatch[schoolId] = taken;
-            if (taken == portion) _collectedSchools.Add(schoolId);
+            if (taken == portion) _collectedSchools[schoolId] = VoyageSeconds;
             _netFish[species] += accepted;
             Revision++;
             return accepted;
@@ -141,12 +176,16 @@ namespace SecondCatch.Solo
             Revision++;
         }
 
-        public void LandNetCatch()
+        public void LandNetCatch() => LandNetCatch(VoyageSeconds);
+
+        internal void LandNetCatch(float raisedAt)
         {
             if (!AtSea || NetFishCount == 0) return;
             for (int species = 0; species < _netFish.Length; species++)
             {
-                _deckFish[species] += _netFish[species];
+                string fishId = species == 0 ? FishCargo.AzureFish : FishCargo.AmberFish;
+                for (int i = 0; i < _netFish[species]; i++)
+                    _deckFish.Add(new LooseFish(fishId, raisedAt));
                 _netFish[species] = 0;
             }
             Revision++;
@@ -155,14 +194,18 @@ namespace SecondCatch.Solo
         public DeckFishStoreResult StoreDeckFish(string fishId) => StoreDeckFish(fishId, out _);
 
         public DeckFishStoreResult StoreDeckFish(string fishId, out int barrelIndex)
+            => StoreDeckFish(fishId, null, out barrelIndex);
+
+        internal DeckFishStoreResult StoreDeckFish(string fishId, LooseFish selected, out int barrelIndex)
         {
             barrelIndex = -1;
             if (!AtSea || DeckFishCount == 0) return DeckFishStoreResult.Unavailable;
             int species = FishCargo.SpeciesIndex(fishId);
             if (species < 0) return DeckFishStoreResult.Incompatible;
-            if (_deckFish[species] == 0) return DeckFishStoreResult.Unavailable;
+            int index = FindDeckFish(fishId, selected);
+            if (index < 0) return DeckFishStoreResult.Unavailable;
             if (CatchFish(fishId, 1, out barrelIndex) == 0) return DeckFishStoreResult.Full;
-            _deckFish[species]--;
+            RemoveDeckFish(index);
             return DeckFishStoreResult.Stored;
         }
 
@@ -175,19 +218,35 @@ namespace SecondCatch.Solo
             return true;
         }
 
-        public bool TryLoseDeckFish(string fishId)
+        public bool TryLoseDeckFish(string fishId) => TryLoseDeckFish(fishId, null);
+
+        internal bool TryLoseDeckFish(string fishId, LooseFish selected)
         {
-            int species = FishCargo.SpeciesIndex(fishId);
-            if (!AtSea || species < 0 || _deckFish[species] == 0) return false;
-            _deckFish[species]--;
+            int index = FindDeckFish(fishId, selected);
+            if (!AtSea || index < 0) return false;
+            RemoveDeckFish(index);
             Revision++;
             return true;
+        }
+
+        private int FindDeckFish(string fishId, LooseFish selected)
+        {
+            for (int i = 0; i < _deckFish.Count; i++)
+                if (_deckFish[i].FishId == fishId && (selected == null || selected == _deckFish[i])) return i;
+            return -1;
+        }
+
+        private void RemoveDeckFish(int index)
+        {
+            _deckFish[index].Remove();
+            _deckFish.RemoveAt(index);
         }
 
         private void ClearLooseFish()
         {
             Array.Clear(_netFish, 0, _netFish.Length);
-            Array.Clear(_deckFish, 0, _deckFish.Length);
+            foreach (LooseFish fish in _deckFish) fish.Remove();
+            _deckFish.Clear();
         }
 
         public bool TryStowUniqueFish(bool replace = false)

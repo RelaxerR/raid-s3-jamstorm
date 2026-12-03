@@ -4,6 +4,7 @@ using NUnit.Framework;
 using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.World;
+using SecondCatch.UI;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -37,6 +38,17 @@ namespace SecondCatch.Tests
 
             var boat = SceneComponent<BoatController>();
             Vector3 berth = boat.transform.position;
+            int coastMask = LayerMask.GetMask("VoyageCoast");
+            foreach (var direction in new[] { Vector3.left, Vector3.right })
+            {
+                Assert.IsTrue(Physics.Raycast(berth, direction, out var hit, 8f, coastMask, QueryTriggerInteraction.Ignore),
+                    "Both piers must block the hull at water level");
+                Assert.AreEqual(PortService.Pier, hit.collider.GetComponentInParent<PortBuilding>()?.Service);
+            }
+            Assert.IsFalse(Physics.CheckBox(berth, new Vector3(1f, 0.05f, 2f), boat.transform.rotation,
+                coastMask, QueryTriggerInteraction.Ignore), "The berth must leave the entire hull clear");
+            var reef = GameObject.Find("Reef West").GetComponent<BoatDamageSource>();
+            Assert.IsTrue(reef.GetComponents<Collider>().Any(c => !c.isTrigger && c.enabled));
             var sideSchool = Schools().Single(s => s.SchoolId == 101);
             yield return LandSchoolAndStoreFish(boat, sideSchool, 10);
             Assert.AreEqual(10, App.Session.Cargo.Count);

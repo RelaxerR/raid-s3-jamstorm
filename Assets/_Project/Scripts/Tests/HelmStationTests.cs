@@ -10,50 +10,62 @@ namespace SecondCatch.Tests
 {
     public sealed class HelmStationTests : BoatTestFixture
     {
-        [TestCase(false)]
-        [TestCase(true)]
-        public void LeavingHelmUnderSailShowsWaveTurnOrHeldCourse(bool hired)
+        [TestCase(-1f)]
+        [TestCase(0f)]
+        [TestCase(1f)]
+        public void AssignedHelmsmanKeepsThePlayersRudderAndRowsForward(float turn)
         {
             var session = new SoloGameSession();
-            if (hired)
-            {
-                session.Depart();
-                session.CatchSchool(1, 50);
-                session.Dock();
-                session.Sell();
-                Assert.IsTrue(session.HireHelmsman());
-                Assert.IsTrue(session.AssignHelmsman());
-            }
             session.Depart();
-            Boat.transform.position = new Vector3(40f, 0f, 0f);
-            var waves = Create("Waves").AddComponent<WaveController>();
-            Set(Boat, "_waves", waves);
+            session.CatchSchool(1, 50);
+            session.Dock();
+            session.Sell();
+            Assert.IsTrue(session.HireHelmsman());
+            Assert.IsTrue(session.AssignHelmsman());
+            session.Depart();
             Helm.BindSession(session);
-            Deploy(SailPosition.Full);
             Assert.IsTrue(Helm.TryEnter(Player));
-            StringAssert.Contains(hired ? "Иван удержит курс" : "волна уведёт лодку", Helm.ExitHint);
-            Helm.SetSteering(1f);
-            AdvanceSailing(1f);
-            var heading = Boat.HullDirection;
+            Helm.SetSteering(turn);
+            AdvanceSailing(0.35f);
+            float angle = Helm.RudderAngle;
+            Assert.AreEqual(turn, System.Math.Sign(angle));
+            StringAssert.Contains("Иван сохранит угол руля", Helm.ExitHint);
             Player.ExitStation();
-            Assert.AreEqual(hired, Helm.CrewSteering);
-            AdvanceSailing(8f);
-            float change = Vector3.SignedAngle(heading, Boat.HullDirection, Vector3.up);
-            TestContext.WriteLine($"Heading change after 8 s: {change:F2} degrees (crew = {hired})");
-            if (hired)
-                Assert.That(Mathf.Abs(change), Is.LessThan(1.5f), "Ivan must correct the residual turn");
-            else
-                Assert.That(change, Is.LessThan(-8f), "Waves should turn the unattended helm towards port");
+            Assert.IsTrue(Helm.CrewSteering);
+            var heading = Boat.HullDirection;
+            AdvanceSailing(3f);
+            Assert.AreEqual(angle, Helm.RudderAngle, 0.0001f);
+            Assert.AreEqual(1f, Boat.RowingInput, 0.0001f);
+            Assert.Greater(Boat.LongitudinalSpeed, 0.1f);
+            Assert.AreEqual(turn, System.Math.Sign(Vector3.SignedAngle(heading, Boat.HullDirection, Vector3.up)));
 
+            Deploy(SailPosition.Full);
+            Assert.IsFalse(Boat.RowingAvailable);
+            Assert.AreEqual(0f, Boat.RowingThrust);
             Assert.IsTrue(Helm.TryEnter(Player));
             Assert.IsFalse(Helm.CrewSteering);
-            Helm.SetSteering(1f);
-            AdvanceSailing(3f);
-            Assert.Greater(Helm.RudderAngle, 0f);
-            Vector3 newHeading = Boat.HullDirection;
+            AdvanceSailing(2f);
+            Assert.AreEqual(0f, Helm.RudderAngle, 0.001f);
+            Assert.AreEqual(0f, Helm.RowingInput, 0.001f);
+        }
+
+        [TestCase(-40f, 1)]
+        [TestCase(40f, -1)]
+        public void UnassignedRudderTurnsGraduallyTowardsWavesWithoutPropulsion(float x, int sign)
+        {
+            var session = new SoloGameSession();
+            session.Depart();
+            Helm.BindSession(session);
+            Boat.transform.position = new Vector3(x, 0f, 0f);
+            Set(Boat, "_waves", Create("Waves").AddComponent<WaveController>());
+            Assert.IsTrue(Helm.TryEnter(Player));
             Player.ExitStation();
-            AdvanceSailing(12f);
-            if (hired) Assert.Less(Vector3.Angle(newHeading, Boat.HullDirection), 1.5f);
+            Call(Helm, "Advance", 0.02f);
+            Assert.AreEqual(sign, System.Math.Sign(Helm.RudderAngle));
+            Assert.Less(Mathf.Abs(Helm.RudderAngle), 1f);
+            AdvanceSailing(5f);
+            Assert.Greater(sign * Helm.RudderAngle, 1f);
+            Assert.AreEqual(0f, Boat.RowingInput);
         }
 
         private void AdvanceSailing(float seconds)

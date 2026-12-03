@@ -110,6 +110,12 @@ namespace SecondCatch.Stations
         {
             CardOpen = false;
             OnTarget = false;
+            if (!_cast && !TakingLine && !Fighting && !Secured) return;
+            _cast = Secured = false;
+            _openingDistanceLeft = _traceUntil = 0f;
+            _fight = null;
+            _line.enabled = _shotHead.enabled = false;
+            if (_voyage.Voyaging) LoseFish("Рыба сорвалась · вы покинули гарпун");
         }
 
         private void LateUpdate()
@@ -300,12 +306,17 @@ namespace SecondCatch.Stations
             }
             else
             {
-                RecentLoss = outcome == HarpoonOutcome.Broken ? "Трос оборвался" : "Рыба сорвалась на пределе лески";
-                SetFeedback(RecentLoss);
-                _feedbackAudio.PlayOneShot(_lossSound);
-                _target.gameObject.SetActive(false);
-                LogTransition(RecentLoss);
+                LoseFish(outcome == HarpoonOutcome.Broken ? "Трос оборвался" : "Рыба сорвалась на пределе лески");
             }
+        }
+
+        private void LoseFish(string reason)
+        {
+            RecentLoss = reason;
+            SetFeedback(reason);
+            _feedbackAudio.PlayOneShot(_lossSound);
+            _target.gameObject.SetActive(false);
+            LogTransition(reason);
         }
 
         private void UpdateRunDirection(Vector3 horizontal)

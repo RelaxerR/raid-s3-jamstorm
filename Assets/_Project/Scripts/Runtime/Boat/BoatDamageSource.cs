@@ -20,7 +20,14 @@ namespace SecondCatch.Boat
 
         private Collider _obstacle;
 
-        private void Awake() => _obstacle = GetComponent<Collider>();
+        private void Awake()
+        {
+            _obstacle = GetComponent<Collider>();
+            // Keep the damage trigger for sustained contact while the hull sweep uses the visible solid.
+            if (_obstacle != null && _obstacle.isTrigger && gameObject.layer == LayerMask.NameToLayer("VoyageCoast")
+                && TryGetComponent<MeshFilter>(out var filter) && filter.sharedMesh != null)
+                gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+        }
         private void OnTriggerEnter(Collider other) => TryDamage(other);
         private void OnTriggerStay(Collider other) => TryDamage(other);
         private void OnCollisionEnter(Collision collision) => DamageOnContact(collision);

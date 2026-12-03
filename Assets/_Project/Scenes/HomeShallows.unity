@@ -351,7 +351,7 @@ GameObject:
   - component: {fileID: 12072855}
   - component: {fileID: 12072854}
   - component: {fileID: 12072853}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Debris East_G022
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -883,7 +883,7 @@ GameObject:
   - component: {fileID: 79214264}
   - component: {fileID: 79214263}
   - component: {fileID: 79214262}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Reef West_G023
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1182,7 +1182,7 @@ GameObject:
   - component: {fileID: 94206167}
   - component: {fileID: 94206166}
   - component: {fileID: 94206165}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Debris East_G013
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1312,7 +1312,7 @@ GameObject:
   - component: {fileID: 98165481}
   - component: {fileID: 98165480}
   - component: {fileID: 98165479}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Rock West_G008
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1442,7 +1442,7 @@ GameObject:
   - component: {fileID: 118885314}
   - component: {fileID: 118885313}
   - component: {fileID: 118885312}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Rock West_G009
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2178,7 +2178,7 @@ Transform:
   m_GameObject: {fileID: 254610245}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.27, y: 1.69, z: 9.48}
+  m_LocalPosition: {x: -6.65, y: 1.69, z: 5.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2440,7 +2440,7 @@ Transform:
   m_GameObject: {fileID: 339207597}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.83, y: 0.15, z: 1.76}
+  m_LocalPosition: {x: -0.19, y: 0.15, z: 1.16}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2461,8 +2461,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Stations.NetStation
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 339207598}
-  _interactionRadius: 0.85
-  _cameraOffset: {x: -0.75, y: -0.1, z: 1.45}
+  _interactionRadius: 0.45
+  _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 48
     Elevation: 37
@@ -2571,7 +2571,7 @@ GameObject:
   - component: {fileID: 347946052}
   - component: {fileID: 347946051}
   - component: {fileID: 347946050}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Reef West_G004
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3120,7 +3120,7 @@ Transform:
   m_GameObject: {fileID: 421378379}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.987, y: 0.26, z: 0}
+  m_LocalPosition: {x: 0.54, y: 0.18, z: -0.3}
   m_LocalScale: {x: 0.41664, y: 0.41664, z: 0.41664}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3681,7 +3681,7 @@ GameObject:
   - component: {fileID: 494872106}
   - component: {fileID: 494872105}
   - component: {fileID: 494872104}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Rock West_G007
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3843,7 +3843,7 @@ GameObject:
   - component: {fileID: 553905238}
   - component: {fileID: 553905237}
   - component: {fileID: 553905236}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Rock West_G020
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3973,7 +3973,7 @@ GameObject:
   - component: {fileID: 554325225}
   - component: {fileID: 554325224}
   - component: {fileID: 554325223}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Debris East_G018
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4189,8 +4189,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 570327414}
-  - component: {fileID: 570327417}
-  - component: {fileID: 570327416}
   - component: {fileID: 570327415}
   m_Layer: 0
   m_Name: HarpoonMount
@@ -4209,10 +4207,44 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0.13, z: 0}
-  m_LocalScale: {x: 0.2, y: 0.2, z: 1.0425166}
+  m_LocalScale: {x: 0.2, y: 0.2, z: 0.78}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3098121001}
+  m_Father: {fileID: 1460223555}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3098121000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3098121001}
+  - component: {fileID: 570327417}
+  - component: {fileID: 570327416}
+  m_Layer: 0
+  m_Name: HarpoonModel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3098121001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3098121000}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.70710678, y: 0, z: 0, w: 0.70710678}
+  m_LocalPosition: {x: 0.2430383, y: 0.17627834, z: -0.25349504}
+  m_LocalScale: {x: 31.389498, y: 3.0832835, z: 32.862395}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1460223555}
+  m_Father: {fileID: 570327414}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &570327415
 BoxCollider:
@@ -4241,7 +4273,7 @@ MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 570327413}
+  m_GameObject: {fileID: 3098121000}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -4260,7 +4292,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: dd78c0ee65d4d4dadbb3a89828f03115, type: 2}
+  - {fileID: 2100000, guid: 335a7e734b1324ebf8d7b57fb507d8c6, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4290,8 +4322,8 @@ MeshFilter:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 570327413}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_GameObject: {fileID: 3098121000}
+  m_Mesh: {fileID: 2534964839176971238, guid: b1a84c424419d4a8fb27aa4050ecfd03, type: 3}
 --- !u!1 &584199281
 GameObject:
   m_ObjectHideFlags: 0
@@ -4305,7 +4337,7 @@ GameObject:
   - component: {fileID: 584199285}
   - component: {fileID: 584199284}
   - component: {fileID: 584199283}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Reef West_G001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4805,7 +4837,7 @@ GameObject:
   - component: {fileID: 692981493}
   - component: {fileID: 692981492}
   - component: {fileID: 692981491}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Debris East_G021
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5025,7 +5057,7 @@ GameObject:
   - component: {fileID: 715464023}
   - component: {fileID: 715464022}
   - component: {fileID: 715464021}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Debris East_G014
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5155,7 +5187,7 @@ GameObject:
   - component: {fileID: 718320232}
   - component: {fileID: 718320231}
   - component: {fileID: 718320230}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Reef West_G027
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5487,7 +5519,7 @@ GameObject:
   - component: {fileID: 735343164}
   - component: {fileID: 735343163}
   - component: {fileID: 735343162}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Reef West_G024
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6384,7 +6416,7 @@ GameObject:
   - component: {fileID: 895577482}
   - component: {fileID: 895577481}
   - component: {fileID: 895577480}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Reef West_G002
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6740,7 +6772,7 @@ GameObject:
   - component: {fileID: 960841097}
   - component: {fileID: 960841096}
   - component: {fileID: 2500000040}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Rock
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7541,9 +7573,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1070990612}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.31, z: 0}
-  m_LocalScale: {x: 0.6, y: 0.14, z: 0.6}
+  m_LocalRotation: {x: -0.70710678, y: 0, z: 0, w: 0.70710678}
+  m_LocalPosition: {x: -0, y: -0.3, z: 0.0080837278}
+  m_LocalScale: {x: 20.678089, y: 20.997082, z: 10.31974}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1521205972}
@@ -7573,7 +7605,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 00316031302ce49a093dcd12af914ca9, type: 2}
+  - {fileID: 2100000, guid: f02bf682fa07f4cf7b7a341587e34150, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -7604,7 +7636,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1070990612}
-  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 3137994181989824085, guid: 3b6e5f45cacbe49f8a10e25dd1f50825, type: 3}
 --- !u!1 &1117927192
 GameObject:
   m_ObjectHideFlags: 0
@@ -7958,7 +7990,7 @@ GameObject:
   - component: {fileID: 1177939332}
   - component: {fileID: 1177939331}
   - component: {fileID: 1177939330}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Debris East_G016
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9532,7 +9564,7 @@ Transform:
   m_GameObject: {fileID: 1460223554}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.58, y: 0, z: 1.64}
+  m_LocalPosition: {x: 0.26, y: 0, z: 1.24}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -9746,7 +9778,7 @@ GameObject:
   - component: {fileID: 1509672953}
   - component: {fileID: 1509672952}
   - component: {fileID: 1509672951}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Debris East_G015
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10147,7 +10179,7 @@ Transform:
   m_GameObject: {fileID: 1521205971}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.58, y: 0.5, z: 0.75}
+  m_LocalPosition: {x: 0.38, y: 0.5, z: 0.25}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -10462,7 +10494,7 @@ GameObject:
   - component: {fileID: 1589191612}
   - component: {fileID: 1589191611}
   - component: {fileID: 1589191610}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Reef West_G005
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10641,7 +10673,7 @@ Transform:
   m_GameObject: {fileID: 1592356770}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.23199987, z: -2.0299997}
+  m_LocalPosition: {x: -0.12, y: 0.232, z: -1.68}
   m_LocalScale: {x: 0.41664, y: 0.41664, z: 0.41664}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10738,7 +10770,7 @@ GameObject:
   - component: {fileID: 1601194843}
   - component: {fileID: 1601194842}
   - component: {fileID: 1601194841}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Reef West_G000
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11046,7 +11078,7 @@ GameObject:
   - component: {fileID: 1615848404}
   - component: {fileID: 1615848403}
   - component: {fileID: 1615848402}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Rock West_G019
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11537,7 +11569,7 @@ GameObject:
   - component: {fileID: 1763945901}
   - component: {fileID: 1763945900}
   - component: {fileID: 1763945899}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Debris East_G010
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11667,7 +11699,7 @@ GameObject:
   - component: {fileID: 1774554825}
   - component: {fileID: 1774554824}
   - component: {fileID: 1774554823}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Rock West_G006
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11797,7 +11829,7 @@ GameObject:
   - component: {fileID: 1777188137}
   - component: {fileID: 1777188136}
   - component: {fileID: 1777188135}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Reef West_G026
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12309,7 +12341,7 @@ GameObject:
   - component: {fileID: 1810786822}
   - component: {fileID: 1810786821}
   - component: {fileID: 1810786820}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Debris East_G011
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12529,7 +12561,7 @@ GameObject:
   - component: {fileID: 1823333393}
   - component: {fileID: 1823333392}
   - component: {fileID: 1823333391}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Debris East_G012
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12873,7 +12905,7 @@ GameObject:
   - component: {fileID: 1880581867}
   - component: {fileID: 1880581866}
   - component: {fileID: 1880581865}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Reef West_G003
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13235,7 +13267,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.54922, y: 0.54922, z: 0.54922}
+  m_LocalScale: {x: 0.34, y: 0.34, z: 0.34}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 339207598}
@@ -13363,7 +13395,7 @@ GameObject:
   - component: {fileID: 1952391734}
   - component: {fileID: 1952391733}
   - component: {fileID: 1952391732}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Pier
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13380,7 +13412,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 1}
-  m_LocalScale: {x: 1.4, y: 0.25, z: 3}
+  m_LocalScale: {x: 1.4, y: 0.25, z: 5.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2103550730}
@@ -13453,8 +13485,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.1428573, y: 1, z: 0.46666667}
-  m_Center: {x: -0.000000085149495, y: 0, z: 0.00000003973643}
+  m_Size: {x: 1, y: 10, z: 1}
+  m_Center: {x: 0, y: 0.8, z: 0}
 --- !u!33 &1952391734
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -13760,7 +13792,7 @@ GameObject:
   - component: {fileID: 1990979207}
   - component: {fileID: 1990979206}
   - component: {fileID: 1990979205}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Reef West_G025
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13890,7 +13922,7 @@ GameObject:
   - component: {fileID: 2028666807}
   - component: {fileID: 2028666806}
   - component: {fileID: 2028666805}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Rock West_G017
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14122,7 +14154,7 @@ Transform:
   m_GameObject: {fileID: 2036936412}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.01, y: 0.26, z: 0}
+  m_LocalPosition: {x: -0.55, y: 0.18, z: -0.3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -14345,6 +14377,34 @@ MonoBehaviour:
   _deckCenter: {x: 0, y: 0}
   _deckHalfExtents: {x: 1, y: 2}
   _edgePadding: 0.18
+  _walkableSections:
+  - Z: -1.85
+    Port: -0.26
+    Starboard: 0.01
+  - Z: -1.52
+    Port: -0.44
+    Starboard: 0.22
+  - Z: -1.1
+    Port: -0.56
+    Starboard: 0.39
+  - Z: -0.55
+    Port: -0.6
+    Starboard: 0.51
+  - Z: 0
+    Port: -0.55
+    Starboard: 0.56
+  - Z: 0.55
+    Port: -0.44
+    Starboard: 0.52
+  - Z: 1.05
+    Port: -0.28
+    Starboard: 0.41
+  - Z: 1.38
+    Port: -0.13
+    Starboard: 0.3
+  - Z: 1.59
+    Port: 0.02
+    Starboard: 0.17
   _stations:
   - {fileID: 2100000004}
   - {fileID: 2100000005}
@@ -14386,9 +14446,9 @@ MonoBehaviour:
   _maximumElevation: 80
   _followSpeed: 8
   _returnSpeed: 4
-  _offset: {x: 0, y: 0.4, z: 0}
-  _stationOffset: {x: 0, y: 0.1, z: 0}
-  _deckLookAhead: 0.3
+  _offset: {x: -0.02, y: 0, z: 0}
+  _stationOffset: {x: 0, y: 0, z: 0}
+  _deckLookAhead: 0
   _invertVerticalAxis: 0
 --- !u!114 &2100000004
 MonoBehaviour:
@@ -14405,7 +14465,7 @@ MonoBehaviour:
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 1592356771}
   _interactionRadius: 0.8
-  _cameraOffset: {x: 0, y: 0, z: 2.4}
+  _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 0
     Elevation: 24
@@ -14434,7 +14494,7 @@ MonoBehaviour:
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 231343964}
   _interactionRadius: 0.9
-  _cameraOffset: {x: 0, y: 0.2, z: 0.4}
+  _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 0
     Elevation: 0
@@ -14524,7 +14584,7 @@ Transform:
   m_GameObject: {fileID: 2103550729}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -5.79, y: 1.5, z: 5.95}
+  m_LocalPosition: {x: -10.83, y: 1.5, z: 5.2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -14772,7 +14832,7 @@ MonoBehaviour:
     Color: {r: 1, g: 0.35, b: 0.15, a: 1}
   _profilesMigrated: 1
   _randomChanges: 1
-  _changeInterval: {x: 30, y: 30}
+  _changeInterval: {x: 120, y: 300}
   _transitionDuration: 2
   _speedChangeInterval: {x: 4, y: 7}
   _speedTransitionDuration: 1.5
@@ -14835,7 +14895,7 @@ Transform:
   m_GameObject: {fileID: 2400000000}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.48, z: -2.03}
+  m_LocalPosition: {x: -0.12, y: 0.48, z: -1.74}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -14896,10 +14956,12 @@ MonoBehaviour:
   _pickupSound: {fileID: 8300000, guid: 19a553a78c118433780e508aadea73b1, type: 3}
   _fullSound: {fileID: 8300000, guid: 62ba4b159fe734e6d8ef8f2f9fa39040, type: 3}
   _incompatibleSound: {fileID: 8300000, guid: cebad263fd9f41398e92598d4d576c36, type: 3}
+  _escapeSound: {fileID: 8300000, guid: a5d5904e4772a4d4b9b814ac519dada9, type: 3}
   _incompatibleMixerGroup: {fileID: 6228368315612005800, guid: 92fa3c2fef6394f7fa54a4f7f5995576, type: 2}
   _flopSounds:
   - {fileID: 8300000, guid: c9a475f1d5720406a80d7b1e6d9711ce, type: 3}
   - {fileID: 8300000, guid: 9bcba691a85dc4417b62aa4b6919079a, type: 3}
+  - {fileID: 8300000, guid: 50962076c81c146dd9b57cfe0ee88fd6, type: 3}
   _lossCheckInterval: 1
   _lossEdgeDistance: 0.5
   _lossChance: 0.3
@@ -15399,17 +15461,17 @@ MonoBehaviour:
   _repairComplete: {fileID: 8300000, guid: 3a01aedb6554b49d9a8e5dc0d99da3bf, type: 3}
   _zones:
   - Id: 0
-    LocalPoint: {x: -0.72, y: 0.061, z: 1.52}
-    MarkSize: {x: 0.5, y: 0.025, z: 0.64}
+    LocalPoint: {x: -0.31, y: 0.061, z: 1.05}
+    MarkSize: {x: 0.20, y: 0.025, z: 0.35}
   - Id: 1
-    LocalPoint: {x: 0.72, y: 0.061, z: 1.52}
-    MarkSize: {x: 0.5, y: 0.025, z: 0.64}
+    LocalPoint: {x: 0.37, y: 0.061, z: 1.05}
+    MarkSize: {x: 0.20, y: 0.025, z: 0.35}
   - Id: 2
-    LocalPoint: {x: -0.72, y: 0.061, z: -1.18}
-    MarkSize: {x: 0.5, y: 0.025, z: 0.64}
+    LocalPoint: {x: -0.46, y: 0.061, z: -1.15}
+    MarkSize: {x: 0.20, y: 0.025, z: 0.35}
   - Id: 3
-    LocalPoint: {x: 0.72, y: 0.061, z: -1.18}
-    MarkSize: {x: 0.5, y: 0.025, z: 0.64}
+    LocalPoint: {x: 0.31, y: 0.061, z: -1.15}
+    MarkSize: {x: 0.20, y: 0.025, z: 0.35}
   - Id: 4
     LocalPoint: {x: 0, y: 0.97, z: 0}
     MarkSize: {x: 0.23, y: 0.23, z: 0.23}
@@ -15473,6 +15535,13 @@ MonoBehaviour:
   - {fileID: 8300000, guid: f04107d64222d4389a1f7b073f22048a, type: 3}
   - {fileID: 8300000, guid: 32ff1f1fcc0244ad5959222e4f793ae5, type: 3}
   - {fileID: 8300000, guid: c91eadf206a7643bc8881586918016f5, type: 3}
+  _seagullCalls:
+  - {fileID: 8300000, guid: a8d8f3370f7f44bccba327530861f09f, type: 3}
+  - {fileID: 8300000, guid: 85c86c6d31ca64ffca39a738abed78c5, type: 3}
+  - {fileID: 8300000, guid: a870ddfb794434ed2bfafb3da4a11ae7, type: 3}
+  - {fileID: 8300000, guid: 8cf2a658163f44e3da78a067e567abae, type: 3}
+  - {fileID: 8300000, guid: f8e31126a20c84b368530a0b28df31f8, type: 3}
+  - {fileID: 8300000, guid: b8bcd487b433e4efe9732ae961abe7c3, type: 3}
   _helmTurns:
   - {fileID: 8300000, guid: 8fe997ccb79ed48f0b4e91bdffe60564, type: 3}
   - {fileID: 8300000, guid: 6a3dfa262c820468daabfc70149cda6c, type: 3}
@@ -15833,7 +15902,7 @@ GameObject:
   - component: {fileID: 2500000053}
   - component: {fileID: 2500000052}
   - component: {fileID: 2500000055}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Reef
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15963,7 +16032,7 @@ GameObject:
   - component: {fileID: 2500000063}
   - component: {fileID: 2500000062}
   - component: {fileID: 2500000065}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: WaterDebris
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16312,7 +16381,7 @@ Transform:
   m_GameObject: {fileID: 2800000000}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.27, y: 1.69, z: 8.75}
+  m_LocalPosition: {x: -6.65, y: 1.69, z: 8.2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -16337,7 +16406,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 5, y: 6, z: 4.5}
+  m_Size: {x: 2.1, y: 6, z: 10}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &2800000005
 MonoBehaviour:
@@ -16381,7 +16450,7 @@ Transform:
   m_GameObject: {fileID: 2800000010}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8, y: 1.75, z: 11}
+  m_LocalPosition: {x: -10.83, y: 1.75, z: 8.8}
   m_LocalScale: {x: 0.5, y: 0.8, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -16471,7 +16540,7 @@ Transform:
   m_GameObject: {fileID: 2800000020}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.54, y: 1.75, z: 11}
+  m_LocalPosition: {x: -2.165, y: 1.75, z: 10.77}
   m_LocalScale: {x: 0.5, y: 0.8, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -16547,7 +16616,7 @@ GameObject:
   - component: {fileID: 2800000113}
   - component: {fileID: 2800000112}
   - component: {fileID: 2800000115}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Reef West
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16677,7 +16746,7 @@ GameObject:
   - component: {fileID: 2800000123}
   - component: {fileID: 2800000122}
   - component: {fileID: 2800000125}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Reef Center
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16807,7 +16876,7 @@ GameObject:
   - component: {fileID: 2800000133}
   - component: {fileID: 2800000132}
   - component: {fileID: 2800000135}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Reef East
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -17270,7 +17339,7 @@ Transform:
   m_GameObject: {fileID: 2810030010}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.58, y: 0.5, z: 0.75}
+  m_LocalPosition: {x: -0.37, y: 0.5, z: 0.18}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -17322,9 +17391,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2810030013}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.31, z: 0}
-  m_LocalScale: {x: 0.6, y: 0.14, z: 0.6}
+  m_LocalRotation: {x: -0.70710678, y: 0, z: 0, w: 0.70710678}
+  m_LocalPosition: {x: -0, y: -0.3, z: 0.0080837278}
+  m_LocalScale: {x: 20.678089, y: 20.997082, z: 10.31974}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2810030011}
@@ -17354,7 +17423,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 00316031302ce49a093dcd12af914ca9, type: 2}
+  - {fileID: 2100000, guid: f02bf682fa07f4cf7b7a341587e34150, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -17385,7 +17454,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2810030013}
-  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 3137994181989824085, guid: 3b6e5f45cacbe49f8a10e25dd1f50825, type: 3}
 --- !u!1 &3000100020
 GameObject:
   m_ObjectHideFlags: 0
@@ -17412,7 +17481,7 @@ Transform:
   m_GameObject: {fileID: 3000100020}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.62, y: 0.5, z: -1.5}
+  m_LocalPosition: {x: 0.21, y: 0.5, z: -1.17}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -17465,9 +17534,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3000100023}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.31, z: 0}
-  m_LocalScale: {x: 0.6, y: 0.14, z: 0.6}
+  m_LocalRotation: {x: -0.70710678, y: 0, z: 0, w: 0.70710678}
+  m_LocalPosition: {x: 1.0803344e-08, y: -0.31747396, z: 0.0080837172}
+  m_LocalScale: {x: 23.200003, y: 23.557898, z: 10.639274}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3000100021}
@@ -17497,7 +17566,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 00316031302ce49a093dcd12af914ca9, type: 2}
+  - {fileID: 2100000, guid: 46f46e5ecd7424459a7b0b4d4b1a2230, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -17528,7 +17597,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3000100023}
-  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 8691780276856062721, guid: e14c78bf5036c4dbf9641e31bd089dbe, type: 3}
 --- !u!114 &2818000002
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18381,8 +18450,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Stations.HarpoonStation
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 570327414}
-  _interactionRadius: 0.62
-  _cameraOffset: {x: 0, y: -0.65, z: 7.7}
+  _interactionRadius: 0.51
+  _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 0
     Elevation: 30
@@ -18479,7 +18548,7 @@ Transform:
   m_GameObject: {fileID: 2820040020}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0.24, z: 1.15}
+  m_LocalPosition: {x: 0.08, y: 0.24, z: 0.95}
   m_LocalScale: {x: 0.72, y: 0.66, z: 0.72}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -18513,8 +18582,8 @@ Transform:
   m_GameObject: {fileID: 2820040110}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0.0000000064883126, y: -0.020358415, z: 0.108855814}
-  m_LocalScale: {x: 1.6798198, y: 1.6798197, z: 1.6798198}
+  m_LocalPosition: {x: 0.028217445, y: -0.051609414, z: 0.089831504}
+  m_LocalScale: {x: 1.16961, y: 1.16961, z: 1.16961}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2820040011}
@@ -18544,7 +18613,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 913460dd4f5b34fc1b5ccda98f1c5231, type: 2}
+  - {fileID: 2100000, guid: 9e70f631fa75d4cb3a63a769fbbc7e71, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -18575,7 +18644,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2820040110}
-  m_Mesh: {fileID: 7663841036116652621, guid: b3dde63f07add4e58b160af02661086e, type: 3}
+  m_Mesh: {fileID: 6549514534883764945, guid: 81ef8b877ee064248af6ebe0f0230670, type: 3}
 --- !u!1 &2820040220
 GameObject:
   m_ObjectHideFlags: 0
@@ -18603,8 +18672,8 @@ Transform:
   m_GameObject: {fileID: 2820040220}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: -0.5, z: 0.5, w: 0.5}
-  m_LocalPosition: {x: 0.016929641, y: -0.0000000020181694, z: 0.09052221}
-  m_LocalScale: {x: 1.3969029, y: 1.3969029, z: 1.3969029}
+  m_LocalPosition: {x: -0.04475222, y: -0.0044682737, z: 0.051881863}
+  m_LocalScale: {x: 1.0142073, y: 1.0142073, z: 1.0142073}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2820040021}
@@ -18634,7 +18703,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 913460dd4f5b34fc1b5ccda98f1c5231, type: 2}
+  - {fileID: 2100000, guid: 9e70f631fa75d4cb3a63a769fbbc7e71, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -18665,7 +18734,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2820040220}
-  m_Mesh: {fileID: 7663841036116652621, guid: b3dde63f07add4e58b160af02661086e, type: 3}
+  m_Mesh: {fileID: 6549514534883764945, guid: 81ef8b877ee064248af6ebe0f0230670, type: 3}
 --- !u!1 &3800000000
 GameObject:
   m_ObjectHideFlags: 0
@@ -18679,7 +18748,7 @@ GameObject:
   - component: {fileID: 3800000003}
   - component: {fileID: 3800000004}
   - component: {fileID: 3800000005}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Reef Northwest
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -18809,7 +18878,7 @@ GameObject:
   - component: {fileID: 3800000013}
   - component: {fileID: 3800000014}
   - component: {fileID: 3800000015}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Reef Northeast
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -18939,7 +19008,7 @@ GameObject:
   - component: {fileID: 3800000023}
   - component: {fileID: 3800000024}
   - component: {fileID: 3800000025}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Rock West
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19069,7 +19138,7 @@ GameObject:
   - component: {fileID: 3800000033}
   - component: {fileID: 3800000034}
   - component: {fileID: 3800000035}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Debris East
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19199,7 +19268,7 @@ GameObject:
   - component: {fileID: 3800000043}
   - component: {fileID: 3800000044}
   - component: {fileID: 3800000045}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Reef Southeast
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19377,7 +19446,7 @@ GameObject:
   - component: {fileID: 3810000003}
   - component: {fileID: 3810000004}
   - component: {fileID: 3810000005}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer North
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19507,7 +19576,7 @@ GameObject:
   - component: {fileID: 3810000013}
   - component: {fileID: 3810000014}
   - component: {fileID: 3810000015}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Northeast
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19637,7 +19706,7 @@ GameObject:
   - component: {fileID: 3810000023}
   - component: {fileID: 3810000024}
   - component: {fileID: 3810000025}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer East
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19767,7 +19836,7 @@ GameObject:
   - component: {fileID: 3810000033}
   - component: {fileID: 3810000034}
   - component: {fileID: 3810000035}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer South
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19897,7 +19966,7 @@ GameObject:
   - component: {fileID: 3810000043}
   - component: {fileID: 3810000044}
   - component: {fileID: 3810000045}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Southwest
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -20027,7 +20096,7 @@ GameObject:
   - component: {fileID: 3810000053}
   - component: {fileID: 3810000054}
   - component: {fileID: 3810000055}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Northwest
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -20157,7 +20226,7 @@ GameObject:
   - component: {fileID: 3810000063}
   - component: {fileID: 3810000064}
   - component: {fileID: 3810000065}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Far North
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -20287,7 +20356,7 @@ GameObject:
   - component: {fileID: 3810000073}
   - component: {fileID: 3810000074}
   - component: {fileID: 3810000075}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Far Northeast
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -20417,7 +20486,7 @@ GameObject:
   - component: {fileID: 3810000083}
   - component: {fileID: 3810000084}
   - component: {fileID: 3810000085}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Far East
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -20547,7 +20616,7 @@ GameObject:
   - component: {fileID: 3810000093}
   - component: {fileID: 3810000094}
   - component: {fileID: 3810000095}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Far South
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -20677,7 +20746,7 @@ GameObject:
   - component: {fileID: 3810000103}
   - component: {fileID: 3810000104}
   - component: {fileID: 3810000105}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Far Southwest
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -20807,7 +20876,7 @@ GameObject:
   - component: {fileID: 3810000113}
   - component: {fileID: 3810000114}
   - component: {fileID: 3810000115}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Outer Far Northwest
   m_TagString: Untagged
   m_Icon: {fileID: 0}

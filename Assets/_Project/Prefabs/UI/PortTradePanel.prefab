@@ -973,6 +973,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.UI.PortTradePanel
   _port: {fileID: 0}
   _contract: {fileID: 2200104}
+  _crew: {fileID: 6025}
+  _crewDescription: {fileID: 6043}
   _tradeBody: {fileID: 2181788941339264723}
   _cargo: {fileID: 3596731857581091720}
   _coins: {fileID: 5315931560430533570}
@@ -3528,7 +3530,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Иван · рулевой\nДержит заданный курс"
+  m_Text: "Иван · рулевой\nСохраняет угол руля и гребёт вперёд"
 --- !u!1001 &2200100
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -143,6 +143,16 @@ namespace SecondCatch.Tests
                 Assert.IsTrue(portZone.ReadyToDock);
                 boat.SetSailRaised(false);
                 boat.ResetMotion();
+                while (session.Cargo.Count < session.Cargo.Capacity)
+                    Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
+                FishOnDeck rejected = PickableFish(deck, camera);
+                yield return Click(mouse, camera.WorldToScreenPoint(rejected.transform.position));
+                yield return WaitFor(() => Hint().Contains("Бочка заполнена"), "HUD did not explain the rejection");
+                Assert.AreEqual("sfx_barrel_full", feedbackAudio.clip.name);
+                Assert.IsTrue(rejected.gameObject.activeSelf);
+                Assert.IsTrue(rejected.GetComponent<Collider>().enabled);
+                Assert.AreEqual(9, session.DeckFishCount);
+
                 var wind = boat.Wind;
                 float originalTimeScale = Time.timeScale;
                 var randomState = Random.state;
@@ -162,16 +172,6 @@ namespace SecondCatch.Tests
                     Time.timeScale = originalTimeScale;
                     Random.state = randomState;
                 }
-
-                while (session.Cargo.Count < session.Cargo.Capacity)
-                    Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
-                FishOnDeck rejected = PickableFish(deck, camera);
-                yield return Click(mouse, camera.WorldToScreenPoint(rejected.transform.position));
-                yield return WaitFor(() => Hint().Contains("Бочка заполнена"), "HUD did not explain the rejection");
-                Assert.AreEqual("sfx_barrel_full", feedbackAudio.clip.name);
-                Assert.IsTrue(rejected.gameObject.activeSelf);
-                Assert.IsTrue(rejected.GetComponent<Collider>().enabled);
-                Assert.AreEqual(9, session.DeckFishCount);
 
                 // Телепортируем в порт: тест про сохранение груза, а не про навигацию сквозь препятствия.
                 PlaceBoat(boat, departure);
@@ -206,17 +206,27 @@ namespace SecondCatch.Tests
                 for (int haul = 0; haul < 3; haul++)
                 {
                     yield return SetNetState(net, NetState.Deployed);
-                    int catchSize = haul < 2 ? 10 : 15;
-                    Assert.AreEqual(catchSize, App.Session.TakeSchoolIntoNet(90 + haul, catchSize, 100));
+                    int catchSize = haul < 2 ? 10 : 45;
+                    Assert.AreEqual(catchSize, App.Session.TakeSchoolIntoNet(90 + haul, catchSize, 100,
+                        haul < 2 ? FishCargo.AzureFish : FishCargo.AmberFish));
                     Random.InitState(124 + haul);
                     yield return SetNetState(net, NetState.Stowed);
-                    int visible = haul < 2 ? 10 : 20;
+                    int visible = haul < 2 ? 10 : 55;
                     yield return WaitFor(() => deck.GetComponentsInChildren<FishOnDeck>().Length == visible,
                         "The raise did not fill the available deck points");
                     var fish = deck.GetComponentsInChildren<FishOnDeck>();
                     Vector2Int[] occupied = fish.Select(DeckPoint).ToArray();
-                    Assert.AreEqual(visible, occupied.Distinct().Count());
-                    Assert.IsTrue(occupied.All(point => point.x >= 0 && point.x < 4 && point.y >= 0 && point.y < 5));
+                    if (haul < 2)
+                    {
+                        Assert.AreEqual(visible, occupied.Distinct().Count());
+                        Assert.IsTrue(occupied.All(point => point.x >= 0 && point.x < 4 && point.y >= 0 && point.y < 5));
+                    }
+                    else
+                    {
+                        Assert.AreEqual(DeckFishStoreResult.Stored, fish[0].TryStore(App.Session));
+                        yield return null;
+                        CollectionAssert.AreEquivalent(fish.Skip(1), deck.GetComponentsInChildren<FishOnDeck>());
+                    }
 
                     if (haul == 0)
                     {
@@ -229,7 +239,7 @@ namespace SecondCatch.Tests
                         Assert.IsFalse(firstPoints.ToHashSet().SetEquals(occupied), "Different seeds chose the same deck points");
                     }
                 }
-                Assert.AreEqual(25, App.Session.DeckFishCount);
+                Assert.AreEqual(54, App.Session.DeckFishCount);
             }
             finally { Random.state = randomState; }
         }
@@ -237,7 +247,8 @@ namespace SecondCatch.Tests
         private static Vector2Int DeckPoint(FishOnDeck fish)
         {
             Vector3 position = fish.transform.localPosition;
-            return new Vector2Int(Mathf.RoundToInt(position.x / 0.38f + 1.5f), Mathf.RoundToInt(position.z / 0.33f + 2f));
+            return new Vector2Int(Mathf.RoundToInt((position.x + 0.065f) / (1.05f / 4) + 1.5f),
+                Mathf.RoundToInt((position.z - 0.4f) / (1.44f / 5) + 2f));
         }
 
         [UnityTest]
@@ -352,15 +363,14 @@ namespace SecondCatch.Tests
             CheckForLoss(deck, Roll);
             Assert.AreEqual(0, rolls, "Loss tick fired before its interval");
 
-            // At 0.01, 0.25 and 0.49 m the chances are 29.4%, 15% and 0.6%.
-            // Farther than 0.5 m from the edge, the tick must not even roll.
+            // Only the edge fish exceeds the 20% roll immediately after landing.
             float[] xPositions = { 0.99f, 0.75f, 0.51f, 0.40f };
             for (int i = 0; i < fish.Length; i++)
                 fish[i].transform.localPosition = new Vector3(i < xPositions.Length ? xPositions[i] : 0f, 0f, 0f);
             SetDeckField(deck, "_nextLossCheck", Time.time);
             CheckForLoss(deck, Roll);
 
-            Assert.AreEqual(3, rolls);
+            Assert.AreEqual(fish.Length, rolls);
             CollectionAssert.AreEqual(new[] { lost }, losses);
             Assert.IsTrue(lost.gameObject.activeInHierarchy);
             Assert.IsTrue(lost.GetComponentInChildren<Renderer>().enabled);
@@ -376,7 +386,7 @@ namespace SecondCatch.Tests
             foreach (FishOnDeck candidate in fish.Skip(1))
                 candidate.transform.localPosition = Vector3.zero;
             SetDeckField(deck, "_nextLossCheck", Time.time);
-            CheckForLoss(deck, () => { Assert.Fail("Resolved and safe fish must not roll"); return 0f; });
+            CheckForLoss(deck, () => 1f);
             CollectionAssert.AreEqual(new[] { lost }, losses);
             Assert.AreEqual(revision + 1, App.Session.Revision);
 
@@ -385,6 +395,109 @@ namespace SecondCatch.Tests
             yield return WaitFor(() => lost == null, "The fish did not disappear after the jump");
             yield return WaitFor(() => Hint().Contains("Рыба упала за борт"), "HUD did not report the loss");
             Assert.AreEqual(1, losses.Count);
+        }
+
+        [UnityTest]
+        public IEnumerator OlderFishInTheMiddleCanEscapeOnARollThatSparesFreshFish()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            yield return WaitForScene(GameScenes.SEA);
+            var deck = SceneComponent<DeckCatch>();
+            SetDeckField(deck, "_lossChance", 0f);
+            var session = App.Session;
+            Assert.AreEqual(1, session.TakeSchoolIntoNet(97, 1, 100));
+            session.LandNetCatch();
+            yield return WaitFor(() => deck.GetComponentInChildren<FishOnDeck>() != null, "Old fish missing");
+            var old = deck.GetComponentInChildren<FishOnDeck>();
+            float previousScale = Time.timeScale;
+            try
+            {
+                Time.timeScale = 3f;
+                yield return new WaitForSeconds(10f);
+                Assert.AreEqual(1, session.TakeSchoolIntoNet(98, 1, 100));
+                session.LandNetCatch();
+                yield return WaitFor(() => deck.GetComponentsInChildren<FishOnDeck>().Length == 2, "Fresh fish missing");
+                var fresh = deck.GetComponentsInChildren<FishOnDeck>().Single(fish => fish != old);
+                old.transform.localPosition = fresh.transform.localPosition = Vector3.zero;
+                SetDeckField(deck, "_lossChance", 0.3f);
+                SetDeckField(deck, "_nextLossCheck", Time.time);
+                CheckForLoss(deck, () => 0.04f);
+                Assert.IsFalse(old.GetComponent<Collider>().enabled);
+                Assert.IsTrue(fresh.GetComponent<Collider>().enabled);
+                Assert.AreEqual(1, session.DeckFishCount);
+            }
+            finally { Time.timeScale = previousScale; }
+        }
+
+        [UnityTest]
+        public IEnumerator OldHaulEscapesOverboardByTwentySecondsWithoutTakingTheNextHaul()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            yield return WaitForScene(GameScenes.SEA);
+            var deck = SceneComponent<DeckCatch>();
+            // Keep the random checks out of the deadline measurement.
+            SetDeckField(deck, "_lossChance", 0f);
+            var net = SceneComponent<NetStation>();
+            var player = SceneComponent<PlayerController>();
+            PlacePlayer(player, net);
+            Assert.IsTrue(net.TryEnter(player));
+            yield return SetNetState(net, NetState.Deployed);
+            Assert.AreEqual(45, App.Session.TakeSchoolIntoNet(98, 45, 100));
+            float raisedAt = Time.time;
+            yield return SetNetState(net, NetState.Stowed);
+            yield return WaitFor(() => deck.GetComponentsInChildren<FishOnDeck>().Length == 45, "Incomplete unload");
+            var original = deck.GetComponentsInChildren<FishOnDeck>();
+            Assert.AreEqual(45, original.Length);
+            var lost = new List<FishOnDeck>();
+            deck.FishLost += lost.Add;
+            float previousScale = Time.timeScale;
+            try
+            {
+                Time.timeScale = 3f;
+                yield return new WaitForSeconds(8f);
+                yield return SetNetState(net, NetState.Deployed);
+                Assert.AreEqual(3, App.Session.TakeSchoolIntoNet(97, 3, 100));
+                yield return SetNetState(net, NetState.Stowed);
+                Assert.AreEqual(48, App.Session.DeckFishCount);
+                yield return WaitFor(() => lost.Count == 45, "First haul did not leap overboard");
+                Assert.That(Time.time - raisedAt, Is.InRange(19.4f, 20f));
+                CollectionAssert.AreEquivalent(original, lost);
+                Assert.IsTrue(lost.All(fish => fish.gameObject.activeSelf && !fish.GetComponent<Collider>().enabled));
+                Assert.AreEqual(3, App.Session.DeckFishCount);
+                yield return WaitFor(() => original.All(fish => fish == null), "The jump animation did not finish");
+                Assert.AreEqual(3, deck.GetComponentsInChildren<FishOnDeck>().Length);
+            }
+            finally { Time.timeScale = previousScale; }
+        }
+
+        [UnityTest]
+        public IEnumerator OrdinarySchoolRepopulatesAndCanBeCaughtAgainWithinTheVoyage()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            yield return WaitForScene(GameScenes.SEA);
+            var boat = SceneComponent<BoatController>();
+            var school = Schools()[1];
+            typeof(FishSchool).GetField("_respawnSeconds", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(school, 2f);
+            var net = SceneComponent<NetStation>();
+            var player = SceneComponent<PlayerController>();
+            PlacePlayer(player, net);
+            Assert.IsTrue(net.TryEnter(player));
+            yield return SetNetState(net, NetState.Deployed);
+            PlaceBoat(boat, school.transform.position + Vector3.up);
+            yield return WaitFor(() => !school.gameObject.activeSelf, "The regular school was not collected");
+            int portion = net.Count;
+            Assert.Greater(portion, 0);
+            PlaceBoat(boat, school.transform.position + Vector3.right * 12f + Vector3.up);
+            yield return SetNetState(net, NetState.Stowed);
+            yield return WaitFor(() => school.gameObject.activeSelf, "Regular school did not return");
+            Assert.IsFalse(App.Session.WasSchoolCollected(school.SchoolId));
+            yield return SetNetState(net, NetState.Deployed);
+            PlaceBoat(boat, school.transform.position + Vector3.up);
+            yield return WaitFor(() => net.Count == portion, "Respawned school did not provide a fresh portion");
         }
 
         [UnityTest]
@@ -398,7 +511,7 @@ namespace SecondCatch.Tests
             SetDeckField(deck, "_lossChance", 0f);
             LandFullDeck();
             yield return WaitFor(() => deck.GetComponentsInChildren<FishOnDeck>().Length == 20, "The deck did not fill");
-            FishOnDeck clicked = PickableFish(deck, camera, IsEdgeFish);
+            FishOnDeck clicked = PickableFish(deck, camera);
             var losses = new List<FishOnDeck>();
             deck.FishLost += losses.Add;
             long revision = App.Session.Revision;
@@ -495,8 +608,6 @@ namespace SecondCatch.Tests
             Assert.AreEqual(20, App.Session.TakeSchoolIntoNet(99, 20, 100));
             App.Session.LandNetCatch();
         }
-
-        private static bool IsEdgeFish(FishOnDeck fish) => Mathf.Abs(fish.transform.localPosition.x) >= 0.5f;
 
         private static void CheckForLoss(DeckCatch deck, System.Func<float> roll)
         {

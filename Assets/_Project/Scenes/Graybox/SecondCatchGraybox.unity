@@ -3209,7 +3209,7 @@ MonoBehaviour:
   _shoreRadius: 12
   _maxZoneRadius: 200
   _randomChanges: 1
-  _changeInterval: {x: 20, y: 40}
+  _changeInterval: {x: 120, y: 300}
   _transitionDuration: 6
   _speedChangeInterval: {x: 4, y: 7}
   _speedTransitionDuration: 1.5

@@ -13,7 +13,7 @@ namespace SecondCatch.Application
         public static GameApplication Instance { get; private set; }
         public SoloGameSession Session { get; private set; }
         public bool IsLoading { get; private set; }
-        public bool PortMode => _voyage != null && Session?.InPort == true;
+        public bool PortMode => _voyage != null && !_voyage.Docking && Session?.InPort == true;
         private HomeShallowsController _voyage;
         public string Error { get; private set; }
         private void Awake()

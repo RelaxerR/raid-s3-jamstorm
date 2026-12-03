@@ -18,7 +18,7 @@ namespace SecondCatch.Tests
     public sealed class HarpoonVoyageTests : VoyageTestFixture
     {
         [UnityTest]
-        public IEnumerator RunInputChangesOutcomeAndTheLineCanBreakWithoutAnOperator()
+        public IEnumerator RunInputChangesOutcomeAndLeavingTheStationImmediatelyLosesTheFish()
         {
             yield return StartNewGame();
             Assert.IsTrue(App.Depart());
@@ -77,22 +77,17 @@ namespace SecondCatch.Tests
                 Vector4 restoredColor = LineColor(line);
                 Assert.That((originalColor - restoredColor).magnitude, Is.LessThan(0.001f));
 
-                buildDeadline = Time.time + 20f;
-                while (harpoon.Fighting && harpoon.Tension < 0.91f && Time.time < buildDeadline)
-                {
-                    InputSystem.QueueStateEvent(keyboard, harpoon.Running
-                        ? new KeyboardState(DirectionKey(harpoon, true), Key.W)
-                        : new KeyboardState(Key.W));
-                    yield return null;
-                }
-                yield return ReleaseFight(keyboard);
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
                 yield return null;
                 Assert.AreEqual(PlayerControlMode.Walking, player.ControlMode);
-                Assert.IsTrue(harpoon.Fighting);
-                Assert.IsTrue(line.enabled);
-                yield return WaitFor(() => !harpoon.Fighting, "Unattended fight did not resolve");
-                Assert.That(harpoon.RecentLoss, Does.Contain("оборвался"));
+                Assert.IsFalse(harpoon.Fighting);
+                Assert.IsFalse(harpoon.TakingLine);
+                Assert.IsFalse(harpoon.Secured);
+                Assert.IsFalse(harpoon.CardOpen);
+                Assert.That(harpoon.RecentLoss, Does.Contain("покинули гарпун"));
+                yield return null;
+                Assert.IsFalse(TensionIsVisible());
+                Assert.IsFalse(SceneComponent<HarpoonFightWidget>().GetComponent<Image>().enabled);
                 Assert.AreEqual(0, App.Session.UniqueFishCount);
                 Assert.IsFalse(line.enabled);
             }

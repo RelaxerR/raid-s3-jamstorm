@@ -20,6 +20,7 @@ namespace SecondCatch.Fishing
         [SerializeField] private AudioSource _feedbackAudio;
         [SerializeField] private AudioClip _pickupSound;
         [SerializeField] private AudioClip _fullSound;
+        [SerializeField] private AudioClip _escapeSound;
         [SerializeField] private AudioClip _incompatibleSound;
         [SerializeField] private AudioMixerGroup _incompatibleMixerGroup;
         [SerializeField] private AudioClip[] _flopSounds;
@@ -27,12 +28,12 @@ namespace SecondCatch.Fishing
         [SerializeField, Min(0f)] private float _lossEdgeDistance = 0.5f;
         [SerializeField, Range(0f, 0.3f)] private float _lossChance = 0.3f;
 
-        private const int Columns = 4;
-        private const int Rows = 5;
-        private readonly FishOnDeck[] _slots = new FishOnDeck[Columns * Rows];
-        private readonly List<int> _availableSlots = new(Columns * Rows);
-        private readonly int[] _visibleBySpecies = new int[FishCargo.SpeciesCount];
-        private readonly int[] _previousBySpecies = new int[FishCargo.SpeciesCount];
+        private const float EscapeDeadline = 20f;
+        private readonly List<FishOnDeck> _fish = new();
+        private readonly HashSet<LooseFish> _visible = new();
+        private readonly HashSet<int> _occupied = new();
+        private readonly List<int> _freePoints = new();
+        private long _deckRevision = -1;
         private float _feedbackUntil;
         private string _feedback;
         private float _nextLossCheck;
@@ -52,8 +53,13 @@ namespace SecondCatch.Fishing
 
         private void LateUpdate()
         {
-            if (_voyage == null || !_voyage.Voyaging || _fishPrefab == null) return;
-            RefreshDeck(_voyage.Session);
+            if (_voyage == null || _voyage.Session == null || _fishPrefab == null) return;
+            if (_deckRevision != _voyage.Session.Revision)
+            {
+                RefreshDeck(_voyage.Session);
+                _deckRevision = _voyage.Session.Revision;
+            }
+            if (!_voyage.Voyaging) return;
             if (Count > 0 && Time.time >= _nextFlop)
             {
                 _voyage.Audio?.PlayVariation(_flopSounds, 0.16f);
@@ -62,96 +68,95 @@ namespace SecondCatch.Fishing
             if (GameplayInput.TryGetPrimaryClick(out Vector2 position))
                 TryPickFish(position);
             CheckForLoss(static () => Random.value);
-            _previousBySpecies[0] = _voyage.Session.DeckCount(FishCargo.AzureFish);
-            _previousBySpecies[1] = _voyage.Session.DeckCount(FishCargo.AmberFish);
         }
 
         private void CheckForLoss(System.Func<float> roll)
         {
-            if (Count == 0 || _lossChance <= 0f || _lossEdgeDistance <= 0f
-                || _player == null || _player.Boat == null)
+            if (Count == 0 || _player == null || _player.Boat == null)
             {
                 _nextLossCheck = 0f;
                 return;
             }
 
-            if (_nextLossCheck == 0f)
-                _nextLossCheck = Time.time + _lossCheckInterval;
-            if (Time.time < _nextLossCheck) return;
-            _nextLossCheck = Time.time + _lossCheckInterval;
+            if (_nextLossCheck == 0f) _nextLossCheck = Time.time + _lossCheckInterval;
+            bool tick = Time.time >= _nextLossCheck;
+            if (tick) _nextLossCheck = Time.time + _lossCheckInterval;
 
-            foreach (FishOnDeck fish in _slots)
+            bool escaped = false;
+            foreach (FishOnDeck fish in _fish)
             {
                 if (fish == null || fish.IsResolved) continue;
+                float age = _voyage.Session.VoyageSeconds - fish.Catch.RaisedAt;
+                bool mustJump = age >= EscapeDeadline - FishOnDeck.EscapeDuration;
+                if (!mustJump && (!tick || _lossChance <= 0f)) continue;
                 Vector3 position = fish.transform.position;
                 float distance = _player.GetNearestDeckEdge(position, out Vector3 outward);
-                if (distance < 0f || distance >= _lossEdgeDistance) continue;
-                float chance = _lossChance * (1f - distance / _lossEdgeDistance);
-                if (roll() > chance) continue;
+                if (!mustJump)
+                {
+                    float edgeRisk = _lossEdgeDistance > 0f ? Mathf.Clamp01(1f - distance / _lossEdgeDistance) : 0f;
+                    float timeRisk = Mathf.Clamp01(age / EscapeDeadline);
+                    float chance = _lossChance * Mathf.Lerp(edgeRisk, 1f, timeRisk * timeRisk);
+                    if (roll() >= chance) continue;
+                }
 
-                const float beyondEdge = 0.55f;
-                Vector3 overboard = position + outward * (distance + beyondEdge);
+                Vector3 overboard = position + outward * (Mathf.Max(0f, distance) + 0.55f);
                 if (!fish.TryLose(_voyage.Session, overboard)) continue;
+                escaped = true;
                 _lossFeedbackUntil = Time.time + 2.5f;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                Debug.Log($"Палуба: рыба {FishCargo.SpeciesName(fish.Species == 0 ? FishCargo.AzureFish : FishCargo.AmberFish)} ушла за борт. До борта: {distance:0.00}; шанс: {chance:P0}; осталось: {Count}.", fish);
-#endif
                 FishLost?.Invoke(fish);
             }
+            if (escaped) _voyage.Audio?.Play(_escapeSound, 0.4f);
         }
 
         private void RefreshDeck(SoloGameSession session)
         {
-            int azure = session.DeckCount(FishCargo.AzureFish);
-            int amber = session.DeckCount(FishCargo.AmberFish);
-            // Share the deck points when both species are present, including when a second
-            // haul lands while every point is still occupied by the first.
-            int azureLimit = Mathf.Min(azure, Mathf.Max(_slots.Length / 2, _slots.Length - amber));
-            int amberLimit = Mathf.Min(amber, _slots.Length - azureLimit);
-
-            _visibleBySpecies[0] = _visibleBySpecies[1] = 0;
-            _availableSlots.Clear();
-            for (int slot = 0; slot < _slots.Length; slot++)
+            _visible.Clear();
+            _occupied.Clear();
+            // Make room for the entire catch in one frame, including a second haul
+            // that arrives before the first has been gathered.
+            int columns = Mathf.Max(4, Mathf.CeilToInt(Mathf.Sqrt(session.DeckFishCount * 0.8f)));
+            int rows = Mathf.Max(5, Mathf.CeilToInt((float)session.DeckFishCount / columns));
+            // This patch sits amidships, leaving room for the model and its lateral flop.
+            const float width = 1.05f, length = 1.44f;
+            const float centerX = -0.065f, centerZ = 0.4f;
+            for (int i = _fish.Count - 1; i >= 0; i--)
             {
-                FishOnDeck fish = _slots[slot];
+                FishOnDeck fish = _fish[i];
+                if (fish != null && !fish.IsResolved && fish.Catch.OnDeck)
+                {
+                    _visible.Add(fish.Catch);
+                    Vector3 pos = fish.transform.localPosition;
+                    int x = Mathf.Clamp(Mathf.FloorToInt(((pos.x - centerX) / width + 0.5f) * columns), 0, columns - 1);
+                    int z = Mathf.Clamp(Mathf.FloorToInt(((pos.z - centerZ) / length + 0.5f) * rows), 0, rows - 1);
+                    _occupied.Add(z * columns + x);
+                    continue;
+                }
                 if (fish != null && !fish.IsResolved)
                 {
-                    int limit = fish.Species == 0 ? azureLimit : amberLimit;
-                    if (_visibleBySpecies[fish.Species] < limit)
-                    {
-                        _visibleBySpecies[fish.Species]++;
-                        continue;
-                    }
-                    // This fish still belongs to the deck catch and can be shown in a later batch.
                     fish.gameObject.SetActive(false);
                     Destroy(fish.gameObject);
-                    _slots[slot] = null;
                 }
-                _availableSlots.Add(slot);
+                _fish.RemoveAt(i);
             }
+            if (_visible.Count == session.DeckFishCount) return;
 
-            int free = _availableSlots.Count;
-            FillSlots(0, azure, azureLimit, ref free);
-            FillSlots(1, amber, amberLimit, ref free);
-        }
-
-        private void FillSlots(int species, int count, int limit, ref int free)
-        {
-            int visible = _visibleBySpecies[species];
-            if (visible > 0 && count <= _previousBySpecies[species]) return;
-            for (int i = visible; i < limit; i++)
+            _freePoints.Clear();
+            for (int i = 0; i < columns * rows; i++)
+                if (!_occupied.Contains(i)) _freePoints.Add(i);
+            foreach (LooseFish landed in session.DeckFish)
             {
-                int choice = Random.Range(0, free);
-                int slot = _availableSlots[choice];
-                _availableSlots[choice] = _availableSlots[--free];
-
-                Vector3 position = new(
-                    (slot % Columns - 1.5f) * 0.38f + Random.Range(-0.035f, 0.035f), 0f,
-                    (slot / Columns - 2) * 0.33f + Random.Range(-0.022f, 0.022f));
+                if (_visible.Contains(landed)) continue;
+                int choice = Random.Range(0, _freePoints.Count);
+                int cell = _freePoints[choice];
+                int last = _freePoints.Count - 1;
+                _freePoints[choice] = _freePoints[last];
+                _freePoints.RemoveAt(last);
+                float x = centerX + ((cell % columns + Random.Range(0.42f, 0.58f)) / columns - 0.5f) * width;
+                float z = centerZ + ((cell / columns + Random.Range(0.44f, 0.56f)) / rows - 0.5f) * length;
                 FishOnDeck fish = Instantiate(_fishPrefab, transform);
-                fish.transform.SetLocalPositionAndRotation(position, Quaternion.Euler(0f, Random.Range(-25f, 25f), 0f));
-                fish.Configure(species, _amberMaterial, _player.Barrels);
-                _slots[slot] = fish;
+                fish.transform.SetLocalPositionAndRotation(new Vector3(x, 0f, z), Quaternion.Euler(0f, Random.Range(-25f, 25f), 0f));
+                fish.Configure(landed, _amberMaterial, _player.Barrels);
+                _fish.Add(fish);
             }
         }
 

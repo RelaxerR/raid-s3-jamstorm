@@ -1,7 +1,10 @@
+using System.Linq;
 using NUnit.Framework;
 using SecondCatch.Boat;
 using SecondCatch.Camera;
 using SecondCatch.Stations;
+using SecondCatch.Player;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace SecondCatch.Tests
@@ -83,6 +86,51 @@ namespace SecondCatch.Tests
             Call(camera, "Advance", Vector2.zero, 0f, false, 0.02f);
             Assert.IsNull(Get<StationInteraction>(camera, "_station"));
             Assert.AreEqual(6.29f, Get<float>(camera, "_targetDistance"), 0.001f);
+        }
+
+        [Test]
+        public void VoyageOrbitTracksHullCenterAndAllStationsCanBeReachedInsideTheTaperedDeck()
+        {
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/_Project/Scenes/HomeShallows.unity");
+            try
+            {
+                var roots = scene.GetRootGameObjects();
+                var player = roots.SelectMany(root => root.GetComponentsInChildren<PlayerController>()).Single();
+                var camera = roots.SelectMany(root => root.GetComponentsInChildren<BoatCameraController>()).Single();
+                Call(player, "Awake");
+                Call(camera, "OnEnable");
+                Vector3 center = (Vector3)Call(camera, "FocusPosition");
+                Assert.Less(Vector3.Distance(center, player.Boat.transform.position), 0.05f);
+                foreach (StationInteraction station in Get<StationInteraction[]>(player, "_stations"))
+                {
+                    Vector3 local = player.Boat.transform.InverseTransformPoint(station.InteractionPosition);
+                    player.transform.localPosition = local;
+                    Call(player, "ConstrainToDeck");
+                    Assert.AreSame(station, player.GetAvailableStation(), station.name);
+                    Set(camera, "_station", station);
+                    VectorEqual(center, (Vector3)Call(camera, "FocusPosition"));
+                }
+
+                player.transform.localPosition = new Vector3(-2f, 0f, 5f);
+                Call(player, "ConstrainToDeck");
+                Assert.That(player.transform.localPosition.z, Is.InRange(1.5f, 1.65f));
+                Assert.That(player.transform.localPosition.x, Is.InRange(0f, 0.1f));
+                player.transform.localPosition = new Vector3(2f, 0f, -5f);
+                Call(player, "ConstrainToDeck");
+                Assert.That(player.transform.localPosition.z, Is.InRange(-1.9f, -1.8f));
+                Assert.That(player.transform.localPosition.x, Is.InRange(-0.02f, 0.05f));
+
+                Call(camera, "OnEnable");
+                Vector3 position = camera.transform.position;
+                Vector3 displacement = new Vector3(3f, 0f, -2f);
+                player.Boat.transform.position += displacement;
+                Call(camera, "Advance", Vector2.zero, 0f, false, 0.02f);
+                VectorEqual(position + displacement, camera.transform.position);
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(scene);
+            }
         }
 
         [Test]

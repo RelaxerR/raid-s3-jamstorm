@@ -42,6 +42,32 @@ namespace SecondCatch.Tests
             finally { InputSystem.RemoveDevice(mouse); }
         }
 
+        [UnityTest]
+        public IEnumerator CrewBuildingOpensTheCardWithoutSpendingCoins()
+        {
+            yield return StartNewGame();
+            var session = App.Session;
+            session.Depart();
+            session.CatchSchool(1, 50);
+            session.Dock();
+            session.Sell();
+            int balance = session.Coins;
+            var panel = SceneComponent<PortTradePanel>();
+            var hall = Object.FindObjectsByType<PortBuilding>().Single(b => b.Service == PortService.Crew);
+            using var input = new GameViewInputScope();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                yield return ClickBuilding(hall, mouse);
+                Assert.IsTrue(panel.IsCrewOpen);
+                Assert.IsFalse(session.HasHelmsman);
+                Assert.AreEqual(balance, session.Coins);
+                Click(ButtonIn(panel, "CloseCrew"));
+                Assert.IsFalse(panel.IsAnyServiceOpen);
+            }
+            finally { InputSystem.RemoveDevice(mouse); }
+        }
+
         private static IEnumerator ClickBuilding(PortBuilding building, Mouse mouse)
         {
             Physics.SyncTransforms();

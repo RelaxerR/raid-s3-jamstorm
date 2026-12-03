@@ -106,7 +106,8 @@ namespace SecondCatch.Tests
             var zone = SceneComponent<PortZone>();
             PlaceBoat(boat, boat.transform.position + Vector3.right * 15f);
             yield return WaitFor(() => zone.ReadyToDock && boat.CurrentSpeed > 0f, "Dock must be armed");
-            PlaceBoat(boat, berth);
+            boat.transform.rotation = Quaternion.Euler(0f, 145f, 0f);
+            PlaceBoat(boat, berth + Vector3.forward * 3f);
             yield return WaitFor(() => zone.CanDock, "Return the moving boat to the berth");
             using var input = new GameViewInputScope();
             var keyboard = InputSystem.AddDevice<Keyboard>();
@@ -123,7 +124,16 @@ namespace SecondCatch.Tests
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
                 yield return null;
                 Assert.AreSame(boat.Helm, player.ActiveStation, "Holding E must retain the helm until docking");
-                yield return WaitFor(() => App.PortMode, "Hold E at the helm to dock");
+                yield return WaitFor(() => SceneComponent<HomeShallowsController>().Docking, "Hold E to start the approach");
+                Assert.IsFalse(App.PortMode);
+                Assert.IsFalse(App.Depart());
+                var approachStart = boat.transform.position;
+                yield return WaitFor(() => Vector3.Distance(boat.transform.position, approachStart) > 0.1f,
+                    "The hull should move along the approach");
+                Assert.Greater(Vector3.Distance(boat.transform.position, berth), 0.05f);
+                yield return WaitFor(() => App.PortMode, "Wait for the boat to settle between the piers");
+                Assert.Less(Vector3.Distance(boat.transform.position, berth), 0.05f);
+                Assert.Greater(Vector3.Dot(boat.HullDirection, Vector3.forward), 0.999f);
             }
             finally { InputSystem.RemoveDevice(keyboard); }
             Assert.IsFalse(zone.ReadyToDock, "Docking resets readiness before another physics tick");
