@@ -47,7 +47,7 @@ namespace SecondCatch.UI
                         : "Удерживайте W — подтянуть · S — ослабить трос")
                     : harpoon.CardOpen ? "Выберите действие"
                     : harpoon.Secured ? "ЛКМ по рыбе — открыть карточку"
-                    : "ЛКМ — выстрел" + CameraHint;
+                    : "ЛКМ — выстрел";
                 _label.text = harpoon.Status + "\n" + controls + " · Esc / E — выйти";
                 return;
             }
@@ -55,7 +55,7 @@ namespace SecondCatch.UI
             if (stationFeedback?.RecentLoss is string loss) lossHint += loss + " · ";
             if (player.ActiveStation is NetStation net)
             {
-                _label.text = lossHint + net.Status + "\n" + net.ActionHint + " · E — выйти" + CameraHint;
+                _label.text = lossHint + net.Status + "\n" + net.ActionHint + " · E — выйти";
                 return;
             }
             switch (player.ControlMode)

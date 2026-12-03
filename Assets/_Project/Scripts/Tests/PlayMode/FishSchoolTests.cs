@@ -53,6 +53,7 @@ namespace SecondCatch.Tests
                 Assert.AreSame(net, player.ActiveStation);
                 Assert.AreEqual(NetState.Stowed, net.State);
                 StringAssert.Contains("0/100", Hint());
+                StringAssert.DoesNotContain("ПКМ", Hint());
 
                 yield return Press(keyboard, Key.W);
                 Assert.AreSame(net, player.ActiveStation);
