@@ -53,6 +53,11 @@ namespace SecondCatch.Tests
                         var shader = serializedOcean.FindProperty("surfaceShader").objectReferenceValue;
                         Assert.NotNull(shader, "Прямая ссылка на шейдер воды нужна для включения в Player");
                         Assert.AreEqual("OceanPro/Depth Foam Water", shader.name);
+                        using var portZone = new SerializedObject(FindInActiveScene<PortZone>());
+                        var marker = portZone.FindProperty("_markerMaterial").objectReferenceValue as Material;
+                        Assert.NotNull(marker, "The Player build needs a serialized material for the berth");
+                        Assert.AreEqual("Universal Render Pipeline/Unlit", marker.shader.name);
+                        Assert.IsTrue(marker.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT"));
                         using var hud = new SerializedObject(FindInActiveScene<GameplayHud>());
                         Assert.AreSame(FindInActiveScene<UnityEngine.Camera>(),
                             hud.FindProperty("_repairCamera").objectReferenceValue);
@@ -129,6 +134,7 @@ namespace SecondCatch.Tests
             PlaceBoat(boat, new Vector3(departure.x, departure.y, departure.z + 6f));
             yield return WaitUntil(() => zone.ReadyToDock);
             PlaceBoat(boat, departure);
+            yield return WaitUntil(() => zone.CanDock);
             yield return WaitForDock(zone);
             Assert.AreSame(session, app.Session);
             Assert.IsFalse(session.AtSea); Assert.AreEqual(20, session.Cargo.Count);

@@ -53,6 +53,7 @@ namespace SecondCatch.Tests
                 Assert.AreSame(net, player.ActiveStation);
                 Assert.AreEqual(NetState.Stowed, net.State);
                 StringAssert.Contains("0/100", Hint());
+                StringAssert.DoesNotContain("ПКМ", Hint());
 
                 yield return Press(keyboard, Key.W);
                 Assert.AreSame(net, player.ActiveStation);
@@ -470,6 +471,8 @@ namespace SecondCatch.Tests
             Assert.AreEqual(0, session.DeckFishCount);
             yield return WaitFor(() => extra.GetComponentsInChildren<CargoFish>().Length == 1,
                 "The purchased barrel must show the transferred catch");
+            PlaceBoat(player.Boat, player.Boat.transform.position + Vector3.forward * 12f);
+            yield return WaitFor(() => SceneComponent<PortZone>().ReadyToDock, "Leave the berth to release cargo");
             Assert.AreSame(extra, player.GetAvailableBarrel());
             yield return WaitFor(() => CargoLabel().text.Contains("Бочка 3 1/100"), "HUD must report the third barrel");
             Assert.LessOrEqual(CargoLabel().preferredHeight, CargoLabel().rectTransform.rect.height);

@@ -1,5 +1,6 @@
 using SecondCatch.Input;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace SecondCatch.Application
 {
@@ -10,12 +11,16 @@ namespace SecondCatch.Application
     {
         [SerializeField] private HomeShallowsController _voyage;
         [SerializeField] private Collider _hull;
+        [SerializeField] private Material _markerMaterial;
         private BoxCollider _zone;
+        private bool _dockPress;
         private bool _boatInZone;
         private float _heldFor;
         private const float DockHoldSeconds = 0.3f;
         public bool ReadyToDock { get; private set; }
-        public bool CanDock => ReadyToDock && _boatInZone;
+        public bool InBerth => _boatInZone && _voyage.Voyaging;
+        public bool CanDock => ReadyToDock && InBerth;
+        internal bool HoldingDock => CanDock && _dockPress;
 
         private void Awake()
         {
@@ -30,15 +35,12 @@ namespace SecondCatch.Application
             marker.transform.SetParent(transform, false);
             marker.transform.localPosition = _zone.center;
             marker.transform.localScale = new Vector3(_zone.size.x, 0.15f, _zone.size.z);
-            Object.Destroy(marker.GetComponent<Collider>());
+            var collider = marker.GetComponent<Collider>();
+            collider.enabled = false;
+            Destroy(collider);
             var renderer = marker.GetComponent<Renderer>();
-            var material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-            material.SetFloat("_Surface", 1);
-            material.SetFloat("_Blend", 0);
-            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            material.renderQueue = 3000;
-            material.color = new Color(0.3f, 0.9f, 0.6f, 0.3f);
-            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.sharedMaterial = _markerMaterial;
         }
 
         private void FixedUpdate()
@@ -50,14 +52,35 @@ namespace SecondCatch.Application
         internal void ResetForPort()
         {
             ReadyToDock = false;
+            CancelHold();
+        }
+
+        internal void CancelHold()
+        {
+            _dockPress = false;
             _heldFor = 0f;
         }
 
-        private void Update()
+        // In the return zone a short tap is delivered to the station on release.
+        internal bool ReadStationPress()
         {
-            // Касание E выходит со станции; швартует только удержание.
-            _heldFor = _voyage.Voyaging && CanDock && GameplayInput.InteractHeld ? _heldFor + Time.deltaTime : 0f;
+            if (!CanDock)
+            {
+                CancelHold();
+                return GameplayInput.InteractPressed;
+            }
+
+            if (GameplayInput.InteractPressed) _dockPress = true;
+            if (!_dockPress) return false;
+            if (!GameplayInput.InteractHeld)
+            {
+                CancelHold();
+                return true;
+            }
+
+            _heldFor += Time.deltaTime;
             if (_heldFor >= DockHoldSeconds) _voyage.ReturnToPort();
+            return false;
         }
 
         private void OnTriggerEnter(Collider other)
@@ -67,7 +90,9 @@ namespace SecondCatch.Application
 
         private void OnTriggerExit(Collider other)
         {
-            if (other == _hull) _boatInZone = false;
+            if (other != _hull) return;
+            _boatInZone = false;
+            CancelHold();
         }
     }
 }

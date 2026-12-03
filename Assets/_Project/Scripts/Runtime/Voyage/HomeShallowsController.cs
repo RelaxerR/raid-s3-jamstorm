@@ -23,6 +23,7 @@ namespace SecondCatch.Application
         private GameApplication _application;
         private SoloGameSession _session;
         public SoloGameSession Session => _session;
+        internal bool DockArmed => _portZone.ReadyToDock;
         public BoatRepairController Repair => _repair;
         internal VoyageAudio Audio => _audio;
 
@@ -49,6 +50,7 @@ namespace SecondCatch.Application
             _buoyancy = _boat.GetComponent<BoatBuoyancy>();
             _application.BindVoyage(this);
             _player = _boat.GetComponentInChildren<PlayerController>();
+            _boat.Berth = _portZone;
             _boat.Helm?.BindSession(_session);
             _boat.Health.BindVoyage(_session.Boat, ApplyDamage);
             _boat.PropulsionMultiplier = _session.Boat.SpeedMultiplier;

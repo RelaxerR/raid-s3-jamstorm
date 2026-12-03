@@ -244,6 +244,7 @@ namespace SecondCatch.Tests
                     yield return EnterHarpoon(player, harpoon, keyboard);
                     var hint = SceneComponent<InteractionHintView>().GetComponentInChildren<Text>();
                     StringAssert.Contains("ЛКМ — выстрел", hint.text);
+                    StringAssert.DoesNotContain("ПКМ", hint.text);
                     yield return LandFish(mouse, keyboard, camera, target, harpoon);
                     Assert.AreEqual(voyage, App.Session.UniqueFishCount, "Securing does not stow a fish");
                     Assert.IsFalse(harpoon.CardOpen);

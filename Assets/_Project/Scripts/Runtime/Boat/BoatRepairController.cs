@@ -90,6 +90,7 @@ namespace SecondCatch.Boat
             if (!_voyage.Voyaging) return "voyage_unavailable";
             if (!_player.isActiveAndEnabled || !_player.Boat.isActiveAndEnabled || _player.Boat.IsRespawning)
                 return "deck_unavailable";
+            if (_player.InBerth) return "berth";
             if (_player.ControlMode != PlayerControlMode.Walking || _player.GetAvailableStation() != null)
                 return "station";
             return null;

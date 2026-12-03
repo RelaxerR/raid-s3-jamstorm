@@ -12,6 +12,7 @@ namespace SecondCatch.UI
     /// Причаливание включает port-режим (общий план острова), клик по зданию подъезжает камерой и открывает панель,
     /// закрытие возвращает общий план, причал отправляет в рейс.
     /// </summary>
+    [DefaultExecutionOrder(150)]
     public sealed class SeaPortHub : MonoBehaviour
     {
         [SerializeField] private BoatController _boat;
@@ -28,6 +29,7 @@ namespace SecondCatch.UI
         private Vector3 _desiredTarget;
         private Vector3 _currentTarget;
         private bool _panelOpen;
+        private TextMesh[] _labels;
 
         private void Awake()
         {
@@ -36,6 +38,7 @@ namespace SecondCatch.UI
             _trade = GetComponentInChildren<PortTradePanel>(true);
             SetTradeVisible(false);
             CreateShipyard();
+            _labels = _buildingsRoot.GetComponentsInChildren<TextMesh>(true);
             ComputeOverview();
         }
 
@@ -101,6 +104,11 @@ namespace SecondCatch.UI
             if (!anyPanel && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame
                 && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
                 HandleClick();
+        }
+
+        private void LateUpdate()
+        {
+            foreach (var label in _labels) label.transform.rotation = _camera.transform.rotation;
         }
 
         private void HandleClick()

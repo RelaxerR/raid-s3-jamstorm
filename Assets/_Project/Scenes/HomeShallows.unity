@@ -16353,6 +16353,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _voyage: {fileID: 1100}
   _hull: {fileID: 352167184}
+  _markerMaterial: {fileID: 2100000, guid: 4b5bbf3ab6234aa5b0ab62fbfa40cccf, type: 2}
 --- !u!1 &2800000010
 GameObject:
   m_ObjectHideFlags: 0

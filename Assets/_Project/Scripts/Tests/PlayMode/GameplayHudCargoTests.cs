@@ -81,6 +81,12 @@ namespace SecondCatch.Tests
             var position = first.transform.localPosition;
             position.y = player.transform.localPosition.y;
             player.transform.localPosition = position;
+            Vector3 berth = player.Boat.transform.position;
+            var zone = SceneComponent<PortZone>();
+            yield return WaitFor(() => zone.InBerth, "Expected to depart inside the berth");
+            Assert.IsNull(player.GetAvailableBarrel(), "Cargo is protected even before docking is armed");
+            PlaceBoat(player.Boat, berth + Vector3.forward * 12f);
+            yield return WaitFor(() => zone.ReadyToDock, "Boat must leave the berth");
             Assert.AreSame(first, player.GetAvailableBarrel());
 
             using var input = new GameViewInputScope();
@@ -99,6 +105,16 @@ namespace SecondCatch.Tests
                 Assert.AreEqual(1, session.Cargo.Second.Count);
                 yield return WaitFor(() => CargoLabel().text.Contains("Бочка 2 1/100 · Янтарная"),
                     "HUD did not retain the second barrel after release");
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+                Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
+                PlaceBoat(player.Boat, berth);
+                yield return WaitFor(() => zone.CanDock, "Expected a return to the armed berth");
+                Assert.IsNull(player.GetAvailableBarrel());
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+                yield return WaitFor(() => App.PortMode, "Holding E at a loaded barrel must dock");
+                Assert.AreEqual(1, session.Cargo.First.Count);
+                Assert.AreEqual(1, session.Cargo.Second.Count);
             }
             finally { InputSystem.RemoveDevice(keyboard); }
         }
