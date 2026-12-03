@@ -49,13 +49,12 @@ namespace SecondCatch.Fishing
         public DeckFishStoreResult TryStore(SoloGameSession session)
         {
             if (!IsAvailable || session == null) return DeckFishStoreResult.Unavailable;
-            DeckFishStoreResult result = session.StoreDeckFish(_fishId);
+            DeckFishStoreResult result = session.StoreDeckFish(_fishId, out int barrelIndex);
             if (result != DeckFishStoreResult.Stored) return result;
 
             Resolve();
-            FishBarrel barrel = session.Cargo.FindBarrel(_fishId);
-            CargoHold hold = barrel == session.Cargo.First ? _firstBarrel : _secondBarrel;
-            if (hold == null || !hold.TryAnimateTransfer(this, barrel.Count - 1))
+            CargoHold hold = barrelIndex switch { 0 => _firstBarrel, 1 => _secondBarrel, _ => null };
+            if (hold == null || !hold.TryAnimateTransfer(this, session.Cargo.GetBarrel(barrelIndex).Count - 1))
                 Remove();
             return result;
         }

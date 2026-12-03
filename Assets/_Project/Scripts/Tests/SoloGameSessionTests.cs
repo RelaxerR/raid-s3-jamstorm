@@ -186,7 +186,10 @@ namespace SecondCatch.Tests
             Assert.AreEqual(2, session.Cargo.Count);
             Assert.IsFalse(session.Damage(100));
             Assert.AreEqual(2, session.Cargo.Count);
-            session.Depart(); session.Dock();
+            Assert.IsFalse(session.Depart());
+            Assert.IsFalse(session.Sell());
+            Assert.IsTrue(session.Dock());
+            Assert.IsTrue(session.Depart());
             Assert.AreEqual(18, session.Boat.Hp);
         }
     }

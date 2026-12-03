@@ -14,6 +14,18 @@ namespace SecondCatch.UI
 
         private void Awake() => _action.onClick.AddListener(UseContract);
 
+        internal void AddCloseButton(Button template, UnityEngine.Events.UnityAction closePanel)
+        {
+            var close = Instantiate(template, transform);
+            close.name = "CloseContract";
+            close.onClick = new Button.ButtonClickedEvent();
+            close.onClick.AddListener(closePanel);
+            var actionRect = (RectTransform)_action.transform;
+            actionRect.anchoredPosition = new Vector2(-114f, actionRect.anchoredPosition.y);
+            ((RectTransform)close.transform).anchoredPosition = new Vector2(114f, actionRect.anchoredPosition.y);
+            close.gameObject.SetActive(true);
+        }
+
         private void UseContract()
         {
             var session = _port != null ? _port.Session : null;

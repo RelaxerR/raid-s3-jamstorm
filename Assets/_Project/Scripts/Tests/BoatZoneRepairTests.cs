@@ -99,6 +99,8 @@ namespace SecondCatch.Tests
             var zones = (BoatZone[])Enum.GetValues(typeof(BoatZone));
             Assert.That(zones.Sum(session.Boat.GetZoneDamage), Is.EqualTo(42));
             Assert.That(session.Wood, Is.EqualTo(1));
+            Assert.IsFalse(session.Depart());
+            Assert.IsTrue(session.Dock());
             Assert.IsTrue(session.Depart());
             int damage = session.Boat.GetZoneDamage(BoatZone.RearRight);
             Assert.IsTrue(session.TryRepairZone(BoatZone.RearRight));

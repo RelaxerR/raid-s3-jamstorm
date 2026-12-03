@@ -153,6 +153,14 @@ namespace SecondCatch.Stations
             if (Count == 0) ResetSpill();
         }
 
+        internal void ResetForPort()
+        {
+            State = NetState.Stowed;
+            _deployment = 0f;
+            ResetSpill();
+            UpdateVisual();
+        }
+
         private void ResetSpill()
         {
             _movingWithFish = 0f;

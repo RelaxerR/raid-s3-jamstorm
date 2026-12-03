@@ -13,7 +13,8 @@ namespace SecondCatch.Application
         public static GameApplication Instance { get; private set; }
         public SoloGameSession Session { get; private set; }
         public bool IsLoading { get; private set; }
-        public bool PortMode { get; private set; }
+        public bool PortMode => _voyage != null && Session?.InPort == true;
+        private HomeShallowsController _voyage;
         public string Error { get; private set; }
         private void Awake()
         {
@@ -26,30 +27,13 @@ namespace SecondCatch.Application
         public bool OpenMenu() => Navigate(GameScenes.MENU, null);
         public bool NewGame()
         {
-            if (IsLoading) return false;
-            Session = new SoloGameSession(_woodPrice);
-            PortMode = true;
-            return Navigate(GameScenes.SEA, null);
+            return Navigate(GameScenes.SEA, () => Session = new SoloGameSession(_woodPrice));
         }
-        public bool ContinueGame() => Session != null && Navigate(GameScenes.SEA, () => PortMode = !Session.AtSea);
-        public bool Depart()
-        {
-            if (Session == null || Session.AtSea) return false;
-            Session.Depart();
-            PortMode = false;
-            var hub = UnityEngine.Object.FindAnyObjectByType<SecondCatch.UI.SeaPortHub>();
-            if (hub != null) hub.ExitPort();
-            return true;
-        }
-        public bool ReturnToPort()
-        {
-            if (Session == null || PortMode) return false;
-            Session.Dock();
-            PortMode = true;
-            var hub = UnityEngine.Object.FindAnyObjectByType<SecondCatch.UI.SeaPortHub>();
-            if (hub != null) hub.EnterPort();
-            return true;
-        }
+        public bool ContinueGame() => Session != null && Navigate(GameScenes.SEA, null);
+        internal void BindVoyage(HomeShallowsController voyage) => _voyage = voyage;
+        public bool Depart() => !IsLoading && _voyage != null && _voyage.TryDepart();
+        public bool ReturnToPort() => !IsLoading && _voyage != null && _voyage.TryDock();
+
         private bool Navigate(string scene, Action commit)
         {
             if (IsLoading) return false;
@@ -67,9 +51,9 @@ namespace SecondCatch.Application
             try { operation = SceneManager.LoadSceneAsync(GameScenes.Path(scene), LoadSceneMode.Single); }
             catch (Exception exception) { Error = exception.Message; Debug.LogException(exception); }
             if (operation == null) { IsLoading = false; yield break; }
-            yield return operation;
-            // Модель меняется только после успешной загрузки; сцены читают её после IsLoading=false.
+            // Инициализируем сессию до Awake загружаемой сцены.
             commit?.Invoke();
+            yield return operation;
             IsLoading = false;
         }
         private void OnGUI()

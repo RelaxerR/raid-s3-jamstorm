@@ -25,6 +25,7 @@ namespace SecondCatch.Fishing
         private float _feedbackUntil;
         private string _feedback;
 
+        public int BarrelIndex => _barrelIndex;
         private FishBarrel Barrel => _voyage != null ? _voyage.Session?.Cargo.GetBarrel(_barrelIndex) : null;
         public string ReleaseHint => Time.time < _feedbackUntil ? _feedback
             : _holdTime > 0f ? $"Выпуск рыбы · {_holdTime / _releaseSeconds:0%}"

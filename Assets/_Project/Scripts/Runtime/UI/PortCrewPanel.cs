@@ -25,9 +25,7 @@ namespace SecondCatch.UI
 
         private void Select()
         {
-            if (_port?.Session == null) return;
-            if (_port.Session.HasHelmsman) _port.AssignHelmsman();
-            else _port.HireHelmsman();
+            _port?.SelectHelmsman();
             Refresh();
         }
 

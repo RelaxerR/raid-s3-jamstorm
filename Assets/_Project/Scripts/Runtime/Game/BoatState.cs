@@ -32,11 +32,14 @@ namespace SecondCatch.Solo
         internal void UpgradeHull()
         {
             if (HullLevel >= MaxHullLevel) return;
+            for (int i = 0; i < _zoneHp.Length; i++)
+                _zoneHp[i] += HullHpPerLevel / _zoneHp.Length;
             HullLevel++;
             Hp += HullHpPerLevel;
         }
 
-        public int GetZoneMaxHp(BoatZone zone) => IsZone(zone) ? ZoneSpecs[(int)zone].MaxHp : 0;
+        public int GetZoneMaxHp(BoatZone zone) => IsZone(zone)
+            ? ZoneSpecs[(int)zone].MaxHp + HullLevel * (HullHpPerLevel / _zoneHp.Length) : 0;
         public int GetZoneHp(BoatZone zone) => IsZone(zone) ? _zoneHp[(int)zone] : 0;
         public int GetZoneDamage(BoatZone zone) => GetZoneMaxHp(zone) - GetZoneHp(zone);
         public bool IsZoneDamaged(BoatZone zone) =>
@@ -75,7 +78,7 @@ namespace SecondCatch.Solo
             int missing = MaxHp - Hp;
             int count = _zoneHp.Length;
             for (int i = 0; i < count; i++)
-                _zoneHp[i] = ZoneSpecs[i].MaxHp - missing / count - (i < missing % count ? 1 : 0);
+                _zoneHp[i] = GetZoneMaxHp((BoatZone)i) - missing / count - (i < missing % count ? 1 : 0);
         }
     }
 }

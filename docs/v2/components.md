@@ -9,7 +9,7 @@
 | `Application/GameScenes.cs` | Полные пути четырёх сцен, используется приложением и сборкой | [Приложение](entities/application.md) |
 | `Application/GameApplication.cs` | Постоянный корень Boot, сессия, переходы, блокировка, ошибки; подключён | [Приложение](entities/application.md), [Pipeline](loading-pipeline.md) |
 | `Application/MainMenuController.cs` | Новая игра и продолжение в памяти; подключён в MainMenu | [Приложение](entities/application.md) |
-| `Port/HomePortController.cs` | Портовые команды; подключён в HomePort | [Порт](entities/port.md) |
+| `Port/HomePortController.cs` | Портовые команды на корне HomeShallows | [Порт](entities/port.md) |
 | `Voyage/HomeShallowsController.cs` | Улов, урон, возврат и обработка гибели; подключён в HomeShallows | [Сессия](entities/session.md) |
 | `Voyage/VoyageAudio.cs` | Морской фон, скрипы корпуса, всплески, звуки руля, паруса и столкновений | [Звук рейса](#звук-рейса) |
 | `Voyage/PortZone.cs` | Физический триггер возврата по входу корпуса после выхода со стоянки | [Порт](entities/port.md) |
@@ -28,6 +28,7 @@
 | `Fishing/DeckCatch.cs`, `Fishing/FishOnDeck.cs` | Рыба на палубе, попадание ЛКМ и перенос в бочку | [Груз](entities/cargo.md) |
 | `Fishing/CargoHold.cs`, `Fishing/CargoFish.cs` | Локальное отображение и укладка рыбы на лодке | [Груз](entities/cargo.md) |
 | `UI/PortContractPanel.cs`, `Game/FishContract.cs` | Предложение портового мастера, прогресс и сдача улова | [Порт](entities/port.md#контракт-портового-мастера) |
+| `UI/SeaPortHub.cs`, `UI/PortBuilding.cs` | Камера порта и сериализованные действия зданий и причалов | [Порт](entities/port.md) |
 | `UI/PortTradePanel.cs` | Продажа и улучшение через HomePortController | [Порт](entities/port.md) |
 | `UI/GameplayHud.cs` | Статус лодки и счётчик улова в рейсе | [HUD](../gameplay-hud.md) |
 | `World/SeaEnvironment.cs` | Заготовка поля направленных сил моря и ветра | [Мир](entities/world.md) |

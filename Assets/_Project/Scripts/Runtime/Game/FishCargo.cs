@@ -73,25 +73,23 @@ namespace SecondCatch.Solo
             return Extra != null && Extra.FishId == fishId ? Extra : null;
         }
 
-        internal int Add(string fishId, int requested)
+        internal int Add(string fishId, int requested, out int barrelIndex)
         {
+            barrelIndex = -1;
             if (SpeciesIndex(fishId) < 0 || requested <= 0) return 0;
-            FishBarrel barrel = FindBarrelWithSpace(fishId) ?? FirstEmptyBarrel();
-            return barrel?.Add(fishId, requested) ?? 0;
-        }
-
-        private FishBarrel FindBarrelWithSpace(string fishId)
-        {
-            foreach (FishBarrel barrel in Barrels)
-                if (barrel.FishId == fishId && barrel.Count < barrel.Capacity) return barrel;
-            return null;
-        }
-
-        private FishBarrel FirstEmptyBarrel()
-        {
-            foreach (FishBarrel barrel in Barrels)
-                if (barrel.Count == 0) return barrel;
-            return null;
+            int emptyIndex = -1;
+            for (int index = 0; GetBarrel(index) is FishBarrel barrel; index++)
+            {
+                if (barrel.FishId == fishId && barrel.Count < barrel.Capacity)
+                {
+                    barrelIndex = index;
+                    return barrel.Add(fishId, requested);
+                }
+                if (emptyIndex < 0 && barrel.Count == 0) emptyIndex = index;
+            }
+            if (emptyIndex < 0) return 0;
+            barrelIndex = emptyIndex;
+            return GetBarrel(emptyIndex).Add(fishId, requested);
         }
 
         internal bool AddExtraBarrel()

@@ -3,8 +3,13 @@ using NUnit.Framework;
 using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.Solo;
+using SecondCatch.Player;
+using SecondCatch.Stations;
+using SecondCatch.UI;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.UI;
 
 namespace SecondCatch.Tests
@@ -16,6 +21,7 @@ namespace SecondCatch.Tests
         public IEnumerator DeathShowsSummaryBlocksVoyageAndReturnsToPortOnConfirm()
         {
             yield return StartNewGame();
+            var berth = SceneComponent<BoatController>().transform.position;
             var session = App.Session;
             Assert.IsTrue(App.Depart());
             yield return WaitForScene(GameScenes.SEA);
@@ -26,15 +32,29 @@ namespace SecondCatch.Tests
             Assert.AreEqual(20, session.Cargo.Count);
             Assert.IsFalse(voyage.IsDestroyed);
 
+            PlaceBoat(boat, berth + Vector3.right * 50f);
             boat.Health.TakeDamage(1000f);
             yield return WaitFor(() => voyage.IsDestroyed, "Boat did not register destruction");
             Assert.IsTrue(boat.IsRespawning, "Voyage input must be blocked while destroyed");
             Assert.AreEqual(10, voyage.LastCargoLost);
             Assert.IsFalse(session.AtSea);
 
+            Assert.IsFalse(App.Depart());
+            Assert.IsFalse(session.CanSell);
             var summary = GameObject.Find("DeathSummary");
             Assert.NotNull(summary, "Death summary screen must be created");
             Assert.IsTrue(summary.activeInHierarchy, "Death summary must be visible");
+
+            Assert.IsTrue(App.OpenMenu());
+            yield return WaitForScene(GameScenes.MENU);
+            Assert.IsTrue(App.ContinueGame());
+            yield return WaitForScene(GameScenes.SEA);
+            voyage = SceneComponent<HomeShallowsController>();
+            boat = SceneComponent<BoatController>();
+            Assert.IsTrue(voyage.IsDestroyed);
+            Assert.AreEqual(10, voyage.LastCargoLost);
+            Assert.NotNull(GameObject.Find("DeathSummary"));
+            PlaceBoat(boat, berth + Vector3.right * 50f);
 
             var button = GameObject.Find("ReturnToPortButton").GetComponent<Button>();
             button.onClick.Invoke();
@@ -49,6 +69,51 @@ namespace SecondCatch.Tests
             Assert.AreEqual(revision, session.Revision);
             Assert.AreEqual(10, session.Cargo.Count);
             Assert.AreEqual(18, session.Boat.Hp);
+            Assert.IsFalse(voyage.IsDestroyed);
+            Assert.AreEqual(berth, boat.transform.position);
+            Assert.IsTrue(App.Depart());
+            Assert.IsFalse(boat.IsRespawning);
+            var player = SceneComponent<PlayerController>();
+            PlacePlayer(player, boat.Helm);
+            Assert.IsTrue(boat.Helm.TryEnter(player));
+            using var input = new GameViewInputScope();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                InputSystem.QueueStateEvent(keyboard,
+                    new KeyboardState(Key.W));
+                yield return WaitFor(() => boat.RowingInput > 0f && boat.LongitudinalSpeed > 0.05f,
+                    "The helm must propel the recovered boat");
+                Assert.Greater(Vector3.Dot(boat.transform.position - berth, boat.HullDirection), 0f);
+            }
+            finally { InputSystem.RemoveDevice(keyboard); }
+        }
+
+        [UnityTest]
+        public IEnumerator DockingStopsHullAndStowsNetWhilePortServiceIsOpen()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            var boat = SceneComponent<BoatController>();
+            var player = SceneComponent<PlayerController>();
+            var net = SceneComponent<NetStation>();
+            PlacePlayer(player, net);
+            Assert.IsTrue(net.TryEnter(player));
+            yield return SetNetState(net, NetState.Deployed);
+            boat.SetSailRaised(true);
+            yield return WaitFor(() => boat.CurrentSpeed > 0.1f, "The boat must be moving before docking");
+            Assert.IsTrue(App.ReturnToPort());
+            var position = boat.transform.position;
+            var rotation = boat.transform.rotation;
+            SceneComponent<PortTradePanel>().Open();
+            yield return new WaitForSeconds(0.5f);
+            Assert.AreEqual(position, boat.transform.position);
+            Assert.AreEqual(rotation, boat.transform.rotation);
+            Assert.AreEqual(0f, boat.CurrentSpeed);
+            Assert.AreEqual(NetState.Stowed, net.State);
+            Assert.IsNull(player.ActiveStation);
+            Assert.IsTrue(App.Depart());
+            Assert.AreEqual(NetState.Stowed, net.State);
         }
     }
 }

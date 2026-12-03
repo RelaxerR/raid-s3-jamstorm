@@ -62,6 +62,17 @@ namespace SecondCatch.Tests
             Assert.AreEqual(150, session.Boat.MaxHp);
             Assert.IsFalse(session.CanBuyHullUpgrade);
             Assert.IsFalse(session.BuyHullUpgrade());
+
+            Assert.IsTrue(session.Depart());
+            Assert.IsTrue(session.Damage(150), "An upgraded hull can take all 150 HP of damage");
+            Assert.AreEqual(45, session.Boat.Hp);
+            int missing = 0;
+            foreach (BoatZone zone in System.Enum.GetValues(typeof(BoatZone)))
+            {
+                Assert.AreEqual(43, session.Boat.GetZoneMaxHp(zone));
+                missing += session.Boat.GetZoneDamage(zone);
+            }
+            Assert.AreEqual(105, missing);
         }
     }
 }

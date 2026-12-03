@@ -63,7 +63,9 @@ namespace SecondCatch.UI
             button.onClick.AddListener(Confirm);
 
             _root.SetActive(false);
-            if (_voyage != null) _voyage.Destroyed += Show;
+            if (_voyage == null) return;
+            _voyage.Destroyed += Show;
+            if (_voyage.IsDestroyed) Show();
         }
 
         private void Show()

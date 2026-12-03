@@ -167,7 +167,7 @@ namespace SecondCatch.Tests
             finally { SceneManager.sceneLoaded -= CountSeaLoads; }
             Assert.IsTrue(app.PortMode, "Гибель возвращает в порт-режим");
             Assert.AreEqual(0, seaLoads, "Inline-порт не перезагружает сцену моря");
-            Assert.AreEqual(beforeDamage + 1, session.Revision);
+            Assert.AreEqual(beforeDamage + 2, session.Revision, "Гибель и подтверждение возврата");
             Assert.AreEqual(18, session.Boat.Hp);
             Assert.AreEqual(100, session.Cargo.Count);
             Assert.IsFalse(app.ReturnToPort());
@@ -176,6 +176,14 @@ namespace SecondCatch.Tests
             yield return null;
             Assert.AreSame(app, GameApplication.Instance, "Повторная загрузка Boot сохраняет первый корень");
             Assert.AreEqual(1, Object.FindObjectsByType<GameApplication>().Length);
+            Assert.IsTrue(app.OpenMenu()); yield return WaitFor(GameScenes.MENU);
+            Assert.IsFalse(app.Depart());
+            Assert.IsTrue(app.ContinueGame());
+            yield return WaitFor(GameScenes.SEA);
+            Assert.IsTrue(app.PortMode);
+            Assert.AreSame(session, app.Session);
+            Assert.IsTrue(FindInActiveScene<PortTradePanel>().GetComponent<Canvas>().enabled);
+            Assert.IsFalse(FindInActiveScene<BoatController>().enabled);
             Assert.IsTrue(app.OpenMenu()); yield return WaitFor(GameScenes.MENU);
             Assert.IsTrue(app.NewGame()); yield return WaitUntil(() => app.PortMode && !app.IsLoading);
             Assert.AreNotSame(session, app.Session); Assert.AreEqual(0, app.Session.Coins);

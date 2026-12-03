@@ -173,6 +173,8 @@ MonoBehaviour:
   _hull: {fileID: 352167184}
   _repair: {fileID: 2500000023}
   _audio: {fileID: 2500000024}
+  _port: {fileID: 1103}
+  _net: {fileID: 339207599}
 --- !u!114 &1101
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -219,6 +221,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 97eec319a330fb349b1bc62a8a667afc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.UI.SeaPortHub
+  _boat: {fileID: 2100000001}
+  _boatCamera: {fileID: 2100000003}
+  _hud: {fileID: 2200000001}
+  _buildingsRoot: {fileID: 2067685606}
 --- !u!114 &1104
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2199,6 +2205,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 265481062}
+  - component: {fileID: 3000100001}
   m_Layer: 0
   m_Name: "\u0421\u043A\u0443\u043F\u0449\u0438\u043A"
   m_TagString: Untagged
@@ -2206,6 +2213,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3000100001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265481061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff0667a8bb2e418e99a6ffac708d4ef0, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _service: 0
 --- !u!4 &265481062
 Transform:
   m_ObjectHideFlags: 0
@@ -7183,6 +7203,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1035786470}
+  - component: {fileID: 3000100003}
   m_Layer: 0
   m_Name: "\u041D\u0430\u0439\u043C"
   m_TagString: Untagged
@@ -7190,6 +7211,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3000100003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1035786469}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff0667a8bb2e418e99a6ffac708d4ef0, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _service: 2
 --- !u!4 &1035786470
 Transform:
   m_ObjectHideFlags: 0
@@ -7668,6 +7702,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1133592117}
+  - component: {fileID: 3000100002}
   m_Layer: 0
   m_Name: "\u0412\u0435\u0440\u0444\u044C"
   m_TagString: Untagged
@@ -7675,6 +7710,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3000100002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1133592116}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff0667a8bb2e418e99a6ffac708d4ef0, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _service: 1
 --- !u!4 &1133592117
 Transform:
   m_ObjectHideFlags: 0
@@ -9326,6 +9374,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1446747240}
+  - component: {fileID: 3000100004}
   m_Layer: 0
   m_Name: "\u041A\u043E\u043D\u0442\u0440\u0430\u043A\u0442\u044B"
   m_TagString: Untagged
@@ -9333,6 +9382,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3000100004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1446747239}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff0667a8bb2e418e99a6ffac708d4ef0, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _service: 3
 --- !u!4 &1446747240
 Transform:
   m_ObjectHideFlags: 0
@@ -14429,6 +14491,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2103550730}
+  - component: {fileID: 3000100005}
   m_Layer: 0
   m_Name: "\u041F\u0440\u0438\u0447\u0430\u043B"
   m_TagString: Untagged
@@ -14436,6 +14499,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3000100005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2103550729}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff0667a8bb2e418e99a6ffac708d4ef0, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _service: 4
 --- !u!4 &2103550730
 Transform:
   m_ObjectHideFlags: 0

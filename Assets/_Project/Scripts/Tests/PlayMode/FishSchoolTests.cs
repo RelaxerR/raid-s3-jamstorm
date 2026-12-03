@@ -37,7 +37,7 @@ namespace SecondCatch.Tests
             var deck = SceneComponent<DeckCatch>();
             // This voyage checks wind and cargo; overboard loss has its own tests.
             SetDeckField(deck, "_lossChance", 0f);
-            var hold = SceneComponent<CargoHold>();
+            var hold = Object.FindObjectsByType<CargoHold>().Single(barrel => barrel.BarrelIndex == 0);
             var feedbackAudio = deck.GetComponent<AudioSource>();
             Assert.NotNull(feedbackAudio);
             var camera = SceneComponent<UnityEngine.Camera>();
@@ -420,8 +420,8 @@ namespace SecondCatch.Tests
                 yield return Click(mouse, camera.WorldToScreenPoint(clicked.transform.position));
                 Assert.IsTrue(armed);
                 Assert.IsTrue(deck.HasRecentLoss, "No other fish was lost on the click frame");
-                Assert.AreSame(SceneComponent<CargoHold>().transform, clicked.transform.parent);
                 Assert.AreEqual(1, App.Session.Cargo.Count);
+                Assert.AreEqual(0, clicked.transform.parent.GetComponent<CargoHold>().BarrelIndex);
                 Assert.AreEqual(0, App.Session.DeckFishCount);
                 Assert.AreEqual(revision + 20, App.Session.Revision);
                 Assert.AreEqual(19, losses.Count);
@@ -433,6 +433,35 @@ namespace SecondCatch.Tests
                 InputSystem.onAfterUpdate -= ArmLossOnClick;
                 InputSystem.RemoveDevice(mouse);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator OverflowAnimatesIntoSecondBarrelAndStoresExtraBarrelWithoutAVisual()
+        {
+            yield return StartNewGame();
+            var session = App.Session;
+            Assert.IsTrue(App.Depart());
+            Assert.AreEqual(50, session.CatchSchool(80, 50));
+            Assert.IsTrue(App.ReturnToPort());
+            Assert.IsTrue(session.Sell());
+            Assert.IsTrue(session.BuyExtraBarrel());
+            Assert.IsTrue(App.Depart());
+            Assert.AreEqual(100, session.CatchSchool(81, 100));
+            Assert.AreEqual(2, session.TakeSchoolIntoNet(82, 2, 100));
+            session.LandNetCatch();
+            var deck = SceneComponent<DeckCatch>();
+            SetDeckField(deck, "_lossChance", 0f);
+            yield return WaitFor(() => deck.GetComponentsInChildren<FishOnDeck>().Length == 2, "Two fish must land");
+            var fish = deck.GetComponentsInChildren<FishOnDeck>();
+            Assert.AreEqual(DeckFishStoreResult.Stored, fish[0].TryStore(session));
+            Assert.AreEqual(1, fish[0].transform.parent.GetComponent<CargoHold>().BarrelIndex);
+            Assert.AreEqual(1, session.Cargo.Second.Count);
+            Assert.AreEqual(99, session.CatchSchool(83, 99));
+            Assert.AreEqual(DeckFishStoreResult.Stored, fish[1].TryStore(session));
+            Assert.AreEqual(1, session.Cargo.Extra.Count);
+            Assert.IsFalse(fish[1].gameObject.activeSelf);
+            Assert.AreSame(deck.transform, fish[1].transform.parent);
+            Assert.AreEqual(0, session.DeckFishCount);
         }
 
         private static void LandFullDeck()

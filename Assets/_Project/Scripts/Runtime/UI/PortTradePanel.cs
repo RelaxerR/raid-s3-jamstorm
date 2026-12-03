@@ -104,6 +104,7 @@ namespace SecondCatch.UI
         /// <summary>Режим 3D-хаба: навигацию задают здания острова, 2D-кнопки скрыты, тело лавки центрируется.</summary>
         public void SetHubMode(bool hub)
         {
+            if (hub && !_hubMode) _contract.AddCloseButton(_close, Close);
             _hubMode = hub;
             _open.gameObject.SetActive(!hub);
             _depart.gameObject.SetActive(!hub);
@@ -169,7 +170,7 @@ namespace SecondCatch.UI
             _renderedRevision = revision;
 
             _contract.Refresh(_port);
-            bool ready = session != null && !session.AtSea;
+            bool ready = session?.InPort == true;
             SetAvailable(_open, ready);
             SetAvailable(_depart, ready);
             SetAvailable(_menu, ready);
