@@ -82,15 +82,19 @@ namespace SecondCatch.Tests
         {
             using var input = new GameViewInputScope();
             float deadline = Time.realtimeSinceStartup + 15f;
-            var keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
-            while (!(App != null && !App.IsLoading && App.PortMode))
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
             {
-                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
-                Assert.Less(Time.realtimeSinceStartup, deadline, "Timed out entering port mode");
+                while (!(App != null && !App.IsLoading && App.PortMode))
+                {
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+                    Assert.Less(Time.realtimeSinceStartup, deadline, "Timed out entering port mode");
+                    yield return null;
+                }
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                 yield return null;
             }
-            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
-            yield return null;
+            finally { InputSystem.RemoveDevice(keyboard); }
         }
 
         protected static IEnumerator WaitForScene(string scene)

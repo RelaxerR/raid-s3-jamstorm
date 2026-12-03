@@ -245,25 +245,25 @@ namespace SecondCatch.Tests
             settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             settings.editorInputBehaviorInPlayMode =
                 InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            var keyboard = InputSystem.AddDevice<Keyboard>();
             try
             {
                 float deadline = Time.realtimeSinceStartup + 20f;
-                // В EditMode-прогоне устройства клавиатуры нет: без неё удержание E нечем нажать.
-                var keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
                 var app = GameApplication.Instance;
                 while (!(app.PortMode && !app.IsLoading))
                 {
-                    if (keyboard != null) InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
                     Assert.Less(Time.realtimeSinceStartup, deadline,
                         $"Лодка не пришвартовалась удержанием E: keyboard={keyboard != null}, " +
                         $"ready={zone.ReadyToDock}, canDock={zone.CanDock}, held={SecondCatch.Input.GameplayInput.InteractHeld}");
                     yield return null;
                 }
-                if (keyboard != null) InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                 yield return null;
             }
             finally
             {
+                InputSystem.RemoveDevice(keyboard);
                 settings.backgroundBehavior = background;
                 settings.editorInputBehaviorInPlayMode = editorInput;
             }

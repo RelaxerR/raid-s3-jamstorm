@@ -35,6 +35,7 @@ namespace SecondCatch.Application
         public bool IsDestroyed => _session?.Phase == VoyagePhase.AwaitingReturn;
         public int LastCargoLost => _session?.LastCargoLost ?? 0;
         public event System.Action Destroyed;
+        internal event System.Action VoyageEnded;
 
         private void Awake()
         {
@@ -75,6 +76,7 @@ namespace SecondCatch.Application
         {
             bool recovering = IsDestroyed;
             if (!_session.Dock()) return false;
+            if (!recovering) VoyageEnded?.Invoke();
             _player?.ExitStation();
             _net.ResetForPort();
             _portZone.ResetForPort();
@@ -141,6 +143,7 @@ namespace SecondCatch.Application
 
             _player?.ExitStation();
             SetBoatPhase();
+            VoyageEnded?.Invoke();
             Destroyed?.Invoke();
             return before;
         }

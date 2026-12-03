@@ -142,6 +142,8 @@ namespace SecondCatch.Tests
 
             var voyage = SceneComponent<HomeShallowsController>();
             yield return WaitFor(() => voyage.IsDestroyed, "The spirit did not sink the boat");
+            Assert.IsFalse(director.IsPursuing, "Sinking must end pursuit before confirmation");
+            Assert.IsTrue(spirit == null || !spirit.activeInHierarchy);
             voyage.ConfirmReturnToPort();
             yield return WaitForPort();
             Assert.AreSame(session, App.Session);
