@@ -19,7 +19,7 @@ namespace SecondCatch.Application
         private const float DockHoldSeconds = 0.3f;
         public bool ReadyToDock { get; private set; }
         public bool InBerth => _boatInZone && _voyage.Voyaging;
-        public bool CanDock => ReadyToDock && InBerth;
+        public bool CanDock => ReadyToDock && InBerth && _zone.bounds.Contains(_hull.bounds.center);
         internal bool HoldingDock => CanDock && _dockPress;
 
         private void Awake()

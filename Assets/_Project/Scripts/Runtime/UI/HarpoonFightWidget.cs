@@ -49,7 +49,7 @@ namespace SecondCatch.UI
             _arrow.enabled = false;
         }
 
-        private void Update()
+        private void LateUpdate()
         {
             bool fighting = _station != null && _station.Fighting;
             _ring.enabled = fighting;

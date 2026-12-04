@@ -27,6 +27,7 @@ namespace SecondCatch.Stations
         private const float ShotCooldown = 0.45f;
         private const float TraceSeconds = 0.23f;
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private RaycastHit[] _obstacleHits = new RaycastHit[8];
         private MaterialPropertyBlock _lineProperties;
         private HarpoonLine _fight;
         private float _openingDistanceLeft;
@@ -110,6 +111,12 @@ namespace SecondCatch.Stations
         {
             CardOpen = false;
             OnTarget = false;
+            if (!_cast && !TakingLine && !Fighting && !Secured) return;
+            _cast = Secured = false;
+            _openingDistanceLeft = _traceUntil = 0f;
+            _fight = null;
+            _line.enabled = _shotHead.enabled = false;
+            if (_voyage.Voyaging) LoseFish("Рыба сорвалась · вы покинули гарпун");
         }
 
         private void LateUpdate()
@@ -183,13 +190,39 @@ namespace SecondCatch.Stations
             if (!_camera.pixelRect.Contains(pointer)) return false;
             Ray ray = _camera.ScreenPointToRay(pointer);
             Physics.SyncTransforms();
-            bool blocked = Physics.Raycast(ray, out RaycastHit obstacle, _camera.farClipPlane,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            bool blocked = TryHitObstacle(ray, _camera.farClipPlane, out RaycastHit obstacle);
             aimPoint = blocked ? obstacle.point : ray.GetPoint(LineLength + Vector3.Distance(ray.origin, Muzzle));
             if (!_target.gameObject.activeSelf || !_target.Raycast(ray, out RaycastHit impact, blocked ? obstacle.distance : _camera.farClipPlane))
                 return false;
             hitPoint = aimPoint = impact.point;
             return true;
+        }
+
+        private bool TryHitObstacle(Ray ray, float distance, out RaycastHit obstacle)
+        {
+            const int layers = Physics.DefaultRaycastLayers;
+            const QueryTriggerInteraction triggers = QueryTriggerInteraction.Ignore;
+            if (!Physics.Raycast(ray, out obstacle, distance, layers, triggers)) return false;
+            if (Operator == null || !obstacle.collider.transform.IsChildOf(Operator.transform)) return true;
+
+            // The over-the-shoulder camera can see the operator in front of the fish.
+            // Keep the nearest solid object beyond the operator, including other parts of the boat.
+            int count = Physics.RaycastNonAlloc(ray, _obstacleHits, distance, layers, triggers);
+            while (count == _obstacleHits.Length)
+            {
+                // A full buffer can omit the closest obstruction. Retry with room for every hit.
+                _obstacleHits = new RaycastHit[_obstacleHits.Length * 2];
+                count = Physics.RaycastNonAlloc(ray, _obstacleHits, distance, layers, triggers);
+            }
+
+            obstacle = default;
+            for (int i = 0; i < count; i++)
+            {
+                var hit = _obstacleHits[i];
+                if (hit.collider.transform.IsChildOf(Operator.transform)) continue;
+                if (obstacle.collider == null || hit.distance < obstacle.distance) obstacle = hit;
+            }
+            return obstacle.collider != null;
         }
 
         private void Aim()
@@ -204,7 +237,7 @@ namespace SecondCatch.Stations
             Vector3 muzzle = Muzzle;
             OnTarget = TryAim(pointer, out Vector3 aimPoint, out Vector3 hitPoint)
                 && Vector3.Distance(muzzle, hitPoint) <= LineLength
-                && !Physics.Linecast(muzzle, hitPoint, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                && !TryHitObstacle(new Ray(muzzle, hitPoint - muzzle), Vector3.Distance(muzzle, hitPoint), out _);
             if (!shot || Time.time < _nextShot) return;
             _nextShot = Time.time + ShotCooldown;
             _traceUntil = Time.time + TraceSeconds;
@@ -300,12 +333,17 @@ namespace SecondCatch.Stations
             }
             else
             {
-                RecentLoss = outcome == HarpoonOutcome.Broken ? "Трос оборвался" : "Рыба сорвалась на пределе лески";
-                SetFeedback(RecentLoss);
-                _feedbackAudio.PlayOneShot(_lossSound);
-                _target.gameObject.SetActive(false);
-                LogTransition(RecentLoss);
+                LoseFish(outcome == HarpoonOutcome.Broken ? "Трос оборвался" : "Рыба сорвалась на пределе лески");
             }
+        }
+
+        private void LoseFish(string reason)
+        {
+            RecentLoss = reason;
+            SetFeedback(reason);
+            _feedbackAudio.PlayOneShot(_lossSound);
+            _target.gameObject.SetActive(false);
+            LogTransition(reason);
         }
 
         private void UpdateRunDirection(Vector3 horizontal)

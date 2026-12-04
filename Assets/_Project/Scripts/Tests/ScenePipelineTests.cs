@@ -131,7 +131,8 @@ namespace SecondCatch.Tests
             boat = FindInActiveScene<BoatController>();
             zone = FindInActiveScene<PortZone>();
             Assert.AreEqual(15f, boat.HitPoints, "HP переживают выгрузку и продолжение рейса");
-            PlaceBoat(boat, new Vector3(departure.x, departure.y, departure.z + 6f));
+            float portEdge = zone.GetComponent<BoxCollider>().bounds.max.z;
+            PlaceBoat(boat, new Vector3(departure.x, departure.y, portEdge + 4f));
             yield return WaitUntil(() => zone.ReadyToDock);
             PlaceBoat(boat, departure);
             yield return WaitUntil(() => zone.CanDock);
@@ -232,12 +233,12 @@ namespace SecondCatch.Tests
             Physics.SyncTransforms();
         }
 
-        private static IEnumerator WaitUntil(Func<bool> condition)
+        private static IEnumerator WaitUntil(Func<bool> condition, [System.Runtime.CompilerServices.CallerLineNumber] int line = 0)
         {
             float deadline = Time.realtimeSinceStartup + 20f;
             while (!condition())
             {
-                Assert.Less(Time.realtimeSinceStartup, deadline);
+                Assert.Less(Time.realtimeSinceStartup, deadline, $"Timed out waiting for the voyage condition at line {line}");
                 yield return null;
             }
         }

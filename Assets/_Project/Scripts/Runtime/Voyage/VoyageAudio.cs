@@ -22,6 +22,7 @@ namespace SecondCatch.Application
         [SerializeField] private AudioClip[] _mediumWaves;
         [SerializeField] private AudioClip[] _strongWaves;
         [SerializeField] private AudioClip[] _woodCreaks;
+        [SerializeField] private AudioClip[] _seagullCalls;
         [SerializeField] private AudioClip[] _helmTurns;
         [SerializeField] private AudioClip _raiseSail;
         [SerializeField] private AudioClip _lowerSail;
@@ -32,6 +33,7 @@ namespace SecondCatch.Application
         private readonly System.Random _random = new();
         private AudioSource _oceanSource;
         private AudioSource _shoreSource;
+        private AudioSource _seagullSource;
         private AudioSource[] _winds;
         private AudioSource[] _hull;
         private AudioSource _portCreak;
@@ -43,11 +45,15 @@ namespace SecondCatch.Application
         private float _peakDescentSpeed;
         private float _nextWave;
         private float _nextCreak;
+        private float _nextSeagull;
 
         private void Awake()
         {
             _oceanSource = CreateLoop(_ocean);
             _shoreSource = CreateLoop(_shore);
+            _seagullSource = gameObject.AddComponent<AudioSource>();
+            _seagullSource.playOnAwake = false;
+            _seagullSource.outputAudioMixerGroup = _ambience;
             _winds = System.Array.ConvertAll(_windLoops, CreateLoop);
             _hull = System.Array.ConvertAll(_hullLoops, CreateLoop);
             _portCreak = CreateCreakSource("Port Creak", -0.95f);
@@ -61,6 +67,7 @@ namespace SecondCatch.Application
             _previousSail = _boat.SailPosition;
             _nextWave = Time.time;
             ScheduleCreak();
+            ScheduleSeagull();
         }
 
         private void OnDisable()
@@ -68,6 +75,7 @@ namespace SecondCatch.Application
             if (_health != null) _health.ObstacleHit -= OnObstacleHit;
             Silence(_oceanSource);
             Silence(_shoreSource);
+            _seagullSource.Stop();
             foreach (AudioSource source in _winds) Silence(source);
             foreach (AudioSource source in _hull) Silence(source);
             _effects.Stop();
@@ -145,8 +153,13 @@ namespace SecondCatch.Application
                 PlayBoatControls();
                 PlayPassingWave(speed);
                 PlayCreak();
+                PlaySeagull(offshore);
             }
-            else _peakDescentSpeed = 0f;
+            else
+            {
+                _peakDescentSpeed = 0f;
+                if (_seagullSource.isPlaying) _seagullSource.Stop();
+            }
             _previousSail = _boat.SailPosition;
         }
 
@@ -202,6 +215,19 @@ namespace SecondCatch.Application
             }
             ScheduleCreak();
         }
+
+        private void PlaySeagull(float offshore)
+        {
+            _seagullSource.volume = Mathf.Lerp(0.13f, 0.035f, offshore);
+            if (Time.time < _nextSeagull || _seagullSource.isPlaying) return;
+
+            AudioClip call = PickClip(_seagullCalls);
+            if (call != null) _seagullSource.PlayOneShot(call);
+            ScheduleSeagull();
+        }
+
+        private void ScheduleSeagull() =>
+            _nextSeagull = Time.time + Mathf.Lerp(18f, 34f, (float)_random.NextDouble());
 
         private void ScheduleCreak() =>
             _nextCreak = Time.time + Mathf.Lerp(5f, 15f, (float)_random.NextDouble());

@@ -11,6 +11,11 @@ namespace SecondCatch.UI
         [SerializeField] private HomePortController _port;
         [SerializeField] private GameObject _tradeBody;
         [SerializeField] private PortContractPanel _contract;
+        [SerializeField] private PortCrewPanel _crew;
+        [SerializeField] private Text _crewDescription;
+        [SerializeField] private GameObject _crewPortrait;
+        private RectTransform _crewBody;
+        private Text _crewCoins;
         [SerializeField] private Text _cargo;
         [SerializeField] private Text _coins;
         [SerializeField] private Text _wood;
@@ -32,7 +37,8 @@ namespace SecondCatch.UI
         private long _renderedRevision = long.MinValue;
         public bool IsBodyOpen => _tradeBody != null && _tradeBody.activeSelf;
         public bool IsContractOpen => _contract != null && _contract.gameObject.activeSelf;
-        public bool IsAnyServiceOpen => IsBodyOpen || IsContractOpen;
+        public bool IsCrewOpen => _crewBody != null && _crewBody.gameObject.activeSelf;
+        public bool IsAnyServiceOpen => IsBodyOpen || IsContractOpen || IsCrewOpen;
         private Button _buyBarrel;
         private Button _buyHarpoonLine;
         private Text _buyBarrelLabel;
@@ -87,6 +93,7 @@ namespace SecondCatch.UI
         {
             if (_port == null || _port.Session == null) return;
             _contract.gameObject.SetActive(false);
+            if (_crewBody != null) _crewBody.gameObject.SetActive(false);
             _tradeBody.SetActive(true);
             _open.gameObject.SetActive(false);
             Refresh();
@@ -95,6 +102,7 @@ namespace SecondCatch.UI
         public void Close()
         {
             _tradeBody.SetActive(false);
+            if (_crewBody != null) _crewBody.gameObject.SetActive(false);
             _contract.gameObject.SetActive(!_hubMode);
             _open.gameObject.SetActive(!_hubMode);
         }
@@ -104,7 +112,12 @@ namespace SecondCatch.UI
         /// <summary>Режим 3D-хаба: навигацию задают здания острова, 2D-кнопки скрыты, тело лавки центрируется.</summary>
         public void SetHubMode(bool hub)
         {
-            if (hub && !_hubMode) _contract.AddCloseButton(_close, Close);
+            if (hub && _crewBody == null)
+            {
+                _contract.AddCloseButton(_close, Close);
+                CreateCrewBody();
+            }
+            if (hub != _hubMode) SetCrewLayout(hub);
             _hubMode = hub;
             _open.gameObject.SetActive(!hub);
             _depart.gameObject.SetActive(!hub);
@@ -115,6 +128,57 @@ namespace SecondCatch.UI
                 var body = (RectTransform)_tradeBody.transform;
                 body.anchoredPosition = new Vector2(0f, 10f);
             }
+        }
+
+        private void CreateCrewBody()
+        {
+            var panel = new GameObject("CrewBody", typeof(RectTransform), typeof(Image));
+            panel.layer = gameObject.layer;
+            panel.SetActive(false);
+            _crewBody = (RectTransform)panel.transform;
+            _crewBody.SetParent(transform, false);
+            _crewBody.sizeDelta = new Vector2(448f, 250f);
+            var background = panel.GetComponent<Image>();
+            var tradeImage = _tradeBody.GetComponent<Image>();
+            background.sprite = tradeImage.sprite;
+            background.type = tradeImage.type;
+            background.pixelsPerUnitMultiplier = tradeImage.pixelsPerUnitMultiplier;
+            var close = Instantiate(_close, _crewBody);
+            close.name = "CloseCrew";
+            close.GetComponentInChildren<Text>().text = "Закрыть";
+            ((RectTransform)close.transform).anchoredPosition = new Vector2(0f, -80f);
+            close.onClick = new Button.ButtonClickedEvent();
+            close.onClick.AddListener(Close);
+            _crewCoins = Instantiate(_coins, _crewBody);
+            _crewCoins.rectTransform.anchoredPosition = new Vector2(53f, 32f);
+        }
+
+        private void SetCrewLayout(bool hub)
+        {
+            var parent = hub ? _crewBody : (RectTransform)_tradeBody.transform;
+            var action = (RectTransform)_crew.transform;
+            action.SetParent(parent, false);
+            action.anchoredPosition = hub ? new Vector2(0f, -16f) : new Vector2(118f, -122f);
+            var description = _crewDescription.rectTransform;
+            description.SetParent(parent, false);
+            description.anchoredPosition = hub ? new Vector2(54f, 80f) : new Vector2(-118f, -122f);
+            description.sizeDelta = hub ? new Vector2(278f, 64f) : new Vector2(234f, 42f);
+            _crewPortrait.SetActive(hub);
+
+            // Use the freed shop row for the barrel and line, keeping the standalone layout intact.
+            float shift = hub ? 45f : -45f;
+            foreach (var button in new[] { _buyBarrel, _buyHarpoonLine, _close })
+                ((RectTransform)button.transform).anchoredPosition += Vector2.up * shift;
+            ((RectTransform)_tradeBody.transform).sizeDelta -= Vector2.up * shift;
+            _crewBody.gameObject.SetActive(false);
+        }
+
+        public void ShowCrew()
+        {
+            if (!_hubMode || _port.Session?.InPort != true) return;
+            Close();
+            _crewCoins.text = _coins.text;
+            _crewBody.gameObject.SetActive(true);
         }
 
         public void ShowContract() => _contract.gameObject.SetActive(true);
@@ -190,6 +254,7 @@ namespace SecondCatch.UI
                 + barrels + "\n"
                 + $"Багряная рыба {session.UniqueFishCount}/{session.UniqueFishCapacity} · {SoloGameSession.UNIQUE_FISH_PRICE} монет + плавник";
             _coins.text = $"Монеты: {session.Coins}";
+            if (_crewCoins != null) _crewCoins.text = _coins.text;
             _wood.text = $"Древесина: {session.Wood} · Плавники: {session.CrimsonFins}";
             _buyWoodLabel.text = $"Купить древесину · {session.WoodPrice} монет";
             _speedUpgrade.text = $"Скорость {session.Boat.SpeedLevel}/{BoatState.MaxSpeedLevel} · тяга ×{session.Boat.SpeedMultiplier:0.00}";

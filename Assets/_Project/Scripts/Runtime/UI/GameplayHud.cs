@@ -1,6 +1,7 @@
 using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.Fishing;
+using SecondCatch.Input;
 using SecondCatch.Player;
 using SecondCatch.Stations;
 using UnityEngine;
@@ -18,6 +19,7 @@ namespace SecondCatch.UI
         [SerializeField] private PlayerController _player;
         [SerializeField] private DeckCatch _deckCatch;
         [SerializeField] private HarpoonStation _harpoon;
+        [SerializeField] private Image _crosshair;
         [SerializeField] private Transform _mapCenter;
         [SerializeField] private BoatStatusPanel _boatStatus;
         [SerializeField] private InteractionHintView _interactionHint;
@@ -110,7 +112,26 @@ namespace SecondCatch.UI
                 }
                 _catchCard.SetActive(showCard);
             }
-            if (_compass != null) _compass.Render(boatAvailable ? _boat.transform.forward : Vector3.zero);
+            if (_crosshair != null)
+            {
+                bool aiming = playerAvailable && _harpoon != null && _player.ActiveStation == _harpoon
+                    && !_harpoon.Fighting && !_harpoon.TakingLine && !_harpoon.Secured && _harpoon.RecentLoss == null;
+                if (aiming)
+                {
+                    GameplayInput.TryGetPrimaryClick(out Vector2 pointer);
+                    aiming = _repairCamera != null && _repairCamera.pixelRect.Contains(pointer);
+                    _crosshair.rectTransform.position = pointer;
+                    _crosshair.color = _harpoon.OnTarget ? new Color(0.5f, 1f, 0.5f) : Color.white;
+                }
+                _crosshair.enabled = aiming;
+            }
+            if (_compass != null)
+            {
+                var wind = boatAvailable ? _boat.Wind : null;
+                Vector3 direction = Vector3.zero;
+                if (wind != null && wind.Type != WindType.Calm) wind.TryGetHorizontalDirection(out direction);
+                _compass.Render(boatAvailable ? _boat.HullDirection : Vector3.zero, direction);
+            }
             if (_minimap != null)
                 _minimap.Render(boatAvailable ? _boat.transform : null, _mapCenter != null ? _mapCenter.position : Vector3.zero);
         }

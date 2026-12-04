@@ -23,7 +23,7 @@ namespace SecondCatch.Tests
             var wind = boat.Wind;
             var status = SceneComponent<BoatStatusPanel>().GetComponentInChildren<Text>();
             var flag = boat.transform.Find("WindFlag");
-            Assert.That(wind.TimeUntilChange, Is.InRange(29f, 30f));
+            Assert.That(wind.TimeUntilChange, Is.InRange(119f, 300f));
             Assert.AreEqual(Vector3.forward, wind.Direction);
 
             // Start just inside the northern edge. Let gameplay movement cross both ways.
@@ -77,7 +77,7 @@ namespace SecondCatch.Tests
             var waves = SceneComponent<WaveController>();
             Assert.That(wind.Type, Is.EqualTo(WindType.Normal));
             Assert.That(wind.Direction, Is.EqualTo(Vector3.forward));
-            Assert.That(wind.TimeUntilChange, Is.InRange(29f, 30f));
+            Assert.That(wind.TimeUntilChange, Is.InRange(119f, 300f));
 
             // Zero weights keep the current profile. Beyond the western boundary the timer picks +X.
             foreach (string field in new[] { "_calm", "_normal", "_storm" })
@@ -98,6 +98,8 @@ namespace SecondCatch.Tests
                 reportedDirection = direction;
             };
 
+            // Exercise the real timer transition without waiting several minutes in PlayMode.
+            typeof(WindController).GetProperty(nameof(WindController.TimeUntilChange)).SetValue(wind, 2.5f);
             float originalTimeScale = Time.timeScale;
             try
             {
@@ -105,11 +107,12 @@ namespace SecondCatch.Tests
                 yield return WaitFor(() => wind.TimeUntilChange < 0.5f, "The wind timer did not count down");
                 Assert.That(directionChanges, Is.Zero);
                 yield return WaitFor(() => reportedDirection.x > 0.2f, "No direction event during the timed transition");
-                Assert.That(wind.TimeUntilChange, Is.GreaterThan(28f));
+                Assert.That(wind.TimeUntilChange, Is.InRange(119f, 300f));
                 Assert.That(Vector3.Angle(Vector3.right, reportedDirection), Is.GreaterThan(10f));
                 yield return WaitFor(() => status.text.Contains("→ 090°") && Vector3.Angle(flag.forward, wind.Direction) < 1f,
                     "HUD and flag did not converge on the automatic direction");
-                yield return WaitFor(() => wind.TimeUntilChange < 27.8f, "The timed transition did not finish");
+                yield return WaitFor(() => Vector3.Distance(Vector3.right, wind.Direction) < 0.0001f,
+                    "The timed transition did not finish");
                 Assert.That(reportedDirection, Is.EqualTo(wind.Direction));
                 Assert.That(Vector3.Distance(Vector3.right, reportedDirection), Is.LessThan(0.0001f));
                 Assert.That(directionChanges, Is.GreaterThan(1));

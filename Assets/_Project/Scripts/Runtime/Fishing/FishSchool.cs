@@ -19,6 +19,9 @@ namespace SecondCatch.Fishing
         [SerializeField, Min(1)] private int _schoolId = 1;
         [SerializeField, Min(1)] private int _portion = 10;
 
+        [SerializeField, Min(1f)] private float _respawnSeconds = 30f;
+
+        internal float RespawnSeconds => _respawnSeconds;
         public int SchoolId => _schoolId;
 
         private void Awake()

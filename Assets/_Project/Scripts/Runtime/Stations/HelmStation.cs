@@ -17,12 +17,8 @@ namespace SecondCatch.Stations
         [SerializeField, Min(0.01f)] private float _rowingAccelerationTime = 1.2f;
         [SerializeField, Min(0.01f)] private float _rowingBrakingTime = 1.8f;
         [SerializeField, Min(0f)] private float _waveDeflectionSpeed = 12f;
-        private const float HullSpeedForWaveSteering = 0.3f;
         private const float WaveSpeedForFullDeflection = 0.3f;
-        private const float CourseGain = 3.5f;
-        private const float TurnDamping = 2.5f;
         private SoloGameSession _session;
-        private Vector3 _heldCourse;
         private float _rowingCommand;
         public float RudderAngularVelocity { get; private set; }
         private Quaternion _initialRotation;
@@ -35,7 +31,7 @@ namespace SecondCatch.Stations
         public bool Active => _active && isActiveAndEnabled;
         public bool CrewSteering => !Active && _session?.AtSea == true && _session.HelmsmanAssigned;
         public string ExitHint => _session?.AtSea != true ? "Esc / E — выйти"
-            : _session.HelmsmanAssigned ? "Esc / E — выйти · Иван удержит курс"
+            : _session.HelmsmanAssigned ? "Esc / E — выйти · Иван сохранит угол руля и продолжит грести"
             : "Esc / E — выйти · волна уведёт лодку с курса";
         public float Steering => RudderAngle / Mathf.Max(1f, _maxRudderAngle);
         public float CourseCorrection => Steering;
@@ -49,7 +45,6 @@ namespace SecondCatch.Stations
         public void BindSession(SoloGameSession session)
         {
             _session = session;
-            _heldCourse = Boat.HullDirection;
         }
 
         protected override void OnEntered() => SetActive(true);
@@ -57,7 +52,6 @@ namespace SecondCatch.Stations
 
         public void SetActive(bool active)
         {
-            if (_active && !active && Boat != null) _heldCourse = Boat.HullDirection;
             _active = active;
             _steeringInput = 0f;
             _rowingCommand = 0f;
@@ -78,12 +72,13 @@ namespace SecondCatch.Stations
         {
             if (Boat == null || !Boat.isActiveAndEnabled) SetActive(false);
             if (dt <= 0f) return;
-            if (!Active && _session?.AtSea == true && Boat != null && Boat.isActiveAndEnabled && !Boat.IsRespawning)
+            bool unattended = !Active && _session?.AtSea == true && Boat != null && Boat.isActiveAndEnabled && !Boat.IsRespawning;
+            if (unattended)
                 AdvanceUnattendedRudder(dt);
             else
                 AdvanceManualRudder(dt);
 
-            float rowingTarget = Active ? _rowingCommand : 0f;
+            float rowingTarget = Active ? _rowingCommand : (unattended && CrewSteering ? 1f : 0f);
             bool buildingThrust = rowingTarget * RowingInput >= 0f && Mathf.Abs(rowingTarget) > Mathf.Abs(RowingInput);
             float rowingTime = buildingThrust ? _rowingAccelerationTime : _rowingBrakingTime;
             float intermediate = rowingTarget * RowingInput < 0f ? 0f : rowingTarget;
@@ -93,25 +88,23 @@ namespace SecondCatch.Stations
 
         private void AdvanceUnattendedRudder(float dt)
         {
-            float target = 0f;
             if (CrewSteering)
             {
-                float headingError = Vector3.SignedAngle(Boat.HullDirection, _heldCourse, Vector3.up);
-                // Counter the current turn as well as the heading error to avoid overshooting.
-                target = Mathf.Clamp(CourseGain * headingError - TurnDamping * Boat.YawSpeed, -_maxRudderAngle, _maxRudderAngle);
+                // Иван принимает румпель ровно в том положении, в котором его оставил игрок.
+                RudderAngularVelocity = 0f;
+                return;
             }
-            else if (Boat.Waves != null)
+
+            float target = 0f;
+            if (Boat.Waves != null)
             {
                 Vector3 drift = Boat.Waves.DriftVelocityAt(Boat.transform.position);
                 float angleToWave = Vector3.SignedAngle(Boat.HullDirection, drift, Vector3.up);
-                // Passive drift carries hull and rudder together. The loose rudder turns a boat making way.
-                float waterFlow = Mathf.Clamp01(Mathf.Abs(Boat.LongitudinalSpeed) / HullSpeedForWaveSteering);
-                target = waterFlow * _maxRudderAngle * Mathf.Clamp(angleToWave / 90f, -1f, 1f)
+                target = _maxRudderAngle * Mathf.Clamp(angleToWave / 90f, -1f, 1f)
                     * Mathf.Clamp01(drift.magnitude / WaveSpeedForFullDeflection);
             }
 
-            float speed = CrewSteering ? _deflectionSpeed : _waveDeflectionSpeed;
-            float next = Mathf.MoveTowards(RudderAngle, target, speed * dt);
+            float next = Mathf.MoveTowards(RudderAngle, target, _waveDeflectionSpeed * dt);
             RudderAngularVelocity = (next - RudderAngle) / dt;
             RudderAngle = next;
         }

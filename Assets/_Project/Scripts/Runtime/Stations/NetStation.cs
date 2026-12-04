@@ -26,6 +26,7 @@ namespace SecondCatch.Stations
 
         private Vector3 _stowedPosition;
         private float _deployment;
+        private float _raiseStartedAt;
         private float _movingWithFish;
         private float _spillSeconds;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -79,6 +80,7 @@ namespace SecondCatch.Stations
             else if (input.y < -0.1f && State == NetState.Deployed)
             {
                 State = NetState.Raising;
+                _raiseStartedAt = _voyage.Session.VoyageSeconds;
                 _voyage.Audio?.Play(_pullSound, 0.45f);
             }
         }
@@ -116,7 +118,7 @@ namespace SecondCatch.Stations
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                         int landed = Count;
 #endif
-                        _voyage.Session.LandNetCatch();
+                        _voyage.Session.LandNetCatch(_raiseStartedAt);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                         Debug.Log($"Сети: подъём завершён, на палубу выложено рыб: {landed}.", this);
 #endif

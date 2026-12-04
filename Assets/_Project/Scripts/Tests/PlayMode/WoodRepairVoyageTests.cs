@@ -78,7 +78,7 @@ namespace SecondCatch.Tests
             Assert.NotNull(visual);
             Assert.IsNull(visual.GetComponent<Collider>());
             var mark = boat.transform.Find("FrontLeftDamage").gameObject;
-            SetDeckPosition(player, -0.8f, 0.79f);
+            PlaceAtDamageMark(player, mark.transform);
             boat.Health.TakeDamage(1f, boat.transform.TransformPoint(new Vector3(-0.72f, 0f, 1.52f)));
             yield return null;
             Assert.That(boat.Health.Current, Is.EqualTo(59));
@@ -103,7 +103,7 @@ namespace SecondCatch.Tests
             // Damage overlaps the helm and net interaction areas. Both still own E at their stations.
             boat.Health.TakeDamage(5f, boat.transform.TransformPoint(new Vector3(-0.72f, 0f, -1.18f)));
             var helm = SceneComponent<HelmStation>();
-            SetDeckPosition(player, 0f, -1.78f);
+            PlacePlayer(player, helm);
             Assert.AreSame(helm, player.GetAvailableStation());
             yield return Keys(Key.E);
             Assert.AreSame(helm, player.ActiveStation);
@@ -129,7 +129,7 @@ namespace SecondCatch.Tests
             // Ждём усадки камеры после фиксированного вида сети, иначе подсказка ремонта уплывает за кадр.
             yield return new WaitForSeconds(1f);
 
-            SetDeckPosition(player, -0.8f, 0.79f);
+            PlaceAtDamageMark(player, mark.transform);
             yield return WaitFor(() => repair.SelectedZone == BoatZone.FrontLeft && prompt.gameObject.activeInHierarchy,
                 "No prompt over the damaged bow");
             Assert.IsTrue(mark.activeInHierarchy);
@@ -155,7 +155,7 @@ namespace SecondCatch.Tests
             yield return AssertInterrupted(repair, track, visual, boat, 49);
 
             yield return Keys(Key.E);
-            SetDeckPosition(player, -0.8f, 0.79f);
+            PlaceAtDamageMark(player, mark.transform);
             yield return new WaitForSeconds(0.2f);
             yield return AssertInterrupted(repair, track, visual, boat, 49);
             yield return Keys();
@@ -179,7 +179,9 @@ namespace SecondCatch.Tests
             Assert.IsTrue(hud.GetComponentsInChildren<Text>().Any(label => label.text.Contains("HP 55/60")));
             yield return Keys();
 
-            SetDeckPosition(player, -0.8f, -1.1f);
+            PlaceAtDamageMark(player, boat.transform.Find("RearLeftDamage"));
+            Assert.IsNull(player.GetAvailableStation(), "The helm should not capture input at the damaged stern");
+            Assert.IsNull(player.GetAvailableBarrel(), "Holding E at the damage mark must perform only repair");
             yield return WaitFor(() => repair.SelectedZone == BoatZone.RearLeft && prompt.gameObject.activeInHierarchy
                 && prompt.GetComponentInChildren<Text>().text == "Нужна древесина",
                 "The damaged stern did not show the missing wood prompt");
@@ -232,9 +234,11 @@ namespace SecondCatch.Tests
             yield return null;
         }
 
-        private static void SetDeckPosition(PlayerController player, float x, float z)
+        private static void PlaceAtDamageMark(PlayerController player, Transform mark)
         {
-            player.transform.localPosition = new Vector3(x, player.transform.localPosition.y, z);
+            Vector3 position = player.Boat.transform.InverseTransformPoint(mark.position);
+            position.y = player.transform.localPosition.y;
+            player.transform.localPosition = position;
         }
     }
 }

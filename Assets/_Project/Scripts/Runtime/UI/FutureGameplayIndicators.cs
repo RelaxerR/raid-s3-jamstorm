@@ -9,6 +9,7 @@ namespace SecondCatch.UI
     public sealed class FutureGameplayIndicators : MonoBehaviour
     {
         [SerializeField] private Text _cargo;
+        [SerializeField] private Image _cargoFill;
         [SerializeField] private Text _wood;
         [SerializeField] private Text _tension;
         [SerializeField] private Text _reeling;
@@ -29,6 +30,8 @@ namespace SecondCatch.UI
 
         public void SetCargo(SoloGameSession session)
         {
+            if (_cargoFill != null)
+                _cargoFill.fillAmount = (float)session.Cargo.Count / session.Cargo.Capacity;
             string text = $"Улов · Бочка 1 {DescribeBarrel(session.Cargo.First)}\nБочка 2 {DescribeBarrel(session.Cargo.Second)}";
             if (session.Cargo.HasExtraBarrel) text += $"\nБочка 3 {DescribeBarrel(session.Cargo.Extra)}";
             Show(_cargo, text + $"\nТуша {session.UniqueFishCount}/{session.UniqueFishCapacity}");

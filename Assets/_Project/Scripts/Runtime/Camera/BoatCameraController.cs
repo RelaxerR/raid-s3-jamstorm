@@ -44,6 +44,7 @@ namespace SecondCatch.Camera
         private float _distance;
         private float _targetDistance;
         private Vector3 _focus;
+        private Vector3 _lastBoatPosition;
         private bool _returning = true;
 
         private StationInteraction ActiveStation => _player != null && _player.isActiveAndEnabled
@@ -85,6 +86,7 @@ namespace SecondCatch.Camera
             _azimuth = BoatHeading + profile.Azimuth;
             _elevation = ClampElevation(profile.Elevation);
             _distance = _targetDistance = ClampDistance(profile.Distance);
+            _lastBoatPosition = _boat.position;
             _focus = FocusPosition();
             transform.position = OrbitPosition();
             transform.rotation = Quaternion.LookRotation(_focus - transform.position, Vector3.up);
@@ -118,6 +120,11 @@ namespace SecondCatch.Camera
         private void Advance(Vector2 look, float zoom, bool reset, float dt)
         {
             if (_boat == null || dt <= 0f) return;
+            // Carry the orbit with the hull while smoothing only changes in the view relative to it.
+            Vector3 boatStep = _boat.position - _lastBoatPosition;
+            _lastBoatPosition = _boat.position;
+            _focus += boatStep;
+            transform.position += boatStep;
             StationInteraction station = ActiveStation;
             bool stationChanged = !ReferenceEquals(_station, station);
             if (stationChanged)

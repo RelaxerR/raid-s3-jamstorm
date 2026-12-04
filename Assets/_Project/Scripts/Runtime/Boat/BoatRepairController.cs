@@ -93,6 +93,7 @@ namespace SecondCatch.Boat
             if (_player.InBerth) return "berth";
             if (_player.ControlMode != PlayerControlMode.Walking || _player.GetAvailableStation() != null)
                 return "station";
+            if (_player.GetAvailableBarrel() != null) return "barrel";
             return null;
         }
 

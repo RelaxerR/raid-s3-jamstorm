@@ -125,9 +125,7 @@ namespace SecondCatch.UI
                     return;
                 case PortService.Trader: _trade.Open(); break;
                 case PortService.Shipyard: _shipyard.Open(); break;
-                case PortService.Crew:
-                    _port.SelectHelmsman();
-                    return;
+                case PortService.Crew: _trade.ShowCrew(); break;
                 case PortService.Contracts: _trade.ShowContract(); break;
             }
             _desiredTarget = hit.collider.bounds.center;

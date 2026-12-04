@@ -20,9 +20,12 @@ namespace SecondCatch.Tests
             var session = App.Session;
             var panel = SceneComponent<PortTradePanel>();
             panel.Open();
+            Assert.IsFalse(ButtonIn(panel, "CrewAction").gameObject.activeInHierarchy);
+            panel.Close();
+            panel.ShowCrew();
             var crew = ButtonIn(panel, "CrewAction");
             Assert.IsFalse(crew.interactable);
-            Assert.IsTrue(HasText(panel, "Держит заданный курс"));
+            Assert.IsTrue(HasText(panel, "Сохраняет угол руля и гребёт вперёд"));
             session.Depart();
             session.CatchSchool(1, 50);
             session.Dock();
@@ -50,7 +53,7 @@ namespace SecondCatch.Tests
             Assert.IsTrue(App.ReturnToPort());
             yield return WaitForPort();
             panel = SceneComponent<PortTradePanel>();
-            panel.Open();
+            panel.ShowCrew();
             Assert.IsTrue(HasText(panel, "Иван на руле"));
             Assert.IsFalse(ButtonIn(panel, "CrewAction").interactable);
         }

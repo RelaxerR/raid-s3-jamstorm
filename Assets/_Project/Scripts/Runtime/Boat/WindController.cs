@@ -44,7 +44,7 @@ namespace SecondCatch.Boat
         };
         [SerializeField, HideInInspector] private bool _profilesMigrated;
         [SerializeField] private bool _randomChanges = true;
-        [SerializeField] private Vector2 _changeInterval = new Vector2(20f, 40f);
+        [SerializeField] private Vector2 _changeInterval = new Vector2(120f, 300f);
         [SerializeField, Min(0.01f)] private float _transitionDuration = 6f;
         [SerializeField] private Vector2 _speedChangeInterval = new Vector2(4f, 7f);
         [SerializeField, Min(0.01f)] private float _speedTransitionDuration = 1.5f;

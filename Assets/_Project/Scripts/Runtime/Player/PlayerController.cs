@@ -18,6 +18,16 @@ namespace SecondCatch.Player
         [SerializeField] private Vector2 _deckCenter = Vector2.zero;
         [SerializeField] private Vector2 _deckHalfExtents = new Vector2(1f, 2f);
         [SerializeField, Min(0f)] private float _edgePadding = 0.18f;
+        [System.Serializable]
+        private struct DeckSection
+        {
+            public float Z;
+            public float Port;
+            public float Starboard;
+        }
+
+        [Tooltip("Walkable limits in boat space, sampled from stern to bow with the character radius inset.")]
+        [SerializeField] private DeckSection[] _walkableSections;
         [SerializeField] private StationInteraction[] _stations;
         [SerializeField] private CargoHold[] _barrels;
         private PortZone Berth => _boat != null ? _boat.Berth : null;
@@ -100,11 +110,28 @@ namespace SecondCatch.Player
 
         private void ConstrainToDeck()
         {
-            Vector2 limit = new Vector2(Mathf.Max(0f, _deckHalfExtents.x - _edgePadding),
-                Mathf.Max(0f, _deckHalfExtents.y - _edgePadding));
             Vector3 position = transform.localPosition;
-            position.x = Mathf.Clamp(position.x, _deckCenter.x - limit.x, _deckCenter.x + limit.x);
-            position.z = Mathf.Clamp(position.z, _deckCenter.y - limit.y, _deckCenter.y + limit.y);
+            if (_walkableSections != null && _walkableSections.Length >= 2)
+            {
+                position.z = Mathf.Clamp(position.z, _walkableSections[0].Z, _walkableSections[_walkableSections.Length - 1].Z);
+                for (int i = 1; i < _walkableSections.Length; i++)
+                {
+                    DeckSection start = _walkableSections[i - 1];
+                    DeckSection end = _walkableSections[i];
+                    if (position.z > end.Z) continue;
+                    float t = Mathf.InverseLerp(start.Z, end.Z, position.z);
+                    position.x = Mathf.Clamp(position.x, Mathf.Lerp(start.Port, end.Port, t),
+                        Mathf.Lerp(start.Starboard, end.Starboard, t));
+                    break;
+                }
+            }
+            else
+            {
+                float width = Mathf.Max(0f, _deckHalfExtents.x - _edgePadding);
+                float length = Mathf.Max(0f, _deckHalfExtents.y - _edgePadding);
+                position.x = Mathf.Clamp(position.x, _deckCenter.x - width, _deckCenter.x + width);
+                position.z = Mathf.Clamp(position.z, _deckCenter.y - length, _deckCenter.y + length);
+            }
             position.y = _deckHeight;
             transform.localPosition = position;
         }

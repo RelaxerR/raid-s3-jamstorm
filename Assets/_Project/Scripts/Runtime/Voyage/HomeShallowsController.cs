@@ -1,3 +1,4 @@
+using System.Collections;
 using SecondCatch.Boat;
 using SecondCatch.Fishing;
 using SecondCatch.Player;
@@ -20,6 +21,7 @@ namespace SecondCatch.Application
         [SerializeField] private PortZone _portZone;
 
         private PlayerController _player;
+        private FishSchool[] _schools;
         private GameApplication _application;
         private SoloGameSession _session;
         public SoloGameSession Session => _session;
@@ -27,7 +29,8 @@ namespace SecondCatch.Application
         public BoatRepairController Repair => _repair;
         internal VoyageAudio Audio => _audio;
 
-        public bool Voyaging => _session != null && _session.AtSea && !_application.IsLoading;
+        internal bool Docking { get; private set; }
+        public bool Voyaging => !Docking && _session != null && _session.AtSea && !_application.IsLoading;
 
         private Rigidbody _body;
         private RigidbodyConstraints _seaConstraints;
@@ -44,6 +47,7 @@ namespace SecondCatch.Application
             _session = _application != null ? _application.Session : null;
             if (_session == null || _boat == null || _port == null) return;
             // Сессия уже существует при загрузке моря. До завершения загрузки её команды закрыты.
+            _schools = Object.FindObjectsByType<FishSchool>(FindObjectsInactive.Include);
             _berth = new Pose(_boat.transform.position, _boat.transform.rotation);
             _body = _boat.GetComponent<Rigidbody>();
             if (_body != null) _seaConstraints = _body.constraints;
@@ -63,12 +67,21 @@ namespace SecondCatch.Application
             _port.SetPortVisible(_session.InPort);
         }
 
+        private void Update()
+        {
+            if (!Voyaging || _schools == null) return;
+            _session.AdvanceVoyageTime(Time.deltaTime);
+            foreach (FishSchool school in _schools)
+                if (!school.gameObject.activeSelf && _session.TryRepopulateSchool(school.SchoolId, school.RespawnSeconds))
+                    school.RefreshAvailability();
+        }
+
         internal bool TryDepart()
         {
-            if (!_session.Depart()) return false;
+            if (Docking || !_session.Depart()) return false;
             _boat.PropulsionMultiplier = _session.Boat.SpeedMultiplier;
             SetBoatPhase();
-            foreach (var school in Object.FindObjectsByType<FishSchool>(FindObjectsInactive.Include))
+            foreach (FishSchool school in _schools)
                 school.RefreshAvailability();
             _port.SetPortVisible(false);
             return true;
@@ -77,24 +90,49 @@ namespace SecondCatch.Application
         internal bool TryDock()
         {
             bool recovering = IsDestroyed;
+            bool approach = !recovering && _portZone.InBerth;
             if (!_session.Dock()) return false;
+            Docking = approach;
             if (!recovering) VoyageEnded?.Invoke();
             _player?.ExitStation();
             _net.ResetForPort();
             _portZone.ResetForPort();
             SetBoatPhase();
-            if (recovering)
+            if (approach)
+                StartCoroutine(ApproachBerth());
+            else
             {
-                _boat.transform.SetPositionAndRotation(_berth.position, _berth.rotation);
-                if (_body != null)
-                {
-                    _body.position = _berth.position;
-                    _body.rotation = _berth.rotation;
-                }
-                _player?.ReturnToBoatStart();
+                PlaceBoat(_berth.position, _berth.rotation);
+                if (recovering) _player?.ReturnToBoatStart();
+                _port.SetPortVisible(true);
             }
-            _port.SetPortVisible(true);
             return true;
+        }
+
+        private IEnumerator ApproachBerth()
+        {
+            var start = new Pose(_boat.transform.position, _boat.transform.rotation);
+            float distance = Vector3.Distance(start.position, _berth.position);
+            float turn = Quaternion.Angle(start.rotation, _berth.rotation);
+            float duration = Mathf.Max(0.35f, distance / 3.5f, turn / 95f);
+            for (float elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)
+            {
+                float t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
+                PlaceBoat(Vector3.Lerp(start.position, _berth.position, t),
+                    Quaternion.Slerp(start.rotation, _berth.rotation, t));
+                yield return null;
+            }
+            PlaceBoat(_berth.position, _berth.rotation);
+            Docking = false;
+            _port.SetPortVisible(true);
+        }
+
+        private void PlaceBoat(Vector3 position, Quaternion rotation)
+        {
+            _boat.transform.SetPositionAndRotation(position, rotation);
+            if (_body == null) return;
+            _body.position = position;
+            _body.rotation = rotation;
         }
 
         private void SetBoatPhase()
