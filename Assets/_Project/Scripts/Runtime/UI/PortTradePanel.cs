@@ -13,6 +13,7 @@ namespace SecondCatch.UI
         [SerializeField] private PortContractPanel _contract;
         [SerializeField] private PortCrewPanel _crew;
         [SerializeField] private Text _crewDescription;
+        [SerializeField] private GameObject _crewPortrait;
         private RectTransform _crewBody;
         private Text _crewCoins;
         [SerializeField] private Text _cargo;
@@ -149,7 +150,7 @@ namespace SecondCatch.UI
             close.onClick = new Button.ButtonClickedEvent();
             close.onClick.AddListener(Close);
             _crewCoins = Instantiate(_coins, _crewBody);
-            _crewCoins.rectTransform.anchoredPosition = new Vector2(0f, 36f);
+            _crewCoins.rectTransform.anchoredPosition = new Vector2(53f, 32f);
         }
 
         private void SetCrewLayout(bool hub)
@@ -160,8 +161,9 @@ namespace SecondCatch.UI
             action.anchoredPosition = hub ? new Vector2(0f, -16f) : new Vector2(118f, -122f);
             var description = _crewDescription.rectTransform;
             description.SetParent(parent, false);
-            description.anchoredPosition = hub ? new Vector2(0f, 80f) : new Vector2(-118f, -122f);
-            description.sizeDelta = hub ? new Vector2(404f, 62f) : new Vector2(234f, 42f);
+            description.anchoredPosition = hub ? new Vector2(54f, 80f) : new Vector2(-118f, -122f);
+            description.sizeDelta = hub ? new Vector2(278f, 64f) : new Vector2(234f, 42f);
+            _crewPortrait.SetActive(hub);
 
             // Use the freed shop row for the barrel and line, keeping the standalone layout intact.
             float shift = hub ? 45f : -45f;
