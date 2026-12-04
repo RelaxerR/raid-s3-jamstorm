@@ -325,9 +325,13 @@ namespace SecondCatch.Tests
                 yield return EnterHarpoon(player, harpoon, keyboard);
                 yield return LandFish(mouse, keyboard, camera, target, harpoon);
                 Ray sightLine = camera.ScreenPointToRay(camera.WorldToScreenPoint(target.transform.position));
-                var operatorCollider = new GameObject("Operator test collider").AddComponent<BoxCollider>();
-                operatorCollider.transform.SetParent(player.transform, true);
-                operatorCollider.transform.position = sightLine.GetPoint(1f);
+                // More operator colliders than fit in the initial hit buffer must still leave the wall visible.
+                for (int i = 0; i < 12; i++)
+                {
+                    var operatorCollider = new GameObject("Operator test collider").AddComponent<BoxCollider>();
+                    operatorCollider.transform.SetParent(player.transform, true);
+                    operatorCollider.transform.position = sightLine.GetPoint(1f + i * 0.05f);
+                }
                 var obstacle = new GameObject("Solid obstacle behind operator").AddComponent<BoxCollider>();
                 obstacle.transform.position = sightLine.GetPoint(3f);
                 Physics.SyncTransforms();
