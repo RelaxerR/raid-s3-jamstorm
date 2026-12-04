@@ -124,7 +124,7 @@ namespace SecondCatch.Tests
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
                 yield return null;
                 Assert.AreSame(boat.Helm, player.ActiveStation, "Holding E must retain the helm until docking");
-                yield return WaitFor(() => SceneComponent<HomeShallowsController>().Docking, "Hold E to start the approach");
+                yield return WaitFor(() => App.Session.InPort && !App.PortMode, "Hold E to start the approach");
                 Assert.IsFalse(App.PortMode);
                 Assert.IsFalse(App.Depart());
                 var approachStart = boat.transform.position;

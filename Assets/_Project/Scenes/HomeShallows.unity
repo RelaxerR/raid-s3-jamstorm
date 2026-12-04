@@ -13410,13 +13410,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1952391730}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 1}
-  m_LocalScale: {x: 1.4, y: 0.25, z: 5.2}
+  m_LocalRotation: {x: 0, y: -1, z: 0, w: 0}
+  m_LocalPosition: {x: -1.16, y: -0.2866, z: -0.1}
+  m_LocalScale: {x: 0.4, y: 0.4, z: 0.4}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2103550730}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
 --- !u!23 &1952391732
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -13442,7 +13442,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 5270209356008398876, guid: 39ad25add89fa9240b9d6e21f04b0f0b, type: 3}
+  - {fileID: 5306732193551101794, guid: 39ad25add89fa9240b9d6e21f04b0f0b, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -13485,8 +13486,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 10, z: 1}
-  m_Center: {x: 0, y: 0.8, z: 0}
+  m_Size: {x: 12.64, y: 8.75, z: 3.376}
+  m_Center: {x: 0, y: 0.025, z: 0}
 --- !u!33 &1952391734
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -13494,7 +13495,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1952391730}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 7268234696072410703, guid: 39ad25add89fa9240b9d6e21f04b0f0b, type: 3}
 --- !u!1 &1955871700
 GameObject:
   m_ObjectHideFlags: 0
@@ -14464,7 +14465,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 1592356771}
-  _interactionRadius: 0.8
+  _interactionRadius: 0.55
   _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 0
@@ -15461,16 +15462,16 @@ MonoBehaviour:
   _repairComplete: {fileID: 8300000, guid: 3a01aedb6554b49d9a8e5dc0d99da3bf, type: 3}
   _zones:
   - Id: 0
-    LocalPoint: {x: -0.31, y: 0.061, z: 1.05}
+    LocalPoint: {x: -0.33, y: 0.061, z: 0.78}
     MarkSize: {x: 0.20, y: 0.025, z: 0.35}
   - Id: 1
-    LocalPoint: {x: 0.37, y: 0.061, z: 1.05}
+    LocalPoint: {x: 0.38, y: 0.061, z: 0.82}
     MarkSize: {x: 0.20, y: 0.025, z: 0.35}
   - Id: 2
     LocalPoint: {x: -0.46, y: 0.061, z: -1.15}
     MarkSize: {x: 0.20, y: 0.025, z: 0.35}
   - Id: 3
-    LocalPoint: {x: 0.31, y: 0.061, z: -1.15}
+    LocalPoint: {x: 0.44, y: 0.061, z: -0.62}
     MarkSize: {x: 0.20, y: 0.025, z: 0.35}
   - Id: 4
     LocalPoint: {x: 0, y: 0.97, z: 0}

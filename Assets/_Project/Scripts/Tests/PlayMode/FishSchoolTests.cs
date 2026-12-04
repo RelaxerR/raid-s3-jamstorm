@@ -154,22 +154,22 @@ namespace SecondCatch.Tests
                 Assert.AreEqual(9, session.DeckFishCount);
 
                 var wind = boat.Wind;
-                float originalTimeScale = Time.timeScale;
                 var randomState = Random.state;
                 bool changedDirection = false;
                 wind.WindDirectionChanged += _ => changedDirection = true;
                 try
                 {
                     Random.InitState(124);
-                    Time.timeScale = 4f;
+                    // Advance the scheduled deadline; ordinary Update still selects and blends the next wind.
+                    typeof(WindController).GetProperty(nameof(WindController.TimeUntilChange)).SetValue(wind, 0.25f);
                     yield return WaitFor(() => changedDirection, "The voyage did not encounter a timed wind change");
-                    yield return WaitFor(() => wind.TimeUntilChange < 27.8f, "The wind transition did not finish on the voyage");
+                    Assert.That(wind.TimeUntilChange, Is.InRange(119f, 300f));
+                    yield return new WaitForSeconds(2.1f);
                     Assert.IsTrue(session.AtSea);
                     Assert.AreSame(session, App.Session);
                 }
                 finally
                 {
-                    Time.timeScale = originalTimeScale;
                     Random.state = randomState;
                 }
 

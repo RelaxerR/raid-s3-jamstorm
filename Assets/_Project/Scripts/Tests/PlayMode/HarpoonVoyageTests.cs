@@ -24,7 +24,6 @@ namespace SecondCatch.Tests
             Assert.IsTrue(App.Depart());
             yield return WaitForScene(GameScenes.SEA);
             var boat = SceneComponent<BoatController>();
-            PlaceOutsidePort(boat);
 
             using var input = new GameViewInputScope();
             var keyboard = InputSystem.AddDevice<Keyboard>();
@@ -33,9 +32,10 @@ namespace SecondCatch.Tests
             {
                 var harpoon = SceneComponent<HarpoonStation>();
                 var player = SceneComponent<PlayerController>();
-                yield return EnterHarpoon(player, harpoon, keyboard);
                 var camera = SceneComponent<UnityEngine.Camera>();
                 var target = GameObject.Find("CrimsonFish");
+                PlaceInOpenWater(boat, target, 10f);
+                yield return EnterHarpoon(player, harpoon, keyboard);
                 yield return HookFish(mouse, camera, target, harpoon);
                 Assert.That(harpoon.Tension, Is.EqualTo(0.5f).Within(0.04f));
                 Assert.IsTrue(harpoon.Running);
@@ -108,13 +108,12 @@ namespace SecondCatch.Tests
             var harpoon = SceneComponent<HarpoonStation>();
             var target = GameObject.Find("CrimsonFish");
             var camera = SceneComponent<UnityEngine.Camera>();
-            PlaceOutsidePort(boat);
             using var input = new GameViewInputScope();
             var keyboard = InputSystem.AddDevice<Keyboard>();
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {
-                PlaceAtFishDistance(boat, target, 2f);
+                PlaceInOpenWater(boat, target, 2f);
                 yield return EnterHarpoon(SceneComponent<PlayerController>(), harpoon, keyboard);
                 // Повторяем прицельный выстрел: рыба патрулирует, камера доусаживается — один клик может промахнуться.
                 float shotDeadline = Time.time + 12f;
@@ -169,7 +168,6 @@ namespace SecondCatch.Tests
             Assert.IsTrue(App.Depart());
             yield return WaitForScene(GameScenes.SEA);
             var boat = SceneComponent<BoatController>();
-            PlaceOutsidePort(boat);
             var target = GameObject.Find("CrimsonFish");
             var harpoon = SceneComponent<HarpoonStation>();
             var player = SceneComponent<PlayerController>();
@@ -179,7 +177,7 @@ namespace SecondCatch.Tests
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {
-                PlaceAtFishDistance(boat, target, 23f);
+                PlaceInOpenWater(boat, target, 23f);
                 yield return EnterHarpoon(player, harpoon, keyboard);
                 InputSystem.QueueStateEvent(mouse, MouseAt(camera, target).WithButton(MouseButton.Left));
                 var trace = harpoon.GetComponent<LineRenderer>();
@@ -229,12 +227,13 @@ namespace SecondCatch.Tests
                     yield return WaitForScene(GameScenes.SEA);
                     var boat = SceneComponent<BoatController>();
                     Vector3 departure = boat.transform.position;
-                    PlaceOutsidePort(boat);
+                    Quaternion departureRotation = boat.transform.rotation;
+                    var target = GameObject.Find("CrimsonFish");
+                    PlaceInOpenWater(boat, target, 10f);
                     Vector3 fishingPosition = boat.transform.position;
                     var harpoon = SceneComponent<HarpoonStation>();
                     var player = SceneComponent<PlayerController>();
                     var camera = SceneComponent<UnityEngine.Camera>();
-                    var target = GameObject.Find("CrimsonFish");
                     var carcass = boat.transform.Find("CrimsonFishOnDeck").gameObject;
                     yield return EnterHarpoon(player, harpoon, keyboard);
                     var hint = SceneComponent<InteractionHintView>().GetComponentInChildren<Text>();
@@ -280,6 +279,7 @@ namespace SecondCatch.Tests
                     Assert.IsTrue(App.Session.TryStowUniqueFish(replace: true));
 
                     yield return WaitFor(() => SceneComponent<PortZone>().ReadyToDock, "Port zone was not armed");
+                    boat.transform.rotation = departureRotation;
                     PlaceBoat(boat, departure);
                     yield return WaitForPort();
                     Assert.AreEqual(1, App.Session.UniqueFishCount);
@@ -373,9 +373,11 @@ namespace SecondCatch.Tests
             yield return null;
         }
 
-        private static void PlaceOutsidePort(BoatController boat)
+        private static void PlaceInOpenWater(BoatController boat, GameObject target, float distance)
         {
-            PlaceBoat(boat, boat.transform.position + new Vector3(4.6f, 0f, 4f));
+            // Approach the patrol from the sea so the pier cannot obstruct the shot or the catch card.
+            boat.transform.rotation = Quaternion.LookRotation(Vector3.back);
+            PlaceAtFishDistance(boat, target, distance);
             boat.Wind.SetWind(Vector3.forward, 0f, 1f);
         }
 

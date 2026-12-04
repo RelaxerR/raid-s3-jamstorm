@@ -45,8 +45,10 @@ namespace SecondCatch.Tests
                     "Both piers must block the hull at water level");
                 Assert.AreEqual(PortService.Pier, hit.collider.GetComponentInParent<PortBuilding>()?.Service);
             }
-            Assert.IsFalse(Physics.CheckBox(berth, new Vector3(1f, 0.05f, 2f), boat.transform.rotation,
-                coastMask, QueryTriggerInteraction.Ignore), "The berth must leave the entire hull clear");
+            var obstructions = Physics.OverlapBox(berth, new Vector3(1f, 0.05f, 2f), boat.transform.rotation,
+                coastMask, QueryTriggerInteraction.Ignore);
+            Assert.IsEmpty(obstructions,
+                $"Hull at {berth} intersects {string.Join(", ", obstructions.Select(c => $"{c.name} {c.bounds}"))}");
             var reef = GameObject.Find("Reef West").GetComponent<BoatDamageSource>();
             Assert.IsTrue(reef.GetComponents<Collider>().Any(c => !c.isTrigger && c.enabled));
             var sideSchool = Schools().Single(s => s.SchoolId == 101);

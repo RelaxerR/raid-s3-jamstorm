@@ -22,7 +22,7 @@ namespace SecondCatch.Tests
             var buildings = Object.FindObjectsByType<PortBuilding>();
             var contracts = buildings.Single(building => building.Service == PortService.Contracts);
             var piers = buildings.Where(building => building.Service == PortService.Pier).ToArray();
-            Assert.AreEqual(3, piers.Length, "The marked pier and both model decks must support departure");
+            Assert.AreEqual(4, piers.Length, "The marked pier and all three model decks must support departure");
             var pier = piers.Single(building => building.GetComponent<Collider>() == null);
             contracts.name = "Renamed contract building";
             pier.name = "Renamed pier";
@@ -51,7 +51,7 @@ namespace SecondCatch.Tests
             session.CatchSchool(1, 50);
             session.Dock();
             session.Sell();
-            int balance = session.Coins;
+            long balance = session.Coins;
             var panel = SceneComponent<PortTradePanel>();
             var hall = Object.FindObjectsByType<PortBuilding>().Single(b => b.Service == PortService.Crew);
             using var input = new GameViewInputScope();
