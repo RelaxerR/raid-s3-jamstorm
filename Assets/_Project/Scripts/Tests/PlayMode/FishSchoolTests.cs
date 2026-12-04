@@ -71,12 +71,16 @@ namespace SecondCatch.Tests
                 boat.transform.rotation = Quaternion.LookRotation(toSchool, Vector3.up);
                 boat.SetSailRaised(true);
                 player.ExitStation();
+                // Keep the helm manned on the approach so waves cannot turn the unattended rudder.
+                PlacePlayer(player, boat.Helm);
+                yield return Press(keyboard, Key.E);
+                Assert.AreSame(boat.Helm, player.ActiveStation);
+                yield return WaitFor(() => !school.gameObject.activeSelf, "Sailing through the first school did not yield fish");
+                Assert.Greater(boat.LongitudinalSpeed, 0.5f);
+                yield return Press(keyboard, Key.E);
                 PlacePlayer(player, net);
                 yield return Press(keyboard, Key.E);
                 Assert.AreSame(net, player.ActiveStation);
-
-                yield return WaitFor(() => !school.gameObject.activeSelf, "Sailing through the first school did not yield fish");
-                Assert.Greater(boat.LongitudinalSpeed, 0.5f);
                 AssertInFrame(camera, school.transform.position);
                 AssertInFrame(camera, net.transform.position);
                 Assert.AreEqual(10, net.Count);
