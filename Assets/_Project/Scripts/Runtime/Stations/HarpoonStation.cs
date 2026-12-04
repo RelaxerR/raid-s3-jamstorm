@@ -189,13 +189,30 @@ namespace SecondCatch.Stations
             if (!_camera.pixelRect.Contains(pointer)) return false;
             Ray ray = _camera.ScreenPointToRay(pointer);
             Physics.SyncTransforms();
-            bool blocked = Physics.Raycast(ray, out RaycastHit obstacle, _camera.farClipPlane,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            bool blocked = TryHitObstacle(ray, _camera.farClipPlane, out RaycastHit obstacle);
             aimPoint = blocked ? obstacle.point : ray.GetPoint(LineLength + Vector3.Distance(ray.origin, Muzzle));
             if (!_target.gameObject.activeSelf || !_target.Raycast(ray, out RaycastHit impact, blocked ? obstacle.distance : _camera.farClipPlane))
                 return false;
             hitPoint = aimPoint = impact.point;
             return true;
+        }
+
+        private bool TryHitObstacle(Ray ray, float distance, out RaycastHit obstacle)
+        {
+            const int layers = Physics.DefaultRaycastLayers;
+            const QueryTriggerInteraction triggers = QueryTriggerInteraction.Ignore;
+            if (!Physics.Raycast(ray, out obstacle, distance, layers, triggers)) return false;
+            if (Operator == null || !obstacle.collider.transform.IsChildOf(Operator.transform)) return true;
+
+            // The over-the-shoulder camera can see the operator in front of the fish.
+            // Keep the nearest solid object beyond the operator, including other parts of the boat.
+            obstacle = default;
+            foreach (var hit in Physics.RaycastAll(ray, distance, layers, triggers))
+            {
+                if (hit.collider.transform.IsChildOf(Operator.transform)) continue;
+                if (obstacle.collider == null || hit.distance < obstacle.distance) obstacle = hit;
+            }
+            return obstacle.collider != null;
         }
 
         private void Aim()
@@ -210,7 +227,7 @@ namespace SecondCatch.Stations
             Vector3 muzzle = Muzzle;
             OnTarget = TryAim(pointer, out Vector3 aimPoint, out Vector3 hitPoint)
                 && Vector3.Distance(muzzle, hitPoint) <= LineLength
-                && !Physics.Linecast(muzzle, hitPoint, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                && !TryHitObstacle(new Ray(muzzle, hitPoint - muzzle), Vector3.Distance(muzzle, hitPoint), out _);
             if (!shot || Time.time < _nextShot) return;
             _nextShot = Time.time + ShotCooldown;
             _traceUntil = Time.time + TraceSeconds;

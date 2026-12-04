@@ -305,6 +305,48 @@ namespace SecondCatch.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator ClickingSecuredFishIgnoresOnlyTheOperator()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            yield return WaitForScene(GameScenes.SEA);
+            var boat = SceneComponent<BoatController>();
+            var player = SceneComponent<PlayerController>();
+            var harpoon = SceneComponent<HarpoonStation>();
+            var camera = SceneComponent<UnityEngine.Camera>();
+            var target = GameObject.Find("CrimsonFish");
+            PlaceInOpenWater(boat, target, 10f);
+            using var input = new GameViewInputScope();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                yield return EnterHarpoon(player, harpoon, keyboard);
+                yield return LandFish(mouse, keyboard, camera, target, harpoon);
+                Ray sightLine = camera.ScreenPointToRay(camera.WorldToScreenPoint(target.transform.position));
+                var operatorCollider = new GameObject("Operator test collider").AddComponent<BoxCollider>();
+                operatorCollider.transform.SetParent(player.transform, true);
+                operatorCollider.transform.position = sightLine.GetPoint(1f);
+                var obstacle = new GameObject("Solid obstacle behind operator").AddComponent<BoxCollider>();
+                obstacle.transform.position = sightLine.GetPoint(3f);
+                Physics.SyncTransforms();
+
+                InputSystem.QueueStateEvent(mouse, MouseAt(camera, target).WithButton(MouseButton.Left));
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                yield return null;
+                Assert.IsFalse(harpoon.CardOpen, "The solid obstacle behind the operator must block the click");
+                obstacle.enabled = false;
+                yield return OpenCard(mouse, camera, target, harpoon);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+                InputSystem.RemoveDevice(keyboard);
+            }
+        }
+
         private static IEnumerator EnterHarpoon(PlayerController player, HarpoonStation harpoon, Keyboard keyboard)
         {
             PlacePlayer(player, harpoon);
