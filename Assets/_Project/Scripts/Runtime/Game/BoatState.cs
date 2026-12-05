@@ -38,6 +38,14 @@ namespace SecondCatch.Solo
             Hp += HullHpPerLevel;
         }
 
+        internal void RestoreLevels(int speed, int hull)
+        {
+            SpeedLevel = Math.Clamp(speed, 0, MaxSpeedLevel);
+            HullLevel = Math.Clamp(hull, 0, MaxHullLevel);
+            for (int i = 0; i < _zoneHp.Length; i++) _zoneHp[i] = GetZoneMaxHp((BoatZone)i);
+            Hp = MaxHp;
+        }
+
         public int GetZoneMaxHp(BoatZone zone) => IsZone(zone)
             ? ZoneSpecs[(int)zone].MaxHp + HullLevel * (HullHpPerLevel / _zoneHp.Length) : 0;
         public int GetZoneHp(BoatZone zone) => IsZone(zone) ? _zoneHp[(int)zone] : 0;

@@ -1,3 +1,5 @@
+using System;
+
 namespace SecondCatch.Solo
 {
     public enum FishContractState { Available, Active, Closed }
@@ -20,6 +22,12 @@ namespace SecondCatch.Solo
             Stage++;
             State = FishContractState.Available;
             return true;
+        }
+
+        internal void Restore(int stage, FishContractState state)
+        {
+            Stage = Math.Clamp(stage, 0, StageCount - 1);
+            State = state;
         }
     }
 }

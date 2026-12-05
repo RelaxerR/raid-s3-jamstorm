@@ -55,9 +55,6 @@ namespace SecondCatch.Application
             CancelHold();
         }
 
-        // После выхода в рейс швартовка доступна сразу: случайный «В рейс» не заставляет выплывать из зоны.
-        internal void ArmForDepart() => ReadyToDock = true;
-
         internal void CancelHold()
         {
             _dockPress = false;

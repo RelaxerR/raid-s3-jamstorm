@@ -21,15 +21,35 @@ namespace SecondCatch.Application
             if (Instance != null) { Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            SecondCatch.UI.GameSettings.Load();
         }
         private void Start() { if (Instance == this) OpenMenu(); }
         private void OnDestroy() { if (Instance == this) Instance = null; }
         public bool OpenMenu() => Navigate(GameScenes.MENU, null);
         public bool NewGame()
         {
+            SaveSystem.Delete();
             return Navigate(GameScenes.SEA, () => Session = new SoloGameSession(_woodPrice));
         }
         public bool ContinueGame() => Session != null && Navigate(GameScenes.SEA, null);
+        public bool ContinueAny() => Session != null ? ContinueGame() : ContinueSaved();
+        public bool ContinueSaved()
+        {
+            var save = SaveSystem.Load();
+            if (save == null) return false;
+            Session = new SoloGameSession(_woodPrice);
+            Session.ApplySave(save);
+            return Navigate(GameScenes.SEA, null);
+        }
+        public bool StartTutorial() => Navigate(GameScenes.TUTORIAL, null);
+        public bool OpenMenuSaving() { SaveSystem.Save(Session); return OpenMenu(); }
+        public bool ReturnToPortFromPause()
+        {
+            if (Session == null) return false;
+            Session.AbandonVoyageCargo();
+            Session.Dock();
+            return Navigate(GameScenes.SEA, null);
+        }
         internal void BindVoyage(HomeShallowsController voyage) => _voyage = voyage;
         public bool Depart() => !IsLoading && _voyage != null && _voyage.TryDepart();
         public bool ReturnToPort() => !IsLoading && _voyage != null && _voyage.TryDock();

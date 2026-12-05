@@ -20,14 +20,7 @@ namespace SecondCatch.UI
                 GUILayout.EndArea(); return;
             }
             GUI.enabled = !app.IsLoading;
-            var menu = GetComponent<MainMenuController>();
-            if (menu != null)
-            {
-                GUILayout.Label("Second Catch");
-                if (GUILayout.Button("New game")) menu.NewGame();
-                if (app.Session != null && GUILayout.Button("Continue (memory only)")) menu.ContinueGame();
-            }
-            else if (sea != null && app.Session != null)
+            if (sea != null && app.Session != null)
             {
                 if (sea.Voyaging) GUILayout.Label(sea.DockArmed
                     ? "Вернитесь между тумбами причала."

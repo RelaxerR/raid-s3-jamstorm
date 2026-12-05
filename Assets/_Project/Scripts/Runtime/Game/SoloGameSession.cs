@@ -409,6 +409,46 @@ namespace SecondCatch.Solo
             return true;
         }
 
+        public SessionSave ToSave() => new SessionSave
+        {
+            coins = Coins, wood = Wood, speedLevel = Boat.SpeedLevel, hullLevel = Boat.HullLevel,
+            uniqueFish = UniqueFishCount, crimsonFins = CrimsonFins,
+            extraBarrel = Cargo.HasExtraBarrel, lineUpgraded = HarpoonLineUpgraded,
+            b0id = Cargo.First.FishId, b0 = Cargo.First.Count,
+            b1id = Cargo.Second.FishId, b1 = Cargo.Second.Count,
+            bxid = Cargo.Extra?.FishId, bx = Cargo.Extra?.Count ?? 0,
+            contractStage = Contract.Stage, contractState = (int)Contract.State,
+            contractsDelivered = ContractsDelivered,
+            hasHelmsman = HasHelmsman, helmsmanAssigned = HelmsmanAssigned,
+            hasSailor = HasSailor, sailorAssigned = SailorAssigned
+        };
+
+        public void ApplySave(SessionSave s)
+        {
+            if (s == null) return;
+            Coins = s.coins; Wood = s.wood;
+            Boat.RestoreLevels(s.speedLevel, s.hullLevel);
+            UniqueFishCount = s.uniqueFish; CrimsonFins = s.crimsonFins;
+            HarpoonLineUpgraded = s.lineUpgraded;
+            if (s.extraBarrel) Cargo.AddExtraBarrel();
+            Cargo.Clear();
+            if (s.b0 > 0 && s.b0id != null) Cargo.Add(s.b0id, s.b0, out _);
+            if (s.b1 > 0 && s.b1id != null) Cargo.Add(s.b1id, s.b1, out _);
+            if (s.bx > 0 && s.bxid != null) Cargo.Add(s.bxid, s.bx, out _);
+            Contract.Restore(s.contractStage, (FishContractState)s.contractState);
+            ContractsDelivered = s.contractsDelivered;
+            HasHelmsman = s.hasHelmsman; HasSailor = s.hasSailor;
+            if (s.helmsmanAssigned) _crewStations.Assign(HELMSMAN_ID, HELM_ID);
+            if (s.sailorAssigned) _crewStations.Assign(SAILOR_ID, BARREL_ID);
+            Phase = VoyagePhase.InPort;
+            Revision++;
+        }
+
+        public void AbandonVoyageCargo()
+        {
+            Cargo.Clear(); UniqueFishCount = 0; ClearLooseFish(); Revision++;
+        }
+
         public event Action<string, string> OnStationAssigned;
 
         public bool BuySpeedUpgrade()

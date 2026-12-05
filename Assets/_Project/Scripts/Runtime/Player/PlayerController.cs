@@ -66,6 +66,7 @@ namespace SecondCatch.Player
         private void Update()
         {
             LocalWalkDirection = Vector3.zero;
+            if (SecondCatch.UI.PauseMenu.IsPaused) return;
             HandleSailWheel();
             if (_boat == null || !_boat.isActiveAndEnabled || _boat.IsRespawning)
             {
