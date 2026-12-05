@@ -28,6 +28,7 @@ namespace SecondCatch.Application
         internal bool DockArmed => _portZone.ReadyToDock;
         public BoatRepairController Repair => _repair;
         internal VoyageAudio Audio => _audio;
+        public NetStation Net => _net;
 
         internal bool Docking { get; private set; }
         public bool Voyaging => !Docking && _session != null && _session.AtSea && !_application.IsLoading;
@@ -89,7 +90,6 @@ namespace SecondCatch.Application
         {
             if (Docking || !_session.Depart()) return false;
             ApplyUpgradeScales(_boat, _session.Boat);
-            _portZone.ArmForDepart();
             SetBoatPhase();
             foreach (FishSchool school in _schools)
                 school.RefreshAvailability();

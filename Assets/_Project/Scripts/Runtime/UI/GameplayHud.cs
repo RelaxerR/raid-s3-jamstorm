@@ -89,8 +89,7 @@ namespace SecondCatch.UI
             var session = _voyage != null ? _voyage.Session : null;
             if (_netFill == null && _boat != null)
             {
-                var net = _boat.GetComponentInChildren<NetStation>(true);
-                if (net == null) net = Object.FindFirstObjectByType<NetStation>();
+                var net = _voyage != null ? _voyage.Net : null;
                 if (net != null)
                 {
                     if (GetComponent<GraphicRaycaster>() == null) gameObject.AddComponent<GraphicRaycaster>();
@@ -105,8 +104,7 @@ namespace SecondCatch.UI
             if (_netFill != null) _netFill.Render();
             if (_actionBar == null && _boat != null && _boat.Sail != null)
             {
-                var net = _boat.GetComponentInChildren<NetStation>(true);
-                if (net == null) net = Object.FindFirstObjectByType<NetStation>();
+                var net = _voyage != null ? _voyage.Net : null;
                 if (net != null)
                 {
                     if (GetComponent<GraphicRaycaster>() == null) gameObject.AddComponent<GraphicRaycaster>();

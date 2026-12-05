@@ -47,6 +47,8 @@ namespace SecondCatch.Stations
         }
 
         public void SetPosition(SailPosition position) => _position = (SailPosition)Mathf.Clamp((int)position, 0, 2);
+        public void Raise() => SetPosition((SailPosition)((int)_position + 1));
+        public void Lower() => SetPosition((SailPosition)((int)_position - 1));
         internal Vector2 AngleLimits
         {
             get

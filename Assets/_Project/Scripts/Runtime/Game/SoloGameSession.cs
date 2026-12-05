@@ -101,7 +101,7 @@ namespace SecondCatch.Solo
         public int CrimsonFins { get; private set; }
         public bool HarpoonLineUpgraded { get; private set; }
         public bool CanBuyHarpoonLineUpgrade => InPort && !HarpoonLineUpgraded && CrimsonFins >= HARPOON_LINE_FIN_COST;
-        public bool CanBuyExtraBarrel => InPort && !Cargo.HasExtraBarrel && ExtraBarrelUnlocked && Coins >= EXTRA_BARREL_PRICE;
+        public bool CanBuyExtraBarrel => InPort && !Cargo.HasExtraBarrel && Coins >= EXTRA_BARREL_PRICE;
         public bool CanBuyHullUpgrade => InPort && Boat.HullLevel < BoatState.MaxHullLevel
             && Coins >= HullUpgradePrices[Boat.HullLevel];
 
@@ -323,7 +323,7 @@ namespace SecondCatch.Solo
             }
         }
         private long UniqueSaleValue => (long)UniqueFishCount * UNIQUE_FISH_PRICE;
-        public bool CanBuySpeedUpgrade => InPort && SpeedUpgradeUnlocked && Boat.SpeedLevel < BoatState.MaxSpeedLevel
+        public bool CanBuySpeedUpgrade => InPort && Boat.SpeedLevel < BoatState.MaxSpeedLevel
             && Coins >= SpeedUpgradePrices[Boat.SpeedLevel];
         public bool CanBuyWood => InPort && Coins >= WoodPrice && Wood < int.MaxValue;
 

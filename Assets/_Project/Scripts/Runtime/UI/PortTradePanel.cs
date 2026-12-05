@@ -59,14 +59,6 @@ namespace SecondCatch.UI
             _depart.onClick.AddListener(Depart);
             _menu.onClick.AddListener(OpenMenu);
             EnsureExtraPurchaseRow();
-            // Апгрейды продаются только на верфи — убираем дубль из лавки.
-            _buyUpgrade.gameObject.SetActive(false);
-            _buyUpgradeLabel.gameObject.SetActive(false);
-            _speedUpgrade.gameObject.SetActive(false);
-            _buyBarrel.gameObject.SetActive(false);
-            _buyBarrelLabel.gameObject.SetActive(false);
-            _buyHarpoonLine.gameObject.SetActive(false);
-            _buyHarpoonLineLabel.gameObject.SetActive(false);
             Close();
         }
 
@@ -111,6 +103,9 @@ namespace SecondCatch.UI
 
         public void Close()
         {
+            _departArmed = false;
+            var departLabel = _depart != null ? _depart.GetComponentInChildren<Text>() : null;
+            if (departLabel != null) departLabel.text = "В рейс";
             _tradeBody.SetActive(false);
             if (_crewBody != null) _crewBody.gameObject.SetActive(false);
             _contract.gameObject.SetActive(!_hubMode);
@@ -239,8 +234,18 @@ namespace SecondCatch.UI
             Refresh();
         }
 
+        private bool _departArmed;
         private void Depart()
         {
+            var label = _depart.GetComponentInChildren<Text>();
+            if (!_departArmed)
+            {
+                _departArmed = true;
+                if (label != null) label.text = "Точно в рейс?";
+                return;
+            }
+            _departArmed = false;
+            if (label != null) label.text = "В рейс";
             _port?.Depart();
             Refresh();
         }
