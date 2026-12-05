@@ -28,6 +28,11 @@ namespace SecondCatch.Solo
         public const float SpeedStepMultiplier = 1.12f;
         public int SpeedLevel { get; internal set; }
         public float SpeedMultiplier => (float)Math.Pow(SpeedStepMultiplier, SpeedLevel);
+        public const int MaxShipTier = 2;
+        public int ShipTier { get; internal set; }
+        public static readonly string[] TierNames = { "Шлюпка", "Баркас", "Шхуна" };
+        public float TierSpeedBonus => 1f + ShipTier * 0.25f;
+        public int TierCapacityBonus => ShipTier * 50;
 
         internal void UpgradeHull()
         {
@@ -38,10 +43,11 @@ namespace SecondCatch.Solo
             Hp += HullHpPerLevel;
         }
 
-        internal void RestoreLevels(int speed, int hull)
+        internal void RestoreLevels(int speed, int hull, int tier)
         {
             SpeedLevel = Math.Clamp(speed, 0, MaxSpeedLevel);
             HullLevel = Math.Clamp(hull, 0, MaxHullLevel);
+            ShipTier = Math.Clamp(tier, 0, MaxShipTier);
             for (int i = 0; i < _zoneHp.Length; i++) _zoneHp[i] = GetZoneMaxHp((BoatZone)i);
             Hp = MaxHp;
         }

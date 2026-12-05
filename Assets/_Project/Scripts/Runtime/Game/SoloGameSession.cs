@@ -89,6 +89,17 @@ namespace SecondCatch.Solo
         public const int HARPOON_LINE_FIN_COST = 1;
         public static readonly int[] SpeedUpgradePrices = { 50, 100, 150 };
         public static readonly int[] HullUpgradePrices = { 150, 300, 500 };
+        public static readonly int[] ShipTierPrices = { 0, 600, 1800 };
+        public bool CanBuyShipTier => InPort && Boat.ShipTier < BoatState.MaxShipTier
+            && Coins >= ShipTierPrices[Boat.ShipTier + 1];
+        public bool BuyShipTier()
+        {
+            if (!CanBuyShipTier) return false;
+            Coins -= ShipTierPrices[Boat.ShipTier + 1];
+            Boat.ShipTier++;
+            Revision++;
+            return true;
+        }
 
         public static int PriceOf(string fishId) => fishId switch
         {
@@ -412,7 +423,7 @@ namespace SecondCatch.Solo
         public SessionSave ToSave() => new SessionSave
         {
             coins = Coins, wood = Wood, speedLevel = Boat.SpeedLevel, hullLevel = Boat.HullLevel,
-            uniqueFish = UniqueFishCount, crimsonFins = CrimsonFins,
+            shipTier = Boat.ShipTier, uniqueFish = UniqueFishCount, crimsonFins = CrimsonFins,
             extraBarrel = Cargo.HasExtraBarrel, lineUpgraded = HarpoonLineUpgraded,
             b0id = Cargo.First.FishId, b0 = Cargo.First.Count,
             b1id = Cargo.Second.FishId, b1 = Cargo.Second.Count,
@@ -427,7 +438,7 @@ namespace SecondCatch.Solo
         {
             if (s == null) return;
             Coins = s.coins; Wood = s.wood;
-            Boat.RestoreLevels(s.speedLevel, s.hullLevel);
+            Boat.RestoreLevels(s.speedLevel, s.hullLevel, s.shipTier);
             UniqueFishCount = s.uniqueFish; CrimsonFins = s.crimsonFins;
             HarpoonLineUpgraded = s.lineUpgraded;
             if (s.extraBarrel) Cargo.AddExtraBarrel();

@@ -65,7 +65,7 @@ namespace SecondCatch.Application
         // Гребля 1.2/1.4/1.6/1.8 м/с и поворот ~15→25°/с по уровням скорости; парус масштабируется отдельно.
         private static void ApplyUpgradeScales(BoatController boat, BoatState state)
         {
-            boat.PropulsionMultiplier = state.SpeedMultiplier;
+            boat.PropulsionMultiplier = state.SpeedMultiplier * state.TierSpeedBonus;
             float[] rowing = { 1f, 1.4f / 1.2f, 1.6f / 1.2f, 1.8f / 1.2f };
             boat.RowingUpgradeScale = rowing[Mathf.Clamp(state.SpeedLevel, 0, 3)];
             boat.TurnUpgradeScale = Mathf.Lerp(1f, 25f / 15f, state.SpeedLevel / (float)BoatState.MaxSpeedLevel);

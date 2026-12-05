@@ -8,7 +8,7 @@ namespace SecondCatch.Solo
     public sealed class SessionSave
     {
         public long coins;
-        public int wood, netFish, speedLevel, hullLevel, uniqueFish, crimsonFins;
+        public int wood, netFish, speedLevel, hullLevel, shipTier, uniqueFish, crimsonFins;
         public bool extraBarrel, lineUpgraded;
         public string b0id, b1id, bxid;
         public int b0, b1, bx;
