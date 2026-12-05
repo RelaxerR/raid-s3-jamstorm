@@ -67,6 +67,18 @@ namespace SecondCatch.Solo
         public bool CanHireHelmsman => InPort && !HasHelmsman && Coins >= HELMSMAN_PRICE;
         public bool CanAssignHelmsman => InPort && HasHelmsman && !HelmsmanAssigned;
 
+        public const int SAILOR_PRICE = 120;
+        public const string SAILOR_ID = "crew.mira";
+        public const string BARREL_ID = "barrel.1";
+        public bool HasSailor { get; private set; }
+        public bool SailorAssigned => _crewStations.OperatorAt(BARREL_ID) == SAILOR_ID;
+        public int ContractsDelivered { get; private set; }
+        public bool SpeedUpgradeUnlocked => ContractsDelivered >= 1;
+        public bool SailorHireUnlocked => ContractsDelivered >= 1;
+        public bool ExtraBarrelUnlocked => ContractsDelivered >= 2;
+        public bool CanHireSailor => InPort && !HasSailor && SailorHireUnlocked && Coins >= SAILOR_PRICE;
+        public bool CanAssignSailor => InPort && HasSailor && !SailorAssigned;
+
         public long Revision { get; private set; }
         public const int AZURE_FISH_PRICE = 3;
         public const int AMBER_FISH_PRICE = 5;
@@ -89,7 +101,7 @@ namespace SecondCatch.Solo
         public int CrimsonFins { get; private set; }
         public bool HarpoonLineUpgraded { get; private set; }
         public bool CanBuyHarpoonLineUpgrade => InPort && !HarpoonLineUpgraded && CrimsonFins >= HARPOON_LINE_FIN_COST;
-        public bool CanBuyExtraBarrel => InPort && !Cargo.HasExtraBarrel && Coins >= EXTRA_BARREL_PRICE;
+        public bool CanBuyExtraBarrel => InPort && !Cargo.HasExtraBarrel && ExtraBarrelUnlocked && Coins >= EXTRA_BARREL_PRICE;
         public bool CanBuyHullUpgrade => InPort && Boat.HullLevel < BoatState.MaxHullLevel
             && Coins >= HullUpgradePrices[Boat.HullLevel];
 
@@ -295,6 +307,7 @@ namespace SecondCatch.Solo
             Coins += Contract.Reward;
             Contract.State = FishContractState.Closed;
             Contract.Advance();
+            ContractsDelivered++;
             Revision++;
             return true;
         }
@@ -310,7 +323,7 @@ namespace SecondCatch.Solo
             }
         }
         private long UniqueSaleValue => (long)UniqueFishCount * UNIQUE_FISH_PRICE;
-        public bool CanBuySpeedUpgrade => InPort && Boat.SpeedLevel < BoatState.MaxSpeedLevel
+        public bool CanBuySpeedUpgrade => InPort && SpeedUpgradeUnlocked && Boat.SpeedLevel < BoatState.MaxSpeedLevel
             && Coins >= SpeedUpgradePrices[Boat.SpeedLevel];
         public bool CanBuyWood => InPort && Coins >= WoodPrice && Wood < int.MaxValue;
 
@@ -376,6 +389,23 @@ namespace SecondCatch.Solo
             if (!CanAssignHelmsman || !_crewStations.Assign(HELMSMAN_ID, HELM_ID)) return false;
             Revision++;
             OnStationAssigned?.Invoke(HELMSMAN_ID, HELM_ID);
+            return true;
+        }
+
+        public bool HireSailor()
+        {
+            if (!CanHireSailor) return false;
+            Coins -= SAILOR_PRICE;
+            HasSailor = true;
+            Revision++;
+            return true;
+        }
+
+        public bool AssignSailor()
+        {
+            if (!CanAssignSailor || !_crewStations.Assign(SAILOR_ID, BARREL_ID)) return false;
+            Revision++;
+            OnStationAssigned?.Invoke(SAILOR_ID, BARREL_ID);
             return true;
         }
 

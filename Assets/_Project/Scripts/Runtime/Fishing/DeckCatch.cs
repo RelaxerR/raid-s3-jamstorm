@@ -160,6 +160,30 @@ namespace SecondCatch.Fishing
             }
         }
 
+        /// <summary>Авто-сбор одной рыбы с палубы в бочку (матрос, action bar).</summary>
+        public bool TryAutoStoreOne()
+        {
+            if (_voyage == null || _voyage.Session == null || !_voyage.Voyaging) return false;
+            foreach (FishOnDeck fish in _fish)
+            {
+                if (fish == null || fish.IsResolved) continue;
+                DeckFishStoreResult result = fish.TryStore(_voyage.Session);
+                if (result == DeckFishStoreResult.Stored)
+                {
+                    if (_feedbackAudio != null && _pickupSound != null)
+                    {
+                        _feedbackAudio.spatialBlend = 1f;
+                        _feedbackAudio.outputAudioMixerGroup = _defaultMixerGroup;
+                        _feedbackAudio.clip = _pickupSound;
+                        _feedbackAudio.Play();
+                    }
+                    return true;
+                }
+                if (result == DeckFishStoreResult.Full) return false;
+            }
+            return false;
+        }
+
         private void TryPickFish(Vector2 position)
         {
             if (_camera == null || _player == null || !_player.isActiveAndEnabled

@@ -89,6 +89,23 @@ namespace SecondCatch.Stations
             }
         }
 
+        /// <summary>Удалённое управление сетью с руля (action bar), без присутствия у станции.</summary>
+        public void RemoteToggle()
+        {
+            if (_voyage == null || !_voyage.Voyaging) return;
+            if (State == NetState.Stowed)
+            {
+                State = NetState.Lowering;
+                _voyage.Audio?.Play(_castSound, 0.45f);
+            }
+            else if (State == NetState.Deployed)
+            {
+                State = NetState.Raising;
+                _raiseStartedAt = _voyage.Session.VoyageSeconds;
+                _voyage.Audio?.Play(_pullSound, 0.45f);
+            }
+        }
+
         public bool TryCapture(int schoolId, int portion, string fishId)
         {
             if (!isActiveAndEnabled || State != NetState.Deployed || Boat == null

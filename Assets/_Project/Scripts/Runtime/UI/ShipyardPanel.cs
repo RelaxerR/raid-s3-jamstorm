@@ -93,7 +93,8 @@ namespace SecondCatch.UI
 
             _status.text = $"Монеты: {session.Coins} · Плавники: {session.CrimsonFins}";
             Set(_speed, _speedLabel, session.CanBuySpeedUpgrade,
-                session.Boat.SpeedLevel < BoatState.MaxSpeedLevel
+                !session.SpeedUpgradeUnlocked ? "Скорость · выполните контракт"
+                : session.Boat.SpeedLevel < BoatState.MaxSpeedLevel
                     ? $"Скорость {session.Boat.SpeedLevel}/{BoatState.MaxSpeedLevel} · +12% · {SoloGameSession.SpeedUpgradePrices[session.Boat.SpeedLevel]} монет"
                     : "Скорость · максимум");
             Set(_hull, _hullLabel, session.CanBuyHullUpgrade,
@@ -101,7 +102,8 @@ namespace SecondCatch.UI
                     ? $"Корпус {session.Boat.HullLevel}/{BoatState.MaxHullLevel} · +{BoatState.HullHpPerLevel} HP · {SoloGameSession.HullUpgradePrices[session.Boat.HullLevel]} монет"
                     : "Корпус · максимум");
             Set(_barrel, _barrelLabel, session.CanBuyExtraBarrel,
-                session.Cargo.HasExtraBarrel ? "Бочка куплена" : $"Доп. бочка · {SoloGameSession.EXTRA_BARREL_PRICE} монет");
+                !session.ExtraBarrelUnlocked ? "Доп. бочка · выполните контракт"
+                : session.Cargo.HasExtraBarrel ? "Бочка куплена" : $"Доп. бочка · {SoloGameSession.EXTRA_BARREL_PRICE} монет");
             Set(_line, _lineLabel, session.CanBuyHarpoonLineUpgrade,
                 session.HarpoonLineUpgraded ? "Леска удлинена" : $"Леска +5 м · {SoloGameSession.HARPOON_LINE_FIN_COST} плавник");
         }

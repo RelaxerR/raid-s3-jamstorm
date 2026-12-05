@@ -43,6 +43,8 @@ namespace SecondCatch.UI
         private Button _buyHarpoonLine;
         private Text _buyBarrelLabel;
         private Text _buyHarpoonLineLabel;
+        private Button _sailorButton;
+        private Text _sailorLabel;
 
         private void Awake()
         {
@@ -159,6 +161,28 @@ namespace SecondCatch.UI
             close.onClick.AddListener(Close);
             _crewCoins = Instantiate(_coins, _crewBody);
             _crewCoins.rectTransform.anchoredPosition = new Vector2(53f, 32f);
+
+            var sailorGo = new GameObject("SailorHire", typeof(RectTransform), typeof(Image), typeof(Button));
+            sailorGo.layer = gameObject.layer;
+            var sailorRect = (RectTransform)sailorGo.transform;
+            sailorRect.SetParent(_crewBody, false);
+            sailorRect.anchoredPosition = new Vector2(0f, -45f);
+            sailorRect.sizeDelta = new Vector2(300f, 40f);
+            sailorGo.GetComponent<Image>().color = new Color(0.5f, 0.36f, 0.2f);
+            _sailorButton = sailorGo.GetComponent<Button>();
+            _sailorLabel = new GameObject("Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            _sailorLabel.gameObject.layer = gameObject.layer;
+            _sailorLabel.rectTransform.SetParent(sailorRect, false);
+            _sailorLabel.rectTransform.anchorMin = Vector2.zero;
+            _sailorLabel.rectTransform.anchorMax = Vector2.one;
+            _sailorLabel.rectTransform.offsetMin = Vector2.zero;
+            _sailorLabel.rectTransform.offsetMax = Vector2.zero;
+            _sailorLabel.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            _sailorLabel.fontSize = 18;
+            _sailorLabel.alignment = TextAnchor.MiddleCenter;
+            _sailorLabel.color = Color.white;
+            _sailorLabel.raycastTarget = false;
+            _sailorButton.onClick.AddListener(() => { _port?.SelectSailor(); Refresh(); });
         }
 
         private void SetCrewLayout(bool hub)
@@ -275,6 +299,15 @@ namespace SecondCatch.UI
             _buyHarpoonLineLabel.text = session.HarpoonLineUpgraded
                 ? "Леска удлинена"
                 : $"Леска +5 м · {SoloGameSession.HARPOON_LINE_FIN_COST} плавник";
+            if (_sailorButton != null)
+            {
+                bool canSailor = session.CanHireSailor || session.CanAssignSailor;
+                _sailorButton.interactable = canSailor;
+                _sailorButton.image.color = canSailor ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
+                _sailorLabel.text = !session.SailorHireUnlocked ? "Матрос · выполните контракт"
+                    : !session.HasSailor ? $"Нанять матроса · {SoloGameSession.SAILOR_PRICE} монет"
+                    : session.SailorAssigned ? "Мира у бочки" : "Назначить к бочке";
+            }
         }
     }
 }

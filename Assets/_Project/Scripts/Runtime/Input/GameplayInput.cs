@@ -64,10 +64,49 @@ namespace SecondCatch.Input
         {
             get
             {
+                if (!OrbitHeld) return 0f;
 #if ENABLE_INPUT_SYSTEM
                 return Mouse.current != null ? Mouse.current.scroll.ReadValue().y / 120f : 0f;
 #else
                 return UnityEngine.Input.mouseScrollDelta.y;
+#endif
+            }
+        }
+
+        /// <summary>Свободное колесо (без ПКМ) — подъём/спуск паруса.</summary>
+        public static float SailWheelDelta
+        {
+            get
+            {
+                if (OrbitHeld) return 0f;
+#if ENABLE_INPUT_SYSTEM
+                return Mouse.current != null ? Mouse.current.scroll.ReadValue().y / 120f : 0f;
+#else
+                return UnityEngine.Input.mouseScrollDelta.y;
+#endif
+            }
+        }
+
+        public static bool NetPressed
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                return Keyboard.current != null && Keyboard.current.digit1Key.wasPressedThisFrame;
+#else
+                return UnityEngine.Input.GetKeyDown(KeyCode.Alpha1);
+#endif
+            }
+        }
+
+        public static bool BarrelPressed
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                return Keyboard.current != null && Keyboard.current.digit2Key.wasPressedThisFrame;
+#else
+                return UnityEngine.Input.GetKeyDown(KeyCode.Alpha2);
 #endif
             }
         }

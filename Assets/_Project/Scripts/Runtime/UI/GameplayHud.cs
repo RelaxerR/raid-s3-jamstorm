@@ -41,6 +41,8 @@ namespace SecondCatch.UI
         private Text _catchDetails;
         private Text _keepLabel;
         private NetFillView _netFill;
+        private StationActionBar _actionBar;
+        private BarrelAutomation _barrelAutomation;
 
         /// <summary>Подключает prefab HUD к контроллерам другой сцены без поиска объектов.</summary>
         public void Bind(BoatController boat, PlayerController player, Transform mapCenter = null)
@@ -101,6 +103,24 @@ namespace SecondCatch.UI
                 }
             }
             if (_netFill != null) _netFill.Render();
+            if (_actionBar == null && _boat != null && _boat.Sail != null)
+            {
+                var net = _boat.GetComponentInChildren<NetStation>(true);
+                if (net == null) net = Object.FindFirstObjectByType<NetStation>();
+                if (net != null)
+                {
+                    if (GetComponent<GraphicRaycaster>() == null) gameObject.AddComponent<GraphicRaycaster>();
+                    Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                    var barrelGo = new GameObject("BarrelAutomation");
+                    _barrelAutomation = barrelGo.AddComponent<BarrelAutomation>();
+                    _barrelAutomation.Init(_voyage, _deckCatch);
+                    var barGo = new GameObject("StationActionBar", typeof(RectTransform));
+                    barGo.layer = gameObject.layer;
+                    barGo.transform.SetParent(transform, false);
+                    _actionBar = barGo.AddComponent<StationActionBar>();
+                    _actionBar.Build(net, _boat.Sail, _barrelAutomation, font);
+                }
+            }
             if (_futureIndicators != null && session != null)
             {
                 _futureIndicators.SetCargo(session);

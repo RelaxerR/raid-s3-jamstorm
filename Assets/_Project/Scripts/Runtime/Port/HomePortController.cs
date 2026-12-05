@@ -38,6 +38,13 @@ namespace SecondCatch.Application
 
         public bool HireHelmsman() => ConfirmTrade(Session?.HireHelmsman() == true, _purchaseSound);
         public bool AssignHelmsman() => Session?.AssignHelmsman() == true;
+        public void SelectSailor()
+        {
+            if (Session?.HasSailor == true) AssignSailor();
+            else HireSailor();
+        }
+        public bool HireSailor() => ConfirmTrade(Session?.HireSailor() == true, _purchaseSound);
+        public bool AssignSailor() => Session?.AssignSailor() == true;
         public bool BuyWood() => ConfirmTrade(Session?.BuyWood() == true, _purchaseSound);
 
         private bool ConfirmTrade(bool completed, AudioClip sound)
