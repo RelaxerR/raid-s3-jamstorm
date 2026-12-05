@@ -40,6 +40,7 @@ namespace SecondCatch.UI
         private GameObject _catchCard;
         private Text _catchDetails;
         private Text _keepLabel;
+        private NetFillView _netFill;
 
         /// <summary>Подключает prefab HUD к контроллерам другой сцены без поиска объектов.</summary>
         public void Bind(BoatController boat, PlayerController player, Transform mapCenter = null)
@@ -84,6 +85,22 @@ namespace SecondCatch.UI
         private void Refresh()
         {
             var session = _voyage != null ? _voyage.Session : null;
+            if (_netFill == null && _boat != null)
+            {
+                var net = _boat.GetComponentInChildren<NetStation>(true);
+                if (net == null) net = Object.FindFirstObjectByType<NetStation>();
+                if (net != null)
+                {
+                    if (GetComponent<GraphicRaycaster>() == null) gameObject.AddComponent<GraphicRaycaster>();
+                    Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                    var go = new GameObject("NetFillView", typeof(RectTransform));
+                    go.layer = gameObject.layer;
+                    go.transform.SetParent(transform, false);
+                    _netFill = go.AddComponent<NetFillView>();
+                    _netFill.Build(net, font);
+                }
+            }
+            if (_netFill != null) _netFill.Render();
             if (_futureIndicators != null && session != null)
             {
                 _futureIndicators.SetCargo(session);

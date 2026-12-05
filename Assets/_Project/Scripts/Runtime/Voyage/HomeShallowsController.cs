@@ -57,7 +57,16 @@ namespace SecondCatch.Application
             _boat.Berth = _portZone;
             _boat.Helm?.BindSession(_session);
             _boat.Health.BindVoyage(_session.Boat, ApplyDamage);
-            _boat.PropulsionMultiplier = _session.Boat.SpeedMultiplier;
+            ApplyUpgradeScales(_boat, _session.Boat);
+        }
+
+        // Гребля 1.2/1.4/1.6/1.8 м/с и поворот ~15→25°/с по уровням скорости; парус масштабируется отдельно.
+        private static void ApplyUpgradeScales(BoatController boat, BoatState state)
+        {
+            boat.PropulsionMultiplier = state.SpeedMultiplier;
+            float[] rowing = { 1f, 1.4f / 1.2f, 1.6f / 1.2f, 1.8f / 1.2f };
+            boat.RowingUpgradeScale = rowing[Mathf.Clamp(state.SpeedLevel, 0, 3)];
+            boat.TurnUpgradeScale = Mathf.Lerp(1f, 25f / 15f, state.SpeedLevel / (float)BoatState.MaxSpeedLevel);
         }
 
         private void Start()
@@ -79,7 +88,8 @@ namespace SecondCatch.Application
         internal bool TryDepart()
         {
             if (Docking || !_session.Depart()) return false;
-            _boat.PropulsionMultiplier = _session.Boat.SpeedMultiplier;
+            ApplyUpgradeScales(_boat, _session.Boat);
+            _portZone.ArmForDepart();
             SetBoatPhase();
             foreach (FishSchool school in _schools)
                 school.RefreshAvailability();

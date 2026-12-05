@@ -36,6 +36,10 @@ namespace SecondCatch.Stations
         public override PlayerControlMode ControlMode => PlayerControlMode.Net;
         public NetState State { get; private set; }
         public int Count => _voyage != null ? _voyage.Session?.NetFishCount ?? 0 : 0;
+        public int Capacity => _capacity;
+        public bool Deployed => State == NetState.Deployed;
+        public bool IsSpilling => State == NetState.Deployed && Count > 0 && Boat != null
+            && Boat.CurrentSpeed >= _spillSpeed && _movingWithFish >= _spillDelay;
         public Transform CameraAnchor => _netVisual;
         public override bool AllowsCameraOrbit => false;
         public string Status => $"Сеть: {StateLabel} · {Count}/{_capacity}";

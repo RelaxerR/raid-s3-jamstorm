@@ -57,6 +57,14 @@ namespace SecondCatch.UI
             _depart.onClick.AddListener(Depart);
             _menu.onClick.AddListener(OpenMenu);
             EnsureExtraPurchaseRow();
+            // Апгрейды продаются только на верфи — убираем дубль из лавки.
+            _buyUpgrade.gameObject.SetActive(false);
+            _buyUpgradeLabel.gameObject.SetActive(false);
+            _speedUpgrade.gameObject.SetActive(false);
+            _buyBarrel.gameObject.SetActive(false);
+            _buyBarrelLabel.gameObject.SetActive(false);
+            _buyHarpoonLine.gameObject.SetActive(false);
+            _buyHarpoonLineLabel.gameObject.SetActive(false);
             Close();
         }
 

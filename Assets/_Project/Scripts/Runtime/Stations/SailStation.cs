@@ -6,7 +6,7 @@ namespace SecondCatch.Stations
     /// <summary>Три сохраняемых положения паруса.</summary>
     public enum SailPosition { Folded, Partial, Full }
 
-    /// <summary>Хранит положение и угол паруса, плавно меняет площадь полотна.</summary>
+    /// <summary>Парус: три положения и автоматический трим по ветру. Ручное вращение A/D убрано.</summary>
     [DefaultExecutionOrder(50)]
     public sealed class SailStation : StationInteraction
     {
@@ -18,11 +18,8 @@ namespace SecondCatch.Stations
         [SerializeField, Range(0f, 1f)] private float _partialMultiplier = 0.5f;
         [SerializeField, Min(0.01f)] private float _stateChangeSpeed = 1f;
         [SerializeField, Min(0.01f)] private float _stepRepeatInterval = 0.4f;
-        [SerializeField, Min(0.01f)] private float _rotationAccelerationTime = 0.6f;
         [SerializeField, Min(0.01f)] private float _rotationBrakingTime = 0.9f;
-        [SerializeField, Min(0f)] private float _rotationResistance = 0.2f;
         [SerializeField] private Vector2 _angleRange = new Vector2(-180f, 180f);
-        private float _rotationInput;
         public float AngularVelocity { get; private set; }
         private Vector3 _raisedScale;
         private Quaternion _initialRotation;
@@ -76,19 +73,16 @@ namespace SecondCatch.Stations
                 _repeatRemaining = Mathf.Max(0.01f, _stepRepeatInterval);
             }
             _previousStep = step;
-            _rotationInput = Mathf.Clamp(input.x, -1f, 1f);
         }
 
         protected override void OnExited()
         {
             _previousStep = 0;
-            _rotationInput = 0f;
         }
 
         protected override void OnDisable()
         {
             base.OnDisable();
-            _rotationInput = 0f;
             AngularVelocity = 0f;
         }
 
@@ -96,17 +90,19 @@ namespace SecondCatch.Stations
 
         private void Advance(float dt)
         {
-            float input = Operator != null && Boat != null && !Boat.IsRespawning ? _rotationInput : 0f;
-            bool accelerating = input != 0f && AngularVelocity * input >= 0f;
-            float time = accelerating ? _rotationAccelerationTime : _rotationBrakingTime;
-            // Угловая скорость сохраняется при смене ступени и плавно затухает после выхода.
-            float targetVelocity = input * _rotationSpeed;
-            AngularVelocity = Mathf.MoveTowards(AngularVelocity, targetVelocity,
-                _rotationSpeed / Mathf.Max(0.01f, time) * dt);
-            if (input == 0f) AngularVelocity *= Mathf.Exp(-_rotationResistance * dt);
-            float requested = _angle + AngularVelocity * dt;
-            SetAngle(requested);
-            if (!Mathf.Approximately(requested, _angle)) AngularVelocity = 0f;
+            // Парус сам держит рабочий трим по ветру, даже когда игрок у руля. Ручное вращение A/D убрано.
+            if (Boat != null && !Boat.IsRespawning && _position != SailPosition.Folded
+                && Boat.Wind != null && Boat.TryFindWorkingTrim(out float target))
+            {
+                float next = Mathf.MoveTowardsAngle(_angle, target, Mathf.Max(0f, _rotationSpeed) * dt);
+                AngularVelocity = dt > 0f ? Mathf.DeltaAngle(_angle, next) / dt : 0f;
+                SetAngle(next);
+            }
+            else
+            {
+                AngularVelocity = Mathf.MoveTowards(AngularVelocity, 0f,
+                    Mathf.Max(0f, _rotationSpeed) / Mathf.Max(0.01f, _rotationBrakingTime) * dt);
+            }
             _deployment = Mathf.MoveTowards(_deployment, TargetDeployment,
                 Mathf.Max(0.01f, _stateChangeSpeed) * dt);
         }
