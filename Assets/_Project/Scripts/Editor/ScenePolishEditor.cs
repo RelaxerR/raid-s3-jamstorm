@@ -68,6 +68,21 @@ namespace SecondCatch.EditorTools
             Debug.Log($"Sea polish: reefs moved={moved}, cameraShift={cameraShift}, deceleration=10s.");
         }
 
+        [MenuItem("Second Catch/Tune Wave Return Current")]
+        public static void TuneWaveReturn()
+        {
+            var scene = EditorSceneManager.OpenScene(SeaScene, OpenSceneMode.Single);
+            var waves = Object.FindFirstObjectByType<WaveController>();
+            if (waves == null) throw new System.InvalidOperationException("Sea scene lacks WaveController.");
+            using var so = new SerializedObject(waves);
+            var property = so.FindProperty("_maximumDriftSpeed");
+            float old = property.floatValue;
+            property.floatValue = 2f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log($"Wave return current: _maximumDriftSpeed {old} -> 2 (drift at edge beats full rowing).");
+        }
+
         private static void SetDeceleration(BoatController boat, float seconds)
         {
             using var so = new SerializedObject(boat);
