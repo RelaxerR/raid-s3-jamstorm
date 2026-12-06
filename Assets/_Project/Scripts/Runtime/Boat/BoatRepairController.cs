@@ -36,6 +36,7 @@ namespace SecondCatch.Boat
         private Zone _selected;
         private Zone _repairing;
         private float _elapsed;
+        private float _crewRepairCooldown;
         private Vector3 _visualRestPosition;
         private Quaternion _visualRestRotation;
 
@@ -83,6 +84,21 @@ namespace SecondCatch.Boat
             _selected = unavailable == null ? FindAvailableZone() : null;
             UpdateHold(unavailable);
             UpdateMarks();
+            CrewRepair(Time.deltaTime);
+        }
+
+        /// <summary>Нанятый Лука чинит повреждённые зоны древесиной без присутствия игрока.</summary>
+        private void CrewRepair(float dt)
+        {
+            var session = _voyage != null ? _voyage.Session : null;
+            if (session == null || !_voyage.Voyaging || IsRepairing
+                || session.CrewAt(SoloGameSession.REPAIR_ID) == null) return;
+            _crewRepairCooldown -= dt;
+            if (_crewRepairCooldown > 0f) return;
+            _crewRepairCooldown = 4f;
+            if (session.Wood <= 0) return;
+            foreach (BoatZone zone in System.Enum.GetValues(typeof(BoatZone)))
+                if (session.Boat.IsZoneDamaged(zone) && _voyage.TryRepair(zone)) return;
         }
 
         private string DeckUnavailableReason()

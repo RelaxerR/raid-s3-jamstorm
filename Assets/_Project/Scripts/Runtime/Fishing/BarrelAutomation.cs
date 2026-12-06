@@ -27,8 +27,13 @@ namespace SecondCatch.Fishing
             _timer = 0f;
         }
 
+        private bool _wasAvailable;
+
         private void Update()
         {
+            // Нанятая Мира приступает к сбору сама; кнопка 2 приостанавливает работу.
+            if (Available && !_wasAvailable) { Active = true; _timer = 0f; }
+            _wasAvailable = Available;
             if (!Active) return;
             if (!Available || _voyage == null || !_voyage.Voyaging) { Active = false; return; }
             _timer -= Time.deltaTime;

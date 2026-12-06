@@ -57,6 +57,10 @@ namespace SecondCatch.Tests
         [UnityTearDown]
         public IEnumerator UnloadVoyage()
         {
+            // Пауза/настройки могли оставить timeScale=0 — следующие тесты не должны зависать.
+            Time.timeScale = 1f;
+            PauseMenu.Close();
+            SettingsPanel.Hide();
             if (App != null) Object.Destroy(App.gameObject);
             Cursor.lockState = CursorLockMode.None;
             var scene = SceneManager.CreateScene("VoyageTestCleanup");

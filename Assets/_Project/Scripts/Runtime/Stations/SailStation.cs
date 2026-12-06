@@ -1,4 +1,5 @@
 using SecondCatch.Player;
+using SecondCatch.Solo;
 using UnityEngine;
 
 namespace SecondCatch.Stations
@@ -26,8 +27,12 @@ namespace SecondCatch.Stations
         private int _previousStep;
         private float _repeatRemaining;
         private float _deployment;
+        private SoloGameSession _session;
 
+        public void BindSession(SoloGameSession session) => _session = session;
         public override PlayerControlMode ControlMode => PlayerControlMode.Sail;
+        public bool CrewActive => Operator == null && _session?.AtSea == true
+            && _session.CrewAt(SoloGameSession.SAIL_ID) != null;
         public SailPosition Position => _position;
         public float Angle => _angle;
         public float Deployment => _deployment;
@@ -92,6 +97,13 @@ namespace SecondCatch.Stations
 
         private void Advance(float dt)
         {
+            // Анна ставит полный парус при рабочем ветре и складывает его в штиль, чтобы гребля была доступна.
+            if (CrewActive && Boat != null && !Boat.IsRespawning)
+            {
+                var wind = Boat.Wind;
+                bool useful = wind != null && wind.SailExposure > 0f && wind.SailInfluence > 0f && wind.Speed > 0.05f;
+                SetPosition(useful ? SailPosition.Full : SailPosition.Folded);
+            }
             // Парус сам держит рабочий трим по ветру, даже когда игрок у руля. Ручное вращение A/D убрано.
             if (Boat != null && !Boat.IsRespawning && _position != SailPosition.Folded
                 && Boat.Wind != null && Boat.TryFindWorkingTrim(out float target))

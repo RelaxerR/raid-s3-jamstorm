@@ -65,6 +65,10 @@ namespace SecondCatch.UI
             if (!GameplayInput.CancelPressed) return;
             if (SettingsPanel.IsOpen) { SettingsPanel.Hide(); return; }
             if (_confirm.activeSelf) { _confirm.SetActive(false); return; }
+            // ESC у станции сначала выводит игрока из неё: пауза не перехватывает этот кадр,
+            // иначе Time.timeScale=0 замораживает выход со станции и ввод в рейсе.
+            var player = UnityEngine.Object.FindFirstObjectByType<Player.PlayerController>();
+            if (player != null && player.ActiveStation != null) return;
             ApplyOpen(!IsPaused);
         }
 

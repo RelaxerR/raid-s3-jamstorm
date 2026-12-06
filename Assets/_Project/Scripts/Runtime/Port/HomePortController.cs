@@ -46,6 +46,15 @@ namespace SecondCatch.Application
         }
         public bool HireSailor() => ConfirmTrade(Session?.HireSailor() == true, _purchaseSound);
         public bool AssignSailor() => Session?.AssignSailor() == true;
+        public void SelectCrew(string crewId)
+        {
+            var member = CrewRoster.Member(crewId);
+            if (Session == null || member == null) return;
+            if (Session.IsHired(crewId)) AssignCrew(crewId, member.StationId);
+            else HireCrew(crewId);
+        }
+        public bool HireCrew(string crewId) => ConfirmTrade(Session?.HireCrew(crewId) == true, _purchaseSound);
+        public bool AssignCrew(string crewId, string stationId) => Session?.AssignCrew(crewId, stationId) == true;
         public bool BuyWood() => ConfirmTrade(Session?.BuyWood() == true, _purchaseSound);
 
         private bool ConfirmTrade(bool completed, AudioClip sound)

@@ -55,8 +55,9 @@ namespace SecondCatch.UI
             if (_net != null)
             {
                 bool down = _net.Deployed || _net.State == NetState.Lowering;
-                _netIcon.color = down ? new Color(0.2f, 0.6f, 0.9f, 0.9f) : new Color(0.2f, 0.2f, 0.2f, 0.8f);
-                _netLabel.text = $"Сеть {_net.Count}";
+                _netIcon.color = _net.CrewActive ? new Color(0.2f, 0.75f, 0.55f, 0.9f)
+                    : down ? new Color(0.2f, 0.6f, 0.9f, 0.9f) : new Color(0.2f, 0.2f, 0.2f, 0.8f);
+                _netLabel.text = _net.CrewActive ? $"Сеть {_net.Count} ✓" : $"Сеть {_net.Count}";
             }
             if (_barrel != null)
             {
@@ -70,7 +71,7 @@ namespace SecondCatch.UI
             {
                 float d = _sail.Deployment;
                 _sailIcon.color = new Color(0.3f + 0.5f * d, 0.3f + 0.4f * d, 0.3f, 0.85f);
-                _sailLabel.text = $"Парус {(int)_sail.Position}";
+                _sailLabel.text = _sail.CrewActive ? $"Парус {(int)_sail.Position} ✓" : $"Парус {(int)_sail.Position}";
             }
         }
 

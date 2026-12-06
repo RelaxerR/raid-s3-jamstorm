@@ -43,8 +43,7 @@ namespace SecondCatch.UI
         private Button _buyHarpoonLine;
         private Text _buyBarrelLabel;
         private Text _buyHarpoonLineLabel;
-        private Button _sailorButton;
-        private Text _sailorLabel;
+        private readonly System.Collections.Generic.List<(CrewMember member, Button button, Text label)> _crewRows = new();
 
         private void Awake()
         {
@@ -142,7 +141,7 @@ namespace SecondCatch.UI
             panel.SetActive(false);
             _crewBody = (RectTransform)panel.transform;
             _crewBody.SetParent(transform, false);
-            _crewBody.sizeDelta = new Vector2(448f, 250f);
+            _crewBody.sizeDelta = new Vector2(448f, 520f);
             var background = panel.GetComponent<Image>();
             var tradeImage = _tradeBody.GetComponent<Image>();
             background.sprite = tradeImage.sprite;
@@ -151,33 +150,47 @@ namespace SecondCatch.UI
             var close = Instantiate(_close, _crewBody);
             close.name = "CloseCrew";
             close.GetComponentInChildren<Text>().text = "Закрыть";
-            ((RectTransform)close.transform).anchoredPosition = new Vector2(0f, -80f);
+            ((RectTransform)close.transform).anchoredPosition = new Vector2(0f, -240f);
             close.onClick = new Button.ButtonClickedEvent();
             close.onClick.AddListener(Close);
             _crewCoins = Instantiate(_coins, _crewBody);
             _crewCoins.rectTransform.anchoredPosition = new Vector2(53f, 32f);
 
-            var sailorGo = new GameObject("SailorHire", typeof(RectTransform), typeof(Image), typeof(Button));
-            sailorGo.layer = gameObject.layer;
-            var sailorRect = (RectTransform)sailorGo.transform;
-            sailorRect.SetParent(_crewBody, false);
-            sailorRect.anchoredPosition = new Vector2(0f, -45f);
-            sailorRect.sizeDelta = new Vector2(300f, 40f);
-            sailorGo.GetComponent<Image>().color = new Color(0.5f, 0.36f, 0.2f);
-            _sailorButton = sailorGo.GetComponent<Button>();
-            _sailorLabel = new GameObject("Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
-            _sailorLabel.gameObject.layer = gameObject.layer;
-            _sailorLabel.rectTransform.SetParent(sailorRect, false);
-            _sailorLabel.rectTransform.anchorMin = Vector2.zero;
-            _sailorLabel.rectTransform.anchorMax = Vector2.one;
-            _sailorLabel.rectTransform.offsetMin = Vector2.zero;
-            _sailorLabel.rectTransform.offsetMax = Vector2.zero;
-            _sailorLabel.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            _sailorLabel.fontSize = 18;
-            _sailorLabel.alignment = TextAnchor.MiddleCenter;
-            _sailorLabel.color = Color.white;
-            _sailorLabel.raycastTarget = false;
-            _sailorButton.onClick.AddListener(() => { _port?.SelectSailor(); Refresh(); });
+            float y = -60f;
+            foreach (CrewMember member in CrewRoster.All)
+            {
+                if (member.Id == SoloGameSession.HELMSMAN_ID) continue;
+                var row = CreateCrewRow(member, y);
+                _crewRows.Add((member, row.button, row.label));
+                y -= 36f;
+            }
+        }
+
+        private (Button button, Text label) CreateCrewRow(CrewMember member, float y)
+        {
+            var go = new GameObject("Hire_" + member.Id, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.layer = gameObject.layer;
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(_crewBody, false);
+            rect.anchoredPosition = new Vector2(0f, y);
+            rect.sizeDelta = new Vector2(400f, 32f);
+            go.GetComponent<Image>().color = new Color(0.5f, 0.36f, 0.2f);
+            var button = go.GetComponent<Button>();
+            var label = new GameObject("Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            label.gameObject.layer = gameObject.layer;
+            label.rectTransform.SetParent(rect, false);
+            label.rectTransform.anchorMin = Vector2.zero;
+            label.rectTransform.anchorMax = Vector2.one;
+            label.rectTransform.offsetMin = new Vector2(8f, 0f);
+            label.rectTransform.offsetMax = new Vector2(-8f, 0f);
+            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.fontSize = 16;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.color = Color.white;
+            label.raycastTarget = false;
+            string id = member.Id;
+            button.onClick.AddListener(() => { _port?.SelectCrew(id); Refresh(); });
+            return (button, label);
         }
 
         private void SetCrewLayout(bool hub)
@@ -304,14 +317,19 @@ namespace SecondCatch.UI
             _buyHarpoonLineLabel.text = session.HarpoonLineUpgraded
                 ? "Леска удлинена"
                 : $"Леска +5 м · {SoloGameSession.HARPOON_LINE_FIN_COST} плавник";
-            if (_sailorButton != null)
+            foreach (var row in _crewRows)
             {
-                bool canSailor = session.CanHireSailor || session.CanAssignSailor;
-                _sailorButton.interactable = canSailor;
-                _sailorButton.image.color = canSailor ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
-                _sailorLabel.text = !session.SailorHireUnlocked ? "Матрос · выполните контракт"
-                    : !session.HasSailor ? $"Нанять матроса · {SoloGameSession.SAILOR_PRICE} монет"
-                    : session.SailorAssigned ? "Мира у бочки" : "Назначить к бочке";
+                bool can = session.CanHireCrew(row.member.Id)
+                    || session.CanAssignCrew(row.member.Id, row.member.StationId);
+                row.button.interactable = can;
+                row.button.image.color = can ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
+                row.label.text = !session.IsUnlocked(row.member)
+                    ? $"{row.member.Name} · {row.member.StationLabel} · контракт {row.member.UnlockContracts}"
+                    : !session.IsHired(row.member.Id)
+                        ? $"Нанять {row.member.Name} · {row.member.StationLabel} · {row.member.Price} монет"
+                        : session.CrewAt(row.member.StationId) == row.member.Id
+                            ? $"{row.member.Name} · {row.member.StationLabel} ✓"
+                            : $"Назначить {row.member.Name} · {row.member.StationLabel}";
             }
         }
     }

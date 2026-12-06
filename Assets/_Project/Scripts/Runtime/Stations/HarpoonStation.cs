@@ -2,6 +2,7 @@ using SecondCatch.Application;
 using SecondCatch.Fishing;
 using SecondCatch.Input;
 using SecondCatch.Player;
+using SecondCatch.Solo;
 using UnityEngine;
 
 namespace SecondCatch.Stations
@@ -67,6 +68,9 @@ namespace SecondCatch.Stations
         public float Progress => _fight?.Progress(Vector3.ProjectOnPlane(_target.transform.position - Muzzle, Vector3.up).magnitude) ?? 0f;
         public string RecentLoss { get; private set; }
         public bool OnTarget { get; private set; }
+        public bool CrewActive => Operator == null && _voyage != null && _voyage.Voyaging
+            && _voyage.Session?.CrewAt(SoloGameSession.HARPOON_ID) != null;
+        private float _crewStowAt;
         public string Status => TakingLine ? "Рыба отходит от борта" : Fighting ? (Running ? $"Рывок {(RunDirection < 0 ? "←" : "→")}" : "Рыба отдыхает")
             : Secured ? "Рыба зафиксирована у борта"
             : Time.time < _feedbackUntil ? _feedback
@@ -152,6 +156,7 @@ namespace SecondCatch.Stations
                 if (Operator != null && !CardOpen && GameplayInput.TryGetPrimaryClick(out Vector2 pointer)
                     && TryAim(pointer, out _, out _))
                     CardOpen = true;
+                if (CrewActive && Time.time >= _crewStowAt) AutoStow();
             }
             else
             {
@@ -164,6 +169,7 @@ namespace SecondCatch.Stations
                 {
                     Patrol();
                     if (Operator != null && RecentLoss == null) Aim();
+                    else if (CrewActive && RecentLoss == null) AutoShot();
                 }
             }
             RenderLine();
@@ -290,9 +296,11 @@ namespace SecondCatch.Stations
             Vector3 position = _target.transform.position;
             Vector3 horizontal = Vector3.ProjectOnPlane(position - muzzle, Vector3.up);
             float vertical = position.y - muzzle.y;
-            float mouse = Operator == null ? 0f : FightInput();
+            // Фома тянет против рывка и травит леску только на высоком натяжении — как проверенная ручная тактика.
+            float mouse = Operator != null ? FightInput() : CrewActive ? -RunDirection : 0f;
             if (Mathf.Abs(mouse) < 0.01f) mouse = 0f;
-            float reelInput = Operator == null ? 0f : GameplayInput.Movement.y;
+            float reelInput = Operator != null ? GameplayInput.Movement.y
+                : CrewActive ? (Running && Tension > 0.66f ? -1f : 1f) : 0f;
 
             HarpoonOutcome outcome = HarpoonOutcome.Fighting;
             for (float remaining = Time.deltaTime; outcome == HarpoonOutcome.Fighting && remaining > 0f;)
@@ -328,6 +336,7 @@ namespace SecondCatch.Stations
             if (outcome == HarpoonOutcome.Secured)
             {
                 Secured = true;
+                _crewStowAt = Time.time + 1.2f;
                 _fixedOffset = Boat.transform.InverseTransformDirection(horizontal);
                 LogTransition(Status);
             }
@@ -369,6 +378,34 @@ namespace SecondCatch.Stations
                 _carcass.SetActive(true);
             }
             SetFeedback(keep ? (replacing ? "Туша заменена" : "Багряная рыба на палубе") : "Багряная рыба отпущена");
+            LogTransition(_feedback);
+        }
+
+        private void AutoShot()
+        {
+            if (Time.time < _nextShot || !_target.gameObject.activeSelf) return;
+            Vector3 muzzle = Muzzle;
+            Vector3 fish = _target.transform.position;
+            if (Vector3.Distance(muzzle, fish) > LineLength) return;
+            _nextShot = Time.time + ShotCooldown;
+            _traceUntil = Time.time + TraceSeconds;
+            _voyage.Audio?.Play(_shotSound, 0.5f);
+            _shotOrigin = muzzle;
+            _shotEnd = fish;
+            _missed = false;
+            _cast = true;
+        }
+
+        private void AutoStow()
+        {
+            if (!Secured || !_voyage.Voyaging) return;
+            bool replacing = WillReplace;
+            if (!_voyage.Session.TryStowUniqueFish(replacing)) return;
+            CardOpen = Secured = false;
+            _nextShot = Time.time + ShotCooldown;
+            _target.gameObject.SetActive(true);
+            _carcass.SetActive(true);
+            SetFeedback(replacing ? "Туша заменена" : "Багряная рыба на палубе");
             LogTransition(_feedback);
         }
 

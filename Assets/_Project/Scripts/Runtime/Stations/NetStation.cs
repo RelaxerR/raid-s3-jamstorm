@@ -24,11 +24,14 @@ namespace SecondCatch.Stations
         [SerializeField, Range(0, 100)] private int _spillPercentPerSecond = 10;
         [SerializeField, Min(0f)] private float _spillSpeed = 0.2f;
 
+        private const float CrewHaulDelay = 2.5f;
         private Vector3 _stowedPosition;
         private float _deployment;
         private float _raiseStartedAt;
         private float _movingWithFish;
         private float _spillSeconds;
+        private int _crewLastCount;
+        private float _crewLastCatchAt;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private bool _loggedSpill;
 #endif
@@ -38,6 +41,8 @@ namespace SecondCatch.Stations
         public int Count => _voyage != null ? _voyage.Session?.NetFishCount ?? 0 : 0;
         public int Capacity => _capacity;
         public bool Deployed => State == NetState.Deployed;
+        public bool CrewActive => Operator == null && _voyage != null && _voyage.Voyaging
+            && _voyage.Session?.CrewAt(SoloGameSession.NET_ID) != null;
         public bool IsSpilling => State == NetState.Deployed && Count > 0 && Boat != null
             && Boat.CurrentSpeed >= _spillSpeed && _movingWithFish >= _spillDelay;
         public Transform CameraAnchor => _netVisual;
@@ -119,6 +124,21 @@ namespace SecondCatch.Stations
         {
             if (_voyage == null || !_voyage.Voyaging) return;
             Advance(Time.deltaTime);
+            if (CrewActive) AutoNet();
+        }
+
+        /// <summary>Нанятый сетевик держит сеть в воде и поднимает улов, когда косяк пройден или сеть полна.</summary>
+        private void AutoNet()
+        {
+            if (Count != _crewLastCount)
+            {
+                _crewLastCount = Count;
+                _crewLastCatchAt = Time.time;
+            }
+            if (State == NetState.Stowed) RemoteToggle();
+            else if (State == NetState.Deployed && Count > 0
+                && (Count >= _capacity || Time.time - _crewLastCatchAt >= CrewHaulDelay))
+                RemoteToggle();
         }
 
         private void Advance(float dt)

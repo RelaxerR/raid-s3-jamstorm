@@ -57,6 +57,7 @@ namespace SecondCatch.Application
             _player = _boat.GetComponentInChildren<PlayerController>();
             _boat.Berth = _portZone;
             _boat.Helm?.BindSession(_session);
+            _boat.Sail?.BindSession(_session);
             _boat.Health.BindVoyage(_session.Boat, ApplyDamage);
             ApplyUpgradeScales(_boat, _session.Boat);
             SecondCatch.UI.PauseMenu.Ensure();
