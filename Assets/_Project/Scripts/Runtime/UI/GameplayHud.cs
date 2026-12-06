@@ -55,6 +55,14 @@ namespace SecondCatch.UI
 
         private void Awake()
         {
+            // HUD на 20% компактнее: 2400×1350 против 1920×1080 при ScaleWithScreenSize.
+            var scaler = GetComponent<CanvasScaler>();
+            if (scaler != null)
+            {
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(2400f, 1350f);
+                scaler.matchWidthOrHeight = 0.5f;
+            }
             // Встроенный шрифт Unity поддерживает русский текст без внешних ассетов.
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             foreach (Text label in GetComponentsInChildren<Text>(true))
