@@ -15,6 +15,9 @@ namespace SecondCatch.EditorTools
         private const string Source = "Assets/_Project/Scenes/HomeShallows.unity";
         private const string Target = "Assets/_Project/Scenes/Tutorial.unity";
 
+        [MenuItem("Second Catch/Open Tutorial Scene")]
+        public static void OpenTutorial() => EditorSceneManager.OpenScene(Target, OpenSceneMode.Single);
+
         [MenuItem("Second Catch/Build Tutorial Scene")]
         public static void Build()
         {
