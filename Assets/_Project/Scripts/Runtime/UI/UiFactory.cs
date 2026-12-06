@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace SecondCatch.UI
@@ -9,8 +11,18 @@ namespace SecondCatch.UI
     {
         public static Font DefaultFont => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
+        /// <summary>Сцены меню и Boot не содержат EventSystem, без него uGUI-клики не обрабатываются.</summary>
+        public static EventSystem EnsureEventSystem()
+        {
+            var existing = UnityEngine.Object.FindFirstObjectByType<EventSystem>();
+            if (existing != null) return existing;
+            var go = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            return go.GetComponent<EventSystem>();
+        }
+
         public static Canvas CreateCanvas(string name, int sortOrder = 100)
         {
+            EnsureEventSystem();
             var go = new GameObject(name, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var canvas = go.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
