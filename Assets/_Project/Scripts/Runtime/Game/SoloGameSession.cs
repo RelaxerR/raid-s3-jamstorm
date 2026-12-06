@@ -184,6 +184,27 @@ namespace SecondCatch.Solo
             ReleaseVoyageCrew();
             Phase = VoyagePhase.InPort; Revision++; return true;
         }
+
+        /// <summary>Обучение: спасённый моряк встаёт на станцию без найма в порту.</summary>
+        public bool GrantCrew(string crewId, string stationId)
+        {
+            CrewMember member = CrewRoster.Member(crewId);
+            if (member == null || !AtSea || member.StationId != stationId) return false;
+            _hired.Add(crewId);
+            if (!_crewStations.Assign(crewId, stationId)) return false;
+            Revision++;
+            OnStationAssigned?.Invoke(crewId, stationId);
+            return true;
+        }
+
+        /// <summary>Обучение: после гибели респавн на чекпоинте, а не возврат в порт.</summary>
+        public bool ResumeTutorialVoyage()
+        {
+            if (Phase != VoyagePhase.AwaitingReturn) return false;
+            Phase = VoyagePhase.AtSea;
+            Revision++;
+            return true;
+        }
         public bool CatchFish(string fishId) => CatchFish(fishId, 1, out _) == 1;
 
         private int CatchFish(string fishId, int requested, out int barrelIndex)

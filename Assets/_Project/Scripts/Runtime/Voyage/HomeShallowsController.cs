@@ -179,6 +179,19 @@ namespace SecondCatch.Application
             if (IsDestroyed) _application.ReturnToPort();
         }
 
+        /// <summary>Обучение: респавн на старте чекпоинта вместо возврата в порт.</summary>
+        internal void ResumeAtCheckpoint(Vector3 position, Quaternion rotation)
+        {
+            if (_session == null || !_session.ResumeTutorialVoyage()) return;
+            PlaceBoat(position, rotation);
+            _boat.ResetMotion();
+            if (_buoyancy != null) _buoyancy.ResetMotion();
+            SetBoatPhase();
+            _player?.ReturnToBoatStart();
+            if (_schools != null)
+                foreach (FishSchool school in _schools) school.RefreshAvailability();
+        }
+
         internal bool TryRepair(BoatZone zone)
         {
             if (!Voyaging || !_session.TryRepairZone(zone)) return false;

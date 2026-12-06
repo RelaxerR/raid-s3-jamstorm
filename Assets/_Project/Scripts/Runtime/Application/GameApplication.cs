@@ -41,7 +41,19 @@ namespace SecondCatch.Application
             Session.ApplySave(save);
             return Navigate(GameScenes.SEA, null);
         }
-        public bool StartTutorial() => Navigate(GameScenes.TUTORIAL, null);
+        public bool StartTutorial()
+        {
+            if (Session != null) SaveSystem.Save(Session);
+            return Navigate(GameScenes.TUTORIAL, () => Session = new SoloGameSession(_woodPrice));
+        }
+
+        /// <summary>Обучение пройдено: флаг гасит кнопку в меню, прогресс игрока берётся из сохранения.</summary>
+        public void EndTutorial()
+        {
+            SaveSystem.TutorialDone = true;
+            Session = null;
+            OpenMenu();
+        }
         public bool OpenMenuSaving() { SaveSystem.Save(Session); return OpenMenu(); }
         public bool ReturnToPortFromPause()
         {

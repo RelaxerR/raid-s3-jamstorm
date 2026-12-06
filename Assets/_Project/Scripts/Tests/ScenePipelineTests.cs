@@ -29,8 +29,8 @@ namespace SecondCatch.Tests
         [Test]
         public void BuildOrderAndSceneReferencesAreValid()
         {
-            var expected = new[] { GameScenes.BOOT, GameScenes.MENU, GameScenes.SEA };
-            Assert.AreEqual(3, EditorBuildSettings.scenes.Length);
+            var expected = new[] { GameScenes.BOOT, GameScenes.MENU, GameScenes.SEA, GameScenes.TUTORIAL };
+            Assert.AreEqual(4, EditorBuildSettings.scenes.Length);
             var setup = EditorSceneManager.GetSceneManagerSetup();
             try
             {

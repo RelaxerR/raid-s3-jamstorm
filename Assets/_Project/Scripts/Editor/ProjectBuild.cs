@@ -13,9 +13,10 @@ namespace SecondCatch.EditorTools
         [MenuItem("Second Catch/Validate scene list")]
         public static void ValidateScenes()
         {
-            var expected = new[] { GameScenes.BOOT, GameScenes.MENU, GameScenes.SEA }.Select(GameScenes.Path).ToArray();
+            var expected = new[] { GameScenes.BOOT, GameScenes.MENU, GameScenes.SEA, GameScenes.TUTORIAL }
+                .Select(GameScenes.Path).ToArray();
             var actual = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
-            if (!expected.SequenceEqual(actual)) throw new BuildFailedException("Expected Boot, MainMenu, HomeShallows in that order.");
+            if (!expected.SequenceEqual(actual)) throw new BuildFailedException("Expected Boot, MainMenu, HomeShallows, Tutorial in that order.");
             foreach (string path in expected)
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null) throw new BuildFailedException("Missing scene: " + path);
         }
