@@ -53,7 +53,7 @@ namespace SecondCatch.Tests
         }
 
         [TestCase(1f, 0.6f)]
-        [TestCase(-1f, -0.2f)]
+        [TestCase(-1f, -0.4f)]
         public void RowingWorksWithFoldedSail(float input, float expected)
         {
             Row(input);

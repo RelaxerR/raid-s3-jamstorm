@@ -40,7 +40,7 @@ namespace SecondCatch.Boat
         [SerializeField, Min(0f)] private float _sailSpeedMultiplier = 1f;
         [FormerlySerializedAs("_speedWithoutSail")]
         [SerializeField, Min(0f)] private float _rowingSpeed = 0.6f;
-        [SerializeField, Min(0f)] private float _reverseRowingSpeed = 0.2f;
+        [SerializeField, Min(0f)] private float _reverseRowingSpeed = 0.4f;
         [SerializeField, Min(0f)] private float _accelerationTime = 2f;
         [SerializeField, Min(0f)] private float _decelerationTime = 24f;
         [SerializeField, Min(0f)] private float _turnSpeed = 12f;

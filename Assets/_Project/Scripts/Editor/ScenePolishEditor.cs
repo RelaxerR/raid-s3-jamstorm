@@ -68,6 +68,9 @@ namespace SecondCatch.EditorTools
             Debug.Log($"Sea polish: reefs moved={moved}, cameraShift={cameraShift}, deceleration=10s.");
         }
 
+        [MenuItem("Second Catch/Open Sea Scene")]
+        public static void OpenSea() => EditorSceneManager.OpenScene(SeaScene, OpenSceneMode.Single);
+
         [MenuItem("Second Catch/Tune Wave Return Current")]
         public static void TuneWaveReturn()
         {
