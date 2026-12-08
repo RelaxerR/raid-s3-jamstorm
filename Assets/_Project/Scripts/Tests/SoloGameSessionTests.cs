@@ -1,10 +1,27 @@
 using NUnit.Framework;
+using SecondCatch.Application;
 using SecondCatch.Solo;
 
 namespace SecondCatch.Tests
 {
     public sealed class SoloGameSessionTests
     {
+        [TestCase("{\"lineUpgraded\":false}", false, 0)]
+        [TestCase("{\"lineUpgraded\":true}", true, 1)]
+        [TestCase("{\"lineUpgraded\":true,\"harpoonOwned\":false}", false, 1)]
+        [TestCase("{\"lineLevel\":3,\"harpoonOwned\":true}", true, 3)]
+        public void SavedHarpoonOwnershipFallsBackToTheLegacyUpgradeOnlyWhenAbsent(string json, bool owned, int level)
+        {
+            var session = new SoloGameSession();
+            session.ApplySave(SaveSystem.Deserialize(json));
+            Assert.AreEqual(owned, session.HarpoonOwned);
+            Assert.AreEqual(level, session.LineLevel);
+
+            var roundTrip = SaveSystem.Deserialize(UnityEngine.JsonUtility.ToJson(session.ToSave()));
+            Assert.AreEqual(owned, roundTrip.harpoonOwned);
+            Assert.AreEqual(level, roundTrip.lineLevel);
+        }
+
         [Test]
         public void NewSessionStartsInPortAndRejectedCommandsPreserveRevision()
         {

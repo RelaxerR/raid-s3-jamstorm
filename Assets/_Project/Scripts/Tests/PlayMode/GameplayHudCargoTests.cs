@@ -66,6 +66,12 @@ namespace SecondCatch.Tests
             Bounds cargoBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(parent, cargo.transform.parent);
             Bounds woodBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(parent, wood.transform.parent);
             Assert.Less(woodBounds.max.y, cargoBounds.min.y);
+
+            float originalHeight = wood.rectTransform.rect.height;
+            wood.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 85f);
+            yield return WaitFor(() => wood.rectTransform.rect.height > originalHeight,
+                "The resource row did not grow after its width changed");
+            Assert.LessOrEqual(wood.preferredHeight, wood.rectTransform.rect.height);
         }
 
         [UnityTest]

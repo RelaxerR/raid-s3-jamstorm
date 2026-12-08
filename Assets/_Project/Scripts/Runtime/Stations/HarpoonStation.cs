@@ -87,7 +87,7 @@ namespace SecondCatch.Stations
             : OnTarget ? "Рыба в прицеле" : "Наведите курсор на багряную рыбу";
 
         // Start at the tip past the bow collision proxy so shots down toward the water clear the deck.
-        private Vector3 Muzzle => _launcher.TransformPoint(Vector3.forward * 0.85f);
+        internal Vector3 Muzzle => _launcher.TransformPoint(Vector3.forward * 0.85f);
 
         private void Awake()
         {
@@ -183,7 +183,7 @@ namespace SecondCatch.Stations
             {
                 MoveFish(Muzzle + Boat.transform.TransformDirection(_fixedOffset), Vector3.zero);
                 if (Operator != null && !CardOpen && GameplayInput.TryGetPrimaryClick(out Vector2 pointer)
-                    && TryAim(pointer, out _, out _))
+                    && TryAim(pointer, out Collider fish, out _) && fish == _target)
                     CardOpen = true;
                 if (CrewActive && Time.time >= _crewStowAt) AutoStow();
             }
@@ -224,9 +224,10 @@ namespace SecondCatch.Stations
                     * Quaternion.Euler(Mathf.Sin(swim) * 4f, Mathf.Sin(swim) * 10f, Mathf.Cos(swim * 0.8f) * 5f);
         }
 
-        private bool TryAim(Vector2 pointer, out Vector3 aimPoint, out Vector3 hitPoint)
+        private bool TryAim(Vector2 pointer, out Collider fish, out Vector3 aimPoint)
         {
-            aimPoint = hitPoint = Vector3.zero;
+            fish = null;
+            aimPoint = Vector3.zero;
             if (!_camera.pixelRect.Contains(pointer)) return false;
             Ray ray = _camera.ScreenPointToRay(pointer);
             Physics.SyncTransforms();
@@ -253,8 +254,8 @@ namespace SecondCatch.Stations
                 if (h.distance < best) { best = h.distance; impact = h; found = true; }
             }
             if (!found) return false;
-            _target = impact.collider;
-            hitPoint = aimPoint = impact.point;
+            fish = impact.collider;
+            aimPoint = impact.point;
             return true;
         }
 
@@ -304,9 +305,9 @@ namespace SecondCatch.Stations
             Vector2 pointer = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
 
             Vector3 muzzle = Muzzle;
-            OnTarget = TryAim(pointer, out Vector3 aimPoint, out Vector3 hitPoint)
-                && Vector3.Distance(muzzle, hitPoint) <= LineLength
-                && !TryHitObstacle(new Ray(muzzle, hitPoint - muzzle), Vector3.Distance(muzzle, hitPoint), out _);
+            OnTarget = TryAim(pointer, out Collider fish, out Vector3 aimPoint)
+                && Vector3.Distance(muzzle, aimPoint) <= LineLength
+                && !TryHitObstacle(new Ray(muzzle, aimPoint - muzzle), Vector3.Distance(muzzle, aimPoint), out _);
             if (!shot || Time.time < _nextShot) return;
             _nextShot = Time.time + ShotCooldown;
             _traceUntil = Time.time + TraceSeconds;
@@ -315,6 +316,7 @@ namespace SecondCatch.Stations
             _shotEnd = Vector3.MoveTowards(muzzle, aimPoint, LineLength);
             _missed = !OnTarget;
             _cast = OnTarget;
+            if (_cast) _target = fish;
             if (TryHitPlank(pointer, out FloatingPlank plank))
             {
                 plank.Collect();

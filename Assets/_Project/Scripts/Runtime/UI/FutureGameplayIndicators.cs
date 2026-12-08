@@ -17,6 +17,11 @@ namespace SecondCatch.UI
         [SerializeField] private Text _fishReceived;
         [SerializeField] private Text _spiritAppeared;
 
+        private int _woodCount;
+        private int _scales;
+        private float _woodWidth = -1f;
+        private float _woodPixelsPerUnit;
+
         public void HideAll()
         {
             SetVisible(_cargo, false);
@@ -57,10 +62,19 @@ namespace SecondCatch.UI
             barrel == null ? "—" : $"{barrel.Count}/{barrel.Capacity} · {FishCargo.SpeciesName(barrel.FishId)}";
         public void SetWood(int count, int scales)
         {
-            Show(_wood, $"Древесина: {count} · Чешуя: {scales}");
-            // Высота под фактический текст: на Linux шрифт выше, фиксированный rect обрезает строку.
-            if (_wood != null)
-                _wood.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _wood.preferredHeight + 4f);
+            if (_wood == null) return;
+            SetVisible(_wood, true);
+            float width = _wood.rectTransform.rect.width;
+            float pixelsPerUnit = _wood.pixelsPerUnit;
+            if (_woodCount == count && _scales == scales && _woodWidth == width && _woodPixelsPerUnit == pixelsPerUnit)
+                return;
+
+            _woodCount = count;
+            _scales = scales;
+            _woodWidth = width;
+            _woodPixelsPerUnit = pixelsPerUnit;
+            _wood.text = $"Древесина: {count} · Чешуя: {scales}";
+            _wood.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _wood.preferredHeight + 4f);
         }
         public void SetHarpoonLine(float tension, float length, float progress, float maxLength)
         {
