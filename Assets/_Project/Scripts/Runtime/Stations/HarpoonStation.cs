@@ -50,6 +50,9 @@ namespace SecondCatch.Stations
         private bool _tensionWarning;
 
         public override PlayerControlMode ControlMode => PlayerControlMode.Harpoon;
+        // Гарпун доступен только после покупки в верфи (ГД 2026-12-08).
+        public override bool CanEnter(PlayerController player) => base.CanEnter(player)
+            && _voyage != null && _voyage.Session?.HarpoonOwned == true;
         public bool TakingLine => _openingDistanceLeft > 0f;
         public override bool AllowsCameraOrbit => false;
         public Transform CameraAnchor => _launcher;
@@ -127,6 +130,9 @@ namespace SecondCatch.Stations
         {
             var session = _voyage.Session;
             bool voyaging = _voyage.Voyaging;
+            // Гарпун виден только после покупки в верфи (ГД 2026-12-08).
+            bool owned = session?.HarpoonOwned == true;
+            if (_launcher != null && _launcher.gameObject.activeSelf != owned) _launcher.gameObject.SetActive(owned);
             _carcass.SetActive(session?.UniqueFishCount > 0);
             _target.gameObject.SetActive(voyaging
                 && (RecentLoss == null || Time.time >= _feedbackUntil));

@@ -2581,7 +2581,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -6.65, y: 0.84, z: 5.4}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.2, y: 1.2, z: 1.2}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2600000001}
@@ -14948,7 +14948,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0.333, y: 0.428, z: -1.52}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.0833333, y: 1.0833333, z: 1.0833333}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1613413061}
@@ -19328,7 +19328,7 @@ MonoBehaviour:
   _amberMaterial: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
   _insertSound: {fileID: 8300000, guid: e39c61be41fd24b58b0b40a95c8a86bb, type: 3}
   _barrelIndex: 1
-  _purchasedModel: {fileID: 0}
+  _purchasedModel: {fileID: 2810030013}
   _releaseRadius: 0.55
   _releaseSeconds: 1.2
 --- !u!1 &2810030013

@@ -32,13 +32,14 @@ namespace SecondCatch.UI
         {
             if (_cargoFill != null)
                 _cargoFill.fillAmount = (float)session.Cargo.Count / session.Cargo.Capacity;
-            string text = $"Улов · Бочка 1 {DescribeBarrel(session.Cargo.First)}\nБочка 2 {DescribeBarrel(session.Cargo.Second)}";
+            string text = $"Улов · Бочка 1 {DescribeBarrel(session.Cargo.First)}";
+            if (session.Cargo.HasSecondBarrel) text += $"\nБочка 2 {DescribeBarrel(session.Cargo.Second)}";
             if (session.Cargo.HasExtraBarrel) text += $"\nБочка 3 {DescribeBarrel(session.Cargo.Extra)}";
             Show(_cargo, text + $"\nТуша {session.UniqueFishCount}/{session.UniqueFishCapacity}");
         }
 
         internal static string DescribeBarrel(FishBarrel barrel) =>
-            $"{barrel.Count}/{barrel.Capacity} · {FishCargo.SpeciesName(barrel.FishId)}";
+            barrel == null ? "—" : $"{barrel.Count}/{barrel.Capacity} · {FishCargo.SpeciesName(barrel.FishId)}";
         public void SetWood(int count) => Show(_wood, $"Древесина: {count}");
         public void SetHarpoonLine(float tension, float length, float progress, float maxLength)
         {

@@ -13,8 +13,8 @@ namespace SecondCatch.UI
         private GameObject _root;
         private Text _status;
         private Text _popup;
-        private Button _speed, _hull, _barrel, _line;
-        private Text _speedLabel, _hullLabel, _barrelLabel, _lineLabel;
+        private Button _speed, _hull, _barrel, _harpoon, _line;
+        private Text _speedLabel, _hullLabel, _barrelLabel, _harpoonLabel, _lineLabel;
         private readonly Button[] _tierButtons = new Button[3];
         private readonly Text[] _tierPrices = new Text[3];
         private readonly Image[] _tierIcons = new Image[3];
@@ -35,12 +35,12 @@ namespace SecondCatch.UI
             var rootRect = (RectTransform)_root.transform;
             rootRect.SetParent(canvasRect, false);
             rootRect.anchorMin = rootRect.anchorMax = new Vector2(0.5f, 0.5f);
-            rootRect.sizeDelta = new Vector2(780f, 600f);
+            rootRect.sizeDelta = new Vector2(780f, 520f);
             _root.GetComponent<Image>().color = new Color(0.14f, 0.1f, 0.07f, 0.97f);
 
-            var title = CreateText(rootRect, "Title", 28, new Vector2(0f, 262f), new Vector2(720f, 40f));
+            var title = CreateText(rootRect, "Title", 28, new Vector2(0f, 235f), new Vector2(720f, 40f));
             title.text = "Верфь"; title.color = new Color(1f, 0.85f, 0.5f); title.fontStyle = FontStyle.Bold;
-            _status = CreateText(rootRect, "Status", 18, new Vector2(0f, 228f), new Vector2(720f, 30f));
+            _status = CreateText(rootRect, "Status", 18, new Vector2(0f, 205f), new Vector2(720f, 30f));
             _status.color = new Color(0.95f, 0.92f, 0.85f);
 
             // Тиры корабля: иконки 512×256 (2:1), цена в левом нижнем углу, hover-попап.
@@ -72,15 +72,17 @@ namespace SecondCatch.UI
             _popup.color = new Color(0.95f, 0.92f, 0.85f);
             _popup.gameObject.SetActive(false);
 
-            (_speed, _speedLabel) = CreateButton(rootRect, "Speed", new Vector2(0f, -55f));
-            (_hull, _hullLabel) = CreateButton(rootRect, "Hull", new Vector2(0f, -105f));
-            (_barrel, _barrelLabel) = CreateButton(rootRect, "Barrel", new Vector2(0f, -155f));
+            (_speed, _speedLabel) = CreateButton(rootRect, "Speed", new Vector2(0f, -45f));
+            (_hull, _hullLabel) = CreateButton(rootRect, "Hull", new Vector2(0f, -85f));
+            (_barrel, _barrelLabel) = CreateButton(rootRect, "Barrel", new Vector2(0f, -125f));
+            (_harpoon, _harpoonLabel) = CreateButton(rootRect, "Harpoon", new Vector2(0f, -165f));
             (_line, _lineLabel) = CreateButton(rootRect, "Line", new Vector2(0f, -205f));
             _speed.onClick.AddListener(() => { _port?.BuyUpgrade(); Refresh(); });
             _hull.onClick.AddListener(() => { _port?.BuyHullUpgrade(); Refresh(); });
-            _barrel.onClick.AddListener(() => { _port?.BuyBarrel(); Refresh(); });
+            _barrel.onClick.AddListener(() => { if (_port?.Session?.Cargo.HasSecondBarrel == true) _port?.BuyBarrel(); else _port?.BuySecondBarrel(); Refresh(); });
+            _harpoon.onClick.AddListener(() => { _port?.BuyHarpoon(); Refresh(); });
             _line.onClick.AddListener(() => { _port?.BuyHarpoonLine(); Refresh(); });
-            var close = CreateButton(rootRect, "CloseShipyard", new Vector2(0f, -262f));
+            var close = CreateButton(rootRect, "CloseShipyard", new Vector2(0f, -235f));
             close.Item2.text = "Закрыть";
             close.Item1.onClick.AddListener(Close);
             _root.SetActive(false);
@@ -131,10 +133,15 @@ namespace SecondCatch.UI
                 session.Boat.HullLevel < BoatState.MaxHullLevel
                     ? $"Корпус {session.Boat.HullLevel}/{BoatState.MaxHullLevel} · +{BoatState.HullHpPerLevel} HP · {SoloGameSession.HullUpgradePrices[session.Boat.HullLevel]} монет"
                     : "Корпус · максимум");
-            Set(_barrel, _barrelLabel, session.CanBuyExtraBarrel,
-                session.Cargo.HasExtraBarrel ? "Бочка куплена" : $"Доп. бочка · {SoloGameSession.EXTRA_BARREL_PRICE} монет");
+            bool barrelAvailable = session.Cargo.HasSecondBarrel ? session.CanBuyExtraBarrel : session.CanBuySecondBarrel;
+            string barrelText = !session.Cargo.HasSecondBarrel ? $"Вторая бочка · {SoloGameSession.SECOND_BARREL_PRICE} монет"
+                : session.Cargo.HasExtraBarrel ? "Третья бочка куплена" : $"Третья бочка · {SoloGameSession.EXTRA_BARREL_PRICE} монет";
+            Set(_barrel, _barrelLabel, barrelAvailable, barrelText);
+            Set(_harpoon, _harpoonLabel, session.CanBuyHarpoon,
+                session.HarpoonOwned ? "Гарпун куплен" : $"Гарпун · {SoloGameSession.HARPOON_PRICE} монет");
             Set(_line, _lineLabel, session.CanBuyHarpoonLineUpgrade,
-                session.HarpoonLineUpgraded ? "Леска удлинена" : $"Леска +5 м · {SoloGameSession.HARPOON_LINE_FIN_COST} плавник");
+                !session.HarpoonOwned ? "Леска · нужен гарпун"
+                : session.HarpoonLineUpgraded ? "Леска улучшена" : $"Леска +5 м · {SoloGameSession.HARPOON_LINE_FIN_COST} плавник");
         }
 
         private static void Set(Button button, Text label, bool available, string text)

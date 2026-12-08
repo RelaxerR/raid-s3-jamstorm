@@ -43,7 +43,8 @@ namespace SecondCatch.UI
 
         private void CycleSail()
         {
-            if (_sail == null) return;
+            // Удалённый цикл паруса — только при нанятом паруснике (ГД 2026-12-08).
+            if (_sail == null || !_sail.CrewActive) return;
             int pos = (int)_sail.Position;
             if (pos >= 2) _sailDir = -1;
             else if (pos <= 0) _sailDir = 1;

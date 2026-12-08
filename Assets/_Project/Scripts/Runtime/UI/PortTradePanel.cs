@@ -58,6 +58,11 @@ namespace SecondCatch.UI
             _depart.onClick.AddListener(Depart);
             _menu.onClick.AddListener(OpenMenu);
             EnsureExtraPurchaseRow();
+            // Лавка не дублирует верфь (ГД 2026-12-08): убираем покупки улучшений, оставляем продажу рыбы и древесину.
+            _buyUpgrade.gameObject.SetActive(false);
+            _buyBarrel.gameObject.SetActive(false);
+            _buyHarpoonLine.gameObject.SetActive(false);
+            if (_speedUpgrade != null) _speedUpgrade.gameObject.SetActive(false);
             Close();
         }
 
@@ -298,7 +303,8 @@ namespace SecondCatch.UI
             SetAvailable(_buyHarpoonLine, session?.CanBuyHarpoonLineUpgrade == true);
             if (!ready) return;
 
-            string barrels = $"1: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.First)}     2: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.Second)}";
+            string barrels = $"1: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.First)}";
+            if (session.Cargo.HasSecondBarrel) barrels += $"     2: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.Second)}";
             if (session.Cargo.HasExtraBarrel) barrels += $"     3: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.Extra)}";
             _cargo.text = $"Улов {session.Cargo.Count}/{session.Cargo.Capacity} · лазурная {SoloGameSession.AZURE_FISH_PRICE} · янтарная {SoloGameSession.AMBER_FISH_PRICE} монет\n"
                 + barrels + "\n"

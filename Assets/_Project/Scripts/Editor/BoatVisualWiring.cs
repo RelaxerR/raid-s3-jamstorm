@@ -390,6 +390,41 @@ namespace SecondCatch.EditorTools
             foreach (var c in children) Prune(c, keep, log);
         }
 
+        /// <summary>Фаза A сцена: лодка +20% (корень Boat), персонаж +30%, проводка второй бочки (скрывается до покупки).</summary>
+        public static void PhaseAScene()
+        {
+            var scenes = new[]
+            {
+                "Assets/_Project/Scenes/HomeShallows.unity",
+                "Assets/_Project/Scenes/Tutorial.unity",
+            };
+            foreach (var path in scenes)
+            {
+                var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Single);
+                var boat = Object.FindFirstObjectByType<BoatController>();
+                var log = new StringBuilder();
+                if (boat)
+                {
+                    boat.transform.localScale *= 1.2f;
+                    log.AppendLine($"  Boat root scale x1.2 -> {boat.transform.localScale}");
+                    var player = boat.transform.Find("Player");
+                    if (player != null) { player.localScale *= 1.3f / 1.2f; log.AppendLine($"  Player +30% total -> {player.localScale}"); }
+                    foreach (var cargo in boat.GetComponentsInChildren<CargoHold>(true))
+                    {
+                        if (cargo.BarrelIndex != 1) continue;
+                        var body = cargo.transform.Find("BarrelBody");
+                        if (body == null) continue;
+                        using var so = new SerializedObject(cargo);
+                        so.FindProperty("_purchasedModel").objectReferenceValue = body.gameObject;
+                        so.ApplyModifiedPropertiesWithoutUndo();
+                        log.AppendLine("  Barrel2 visual wired to _purchasedModel (hidden until bought)");
+                    }
+                }
+                UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+                Debug.Log($"PhaseAScene {path}:\n{log}");
+            }
+        }
+
         /// <summary>Сажает лодку в воду (BoatV1 localY=-0.99) и скрывает лишние greybox-кубы (консоль руля, маркеры ремонта) — только рендереры, коллайдеры сохраняются.</summary>
         public static void FixBoatAndCubes()
         {
