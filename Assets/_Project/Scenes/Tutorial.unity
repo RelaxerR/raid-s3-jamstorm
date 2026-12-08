@@ -616,7 +616,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.99
+      value: -1.1093901
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1588,6 +1588,8 @@ GameObject:
   - component: {fileID: 254295062}
   - component: {fileID: 254295064}
   - component: {fileID: 254295063}
+  - component: {fileID: 254295066}
+  - component: {fileID: 254295065}
   m_Layer: 0
   m_Name: Plank
   m_TagString: Untagged
@@ -1667,6 +1669,41 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 254295061}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &254295065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 254295061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+--- !u!65 &254295066
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 254295061}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &254610245
 GameObject:
   m_ObjectHideFlags: 0
@@ -4454,6 +4491,8 @@ GameObject:
   - component: {fileID: 1421564391}
   - component: {fileID: 1421564393}
   - component: {fileID: 1421564392}
+  - component: {fileID: 1421564395}
+  - component: {fileID: 1421564394}
   m_Layer: 0
   m_Name: Plank
   m_TagString: Untagged
@@ -4533,6 +4572,41 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1421564390}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1421564394
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1421564390}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+--- !u!65 &1421564395
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1421564390}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1460223554
 GameObject:
   m_ObjectHideFlags: 0
@@ -4845,7 +4919,7 @@ Transform:
   m_GameObject: {fileID: 1521205971}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.38, y: 0.5, z: 0.25}
+  m_LocalPosition: {x: 0.38, y: 0.1, z: 0.25}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6135,7 +6209,7 @@ Transform:
   m_GameObject: {fileID: 1943054898}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.333, y: 0.428, z: -1.52}
+  m_LocalPosition: {x: -0.333, y: 0.1, z: -1.52}
   m_LocalScale: {x: 1.0833333, y: 1.0833333, z: 1.0833333}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -8488,7 +8562,7 @@ Transform:
   m_GameObject: {fileID: 2810030010}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.37, y: 0.5, z: 0.18}
+  m_LocalPosition: {x: -0.37, y: 0.1, z: 0.18}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -8786,7 +8860,7 @@ Transform:
   m_GameObject: {fileID: 3000100020}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.21, y: 0.5, z: -1.17}
+  m_LocalPosition: {x: 0.21, y: 0.1, z: -1.17}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

@@ -390,6 +390,59 @@ namespace SecondCatch.EditorTools
             foreach (var c in children) Prune(c, keep, log);
         }
 
+        /// <summary>Выравнивание палубы (ГД 2026-12-08): визуал корпуса садится на геймплейную палубу (y=0), бочки/персонаж на пол, доски DEB_ получают FloatingPlank.</summary>
+        [MenuItem("Second Catch/Align Deck")]
+        public static void AlignDeck()
+        {
+            var scenes = new[]
+            {
+                "Assets/_Project/Scenes/HomeShallows.unity",
+                "Assets/_Project/Scenes/Tutorial.unity",
+            };
+            foreach (var path in scenes)
+            {
+                var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Single);
+                var boat = Object.FindFirstObjectByType<BoatController>();
+                var log = new StringBuilder();
+                if (boat)
+                {
+                    Transform boatV1 = null;
+                    foreach (var t in boat.GetComponentsInChildren<Transform>(true)) if (t.name == "BoatV1") { boatV1 = t; break; }
+                    if (boatV1 != null)
+                    {
+                        var basePart = Find(boatV1, "BoatBase");
+                        if (basePart != null)
+                        {
+                            Bounds hull = CombinedBounds(basePart);
+                            float hullTopLocal = boat.transform.InverseTransformPoint(new Vector3(hull.center.x, hull.max.y, hull.center.z)).y;
+                            var p = boatV1.localPosition; p.y -= hullTopLocal; boatV1.localPosition = p;
+                            log.AppendLine($"  BoatV1 hull top -> deck y=0 (localY={p.y:F3})");
+                        }
+                    }
+                    var player = boat.transform.Find("Player");
+                    if (player != null) { var pp = player.localPosition; pp.y = 0.1f; player.localPosition = pp; log.AppendLine("  Player -> deck"); }
+                    foreach (var cargo in boat.GetComponentsInChildren<CargoHold>(true))
+                    {
+                        var cp = cargo.transform.localPosition; cp.y = 0.1f; cargo.transform.localPosition = cp;
+                    }
+                    log.AppendLine("  Barrels -> deck");
+                }
+                int planks = 0;
+                foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include))
+                {
+                    string nl = t.name.ToLower();
+                    if (!(nl.Contains("plank") || nl.StartsWith("deb_"))) continue;
+                    if (t.GetComponent<FloatingPlank>() != null) continue;
+                    if (t.GetComponent<Collider>() == null) t.gameObject.AddComponent<BoxCollider>();
+                    t.gameObject.AddComponent<FloatingPlank>();
+                    planks++;
+                }
+                log.AppendLine($"  Planks tagged: {planks}");
+                UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+                Debug.Log($"AlignDeck {path}:\n{log}");
+            }
+        }
+
         /// <summary>C2: назначает FloatingPlank всем плавающим доскам (имя содержит plank) + коллайдер для гарпуна.</summary>
         [MenuItem("Second Catch/Add Floating Planks")]
         public static void AddFloatingPlanks()

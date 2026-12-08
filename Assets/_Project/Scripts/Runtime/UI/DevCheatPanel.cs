@@ -55,7 +55,7 @@ namespace SecondCatch.UI
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.F1) && _root != null) _root.SetActive(!_root.activeSelf);
+            if (UnityEngine.Input.GetKeyDown(KeyCode.F1) && _root != null) _root.SetActive(!_root.activeSelf);
         }
     }
 }
