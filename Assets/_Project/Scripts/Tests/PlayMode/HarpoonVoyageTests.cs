@@ -121,13 +121,21 @@ namespace SecondCatch.Tests
                 {
                     Assert.Less(Time.realtimeSinceStartup, shotDeadline, "Close hit should start the opening swim");
                     Assert.IsFalse(harpoon.Fighting, "A close hit must swim out before the fight starts");
-                    InputSystem.QueueStateEvent(mouse, MouseAt(camera, target));
+                    Vector3 screen = camera.WorldToScreenPoint(target.transform.position);
+                    if (screen.z <= 0f || !camera.pixelRect.Contains(screen))
+                    {
+                        yield return null;
+                        continue;
+                    }
+
+                    var aim = new MouseState { position = screen };
+                    InputSystem.QueueStateEvent(mouse, aim);
                     yield return null;
                     if (!harpoon.OnTarget) continue;
 
-                    InputSystem.QueueStateEvent(mouse, MouseAt(camera, target).WithButton(MouseButton.Left));
+                    InputSystem.QueueStateEvent(mouse, aim.WithButton(MouseButton.Left));
                     yield return null;
-                    InputSystem.QueueStateEvent(mouse, MouseAt(camera, target));
+                    InputSystem.QueueStateEvent(mouse, aim);
                     float traceDeadline = Time.time + 0.5f;
                     while (!harpoon.TakingLine && !harpoon.Fighting && Time.time < traceDeadline)
                         yield return null;

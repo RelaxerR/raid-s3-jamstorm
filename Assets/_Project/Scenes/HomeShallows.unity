@@ -16060,7 +16060,7 @@ MonoBehaviour:
   _walkingDistanceScale: 0.85
   _harpoonBackDistance: 2.4
   _harpoonHeight: 1.5
-  _harpoonLookAhead: 7
+  _harpoonLookAhead: 5
   _netBackDistance: 1.8
   _netHeight: 1.2
   _netLookAhead: 5
