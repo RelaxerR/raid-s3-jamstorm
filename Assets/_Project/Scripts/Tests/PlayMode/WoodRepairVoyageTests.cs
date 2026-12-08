@@ -68,7 +68,7 @@ namespace SecondCatch.Tests
             Assert.IsFalse(session.BuyWood());
             Assert.That(session.Coins, Is.EqualTo(15));
             var hud = SceneComponent<GameplayHud>();
-            Text wood = hud.GetComponentsInChildren<Text>(true).Single(label => label.text == "Древесина: 1");
+            Text wood = hud.GetComponentsInChildren<Text>(true).Single(label => label.text.StartsWith("Древесина: 1"));
             Assert.IsTrue(wood.gameObject.activeInHierarchy);
 
             boat = SceneComponent<BoatController>();
@@ -172,7 +172,7 @@ namespace SecondCatch.Tests
             Assert.That(boat.Health.Current, Is.EqualTo(55));
             Assert.That(session.Boat.GetZoneDamage(BoatZone.FrontLeft), Is.Zero);
             Assert.That(session.Boat.GetZoneDamage(BoatZone.RearLeft), Is.EqualTo(5));
-            yield return WaitFor(() => wood.text == "Древесина: 0", "The sea HUD did not reflect the repair");
+            yield return WaitFor(() => wood.text.StartsWith("Древесина: 0"), "The sea HUD did not reflect the repair");
             Assert.IsFalse(mark.activeSelf);
             Assert.IsFalse(track.gameObject.activeInHierarchy);
             AssertRestPose(visual);

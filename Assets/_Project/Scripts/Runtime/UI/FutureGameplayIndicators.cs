@@ -48,6 +48,9 @@ namespace SecondCatch.UI
             else if (contract.State == FishContractState.Available)
                 text += $"\nКонтракт: {contract.DisplayName} ×{contract.TargetCount} — примите в порту";
             Show(_cargo, text);
+            // Высота под фактическое число строк (бочки тира + чек-лист контракта), иначе текст обрезается.
+            if (_cargo != null)
+                _cargo.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _cargo.preferredHeight + 4f);
         }
 
         internal static string DescribeBarrel(FishBarrel barrel) =>

@@ -20,7 +20,7 @@ namespace SecondCatch.Tests
         {
             yield return StartNewGame();
             var session = App.Session;
-            DeliverOne(session);
+            for (int i = 0; i < 4; i++) DeliverOne(session);
             Earn(session, 400);
             Assert.IsTrue(session.HireCrew("crew.petr"));
             Assert.IsTrue(session.AssignCrew("crew.petr", SoloGameSession.NET_ID));

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using SecondCatch.Application;
 using SecondCatch.Boat;
@@ -81,12 +82,11 @@ namespace SecondCatch.Tests
             Assert.IsTrue(close.gameObject.activeInHierarchy);
             Assert.IsFalse(ButtonIn(panel, "SellFish").interactable);
             Assert.IsFalse(ButtonIn(panel, "SellAll").interactable);
-            Assert.IsFalse(ButtonIn(panel, "BuyUpgrade").interactable);
-            Assert.IsTrue(HasText(panel, "Улов 0/200"));
+            Assert.IsTrue(HasText(panel, "Улов 0/100"));
             Assert.IsTrue(HasText(panel, "Монеты: 0"));
-            Assert.IsTrue(HasText(panel, $"тяга ×{1f:0.00}"));
-            string firstOffer = $"Купить · {SoloGameSession.SpeedUpgradePrices[0]} монет";
-            Assert.AreEqual(firstOffer, ButtonIn(panel, "BuyUpgrade").GetComponentInChildren<Text>().text);
+            // Лавка не дублирует верфь: покупки улучшений скрыты.
+            Assert.IsFalse(ButtonIn(panel, "BuyUpgrade").gameObject.activeInHierarchy);
+            Assert.IsFalse(ButtonIn(panel, "BuyBarrel").gameObject.activeInHierarchy);
             Click(close);
             yield return null;
             Assert.IsFalse(close.gameObject.activeInHierarchy);
@@ -108,9 +108,8 @@ namespace SecondCatch.Tests
             panel = SceneComponent<PortTradePanel>();
             panel.Open();
             yield return null;
-            Assert.IsTrue(HasText(panel, "Улов 10/200"));
+            Assert.IsTrue(HasText(panel, "Улов 10/100"));
             Assert.IsTrue(ButtonIn(panel, "SellFish").interactable);
-            Assert.IsFalse(ButtonIn(panel, "BuyUpgrade").interactable);
             long revision = session.Revision;
             Click(ButtonIn(panel, "SellFish"));
             Assert.AreEqual(revision + 1, session.Revision);
@@ -119,7 +118,11 @@ namespace SecondCatch.Tests
             Assert.IsTrue(HasText(panel, "Монеты: 30"));
             Assert.IsFalse(ButtonIn(panel, "SellAll").interactable);
             Assert.IsFalse(ButtonIn(panel, "SellFish").interactable);
-            Assert.IsFalse(ButtonIn(panel, "BuyUpgrade").interactable, "30 монет не хватает на первую ступень за 50");
+            Assert.IsTrue(ButtonIn(panel, "BuyWood").interactable);
+            Click(ButtonIn(panel, "BuyWood"));
+            Assert.AreEqual(15, session.Coins);
+            Assert.AreEqual(1, session.Wood);
+            Assert.IsTrue(HasText(panel, "Древесина: 1"));
             Assert.IsTrue(App.Depart());
 
             yield return WaitForScene(GameScenes.SEA);
@@ -134,27 +137,15 @@ namespace SecondCatch.Tests
             panel.Open();
             yield return null;
             Click(ButtonIn(panel, "SellFish"));
-            Assert.AreEqual(60, session.Coins);
-            var upgradeButton = ButtonIn(panel, "BuyUpgrade");
-            Assert.IsTrue(upgradeButton.interactable);
-            Assert.AreEqual(firstOffer, upgradeButton.GetComponentInChildren<Text>().text);
-            Click(upgradeButton);
-            Assert.AreEqual(10, session.Coins);
-            Assert.AreEqual(1, session.Boat.SpeedLevel);
-            Assert.AreEqual($"Купить · {SoloGameSession.SpeedUpgradePrices[1]} монет",
-                upgradeButton.GetComponentInChildren<Text>().text);
-            Assert.IsTrue(HasText(panel, "Скорость 1/3"));
-            Assert.IsFalse(upgradeButton.interactable);
-            Assert.IsFalse(SceneComponent<HomePortController>().BuyUpgrade());
+            Assert.AreEqual(45, session.Coins);
             Assert.IsTrue(App.Depart());
 
             yield return WaitForScene(GameScenes.SEA);
             Assert.AreSame(session, App.Session);
             Assert.AreEqual(0, session.Cargo.Count);
-            Assert.That(session.Boat.SpeedMultiplier, Is.EqualTo(1.12f));
             Assert.IsTrue(Schools()[0].gameObject.activeSelf);
             Assert.IsTrue(CargoLabel().gameObject.activeInHierarchy);
-            Assert.AreEqual("Улов · Бочка 1 0/100 · пусто\nБочка 2 0/100 · пусто\nТуша 0/1", CargoLabel().text);
+            Assert.AreEqual("Улов · Бочка 1 0/100 · пусто\nТуша 0/1\nКонтракт: Лазурная ×10 — примите в порту", CargoLabel().text);
 
             boat = SceneComponent<BoatController>();
             departure = boat.transform.position;
@@ -170,9 +161,7 @@ namespace SecondCatch.Tests
             yield return null;
             Click(ButtonIn(panel, "SellAll"));
             Assert.AreEqual(0, session.Cargo.Count);
-            Assert.AreEqual(40, session.Coins);
-            Assert.IsTrue(HasText(panel, "Скорость 1/3"));
-            Assert.IsFalse(ButtonIn(panel, "BuyUpgrade").interactable);
+            Assert.AreEqual(75, session.Coins);
             Assert.IsFalse(ButtonIn(panel, "SellAll").interactable);
         }
 
@@ -181,40 +170,35 @@ namespace SecondCatch.Tests
         {
             yield return StartNewGame();
             var session = App.Session;
-            session.Depart();
-            session.CatchSchool(1, 50);
-            session.Dock();
-            Assert.IsTrue(session.Sell());
-            Assert.AreEqual(150, session.Coins);
+            // Бочки и леска теперь в верфи; третья бочка требует тир 1 и вторую бочку, леска — купленный гарпун.
+            session.CheatSetShipTier(1);
+            session.CheatAddSecondBarrel();
+            session.CheatUnlockHarpoon();
+            session.CheatCoins(150);
+            session.CheatFins(1);
 
-            var panel = SceneComponent<PortTradePanel>();
-            panel.Open();
+            var shipyard = SceneComponent<ShipyardPanel>();
+            shipyard.Open();
             yield return null;
-            var barrel = ButtonIn(panel, "BuyBarrel");
+            var barrel = ShipyardButton(shipyard, "Barrel");
             Assert.IsTrue(barrel.interactable);
-            Assert.IsTrue(HasText(panel, $"Купить бочку · {SoloGameSession.EXTRA_BARREL_PRICE} монет"));
+            StringAssert.Contains($"Третья бочка · {SoloGameSession.EXTRA_BARREL_PRICE} монет", barrel.GetComponentInChildren<Text>().text);
             Click(barrel);
             Assert.AreEqual(0, session.Coins);
             Assert.AreEqual(300, session.Cargo.Capacity);
-            Assert.IsTrue(HasText(panel, "Бочка куплена"));
+            StringAssert.Contains("Третья бочка куплена", barrel.GetComponentInChildren<Text>().text);
             Assert.IsFalse(barrel.interactable);
-            Assert.IsTrue(HasText(panel, "Улов 0/300"));
 
-            session.Depart();
-            Assert.IsTrue(session.TryStowUniqueFish());
-            session.Dock();
-            Assert.IsTrue(session.SellFish(SoloGameSession.UNIQUE_FISH_ID));
-            Assert.AreEqual(100, session.Coins);
-            Assert.AreEqual(1, session.CrimsonFins);
-            yield return null;
-            Assert.IsTrue(HasText(panel, "Плавники: 1"));
-            var line = ButtonIn(panel, "BuyHarpoonLine");
+            var line = ShipyardButton(shipyard, "Line");
             Assert.IsTrue(line.interactable);
             Click(line);
             Assert.AreEqual(0, session.CrimsonFins);
             Assert.IsTrue(session.HarpoonLineUpgraded);
-            Assert.IsTrue(HasText(panel, "Леска удлинена"));
             Assert.IsFalse(line.interactable);
+            shipyard.Close();
         }
+
+        private static Button ShipyardButton(ShipyardPanel panel, string name) =>
+            panel.GetComponentsInChildren<Button>(true).Single(button => button.name == name);
     }
 }

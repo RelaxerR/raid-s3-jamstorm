@@ -30,6 +30,9 @@ namespace SecondCatch.Tests
             var boat = SceneComponent<BoatController>();
             Vector3 departure = boat.transform.position;
             var portZone = SceneComponent<PortZone>();
+            // Подсказка швартовки перебивает станцию в причале — отходим, чтобы проверить сетевую подсказку.
+            PlaceBoat(boat, departure + Vector3.forward * 12f);
+            yield return WaitFor(() => portZone.ReadyToDock, "Boat must leave the berth");
             var player = SceneComponent<PlayerController>();
             var sail = SceneComponent<SailStation>();
             var net = SceneComponent<NetStation>();
@@ -97,7 +100,7 @@ namespace SecondCatch.Tests
                 Assert.AreEqual(NetState.Stowed, net.State);
                 Assert.AreEqual(0, net.Count);
                 Assert.AreEqual(0, session.Cargo.Count);
-                Assert.AreEqual("Улов · Бочка 1 0/100 · пусто\nБочка 2 0/100 · пусто\nТуша 0/1", CargoLabel().text);
+                Assert.AreEqual("Улов · Бочка 1 0/100 · пусто\nТуша 0/1\nКонтракт: Лазурная ×10 — примите в порту", CargoLabel().text);
                 StringAssert.Contains("ЛКМ", Hint());
 
                 foreach (float x in new[] { -1f, 1f })
@@ -368,7 +371,7 @@ namespace SecondCatch.Tests
             Assert.AreEqual(0, rolls, "Loss tick fired before its interval");
 
             // Only the edge fish exceeds the 20% roll immediately after landing.
-            float[] xPositions = { 0.99f, 0.75f, 0.51f, 0.40f };
+            float[] xPositions = { 0.79f, 0.55f, 0.40f, 0.30f };
             for (int i = 0; i < fish.Length; i++)
                 fish[i].transform.localPosition = new Vector3(i < xPositions.Length ? xPositions[i] : 0f, 0f, 0f);
             SetDeckField(deck, "_nextLossCheck", Time.time);
@@ -558,6 +561,8 @@ namespace SecondCatch.Tests
         {
             yield return StartNewGame();
             var session = App.Session;
+            session.CheatSetShipTier(1);
+            session.CheatAddSecondBarrel();
             Assert.IsTrue(App.Depart());
             var player = SceneComponent<PlayerController>();
             var extra = player.Boat.GetComponentsInChildren<CargoHold>().Single(hold => hold.BarrelIndex == 2);

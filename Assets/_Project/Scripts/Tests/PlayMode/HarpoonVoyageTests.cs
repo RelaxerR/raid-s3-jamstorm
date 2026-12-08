@@ -123,21 +123,10 @@ namespace SecondCatch.Tests
                 {
                     Assert.Less(Time.realtimeSinceStartup, shotDeadline, "Close hit should start the opening swim");
                     Assert.IsFalse(harpoon.Fighting, "A close hit must swim out before the fight starts");
-                    Vector3 screen = camera.WorldToScreenPoint(target.transform.position);
-                    if (screen.z <= 0f || !camera.pixelRect.Contains(screen))
-                    {
-                        yield return null;
-                        continue;
-                    }
-
-                    var aim = new MouseState { position = screen };
-                    InputSystem.QueueStateEvent(mouse, aim);
+                    yield return CenterAim(mouse, camera, target, harpoon);
+                    InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
                     yield return null;
-                    if (!harpoon.OnTarget) continue;
-
-                    InputSystem.QueueStateEvent(mouse, aim.WithButton(MouseButton.Left));
-                    yield return null;
-                    InputSystem.QueueStateEvent(mouse, aim);
+                    InputSystem.QueueStateEvent(mouse, new MouseState());
                     float traceDeadline = Time.time + 0.5f;
                     while (!harpoon.TakingLine && !harpoon.Fighting && Time.time < traceDeadline)
                         yield return null;
@@ -197,7 +186,8 @@ namespace SecondCatch.Tests
             {
                 PlaceInOpenWater(boat, target, 23f);
                 yield return EnterHarpoon(player, harpoon, keyboard);
-                InputSystem.QueueStateEvent(mouse, MouseAt(camera, target).WithButton(MouseButton.Left));
+                yield return CenterAim(mouse, camera, target, harpoon);
+                InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
                 var trace = harpoon.GetComponent<LineRenderer>();
                 yield return WaitFor(() => trace.enabled, "The out-of-range shot did not show a trace");
                 yield return WaitFor(() => !trace.enabled, "The missed shot did not disappear");
@@ -208,7 +198,8 @@ namespace SecondCatch.Tests
                 PlaceAtFishDistance(boat, target, 14f);
                 yield return new WaitForSeconds(0.6f);
 
-                InputSystem.QueueStateEvent(mouse, MouseAt(camera, target).WithButton(MouseButton.Left));
+                yield return CenterAim(mouse, camera, target, harpoon);
+                InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
                 yield return WaitFor(() => harpoon.TakingLine || harpoon.Fighting, "The in-range shot missed");
                 Assert.IsFalse(harpoon.TakingLine, "An ordinary shot at range should start the fight immediately");
                 InputSystem.QueueStateEvent(mouse, new MouseState());
@@ -384,9 +375,34 @@ namespace SecondCatch.Tests
 
         private static IEnumerator HookFish(Mouse mouse, UnityEngine.Camera camera, GameObject target, HarpoonStation harpoon)
         {
-            InputSystem.QueueStateEvent(mouse, MouseAt(camera, target).WithButton(MouseButton.Left));
+            yield return CenterAim(mouse, camera, target, harpoon);
+            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
             yield return WaitFor(() => harpoon.Fighting, $"The aimed shot did not reach the fish: {harpoon.Status}");
             InputSystem.QueueStateEvent(mouse, new MouseState());
+        }
+
+        // Прицел-пушка: выстрел идёт по центру экрана. Наводим прицел мышью прямо на рыбу
+        // (командуем AimYaw/AimPitch, а не экранной обратной связью — камера догоняет прицел с задержкой).
+        private static IEnumerator CenterAim(Mouse mouse, UnityEngine.Camera camera, GameObject target, HarpoonStation harpoon)
+        {
+            float deadline = Time.realtimeSinceStartup + 12f;
+            while (true)
+            {
+                Assert.Less(Time.realtimeSinceStartup, deadline, $"Не удалось навести прицел на рыбу: {harpoon.Status}");
+                Vector3 direction = target.transform.position - camera.transform.position;
+                if (harpoon.OnTarget || Vector3.Angle(camera.transform.forward, direction) < 3f) yield break;
+                // Камера смотрит на точку вдоль прицела с наклоном вниз — правим по фактическому направлению камеры.
+                Vector3 fwd = camera.transform.forward;
+                float camYaw = Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg;
+                float camPitch = -Mathf.Asin(Mathf.Clamp(fwd.y, -1f, 1f)) * Mathf.Rad2Deg;
+                float targetYaw = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+                float targetPitch = -Mathf.Asin(Mathf.Clamp(direction.normalized.y, -1f, 1f)) * Mathf.Rad2Deg;
+                // Коэффициент 0.5 гасит колебания из-за задержки сглаживания камеры.
+                Vector2 delta = Vector2.ClampMagnitude(
+                    new Vector2(Mathf.DeltaAngle(camYaw, targetYaw) / 0.15f, (camPitch - targetPitch) / 0.15f) * 0.5f, 300f);
+                InputSystem.QueueStateEvent(mouse, new MouseState { delta = delta });
+                yield return null;
+            }
         }
 
         private static IEnumerator LandFish(Mouse mouse, Keyboard keyboard, UnityEngine.Camera camera, GameObject target,

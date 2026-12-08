@@ -35,6 +35,7 @@ namespace SecondCatch.Tests
         public IEnumerator FullCargoSpawnsOnceAndAttacksThroughBoatHealth()
         {
             yield return StartNewGame();
+            App.Session.CheatAddSecondBarrel();
             Assert.IsTrue(App.Depart());
             yield return WaitForScene(GameScenes.SEA);
             var boat = SceneComponent<BoatController>();
@@ -112,6 +113,7 @@ namespace SecondCatch.Tests
         {
             yield return StartNewGame();
             var session = App.Session;
+            session.CheatAddSecondBarrel();
             Assert.IsTrue(App.Depart());
             yield return WaitForScene(GameScenes.SEA);
 
