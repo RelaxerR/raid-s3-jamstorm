@@ -14713,7 +14713,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e579616ec7610da4d85058ccd17fcfee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.World.DayNightCycle
-  dayLengthInSeconds: 120
+  dayLengthInSeconds: 1200
   timeOfDay: 0.4
   directionalLight: {fileID: 1556566099}
   skyboxBlendCurve:

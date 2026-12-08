@@ -390,6 +390,20 @@ namespace SecondCatch.EditorTools
             foreach (var c in children) Prune(c, keep, log);
         }
 
+        /// <summary>B4: длина суток 20 минут (1200 с) в сцене HomeShallows.</summary>
+        public static void SetDayLength()
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/HomeShallows.unity", UnityEditor.SceneManagement.OpenSceneMode.Single);
+            foreach (var day in Object.FindObjectsByType<SecondCatch.World.DayNightCycle>(FindObjectsInactive.Include))
+            {
+                using var so = new SerializedObject(day);
+                so.FindProperty("dayLengthInSeconds").floatValue = 1200f;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                Debug.Log("DayNightCycle dayLengthInSeconds -> 1200");
+            }
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+        }
+
         /// <summary>Фаза A сцена: лодка +20% (корень Boat), персонаж +30%, проводка второй бочки (скрывается до покупки).</summary>
         public static void PhaseAScene()
         {
