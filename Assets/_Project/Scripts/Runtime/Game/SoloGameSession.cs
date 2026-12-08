@@ -595,6 +595,43 @@ namespace SecondCatch.Solo
             Revision++;
         }
 
+        // Чит-панель разработчика (ГД 2026-12-08): быстрая проверка механик без гринда.
+        public void CheatCoins(long amount) { Coins += amount; Revision++; }
+        public void CheatFins(int amount) { CrimsonFins += amount; Revision++; }
+        public void CheatUnlockHarpoon() { HarpoonOwned = true; Revision++; }
+        public void CheatMaxUpgrades()
+        {
+            HarpoonOwned = true; LineLevel = 3; ContractsDelivered = FishContract.StageCount;
+            Boat.RestoreLevels(BoatState.MaxSpeedLevel, BoatState.MaxHullLevel, BoatState.MaxShipTier);
+            if (!Cargo.HasSecondBarrel) Cargo.AddSecondBarrel();
+            if (!Cargo.HasExtraBarrel) Cargo.AddExtraBarrel();
+            Revision++;
+        }
+        public void CheatHireAll()
+        {
+            foreach (CrewMember member in CrewRoster.All)
+            {
+                _hired.Add(member.Id);
+                _crewStations.Assign(member.Id, member.StationId);
+            }
+            Revision++;
+        }
+        public void CheatFillCargo()
+        {
+            Cargo.Add(FishCargo.AzureFish, 100, out _);
+            Cargo.Add(FishCargo.AmberFish, 100, out _);
+            Revision++;
+        }
+        public void CheatCompleteContract()
+        {
+            if (Contract.Kind == ContractKind.Unique) UniqueFishCount = Contract.TargetCount;
+            else foreach (FishBarrel barrel in Cargo.Barrels)
+                if (barrel.FishId == Contract.FishId) { barrel.Remove(barrel.Count); }
+            if (Contract.Kind == ContractKind.Species) Cargo.Add(Contract.FishId, Contract.TargetCount, out _);
+            Contract.State = FishContractState.Active;
+            Revision++;
+        }
+
         public bool TrySpendWood()
         {
             if (Wood == 0) return false;

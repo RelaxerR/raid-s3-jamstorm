@@ -35,7 +35,19 @@ namespace SecondCatch.UI
             string text = $"Улов · Бочка 1 {DescribeBarrel(session.Cargo.First)}";
             if (session.Cargo.HasSecondBarrel) text += $"\nБочка 2 {DescribeBarrel(session.Cargo.Second)}";
             if (session.Cargo.HasExtraBarrel) text += $"\nБочка 3 {DescribeBarrel(session.Cargo.Extra)}";
-            Show(_cargo, text + $"\nТуша {session.UniqueFishCount}/{session.UniqueFishCapacity}");
+            text += $"\nТуша {session.UniqueFishCount}/{session.UniqueFishCapacity}";
+            // Чек-лист активного контракта (ГД 2026-12-08).
+            var contract = session.Contract;
+            if (contract.State == FishContractState.Active)
+            {
+                int progress = session.ContractProgress;
+                bool done = progress >= contract.TargetCount;
+                text += $"\nКонтракт: {contract.DisplayName} {progress}/{contract.TargetCount}"
+                    + (done ? " ✓ Вернитесь в порт и сдайте контракт!" : "");
+            }
+            else if (contract.State == FishContractState.Available)
+                text += $"\nКонтракт: {contract.DisplayName} ×{contract.TargetCount} — примите в порту";
+            Show(_cargo, text);
         }
 
         internal static string DescribeBarrel(FishBarrel barrel) =>
