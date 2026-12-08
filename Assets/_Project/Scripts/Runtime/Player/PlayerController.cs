@@ -66,6 +66,8 @@ namespace SecondCatch.Player
         private void Update()
         {
             LocalWalkDirection = Vector3.zero;
+            if (SecondCatch.UI.PauseMenu.IsPaused) return;
+            HandleSailWheel();
             if (_boat == null || !_boat.isActiveAndEnabled || _boat.IsRespawning)
             {
                 CancelBarrelRelease();
@@ -93,6 +95,21 @@ namespace SecondCatch.Player
             if (_releasingBarrel != null && (!GameplayInput.InteractHeld
                 || _releasingBarrel != GetAvailableBarrel() || _releasingBarrel.AdvanceRelease(Time.deltaTime)))
                 CancelBarrelRelease();
+        }
+
+        private float _sailWheelCooldown;
+
+        // Свободное колесо мыши поднимает/опускает парус из любого режима, даже с руля.
+        private void HandleSailWheel()
+        {
+            _sailWheelCooldown -= Time.deltaTime;
+            float wheel = GameplayInput.SailWheelDelta;
+            if (wheel == 0f || _sailWheelCooldown > 0f || _boat == null
+                || !_boat.isActiveAndEnabled || _boat.IsRespawning) return;
+            SailStation sail = _boat.Sail;
+            if (sail == null) return;
+            if (wheel > 0f) sail.Raise(); else sail.Lower();
+            _sailWheelCooldown = 0.18f;
         }
 
         private void Move(Vector2 input)

@@ -43,6 +43,7 @@ namespace SecondCatch.UI
         private Button _buyHarpoonLine;
         private Text _buyBarrelLabel;
         private Text _buyHarpoonLineLabel;
+        private readonly System.Collections.Generic.List<(CrewMember member, Button button, Text label)> _crewRows = new();
 
         private void Awake()
         {
@@ -101,6 +102,9 @@ namespace SecondCatch.UI
 
         public void Close()
         {
+            _departArmed = false;
+            var departLabel = _depart != null ? _depart.GetComponentInChildren<Text>() : null;
+            if (departLabel != null) departLabel.text = "В рейс";
             _tradeBody.SetActive(false);
             if (_crewBody != null) _crewBody.gameObject.SetActive(false);
             _contract.gameObject.SetActive(!_hubMode);
@@ -137,7 +141,7 @@ namespace SecondCatch.UI
             panel.SetActive(false);
             _crewBody = (RectTransform)panel.transform;
             _crewBody.SetParent(transform, false);
-            _crewBody.sizeDelta = new Vector2(448f, 250f);
+            _crewBody.sizeDelta = new Vector2(448f, 520f);
             var background = panel.GetComponent<Image>();
             var tradeImage = _tradeBody.GetComponent<Image>();
             background.sprite = tradeImage.sprite;
@@ -146,11 +150,47 @@ namespace SecondCatch.UI
             var close = Instantiate(_close, _crewBody);
             close.name = "CloseCrew";
             close.GetComponentInChildren<Text>().text = "Закрыть";
-            ((RectTransform)close.transform).anchoredPosition = new Vector2(0f, -80f);
+            ((RectTransform)close.transform).anchoredPosition = new Vector2(0f, -240f);
             close.onClick = new Button.ButtonClickedEvent();
             close.onClick.AddListener(Close);
             _crewCoins = Instantiate(_coins, _crewBody);
             _crewCoins.rectTransform.anchoredPosition = new Vector2(53f, 32f);
+
+            float y = -60f;
+            foreach (CrewMember member in CrewRoster.All)
+            {
+                if (member.Id == SoloGameSession.HELMSMAN_ID) continue;
+                var row = CreateCrewRow(member, y);
+                _crewRows.Add((member, row.button, row.label));
+                y -= 36f;
+            }
+        }
+
+        private (Button button, Text label) CreateCrewRow(CrewMember member, float y)
+        {
+            var go = new GameObject("Hire_" + member.Id, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.layer = gameObject.layer;
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(_crewBody, false);
+            rect.anchoredPosition = new Vector2(0f, y);
+            rect.sizeDelta = new Vector2(400f, 32f);
+            go.GetComponent<Image>().color = new Color(0.5f, 0.36f, 0.2f);
+            var button = go.GetComponent<Button>();
+            var label = new GameObject("Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            label.gameObject.layer = gameObject.layer;
+            label.rectTransform.SetParent(rect, false);
+            label.rectTransform.anchorMin = Vector2.zero;
+            label.rectTransform.anchorMax = Vector2.one;
+            label.rectTransform.offsetMin = new Vector2(8f, 0f);
+            label.rectTransform.offsetMax = new Vector2(-8f, 0f);
+            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.fontSize = 16;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.color = Color.white;
+            label.raycastTarget = false;
+            string id = member.Id;
+            button.onClick.AddListener(() => { _port?.SelectCrew(id); Refresh(); });
+            return (button, label);
         }
 
         private void SetCrewLayout(bool hub)
@@ -207,8 +247,18 @@ namespace SecondCatch.UI
             Refresh();
         }
 
+        private bool _departArmed;
         private void Depart()
         {
+            var label = _depart.GetComponentInChildren<Text>();
+            if (!_departArmed)
+            {
+                _departArmed = true;
+                if (label != null) label.text = "Точно в рейс?";
+                return;
+            }
+            _departArmed = false;
+            if (label != null) label.text = "В рейс";
             _port?.Depart();
             Refresh();
         }
@@ -267,6 +317,20 @@ namespace SecondCatch.UI
             _buyHarpoonLineLabel.text = session.HarpoonLineUpgraded
                 ? "Леска удлинена"
                 : $"Леска +5 м · {SoloGameSession.HARPOON_LINE_FIN_COST} плавник";
+            foreach (var row in _crewRows)
+            {
+                bool can = session.CanHireCrew(row.member.Id)
+                    || session.CanAssignCrew(row.member.Id, row.member.StationId);
+                row.button.interactable = can;
+                row.button.image.color = can ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
+                row.label.text = !session.IsUnlocked(row.member)
+                    ? $"{row.member.Name} · {row.member.StationLabel} · контракт {row.member.UnlockContracts}"
+                    : !session.IsHired(row.member.Id)
+                        ? $"Нанять {row.member.Name} · {row.member.StationLabel} · {row.member.Price} монет"
+                        : session.CrewAt(row.member.StationId) == row.member.Id
+                            ? $"{row.member.Name} · {row.member.StationLabel} ✓"
+                            : $"Назначить {row.member.Name} · {row.member.StationLabel}";
+            }
         }
     }
 }

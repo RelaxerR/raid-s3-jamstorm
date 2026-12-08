@@ -59,6 +59,7 @@ namespace SecondCatch.Application
             _portCreak = CreateCreakSource("Port Creak", -0.95f);
             _starboardCreak = CreateCreakSource("Starboard Creak", 0.95f);
             _health = _boat.Health;
+            SecondCatch.UI.GameSettings.RegisterMixer(_ambience != null ? _ambience.audioMixer : null);
         }
 
         private void OnEnable()

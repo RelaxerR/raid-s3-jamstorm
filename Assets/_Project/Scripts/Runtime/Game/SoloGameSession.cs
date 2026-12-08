@@ -59,13 +59,72 @@ namespace SecondCatch.Solo
         public int Wood { get; private set; }
         public int WoodPrice { get; }
         private readonly StationAssignment _crewStations = new();
+        private readonly HashSet<string> _hired = new();
         public const int HELMSMAN_PRICE = 100;
         public const string HELMSMAN_ID = "crew.ivan";
         public const string HELM_ID = "helm.1";
-        public bool HasHelmsman { get; private set; }
-        public bool HelmsmanAssigned => _crewStations.OperatorAt(HELM_ID) == HELMSMAN_ID;
-        public bool CanHireHelmsman => InPort && !HasHelmsman && Coins >= HELMSMAN_PRICE;
-        public bool CanAssignHelmsman => InPort && HasHelmsman && !HelmsmanAssigned;
+        public const string NET_ID = "net.1";
+        public const string SAIL_ID = "sail.1";
+        public const string HARPOON_ID = "harpoon.1";
+        public const string REPAIR_ID = "repair.1";
+        public const int SAILOR_PRICE = 120;
+        public const string SAILOR_ID = "crew.mira";
+        public const string BARREL_ID = "barrel.1";
+
+        public int ContractsDelivered { get; private set; }
+        public bool SpeedUpgradeUnlocked => ContractsDelivered >= 1;
+        public bool SailorHireUnlocked => ContractsDelivered >= 1;
+        public bool ExtraBarrelUnlocked => ContractsDelivered >= 2;
+
+        /// <summary>Нанятые на текущий рейс; после порта или гибели возвращаются в пул таверны.</summary>
+        public bool IsHired(string crewId) => crewId != null && _hired.Contains(crewId);
+        public string CrewAt(string stationId) => _crewStations.OperatorAt(stationId);
+        public bool IsUnlocked(CrewMember member) => member != null && ContractsDelivered >= member.UnlockContracts;
+
+        public bool CanHireCrew(string crewId)
+        {
+            CrewMember member = CrewRoster.Member(crewId);
+            return InPort && member != null && IsUnlocked(member) && !IsHired(crewId) && Coins >= member.Price;
+        }
+
+        public bool CanAssignCrew(string crewId, string stationId)
+        {
+            CrewMember member = CrewRoster.Member(crewId);
+            return InPort && member != null && IsHired(crewId) && member.StationId == stationId
+                && CrewAt(stationId) == null;
+        }
+
+        public bool HireCrew(string crewId)
+        {
+            if (!CanHireCrew(crewId)) return false;
+            Coins -= CrewRoster.Member(crewId).Price;
+            _hired.Add(crewId);
+            Revision++;
+            return true;
+        }
+
+        public bool AssignCrew(string crewId, string stationId)
+        {
+            if (!CanAssignCrew(crewId, stationId) || !_crewStations.Assign(crewId, stationId)) return false;
+            Revision++;
+            OnStationAssigned?.Invoke(crewId, stationId);
+            return true;
+        }
+
+        private void ReleaseVoyageCrew()
+        {
+            foreach (CrewMember member in CrewRoster.All) _crewStations.Release(member.Id);
+            _hired.Clear();
+        }
+
+        public bool HasHelmsman => IsHired(HELMSMAN_ID);
+        public bool HelmsmanAssigned => CrewAt(HELM_ID) == HELMSMAN_ID;
+        public bool CanHireHelmsman => CanHireCrew(HELMSMAN_ID);
+        public bool CanAssignHelmsman => CanAssignCrew(HELMSMAN_ID, HELM_ID);
+        public bool HasSailor => IsHired(SAILOR_ID);
+        public bool SailorAssigned => CrewAt(BARREL_ID) == SAILOR_ID;
+        public bool CanHireSailor => CanHireCrew(SAILOR_ID);
+        public bool CanAssignSailor => CanAssignCrew(SAILOR_ID, BARREL_ID);
 
         public long Revision { get; private set; }
         public const int AZURE_FISH_PRICE = 3;
@@ -77,6 +136,17 @@ namespace SecondCatch.Solo
         public const int HARPOON_LINE_FIN_COST = 1;
         public static readonly int[] SpeedUpgradePrices = { 50, 100, 150 };
         public static readonly int[] HullUpgradePrices = { 150, 300, 500 };
+        public static readonly int[] ShipTierPrices = { 0, 600, 1800 };
+        public bool CanBuyShipTier => InPort && Boat.ShipTier < BoatState.MaxShipTier
+            && Coins >= ShipTierPrices[Boat.ShipTier + 1];
+        public bool BuyShipTier()
+        {
+            if (!CanBuyShipTier) return false;
+            Coins -= ShipTierPrices[Boat.ShipTier + 1];
+            Boat.ShipTier++;
+            Revision++;
+            return true;
+        }
 
         public static int PriceOf(string fishId) => fishId switch
         {
@@ -111,7 +181,29 @@ namespace SecondCatch.Solo
         {
             if (InPort) return false;
             ClearLooseFish();
+            ReleaseVoyageCrew();
             Phase = VoyagePhase.InPort; Revision++; return true;
+        }
+
+        /// <summary>Обучение: спасённый моряк встаёт на станцию без найма в порту.</summary>
+        public bool GrantCrew(string crewId, string stationId)
+        {
+            CrewMember member = CrewRoster.Member(crewId);
+            if (member == null || !AtSea || member.StationId != stationId) return false;
+            _hired.Add(crewId);
+            if (!_crewStations.Assign(crewId, stationId)) return false;
+            Revision++;
+            OnStationAssigned?.Invoke(crewId, stationId);
+            return true;
+        }
+
+        /// <summary>Обучение: после гибели респавн на чекпоинте, а не возврат в порт.</summary>
+        public bool ResumeTutorialVoyage()
+        {
+            if (Phase != VoyagePhase.AwaitingReturn) return false;
+            Phase = VoyagePhase.AtSea;
+            Revision++;
+            return true;
         }
         public bool CatchFish(string fishId) => CatchFish(fishId, 1, out _) == 1;
 
@@ -262,15 +354,17 @@ namespace SecondCatch.Solo
         {
             get
             {
+                if (Contract.Kind == ContractKind.Unique)
+                    return Math.Min(Contract.TargetCount, UniqueFishCount);
                 int count = 0;
                 foreach (FishBarrel barrel in Cargo.Barrels)
                     if (barrel.FishId == Contract.FishId) count += barrel.Count;
-                return Math.Min(FishContract.Target, count);
+                return Math.Min(Contract.TargetCount, count);
             }
         }
         public bool CanAcceptContract => InPort && Contract.State == FishContractState.Available;
         public bool CanDeliverContract => InPort && Contract.State == FishContractState.Active
-            && ContractProgress == FishContract.Target && Coins <= long.MaxValue - Contract.Reward;
+            && ContractProgress == Contract.TargetCount && Coins <= long.MaxValue - Contract.Reward;
 
         public bool AcceptContract()
         {
@@ -283,18 +377,27 @@ namespace SecondCatch.Solo
         public bool DeliverContract()
         {
             if (!CanDeliverContract) return false;
-            int left = FishContract.Target;
-            foreach (FishBarrel barrel in Cargo.Barrels)
+            if (Contract.Kind == ContractKind.Unique)
             {
-                if (left == 0) break;
-                if (barrel.FishId != Contract.FishId) continue;
-                int take = Math.Min(left, barrel.Count);
-                barrel.Remove(take);
-                left -= take;
+                UniqueFishCount -= Contract.TargetCount;
+                CrimsonFins += Contract.TargetCount;
+            }
+            else
+            {
+                int left = Contract.TargetCount;
+                foreach (FishBarrel barrel in Cargo.Barrels)
+                {
+                    if (left == 0) break;
+                    if (barrel.FishId != Contract.FishId) continue;
+                    int take = Math.Min(left, barrel.Count);
+                    barrel.Remove(take);
+                    left -= take;
+                }
             }
             Coins += Contract.Reward;
             Contract.State = FishContractState.Closed;
             Contract.Advance();
+            ContractsDelivered++;
             Revision++;
             return true;
         }
@@ -362,21 +465,46 @@ namespace SecondCatch.Solo
         private bool CanSellSpecies(string fishId) =>
             InPort && SpeciesValue(fishId) > 0 && Coins <= long.MaxValue - SpeciesValue(fishId);
 
-        public bool HireHelmsman()
+        public bool HireHelmsman() => HireCrew(HELMSMAN_ID);
+        public bool AssignHelmsman() => AssignCrew(HELMSMAN_ID, HELM_ID);
+        public bool HireSailor() => HireCrew(SAILOR_ID);
+        public bool AssignSailor() => AssignCrew(SAILOR_ID, BARREL_ID);
+
+        public SessionSave ToSave() => new SessionSave
         {
-            if (!CanHireHelmsman) return false;
-            Coins -= HELMSMAN_PRICE;
-            HasHelmsman = true;
+            coins = Coins, wood = Wood, speedLevel = Boat.SpeedLevel, hullLevel = Boat.HullLevel,
+            shipTier = Boat.ShipTier, uniqueFish = UniqueFishCount, crimsonFins = CrimsonFins,
+            extraBarrel = Cargo.HasExtraBarrel, lineUpgraded = HarpoonLineUpgraded,
+            b0id = Cargo.First.FishId, b0 = Cargo.First.Count,
+            b1id = Cargo.Second.FishId, b1 = Cargo.Second.Count,
+            bxid = Cargo.Extra?.FishId, bx = Cargo.Extra?.Count ?? 0,
+            contractStage = Contract.Stage, contractState = (int)Contract.State,
+            contractsDelivered = ContractsDelivered
+        };
+
+        public void ApplySave(SessionSave s)
+        {
+            if (s == null) return;
+            Coins = s.coins; Wood = s.wood;
+            Boat.RestoreLevels(s.speedLevel, s.hullLevel, s.shipTier);
+            UniqueFishCount = s.uniqueFish; CrimsonFins = s.crimsonFins;
+            HarpoonLineUpgraded = s.lineUpgraded;
+            if (s.extraBarrel) Cargo.AddExtraBarrel();
+            Cargo.Clear();
+            if (s.b0 > 0 && s.b0id != null) Cargo.Add(s.b0id, s.b0, out _);
+            if (s.b1 > 0 && s.b1id != null) Cargo.Add(s.b1id, s.b1, out _);
+            if (s.bx > 0 && s.bxid != null) Cargo.Add(s.bxid, s.bx, out _);
+            Contract.Restore(s.contractStage, (FishContractState)s.contractState);
+            ContractsDelivered = s.contractsDelivered;
+            // Найм действует на рейс: сохранение в порту означает полный пул таверны без нанятых.
+            ReleaseVoyageCrew();
+            Phase = VoyagePhase.InPort;
             Revision++;
-            return true;
         }
 
-        public bool AssignHelmsman()
+        public void AbandonVoyageCargo()
         {
-            if (!CanAssignHelmsman || !_crewStations.Assign(HELMSMAN_ID, HELM_ID)) return false;
-            Revision++;
-            OnStationAssigned?.Invoke(HELMSMAN_ID, HELM_ID);
-            return true;
+            Cargo.Clear(); UniqueFishCount = 0; ClearLooseFish(); Revision++;
         }
 
         public event Action<string, string> OnStationAssigned;
@@ -448,6 +576,7 @@ namespace SecondCatch.Solo
                 UniqueFishCount /= 2;
                 ClearLooseFish();
                 LastCargoLost = cargoBefore - Cargo.Count - UniqueFishCount;
+                ReleaseVoyageCrew();
                 Phase = VoyagePhase.AwaitingReturn;
             }
             Revision++; return sunk;

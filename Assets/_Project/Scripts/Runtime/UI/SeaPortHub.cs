@@ -38,7 +38,9 @@ namespace SecondCatch.UI
             _trade = GetComponentInChildren<PortTradePanel>(true);
             SetTradeVisible(false);
             CreateShipyard();
-            _labels = _buildingsRoot.GetComponentsInChildren<TextMesh>(true);
+            _labels = _buildingsRoot != null
+                ? _buildingsRoot.GetComponentsInChildren<TextMesh>(true)
+                : System.Array.Empty<TextMesh>();
             ComputeOverview();
         }
 

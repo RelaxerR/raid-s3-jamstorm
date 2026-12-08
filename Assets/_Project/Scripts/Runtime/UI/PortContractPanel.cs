@@ -46,15 +46,16 @@ namespace SecondCatch.UI
             if (session == null) return;
 
             var contract = session.Contract;
-            string species = FishCargo.SpeciesName(contract.FishId);
-            _terms.text = $"{species} рыба · {FishContract.Target} шт. · награда {contract.Reward} монет";
+            _terms.text = $"{contract.DisplayName} рыба · {contract.TargetCount} шт. · награда {contract.Reward} монет";
             switch (session.Contract.State)
             {
                 case FishContractState.Available:
                     _actionLabel.text = "Принять контракт";
                     break;
                 case FishContractState.Active:
-                    _terms.text += $"\nДоставлено в бочках: {session.ContractProgress}/{FishContract.Target}";
+                    _terms.text += contract.Kind == ContractKind.Unique
+                        ? $"\nТуша на палубе: {session.ContractProgress}/{contract.TargetCount}"
+                        : $"\nДоставлено в бочках: {session.ContractProgress}/{contract.TargetCount}";
                     _actionLabel.text = "Сдать улов";
                     break;
                 case FishContractState.Closed:

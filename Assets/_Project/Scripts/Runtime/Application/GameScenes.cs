@@ -6,6 +6,7 @@ namespace SecondCatch.Application
         public const string BOOT = "Boot";
         public const string MENU = "MainMenu";
         public const string SEA = "HomeShallows";
+        public const string TUTORIAL = "Tutorial";
         public static string Path(string name) => "Assets/_Project/Scenes/" + name + ".unity";
     }
 }

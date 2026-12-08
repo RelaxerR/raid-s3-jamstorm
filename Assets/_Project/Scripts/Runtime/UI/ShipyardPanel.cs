@@ -1,24 +1,23 @@
 using SecondCatch.Application;
 using SecondCatch.Solo;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace SecondCatch.UI
 {
-    /// <summary>Панель верфи: улучшения скорости, корпуса, бочки и лески гарпуна. Открывается кликом по зданию верфи.</summary>
+    /// <summary>Верфь: тиры корабля (иконки 2:1, цена слева внизу, hover-попап) и все улучшения корабля.</summary>
     public sealed class ShipyardPanel : MonoBehaviour
     {
         private HomePortController _port;
         private GameObject _root;
         private Text _status;
-        private Button _speed;
-        private Button _hull;
-        private Button _barrel;
-        private Button _line;
-        private Text _speedLabel;
-        private Text _hullLabel;
-        private Text _barrelLabel;
-        private Text _lineLabel;
+        private Text _popup;
+        private Button _speed, _hull, _barrel, _line;
+        private Text _speedLabel, _hullLabel, _barrelLabel, _lineLabel;
+        private readonly Button[] _tierButtons = new Button[3];
+        private readonly Text[] _tierPrices = new Text[3];
+        private readonly Image[] _tierIcons = new Image[3];
         private SoloGameSession _renderedSession;
         private long _renderedRevision = long.MinValue;
 
@@ -28,70 +27,102 @@ namespace SecondCatch.UI
         {
             _port = port;
             var canvasRect = (RectTransform)transform;
-            canvasRect.anchorMin = Vector2.zero;
-            canvasRect.anchorMax = Vector2.one;
-            canvasRect.offsetMin = Vector2.zero;
-            canvasRect.offsetMax = Vector2.zero;
+            canvasRect.anchorMin = Vector2.zero; canvasRect.anchorMax = Vector2.one;
+            canvasRect.offsetMin = Vector2.zero; canvasRect.offsetMax = Vector2.zero;
 
             _root = new GameObject("ShipyardBody", typeof(RectTransform), typeof(Image));
             _root.layer = gameObject.layer;
             var rootRect = (RectTransform)_root.transform;
             rootRect.SetParent(canvasRect, false);
             rootRect.anchorMin = rootRect.anchorMax = new Vector2(0.5f, 0.5f);
-            rootRect.sizeDelta = new Vector2(420f, 360f);
+            rootRect.sizeDelta = new Vector2(780f, 600f);
             _root.GetComponent<Image>().color = new Color(0.14f, 0.1f, 0.07f, 0.97f);
 
-            var title = CreateText(rootRect, "Title", 28, new Vector2(0f, 150f), new Vector2(380f, 40f));
-            title.text = "Верфь";
-            title.color = new Color(1f, 0.85f, 0.5f);
-            title.fontStyle = FontStyle.Bold;
-
-            _status = CreateText(rootRect, "Status", 18, new Vector2(0f, 110f), new Vector2(380f, 30f));
+            var title = CreateText(rootRect, "Title", 28, new Vector2(0f, 262f), new Vector2(720f, 40f));
+            title.text = "Верфь"; title.color = new Color(1f, 0.85f, 0.5f); title.fontStyle = FontStyle.Bold;
+            _status = CreateText(rootRect, "Status", 18, new Vector2(0f, 228f), new Vector2(720f, 30f));
             _status.color = new Color(0.95f, 0.92f, 0.85f);
 
-            (_speed, _speedLabel) = CreateButton(rootRect, "Speed", new Vector2(0f, 55f));
-            (_hull, _hullLabel) = CreateButton(rootRect, "Hull", new Vector2(0f, 0f));
-            (_barrel, _barrelLabel) = CreateButton(rootRect, "Barrel", new Vector2(0f, -55f));
-            (_line, _lineLabel) = CreateButton(rootRect, "Line", new Vector2(0f, -110f));
+            // Тиры корабля: иконки 512×256 (2:1), цена в левом нижнем углу, hover-попап.
+            for (int i = 0; i < 3; i++)
+            {
+                int tier = i;
+                var icon = new GameObject("Tier" + i, typeof(RectTransform), typeof(Image), typeof(Button));
+                icon.layer = gameObject.layer;
+                var rect = (RectTransform)icon.transform;
+                rect.SetParent(rootRect, false);
+                rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = new Vector2((i - 1) * 250f, 130f);
+                rect.sizeDelta = new Vector2(230f, 115f);
+                _tierIcons[i] = icon.GetComponent<Image>();
+                _tierButtons[i] = icon.GetComponent<Button>();
+                _tierButtons[i].onClick.AddListener(() => { _port?.BuyShipTier(); Refresh(); });
+                var name = CreateText(rect, "Name", 20, new Vector2(0f, 20f), new Vector2(220f, 30f));
+                name.text = BoatState.TierNames[i]; name.color = Color.white; name.fontStyle = FontStyle.Bold;
+                _tierPrices[i] = CreateText(rect, "Price", 18, Vector2.zero, new Vector2(210f, 26f));
+                _tierPrices[i].rectTransform.anchorMin = _tierPrices[i].rectTransform.anchorMax = new Vector2(0f, 0f);
+                _tierPrices[i].rectTransform.pivot = new Vector2(0f, 0f);
+                _tierPrices[i].rectTransform.anchoredPosition = new Vector2(8f, 6f);
+                _tierPrices[i].alignment = TextAnchor.MiddleLeft;
+                _tierPrices[i].color = new Color(1f, 0.9f, 0.6f);
+                var hover = icon.AddComponent<ShipTierIcon>();
+                hover.Init(this, tier);
+            }
+            _popup = CreateText(rootRect, "TierPopup", 18, new Vector2(0f, 30f), new Vector2(720f, 60f));
+            _popup.color = new Color(0.95f, 0.92f, 0.85f);
+            _popup.gameObject.SetActive(false);
+
+            (_speed, _speedLabel) = CreateButton(rootRect, "Speed", new Vector2(0f, -55f));
+            (_hull, _hullLabel) = CreateButton(rootRect, "Hull", new Vector2(0f, -105f));
+            (_barrel, _barrelLabel) = CreateButton(rootRect, "Barrel", new Vector2(0f, -155f));
+            (_line, _lineLabel) = CreateButton(rootRect, "Line", new Vector2(0f, -205f));
             _speed.onClick.AddListener(() => { _port?.BuyUpgrade(); Refresh(); });
             _hull.onClick.AddListener(() => { _port?.BuyHullUpgrade(); Refresh(); });
             _barrel.onClick.AddListener(() => { _port?.BuyBarrel(); Refresh(); });
             _line.onClick.AddListener(() => { _port?.BuyHarpoonLine(); Refresh(); });
-
-            var close = CreateButton(rootRect, "CloseShipyard", new Vector2(0f, -155f));
+            var close = CreateButton(rootRect, "CloseShipyard", new Vector2(0f, -262f));
             close.Item2.text = "Закрыть";
             close.Item1.onClick.AddListener(Close);
-
             _root.SetActive(false);
         }
 
         public void Open()
         {
             if (_port == null || _port.Session == null) return;
-            _root.SetActive(true);
-            Refresh();
+            _root.SetActive(true); Refresh();
         }
+        public void Close() { if (_root != null) _root.SetActive(false); }
+        private void LateUpdate() { if (IsOpen) Refresh(); }
 
-        public void Close()
+        internal void ShowTierPopup(int tier)
         {
-            if (_root != null) _root.SetActive(false);
+            if (_popup == null) return;
+            float speed = 1f + tier * 0.25f;
+            int cap = tier * 50;
+            string price = tier == 0 ? "стартовый" : $"{SoloGameSession.ShipTierPrices[tier]} монет";
+            _popup.text = $"{BoatState.TierNames[tier]} · скорость ×{speed:0.00} · ёмкость +{cap} · {price}";
+            _popup.gameObject.SetActive(true);
         }
-
-        private void LateUpdate()
-        {
-            if (IsOpen) Refresh();
-        }
+        internal void HideTierPopup() { if (_popup != null) _popup.gameObject.SetActive(false); }
 
         private void Refresh()
         {
             var session = _port != null ? _port.Session : null;
             long revision = session?.Revision ?? -1;
             if (ReferenceEquals(session, _renderedSession) && revision == _renderedRevision) return;
-            _renderedSession = session;
-            _renderedRevision = revision;
+            _renderedSession = session; _renderedRevision = revision;
             if (session == null) return;
 
-            _status.text = $"Монеты: {session.Coins} · Плавники: {session.CrimsonFins}";
+            _status.text = $"Монеты: {session.Coins} · Плавники: {session.CrimsonFins} · Корабль: {BoatState.TierNames[session.Boat.ShipTier]}";
+            for (int i = 0; i < 3; i++)
+            {
+                bool owned = session.Boat.ShipTier >= i;
+                bool next = session.Boat.ShipTier + 1 == i;
+                _tierButtons[i].interactable = next && session.CanBuyShipTier;
+                _tierIcons[i].color = owned ? new Color(0.35f, 0.5f, 0.35f, 0.95f)
+                    : next ? new Color(0.5f, 0.4f, 0.22f, 0.95f) : new Color(0.2f, 0.2f, 0.22f, 0.8f);
+                _tierPrices[i].text = i == 0 ? "есть" : owned ? "куплено" : $"{SoloGameSession.ShipTierPrices[i]} монет";
+            }
             Set(_speed, _speedLabel, session.CanBuySpeedUpgrade,
                 session.Boat.SpeedLevel < BoatState.MaxSpeedLevel
                     ? $"Скорость {session.Boat.SpeedLevel}/{BoatState.MaxSpeedLevel} · +12% · {SoloGameSession.SpeedUpgradePrices[session.Boat.SpeedLevel]} монет"
@@ -121,9 +152,9 @@ namespace SecondCatch.UI
             rect.SetParent(parent, false);
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = position;
-            rect.sizeDelta = new Vector2(380f, 44f);
+            rect.sizeDelta = new Vector2(700f, 44f);
             go.GetComponent<Image>().color = new Color(0.5f, 0.36f, 0.2f);
-            var label = CreateText(rect, "Label", 19, Vector2.zero, new Vector2(380f, 44f));
+            var label = CreateText(rect, "Label", 19, Vector2.zero, new Vector2(700f, 44f));
             label.color = Color.white;
             return (go.GetComponent<Button>(), label);
         }
@@ -139,10 +170,18 @@ namespace SecondCatch.UI
             rect.sizeDelta = area;
             var text = go.GetComponent<Text>();
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.fontSize = size;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.raycastTarget = false;
+            text.fontSize = size; text.alignment = TextAnchor.MiddleCenter; text.raycastTarget = false;
             return text;
         }
+    }
+
+    /// <summary>Hover-попап характеристик тира корабля.</summary>
+    public sealed class ShipTierIcon : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        private ShipyardPanel _panel;
+        private int _tier;
+        public void Init(ShipyardPanel panel, int tier) { _panel = panel; _tier = tier; }
+        public void OnPointerEnter(PointerEventData eventData) => _panel?.ShowTierPopup(_tier);
+        public void OnPointerExit(PointerEventData eventData) => _panel?.HideTierPopup();
     }
 }
