@@ -29,6 +29,7 @@ namespace SecondCatch.Application
         public bool BuyUpgrade() => ConfirmTrade(Session?.BuySpeedUpgrade() == true, _purchaseSound);
         public bool BuyHullUpgrade() => ConfirmTrade(Session?.BuyHullUpgrade() == true, _purchaseSound);
         public bool BuyBarrel() => ConfirmTrade(Session?.BuyExtraBarrel() == true, _purchaseSound);
+        public bool BuyShipTier() => ConfirmTrade(Session?.BuyShipTier() == true, _purchaseSound);
         public bool BuyHarpoonLine() => ConfirmTrade(Session?.BuyHarpoonLineUpgrade() == true, _purchaseSound);
         public void SelectHelmsman()
         {
@@ -38,6 +39,22 @@ namespace SecondCatch.Application
 
         public bool HireHelmsman() => ConfirmTrade(Session?.HireHelmsman() == true, _purchaseSound);
         public bool AssignHelmsman() => Session?.AssignHelmsman() == true;
+        public void SelectSailor()
+        {
+            if (Session?.HasSailor == true) AssignSailor();
+            else HireSailor();
+        }
+        public bool HireSailor() => ConfirmTrade(Session?.HireSailor() == true, _purchaseSound);
+        public bool AssignSailor() => Session?.AssignSailor() == true;
+        public void SelectCrew(string crewId)
+        {
+            var member = CrewRoster.Member(crewId);
+            if (Session == null || member == null) return;
+            if (Session.IsHired(crewId)) AssignCrew(crewId, member.StationId);
+            else HireCrew(crewId);
+        }
+        public bool HireCrew(string crewId) => ConfirmTrade(Session?.HireCrew(crewId) == true, _purchaseSound);
+        public bool AssignCrew(string crewId, string stationId) => Session?.AssignCrew(crewId, stationId) == true;
         public bool BuyWood() => ConfirmTrade(Session?.BuyWood() == true, _purchaseSound);
 
         private bool ConfirmTrade(bool completed, AudioClip sound)

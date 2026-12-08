@@ -54,8 +54,8 @@ namespace SecondCatch.Tests
             yield return WaitForPort();
             panel = SceneComponent<PortTradePanel>();
             panel.ShowCrew();
-            Assert.IsTrue(HasText(panel, "Иван на руле"));
-            Assert.IsFalse(ButtonIn(panel, "CrewAction").interactable);
+            Assert.IsTrue(HasText(panel, "Нанять · 100 монет"), "После рейса Иван возвращается в пул таверны");
+            Assert.IsFalse(ButtonIn(panel, "CrewAction").interactable, "50 монет не хватает на повторный найм");
         }
 
         [UnityTest]

@@ -17,7 +17,8 @@ namespace SecondCatch.Boat
         [SerializeField] private AnimationCurve _forceByDistance = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
         [SerializeField, Min(0f)] private float _opposingResistance = 1.5f;
         [SerializeField, Min(0f)] private float _minimumDriftSpeed = 0.12f;
-        [SerializeField, Min(0f)] private float _maximumDriftSpeed = 1.2f;
+        // Течение у края моря должно пересиливать полную греблю (включая апгрейды 1.8), чтобы карту нельзя было покинуть.
+        [SerializeField, Min(0f)] private float _maximumDriftSpeed = 2f;
         [FormerlySerializedAs("_returnMultiplier")]
         [SerializeField, Min(0f)] private float _driftSpeedMultiplier = 1f;
         [SerializeField, Min(0f)] private float _centerAmplitude = 0.08f;

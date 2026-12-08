@@ -28,6 +28,7 @@ namespace SecondCatch.Application
         internal bool DockArmed => _portZone.ReadyToDock;
         public BoatRepairController Repair => _repair;
         internal VoyageAudio Audio => _audio;
+        public NetStation Net => _net;
 
         internal bool Docking { get; private set; }
         public bool Voyaging => !Docking && _session != null && _session.AtSea && !_application.IsLoading;
@@ -56,8 +57,19 @@ namespace SecondCatch.Application
             _player = _boat.GetComponentInChildren<PlayerController>();
             _boat.Berth = _portZone;
             _boat.Helm?.BindSession(_session);
+            _boat.Sail?.BindSession(_session);
             _boat.Health.BindVoyage(_session.Boat, ApplyDamage);
-            _boat.PropulsionMultiplier = _session.Boat.SpeedMultiplier;
+            ApplyUpgradeScales(_boat, _session.Boat);
+            SecondCatch.UI.PauseMenu.Ensure();
+        }
+
+        // Гребля 1.2/1.4/1.6/1.8 м/с и поворот ~15→25°/с по уровням скорости; парус масштабируется отдельно.
+        private static void ApplyUpgradeScales(BoatController boat, BoatState state)
+        {
+            boat.PropulsionMultiplier = state.SpeedMultiplier * state.TierSpeedBonus;
+            float[] rowing = { 1f, 1.4f / 1.2f, 1.6f / 1.2f, 1.8f / 1.2f };
+            boat.RowingUpgradeScale = rowing[Mathf.Clamp(state.SpeedLevel, 0, 3)];
+            boat.TurnUpgradeScale = Mathf.Lerp(1f, 25f / 15f, state.SpeedLevel / (float)BoatState.MaxSpeedLevel);
         }
 
         private void Start()
@@ -79,7 +91,7 @@ namespace SecondCatch.Application
         internal bool TryDepart()
         {
             if (Docking || !_session.Depart()) return false;
-            _boat.PropulsionMultiplier = _session.Boat.SpeedMultiplier;
+            ApplyUpgradeScales(_boat, _session.Boat);
             SetBoatPhase();
             foreach (FishSchool school in _schools)
                 school.RefreshAvailability();
@@ -165,6 +177,19 @@ namespace SecondCatch.Application
         public void ConfirmReturnToPort()
         {
             if (IsDestroyed) _application.ReturnToPort();
+        }
+
+        /// <summary>Обучение: респавн на старте чекпоинта вместо возврата в порт.</summary>
+        internal void ResumeAtCheckpoint(Vector3 position, Quaternion rotation)
+        {
+            if (_session == null || !_session.ResumeTutorialVoyage()) return;
+            PlaceBoat(position, rotation);
+            _boat.ResetMotion();
+            if (_buoyancy != null) _buoyancy.ResetMotion();
+            SetBoatPhase();
+            _player?.ReturnToBoatStart();
+            if (_schools != null)
+                foreach (FishSchool school in _schools) school.RefreshAvailability();
         }
 
         internal bool TryRepair(BoatZone zone)

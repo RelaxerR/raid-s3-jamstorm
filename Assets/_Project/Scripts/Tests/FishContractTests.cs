@@ -35,7 +35,7 @@ namespace SecondCatch.Tests
         }
 
         [Test]
-        public void SecondContractPaysAmberPremiumAndClosesTheChain()
+        public void SecondContractPaysAmberPremiumAndOpensTheLargeBatch()
         {
             var session = new SoloGameSession();
             session.AcceptContract();
@@ -53,9 +53,34 @@ namespace SecondCatch.Tests
             session.Dock();
             Assert.IsTrue(session.DeliverContract());
             Assert.AreEqual(96, session.Coins);
+            Assert.AreEqual(FishContractState.Available, session.Contract.State, "Цепочка продолжается крупной партией");
+            Assert.AreEqual(2, session.Contract.Stage);
+            Assert.AreEqual(25, session.Contract.TargetCount);
+            Assert.AreEqual(90, session.Contract.Reward);
+        }
+
+        [Test]
+        public void FullChainEndsOnCrimsonTrophyAndPaysOneFin()
+        {
+            var session = new SoloGameSession();
+            for (int stage = 0; stage < FishContract.StageCount; stage++)
+            {
+                Assert.IsTrue(session.AcceptContract());
+                var contract = session.Contract;
+                session.Depart();
+                if (contract.Kind == ContractKind.Unique) Assert.IsTrue(session.TryStowUniqueFish());
+                else for (int i = 0; i < contract.TargetCount; i++) session.CatchFish(contract.FishId);
+                session.Dock();
+                Assert.IsTrue(session.DeliverContract(), $"Сдача этапа {stage}");
+            }
             Assert.AreEqual(FishContractState.Closed, session.Contract.State);
             Assert.IsFalse(session.CanAcceptContract);
             Assert.IsFalse(session.AcceptContract());
+            Assert.AreEqual(5, session.ContractsDelivered);
+            Assert.AreEqual(36 + 60 + 90 + 150 + 120, session.Coins);
+            Assert.AreEqual(1, session.CrimsonFins);
+            Assert.AreEqual(0, session.UniqueFishCount);
+            Assert.AreEqual(0, session.Cargo.Count);
         }
 
         [TestCase(0)]

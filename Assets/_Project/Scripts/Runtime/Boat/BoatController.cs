@@ -18,6 +18,8 @@ namespace SecondCatch.Boat
         private Vector3 _propulsionVelocity;
         private Vector3 _lastHullDirection = Vector3.forward;
         internal float PropulsionMultiplier { get; set; } = 1f;
+        internal float RowingUpgradeScale { get; set; } = 1f;
+        internal float TurnUpgradeScale { get; set; } = 1f;
         internal PortZone Berth { get; set; }
         public bool IsRespawning { get; internal set; }
         public Vector3 TotalBoatVelocity => _propulsionVelocity + WaveDrift;
@@ -38,7 +40,7 @@ namespace SecondCatch.Boat
         [SerializeField, Min(0f)] private float _sailSpeedMultiplier = 1f;
         [FormerlySerializedAs("_speedWithoutSail")]
         [SerializeField, Min(0f)] private float _rowingSpeed = 0.6f;
-        [SerializeField, Min(0f)] private float _reverseRowingSpeed = 0.2f;
+        [SerializeField, Min(0f)] private float _reverseRowingSpeed = 0.4f;
         [SerializeField, Min(0f)] private float _accelerationTime = 2f;
         [SerializeField, Min(0f)] private float _decelerationTime = 24f;
         [SerializeField, Min(0f)] private float _turnSpeed = 12f;
@@ -93,6 +95,7 @@ namespace SecondCatch.Boat
         public Vector3 SailDirection => Quaternion.AngleAxis(SailAngle, Vector3.up) * HullDirection;
         public Vector3 MovementDirection => Velocity.normalized;
         public HelmStation Helm => _helm;
+        public SailStation Sail => _sail;
         public WaveController Waves => _waves != null && _waves.isActiveAndEnabled ? _waves : null;
         public bool HelmActive => _helm != null && _helm.Active;
         public bool IsRowing => RowingAvailable && Mathf.Abs(RowingInput) > 0.001f;
@@ -142,8 +145,8 @@ namespace SecondCatch.Boat
             : ForceDirection(SailDirection) * (Wind.Speed * Wind.Strength * Wind.SailInfluence * Wind.SailExposure * Mathf.Max(0f, _sailSpeedMultiplier)
                 * WindCapture(SailDirection) * _sail.ThrustMultiplier * PropulsionMultiplier);
         public float SailSpeedContribution => Mathf.Max(0f, Vector3.Dot(SailForce, HullDirection));
-        public float ForwardRowingContribution => IsRowing ? Mathf.Max(0f, _helm.RowingInput) * _rowingSpeed * PropulsionMultiplier : 0f;
-        public float ReverseRowingContribution => IsRowing ? Mathf.Max(0f, -_helm.RowingInput) * _reverseRowingSpeed * PropulsionMultiplier : 0f;
+        public float ForwardRowingContribution => IsRowing ? Mathf.Max(0f, _helm.RowingInput) * _rowingSpeed * RowingUpgradeScale : 0f;
+        public float ReverseRowingContribution => IsRowing ? Mathf.Max(0f, -_helm.RowingInput) * _reverseRowingSpeed * RowingUpgradeScale : 0f;
         public float RowingSpeedContribution => ForwardRowingContribution - ReverseRowingContribution;
         public float MaxHitPoints => Health != null ? Health.Maximum : Mathf.Max(1f, _maxHitPoints);
         public float HitPoints => Health != null ? Health.Current : Mathf.Clamp(_hitPoints, 0f, MaxHitPoints);
@@ -255,7 +258,7 @@ namespace SecondCatch.Boat
             float authority = Mathf.Clamp01(CurrentSpeed / Mathf.Max(0.01f, _fullSteeringSpeed));
             float reverseFactor = _longitudinalSpeed < 0f ? _reverseSteeringMultiplier : 1f;
             float inertia = Mathf.Max(0.01f, _turnInertiaMultiplier * MassRatio);
-            float maximumYaw = Mathf.Max(0f, _turnSpeed) / Mathf.Sqrt(inertia);
+            float maximumYaw = Mathf.Max(0f, _turnSpeed) * TurnUpgradeScale / Mathf.Sqrt(inertia);
             float targetYaw = steering * maximumYaw * authority * reverseFactor;
             bool buildingTurn = _yawSpeed * targetYaw >= 0f && Mathf.Abs(targetYaw) > Mathf.Abs(_yawSpeed);
             float turnTime = buildingTurn ? _turnAccelerationTime : _turnDecelerationTime;

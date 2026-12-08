@@ -5,7 +5,7 @@ namespace SecondCatch.Tests
     public sealed class StationAssignmentTests
     {
         [Test]
-        public void HiringAndAssigningAreSeparatePortCommandsAndSurviveVoyages()
+        public void HiringLastsOneVoyageAndCrewReturnsToTheTavernPool()
         {
             var session = new SoloGameSession();
             Assert.IsFalse(session.AssignHelmsman());
@@ -14,16 +14,23 @@ namespace SecondCatch.Tests
             session.CatchSchool(1, 50);
             session.Dock();
             Assert.IsTrue(session.Sell());
-            session.Depart();
-            Assert.IsFalse(session.HireHelmsman());
-            session.Dock();
+            Assert.AreEqual(150, session.Coins);
+
             Assert.IsTrue(session.HireHelmsman());
             Assert.AreEqual(50, session.Coins);
             Assert.IsFalse(session.HelmsmanAssigned);
             Assert.IsFalse(session.HireHelmsman());
             session.Depart();
-            Assert.IsFalse(session.AssignHelmsman());
+            Assert.IsFalse(session.AssignHelmsman(), "Назначение доступно только в порту");
             session.Dock();
+            Assert.IsFalse(session.HasHelmsman, "После рейса нанятый возвращается в пул таверны");
+            Assert.IsFalse(session.HelmsmanAssigned);
+
+            session.Depart();
+            session.CatchSchool(2, 50);
+            session.Dock();
+            Assert.IsTrue(session.Sell());
+            Assert.AreEqual(200, session.Coins);
 
             int assigned = 0;
             session.OnStationAssigned += (member, station) =>
@@ -32,15 +39,16 @@ namespace SecondCatch.Tests
                 Assert.AreEqual(SoloGameSession.HELM_ID, station);
                 assigned++;
             };
+            Assert.IsTrue(session.HireHelmsman());
             Assert.IsTrue(session.AssignHelmsman());
             Assert.IsFalse(session.AssignHelmsman());
             Assert.AreEqual(1, assigned);
-            Assert.AreEqual(50, session.Coins);
+            Assert.AreEqual(100, session.Coins);
             session.Depart();
             Assert.IsTrue(session.HelmsmanAssigned);
             Assert.IsTrue(session.Damage(session.Boat.Hp));
-            Assert.IsTrue(session.HelmsmanAssigned);
-            Assert.IsTrue(session.HasHelmsman);
+            Assert.IsFalse(session.HelmsmanAssigned, "Гибель судна возвращает экипаж в пул");
+            Assert.IsFalse(session.HasHelmsman);
         }
 
         [Test]

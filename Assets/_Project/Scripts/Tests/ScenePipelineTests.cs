@@ -23,14 +23,18 @@ namespace SecondCatch.Tests
         [UnityTearDown]
         public IEnumerator LeavePlayMode()
         {
-            if (UnityEngine.Application.isPlaying) yield return new ExitPlayMode();
+            if (UnityEngine.Application.isPlaying)
+            {
+                SaveSystem.EndTestProfile();
+                yield return new ExitPlayMode();
+            }
         }
 
         [Test]
         public void BuildOrderAndSceneReferencesAreValid()
         {
-            var expected = new[] { GameScenes.BOOT, GameScenes.MENU, GameScenes.SEA };
-            Assert.AreEqual(3, EditorBuildSettings.scenes.Length);
+            var expected = new[] { GameScenes.BOOT, GameScenes.MENU, GameScenes.SEA, GameScenes.TUTORIAL };
+            Assert.AreEqual(4, EditorBuildSettings.scenes.Length);
             var setup = EditorSceneManager.GetSceneManagerSetup();
             try
             {
@@ -71,7 +75,9 @@ namespace SecondCatch.Tests
         {
             EditorSceneManager.OpenScene(GameScenes.Path(GameScenes.BOOT));
             yield return new EnterPlayMode();
+            SaveSystem.BeginTestProfile();
             yield return ExerciseVoyage();
+            SaveSystem.EndTestProfile();
             yield return new ExitPlayMode();
         }
 

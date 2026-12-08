@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using SecondCatch.Solo;
+using SecondCatch.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 namespace SecondCatch.Application
@@ -14,22 +15,77 @@ namespace SecondCatch.Application
         public SoloGameSession Session { get; private set; }
         public bool IsLoading { get; private set; }
         public bool PortMode => _voyage != null && !_voyage.Docking && Session?.InPort == true;
+        public bool CanPause => !IsLoading && _voyage != null;
+        public bool CanReturnToPortFromPause => !IsTutorial && _voyage != null && _voyage.Voyaging;
         private HomeShallowsController _voyage;
+        private SoloGameSession _campaignBeforeTutorial;
+        private bool IsTutorial { get; set; }
         public string Error { get; private set; }
         private void Awake()
         {
             if (Instance != null) { Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            SecondCatch.UI.GameSettings.Load();
         }
         private void Start() { if (Instance == this) OpenMenu(); }
         private void OnDestroy() { if (Instance == this) Instance = null; }
-        public bool OpenMenu() => Navigate(GameScenes.MENU, null);
-        public bool NewGame()
+        public bool OpenMenu() => Navigate(GameScenes.MENU, () =>
         {
-            return Navigate(GameScenes.SEA, () => Session = new SoloGameSession(_woodPrice));
-        }
+            if (IsTutorial) RestoreCampaign();
+            else SaveSystem.Save(Session);
+        });
+
+        public bool NewGame() => Navigate(GameScenes.SEA, () =>
+        {
+            SaveSystem.Delete();
+            Session = new SoloGameSession(_woodPrice);
+        });
+
         public bool ContinueGame() => Session != null && Navigate(GameScenes.SEA, null);
+        public bool ContinueAny() => Session != null ? ContinueGame() : ContinueSaved();
+        public bool ContinueSaved()
+        {
+            if (IsLoading) return false;
+            var save = SaveSystem.Load();
+            if (save == null) return false;
+            return Navigate(GameScenes.SEA, () =>
+            {
+                Session = new SoloGameSession(_woodPrice);
+                Session.ApplySave(save);
+            });
+        }
+
+        public bool StartTutorial() => !IsTutorial && Navigate(GameScenes.TUTORIAL, () =>
+        {
+            _campaignBeforeTutorial = Session;
+            Session = new SoloGameSession(_woodPrice);
+            IsTutorial = true;
+        });
+
+        public void EndTutorial()
+        {
+            if (!IsTutorial) return;
+            Navigate(GameScenes.MENU, () =>
+            {
+                SaveSystem.TutorialDone = true;
+                RestoreCampaign();
+            });
+        }
+
+        private void RestoreCampaign()
+        {
+            Session = _campaignBeforeTutorial;
+            _campaignBeforeTutorial = null;
+            IsTutorial = false;
+        }
+
+        public bool ReturnToPortFromPause() => CanReturnToPortFromPause && Navigate(GameScenes.SEA, () =>
+        {
+            Session.AbandonVoyageCargo();
+            Session.Dock();
+        });
+
         internal void BindVoyage(HomeShallowsController voyage) => _voyage = voyage;
         public bool Depart() => !IsLoading && _voyage != null && _voyage.TryDepart();
         public bool ReturnToPort() => !IsLoading && _voyage != null && _voyage.TryDock();
@@ -51,6 +107,8 @@ namespace SecondCatch.Application
             try { operation = SceneManager.LoadSceneAsync(GameScenes.Path(scene), LoadSceneMode.Single); }
             catch (Exception exception) { Error = exception.Message; Debug.LogException(exception); }
             if (operation == null) { IsLoading = false; yield break; }
+            PauseMenu.Close();
+            _voyage = null;
             // Инициализируем сессию до Awake загружаемой сцены.
             commit?.Invoke();
             yield return operation;

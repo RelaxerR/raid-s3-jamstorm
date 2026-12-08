@@ -138,7 +138,8 @@ namespace SecondCatch.Tests
             panel.ShowContract();
             yield return null;
             Click(action);
-            Assert.AreEqual(FishContractState.Closed, session.Contract.State);
+            Assert.AreEqual(FishContractState.Available, session.Contract.State, "Второй контракт открывает крупную партию");
+            Assert.AreEqual(2, session.Contract.Stage);
             Assert.AreEqual(96, session.Coins);
             Assert.AreEqual(0, session.Cargo.Count);
         }

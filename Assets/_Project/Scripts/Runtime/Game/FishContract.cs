@@ -1,18 +1,34 @@
+using System;
+
 namespace SecondCatch.Solo
 {
     public enum FishContractState { Available, Active, Closed }
 
-    /// <summary>Цепочка предложений портового мастера: сначала лазурная, затем янтарная.</summary>
+    public enum ContractKind { Species, Unique }
+
+    /// <summary>Цепочка портового мастера: обычная рыба, крупные партии и багряный трофей.</summary>
     public sealed class FishContract
     {
         public const int PremiumPercent = 20;
         public const int Target = 10;
-        public const int StageCount = 2;
+        public const int StageCount = 5;
+
+        private static readonly (string FishId, int Count, ContractKind Kind)[] Stages =
+        {
+            (FishCargo.AzureFish, 10, ContractKind.Species),
+            (FishCargo.AmberFish, 10, ContractKind.Species),
+            (FishCargo.AzureFish, 25, ContractKind.Species),
+            (FishCargo.AmberFish, 25, ContractKind.Species),
+            (SoloGameSession.UNIQUE_FISH_ID, 1, ContractKind.Unique),
+        };
 
         public int Stage { get; internal set; }
         public FishContractState State { get; internal set; }
-        public string FishId => Stage == 0 ? FishCargo.AzureFish : FishCargo.AmberFish;
-        public int Reward => (Target * SoloGameSession.PriceOf(FishId) * (100 + PremiumPercent) + 99) / 100;
+        public string FishId => Stages[Stage].FishId;
+        public int TargetCount => Stages[Stage].Count;
+        public ContractKind Kind => Stages[Stage].Kind;
+        public string DisplayName => Kind == ContractKind.Unique ? "Багряная" : FishCargo.SpeciesName(FishId);
+        public int Reward => (TargetCount * SoloGameSession.PriceOf(FishId) * (100 + PremiumPercent) + 99) / 100;
 
         internal bool Advance()
         {
@@ -20,6 +36,12 @@ namespace SecondCatch.Solo
             Stage++;
             State = FishContractState.Available;
             return true;
+        }
+
+        internal void Restore(int stage, FishContractState state)
+        {
+            Stage = Math.Clamp(stage, 0, StageCount - 1);
+            State = state;
         }
     }
 }

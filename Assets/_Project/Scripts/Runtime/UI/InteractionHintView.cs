@@ -20,12 +20,10 @@ namespace SecondCatch.UI
             if (wind != null && wind.IsInOuterCalm) return "Внешний штиль. У руля гребите к острову";
             if (wind == null || wind.SailInfluence <= 0f || wind.Speed * wind.Strength <= 0f)
                 return "Нет ветра. Перейдите к рулю для гребли";
-            if (!boat.SailRaised) return "Парус сложен. Нажмите W, чтобы поднять";
+            if (!boat.SailRaised) return "Парус сложен. Поднимите: W или колесо мыши";
             if (wind.SailExposure < 1f) return "После внешнего штиля тяга постепенно возвращается";
             if (boat.SailCatchesWind) return "Ветер наполняет парус";
-            if (!boat.TryFindWorkingTrim(out float trim))
-                return "Парус не тянет вперёд. Измените курс у руля";
-            return boat.SailAngle > trim ? "Нет тяги. A — поверните парус влево" : "Нет тяги. D — поверните парус вправо";
+            return "Парус не тянет вперёд. Измените курс у руля";
         }
 
         public void Render(PlayerController player, DeckCatch deckCatch = null, HarpoonStation stationFeedback = null)
@@ -66,7 +64,7 @@ namespace SecondCatch.UI
                     return;
                 case PlayerControlMode.Sail:
                     _label.text = lossHint + SailHint(player.Boat)
-                        + "\nW/S — поднять / сложить · A/D — повернуть · Esc / E — выйти" + CameraHint;
+                        + "\nW/S или колесо — поднять / сложить · авто-трим · Esc / E — выйти" + CameraHint;
                     return;
             }
             StationInteraction station = player.GetAvailableStation();

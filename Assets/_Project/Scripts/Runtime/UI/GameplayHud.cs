@@ -40,6 +40,9 @@ namespace SecondCatch.UI
         private GameObject _catchCard;
         private Text _catchDetails;
         private Text _keepLabel;
+        private NetFillView _netFill;
+        private StationActionBar _actionBar;
+        private BarrelAutomation _barrelAutomation;
 
         /// <summary>Подключает prefab HUD к контроллерам другой сцены без поиска объектов.</summary>
         public void Bind(BoatController boat, PlayerController player, Transform mapCenter = null)
@@ -52,6 +55,14 @@ namespace SecondCatch.UI
 
         private void Awake()
         {
+            // HUD на 20% компактнее: 2400×1350 против 1920×1080 при ScaleWithScreenSize.
+            var scaler = GetComponent<CanvasScaler>();
+            if (scaler != null)
+            {
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(2400f, 1350f);
+                scaler.matchWidthOrHeight = 0.5f;
+            }
             // Встроенный шрифт Unity поддерживает русский текст без внешних ассетов.
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             foreach (Text label in GetComponentsInChildren<Text>(true))
@@ -84,6 +95,38 @@ namespace SecondCatch.UI
         private void Refresh()
         {
             var session = _voyage != null ? _voyage.Session : null;
+            if (_netFill == null && _boat != null)
+            {
+                var net = _voyage != null ? _voyage.Net : null;
+                if (net != null)
+                {
+                    if (GetComponent<GraphicRaycaster>() == null) gameObject.AddComponent<GraphicRaycaster>();
+                    Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                    var go = new GameObject("NetFillView", typeof(RectTransform));
+                    go.layer = gameObject.layer;
+                    go.transform.SetParent(transform, false);
+                    _netFill = go.AddComponent<NetFillView>();
+                    _netFill.Build(net, font);
+                }
+            }
+            if (_netFill != null) _netFill.Render();
+            if (_actionBar == null && _boat != null && _boat.Sail != null)
+            {
+                var net = _voyage != null ? _voyage.Net : null;
+                if (net != null)
+                {
+                    if (GetComponent<GraphicRaycaster>() == null) gameObject.AddComponent<GraphicRaycaster>();
+                    Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                    var barrelGo = new GameObject("BarrelAutomation");
+                    _barrelAutomation = barrelGo.AddComponent<BarrelAutomation>();
+                    _barrelAutomation.Init(_voyage, _deckCatch);
+                    var barGo = new GameObject("StationActionBar", typeof(RectTransform));
+                    barGo.layer = gameObject.layer;
+                    barGo.transform.SetParent(transform, false);
+                    _actionBar = barGo.AddComponent<StationActionBar>();
+                    _actionBar.Build(net, _boat.Sail, _barrelAutomation, font);
+                }
+            }
             if (_futureIndicators != null && session != null)
             {
                 _futureIndicators.SetCargo(session);

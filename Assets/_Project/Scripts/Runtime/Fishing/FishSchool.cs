@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using SecondCatch.Application;
 using SecondCatch.Stations;
 using SecondCatch.Solo;
@@ -20,21 +22,57 @@ namespace SecondCatch.Fishing
         [SerializeField, Min(1)] private int _portion = 10;
 
         [SerializeField, Min(1f)] private float _respawnSeconds = 30f;
+        [SerializeField, Min(0.05f)] private float _captureSeconds = 0.4f;
 
         internal float RespawnSeconds => _respawnSeconds;
         public int SchoolId => _schoolId;
 
+        private Transform[] _fish;
+        private Vector3[] _restPos;
+        private Quaternion[] _restRot;
+        private Vector3[] _restScale;
+        private bool _capturing;
+
         private void Awake()
         {
-            if (_markerMaterial == null) return;
-            foreach (Renderer marker in GetComponentsInChildren<Renderer>())
-                marker.sharedMaterial = _markerMaterial;
+            if (_markerMaterial != null)
+                foreach (Renderer marker in GetComponentsInChildren<Renderer>())
+                    marker.sharedMaterial = _markerMaterial;
+
+            var children = new List<Transform>();
+            foreach (Transform child in transform) children.Add(child);
+            _fish = children.ToArray();
+            _restPos = new Vector3[_fish.Length];
+            _restRot = new Quaternion[_fish.Length];
+            _restScale = new Vector3[_fish.Length];
+            for (int i = 0; i < _fish.Length; i++)
+            {
+                _restPos[i] = _fish[i].localPosition;
+                _restRot[i] = _fish[i].localRotation;
+                _restScale[i] = _fish[i].localScale;
+            }
         }
 
         private void Start()
         {
             if (_voyage != null && _voyage.WasSchoolCollected(_schoolId))
                 gameObject.SetActive(false);
+        }
+
+        private void Update()
+        {
+            if (_capturing || _fish == null) return;
+            float t = Time.time;
+            for (int i = 0; i < _fish.Length; i++)
+            {
+                if (_fish[i] == null) continue;
+                float phase = i * 0.7f;
+                Vector3 wiggle = new(Mathf.Sin(t * 2f + phase) * 0.05f,
+                    Mathf.Sin(t * 3f + phase) * 0.03f, Mathf.Cos(t * 1.7f + phase) * 0.05f);
+                _fish[i].localPosition = _restPos[i] + wiggle;
+                _fish[i].localRotation = _restRot[i] * Quaternion.Euler(0f,
+                    Mathf.Sin(t * 2.5f + phase) * 8f, Mathf.Sin(t * 4f + phase) * 5f);
+            }
         }
 
         private void OnTriggerEnter(Collider other) => TryCollect(other);
@@ -44,6 +82,20 @@ namespace SecondCatch.Fishing
             bool collected = _voyage != null && _voyage.WasSchoolCollected(_schoolId);
             gameObject.SetActive(!collected);
             _takenOnPass = false;
+            if (!collected) RestoreVisual();
+        }
+
+        private void RestoreVisual()
+        {
+            _capturing = false;
+            if (_fish == null) return;
+            for (int i = 0; i < _fish.Length; i++)
+            {
+                if (_fish[i] == null) continue;
+                _fish[i].localPosition = _restPos[i];
+                _fish[i].localRotation = _restRot[i];
+                _fish[i].localScale = _restScale[i];
+            }
         }
 
         private void OnTriggerStay(Collider other) => TryCollect(other);
@@ -55,13 +107,32 @@ namespace SecondCatch.Fishing
 
         public bool TryCollect(Collider contact)
         {
-            if (_takenOnPass || !isActiveAndEnabled || _voyage == null || !_voyage.IsHull(contact)
+            if (_takenOnPass || _capturing || !isActiveAndEnabled || _voyage == null || !_voyage.IsHull(contact)
                 || _net == null || !_net.TryCapture(_schoolId, _portion, _fishId))
                 return false;
 
             _takenOnPass = true;
-            if (_voyage.WasSchoolCollected(_schoolId)) gameObject.SetActive(false);
+            if (_voyage.WasSchoolCollected(_schoolId)) StartCoroutine(CaptureAndHide());
             return true;
+        }
+
+        // Косяк стягивается к центру и уменьшается — видно, что рыба попала в сеть, а не просто исчезла.
+        private IEnumerator CaptureAndHide()
+        {
+            _capturing = true;
+            for (float elapsed = 0f; elapsed < _captureSeconds; elapsed += Time.deltaTime)
+            {
+                float t = Mathf.Clamp01(elapsed / _captureSeconds);
+                for (int i = 0; i < _fish.Length; i++)
+                {
+                    if (_fish[i] == null) continue;
+                    _fish[i].localPosition = Vector3.Lerp(_restPos[i], Vector3.zero, t);
+                    _fish[i].localScale = Vector3.Lerp(_restScale[i], Vector3.zero, t);
+                }
+                yield return null;
+            }
+            gameObject.SetActive(false);
+            _capturing = false;
         }
     }
 }
