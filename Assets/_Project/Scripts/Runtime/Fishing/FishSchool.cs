@@ -68,11 +68,11 @@ namespace SecondCatch.Fishing
                 if (_fish[i] == null) continue;
                 float phase = i * 0.7f;
                 // Амплитута увеличена (ГД 2026-12-08): рыба заметно шевелится и виляет хвостом.
-                Vector3 wiggle = new(Mathf.Sin(t * 2.6f + phase) * 0.15f,
-                    Mathf.Sin(t * 3.4f + phase) * 0.08f, Mathf.Cos(t * 2.1f + phase) * 0.12f);
+                Vector3 wiggle = new(Mathf.Sin(t * 2.6f + phase) * 0.10f,
+                    Mathf.Sin(t * 3.4f + phase) * 0.06f, Mathf.Cos(t * 2.1f + phase) * 0.10f);
                 _fish[i].localPosition = _restPos[i] + wiggle;
-                _fish[i].localRotation = _restRot[i] * Quaternion.Euler(Mathf.Sin(t * 5f + phase) * 6f,
-                    Mathf.Sin(t * 3f + phase) * 18f, Mathf.Sin(t * 5.5f + phase) * 8f);
+                _fish[i].localRotation = _restRot[i] * Quaternion.Euler(Mathf.Sin(t * 5f + phase) * 4f,
+                    Mathf.Sin(t * 3f + phase) * 12f, Mathf.Sin(t * 5.5f + phase) * 5f);
             }
         }
 
