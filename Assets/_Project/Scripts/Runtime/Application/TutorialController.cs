@@ -87,6 +87,7 @@ namespace SecondCatch.Application
             var session = _voyage.Session;
             if (session == null) return;
 
+            HighlightTarget();
             switch (_step)
             {
                 case Step.Rowing:
@@ -157,6 +158,23 @@ namespace SecondCatch.Application
 
         private bool Near(Transform target, float radius) => target != null
             && Vector3.Distance(_boat.transform.position, target.position) <= radius;
+
+        // Подсветка маршрута (ГД 2026-12-08): текущий буй пульсирует, сохраняя базовый масштаб.
+        private Transform _highlighted;
+        private Vector3 _highlightBaseScale = Vector3.one;
+        private void HighlightTarget()
+        {
+            var target = CurrentTarget;
+            if (_highlighted != null && _highlighted != target) _highlighted.localScale = _highlightBaseScale;
+            if (target != _highlighted)
+            {
+                _highlighted = target;
+                if (target != null) _highlightBaseScale = target.localScale;
+            }
+            if (target == null) return;
+            float pulse = 1f + 0.22f * Mathf.Sin(Time.unscaledTime * 5f);
+            target.localScale = _highlightBaseScale * pulse;
+        }
 
         private void Show(string text, UnityAction close)
         {
