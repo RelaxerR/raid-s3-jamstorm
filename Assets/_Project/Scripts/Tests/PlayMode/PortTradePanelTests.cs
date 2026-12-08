@@ -257,14 +257,7 @@ namespace SecondCatch.Tests
                 Assert.LessOrEqual(price.preferredHeight, price.rectTransform.rect.height);
 
                 var rect = (RectTransform)button.transform;
-                var pointer = new PointerEventData(EventSystem.current)
-                {
-                    position = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center))
-                };
-                var hits = new List<RaycastResult>();
-                EventSystem.current.RaycastAll(pointer, hits);
-                Assert.IsNotEmpty(hits);
-                Assert.AreSame(button.gameObject, hits[0].gameObject);
+                var pointer = PointerOver(button, rect.rect.center);
                 ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
                 Assert.IsTrue(popup.gameObject.activeInHierarchy);
                 StringAssert.Contains($"Монеты: {coins} · {materials}", popup.text);
@@ -287,6 +280,56 @@ namespace SecondCatch.Tests
                 Assert.AreEqual(0, session.Scales);
                 Assert.AreEqual("куплено", price.text);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator ShipyardControlsHaveSeparateHitAreasAndTheBottomOfLineBuysTheUpgrade()
+        {
+            yield return StartNewGame();
+            var session = App.Session;
+            session.CheatUnlockHarpoon();
+            session.CheatFins(1);
+            var shipyard = SceneComponent<ShipyardPanel>();
+            shipyard.Open();
+            yield return null;
+            var tier = ShipyardButton(shipyard, "Tier1");
+            ExecuteEvents.Execute(tier.gameObject, PointerOver(tier, Vector2.zero), ExecuteEvents.pointerEnterHandler);
+            Canvas.ForceUpdateCanvases();
+            var body = (RectTransform)tier.transform.parent;
+            var sections = body.Cast<RectTransform>().Where(child => child.gameObject.activeSelf).ToArray();
+            Assert.IsTrue(sections.Any(child => child.name == "TierPopup"));
+            var bounds = sections.Select(child => RectTransformUtility.CalculateRelativeRectTransformBounds(body, child)).ToArray();
+            for (int i = 0; i < sections.Length; i++)
+            {
+                Assert.IsTrue(body.rect.Contains(bounds[i].min) && body.rect.Contains(bounds[i].max), sections[i].name);
+                for (int j = 0; j < i; j++)
+                    Assert.IsFalse(bounds[i].Intersects(bounds[j]), $"{sections[i].name} overlaps {sections[j].name}");
+            }
+
+            foreach (string name in new[] { "Speed", "Hull", "Barrel", "Harpoon", "Line", "CloseShipyard" })
+            {
+                var button = ShipyardButton(shipyard, name);
+                var rect = ((RectTransform)button.transform).rect;
+                PointerOver(button, new Vector2(rect.center.x, rect.yMax - 1f));
+                var bottom = PointerOver(button, new Vector2(rect.center.x, rect.yMin + 1f));
+                if (name != "Line") continue;
+                ExecuteEvents.Execute(button.gameObject, bottom, ExecuteEvents.pointerClickHandler);
+                Assert.AreEqual(1, session.LineLevel);
+                Assert.IsTrue(shipyard.IsOpen);
+            }
+        }
+
+        private static PointerEventData PointerOver(Button button, Vector2 localPosition)
+        {
+            var pointer = new PointerEventData(EventSystem.current)
+            {
+                position = RectTransformUtility.WorldToScreenPoint(null, button.transform.TransformPoint(localPosition))
+            };
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(pointer, hits);
+            Assert.IsNotEmpty(hits, button.name);
+            Assert.AreSame(button.gameObject, hits[0].gameObject, $"{button.name} at {localPosition}");
+            return pointer;
         }
 
         private static Button ShipyardButton(ShipyardPanel panel, string name) =>
