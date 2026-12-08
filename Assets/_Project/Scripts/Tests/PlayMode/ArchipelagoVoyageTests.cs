@@ -24,6 +24,7 @@ namespace SecondCatch.Tests
             var boat = SceneComponent<BoatController>();
             var player = SceneComponent<PlayerController>();
             var berth = boat.transform.position;
+            float middleOfBerth = SceneComponent<PortZone>().GetComponent<BoxCollider>().bounds.center.z;
             using var input = new GameViewInputScope();
             var keyboard = InputSystem.AddDevice<Keyboard>();
             Time.timeScale = 4f;
@@ -47,7 +48,8 @@ namespace SecondCatch.Tests
                         yield return null;
                     var inside = boat.transform.position;
                     string route = $"sternFirst={sternFirst}, angle={angle}, offshore={offshore}, inside={inside}";
-                    Assert.LessOrEqual(inside.z, berth.z + 1.55f, route);
+                    // A pier can stop an angled hull before the aim point. Exercise the return from there.
+                    Assert.Less(inside.z, middleOfBerth, route);
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                     yield return new WaitForSeconds(1f);
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState(leave));
