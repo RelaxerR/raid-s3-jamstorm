@@ -197,6 +197,9 @@ namespace SecondCatch.Fishing
                 || !hit.collider.TryGetComponent(out FishOnDeck fish) || fish.transform.parent != transform) return;
 
             DeckFishStoreResult result = fish.TryStore(_voyage.Session);
+            // Чешуя (ГД 2026-12-08): 30% шанс +1 при ручном клик-сборе рыбы.
+            if (result == DeckFishStoreResult.Stored && Random.value < 0.3f)
+                _voyage.Session.AddScales(1);
             _feedback = result switch
             {
                 DeckFishStoreResult.Full => "Бочка заполнена",

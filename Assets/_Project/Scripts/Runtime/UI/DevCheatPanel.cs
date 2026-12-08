@@ -34,6 +34,7 @@ namespace SecondCatch.UI
             float y = 200f;
             Btn(pr, "+1000 монет", ref y, () => S()?.CheatCoins(1000));
             Btn(pr, "+10 плавников", ref y, () => S()?.CheatFins(10));
+            Btn(pr, "+10 чешуи", ref y, () => S()?.CheatScales(10));
             Btn(pr, "+10 древесины", ref y, () => S()?.AddWood(10));
             Btn(pr, "Открыть гарпун", ref y, () => S()?.CheatUnlockHarpoon());
             Btn(pr, "Макс. апгрейды + бочки", ref y, () => S()?.CheatMaxUpgrades());

@@ -148,8 +148,9 @@ namespace SecondCatch.Camera
                 Vector3 aimDir = harpoonStation.AimDirection;
                 Vector3 fish = harpoonStation.FishTarget != null
                     ? harpoonStation.FishTarget.position : anchor + aimDir * _harpoonLookAhead;
-                float back = fighting ? _harpoonBackDistance * 1.8f : _harpoonBackDistance;
-                float height = fighting ? _harpoonHeight * 1.4f : _harpoonHeight;
+                // Ближе к гарпуну при прицеливании (ГД 2026-12-08).
+                float back = fighting ? _harpoonBackDistance * 1.8f : _harpoonBackDistance * 0.5f;
+                float height = fighting ? _harpoonHeight * 1.4f : _harpoonHeight * 0.7f;
                 Vector3 desiredPosition = anchor - aimDir * back + Vector3.up * height;
                 Vector3 desiredFocus = fighting ? Vector3.Lerp(anchor, fish, 0.5f) + Vector3.up * 0.3f : anchor + aimDir * _harpoonLookAhead;
                 float harpoonFollow = 1f - Mathf.Exp(-StationBlendSpeed * dt);

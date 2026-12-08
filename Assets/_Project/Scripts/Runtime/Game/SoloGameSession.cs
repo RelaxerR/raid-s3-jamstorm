@@ -157,6 +157,8 @@ namespace SecondCatch.Solo
         };
 
         public int CrimsonFins { get; private set; }
+        public int Scales { get; private set; }
+        public void AddScales(int amount) { if (amount <= 0) return; Scales += amount; Revision++; }
         public bool HarpoonOwned { get; private set; }
         public int LineLevel { get; private set; }
         public bool HarpoonLineUpgraded => LineLevel > 0;
@@ -485,7 +487,7 @@ namespace SecondCatch.Solo
         public SessionSave ToSave() => new SessionSave
         {
             coins = Coins, wood = Wood, speedLevel = Boat.SpeedLevel, hullLevel = Boat.HullLevel,
-            shipTier = Boat.ShipTier, uniqueFish = UniqueFishCount, crimsonFins = CrimsonFins,
+            shipTier = Boat.ShipTier, uniqueFish = UniqueFishCount, crimsonFins = CrimsonFins, scales = Scales,
             extraBarrel = Cargo.HasExtraBarrel, lineUpgraded = HarpoonLineUpgraded, lineLevel = LineLevel,
             harpoonOwned = HarpoonOwned, secondBarrel = Cargo.HasSecondBarrel,
             b0id = Cargo.First.FishId, b0 = Cargo.First.Count,
@@ -500,7 +502,7 @@ namespace SecondCatch.Solo
             if (s == null) return;
             Coins = s.coins; Wood = s.wood;
             Boat.RestoreLevels(s.speedLevel, s.hullLevel, s.shipTier);
-            UniqueFishCount = s.uniqueFish; CrimsonFins = s.crimsonFins;
+            UniqueFishCount = s.uniqueFish; CrimsonFins = s.crimsonFins; Scales = s.scales;
             LineLevel = s.lineLevel > 0 ? Math.Clamp(s.lineLevel, 0, 3) : (s.lineUpgraded ? 1 : 0);
             HarpoonOwned = s.harpoonOwned;
             if (s.secondBarrel) Cargo.AddSecondBarrel();
@@ -598,6 +600,7 @@ namespace SecondCatch.Solo
         // Чит-панель разработчика (ГД 2026-12-08): быстрая проверка механик без гринда.
         public void CheatCoins(long amount) { Coins += amount; Revision++; }
         public void CheatFins(int amount) { CrimsonFins += amount; Revision++; }
+        public void CheatScales(int amount) => AddScales(amount);
         public void CheatUnlockHarpoon() { HarpoonOwned = true; Revision++; }
         public void CheatMaxUpgrades()
         {

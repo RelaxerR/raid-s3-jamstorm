@@ -27,20 +27,21 @@ namespace SecondCatch.Solo
     /// <summary>Пул найма на рейс. После возвращения в порт или гибели судна нанятые возвращаются сюда.</summary>
     public static class CrewRoster
     {
+        // Порядок открытия (ГД 2026-12-08): гарпун раньше сети, парус раньше бочки, ремонт последним.
         public static readonly CrewMember[] All =
         {
             new CrewMember(SoloGameSession.HELMSMAN_ID, "Иван", SoloGameSession.HELM_ID, "Руль",
                 "Сохраняет угол руля и гребёт вперёд", SoloGameSession.HELMSMAN_PRICE, 0),
-            new CrewMember(SoloGameSession.SAILOR_ID, "Мира", SoloGameSession.BARREL_ID, "Бочка",
-                "Собирает рыбу с палубы в бочку", SoloGameSession.SAILOR_PRICE, 1),
-            new CrewMember("crew.petr", "Пётр", SoloGameSession.NET_ID, "Сеть",
-                "Держит сеть в воде и поднимает улов", 140, 1),
+            new CrewMember("crew.foma", "Фома", SoloGameSession.HARPOON_ID, "Гарпун",
+                "Бьёт багряную рыбу и вываживает сам", 200, 1),
             new CrewMember("crew.anna", "Анна", SoloGameSession.SAIL_ID, "Парус",
                 "Ставит парус по ветру и держит трим", 130, 2),
-            new CrewMember("crew.foma", "Фома", SoloGameSession.HARPOON_ID, "Гарпун",
-                "Бьёт багряную рыбу и вываживает сам", 200, 3),
-            new CrewMember("crew.luka", "Лука", SoloGameSession.REPAIR_ID, "Ремонт",
-                "Чинит пробоины древесиной", 160, 4),
+            new CrewMember(SoloGameSession.SAILOR_ID, "Мира", SoloGameSession.BARREL_ID, "Бочка",
+                "Собирает рыбу с палубы в бочку", SoloGameSession.SAILOR_PRICE, 3),
+            new CrewMember("crew.petr", "Пётр", SoloGameSession.NET_ID, "Сеть",
+                "Держит сеть в воде и поднимает улов", 140, 4),
+            new CrewMember("crew.luka", "Боцман", SoloGameSession.REPAIR_ID, "Ремонт",
+                "Чинит пробоины древесиной", 160, 5),
         };
 
         public static CrewMember Member(string id)

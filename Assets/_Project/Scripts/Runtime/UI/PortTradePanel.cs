@@ -44,6 +44,7 @@ namespace SecondCatch.UI
         private Text _buyBarrelLabel;
         private Text _buyHarpoonLineLabel;
         private readonly System.Collections.Generic.List<(CrewMember member, Button button, Text label)> _crewRows = new();
+        private RectTransform _crewContent;
 
         private void Awake()
         {
@@ -161,7 +162,36 @@ namespace SecondCatch.UI
             _crewCoins = Instantiate(_coins, _crewBody);
             _crewCoins.rectTransform.anchoredPosition = new Vector2(53f, 32f);
 
-            float y = -60f;
+            // Скролл списка найма (ГД 2026-12-08): строки не перекрывают кнопку закрытия.
+            var scrollGo = new GameObject("CrewScroll", typeof(RectTransform), typeof(ScrollRect), typeof(Image));
+            scrollGo.layer = gameObject.layer;
+            var scrollRect = (RectTransform)scrollGo.transform;
+            scrollRect.SetParent(_crewBody, false);
+            scrollRect.anchoredPosition = new Vector2(0f, -10f);
+            scrollRect.sizeDelta = new Vector2(420f, 360f);
+            scrollGo.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.01f);
+            var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
+            viewport.layer = gameObject.layer;
+            var vr = (RectTransform)viewport.transform;
+            vr.SetParent(scrollRect, false);
+            vr.anchorMin = Vector2.zero; vr.anchorMax = Vector2.one; vr.offsetMin = Vector2.zero; vr.offsetMax = Vector2.zero;
+            viewport.GetComponent<Image>().color = Color.white;
+            viewport.GetComponent<Mask>().showMaskGraphic = false;
+            var content = new GameObject("Content", typeof(RectTransform));
+            content.layer = gameObject.layer;
+            _crewContent = (RectTransform)content.transform;
+            _crewContent.SetParent(vr, false);
+            _crewContent.anchorMin = new Vector2(0.5f, 1f); _crewContent.anchorMax = new Vector2(0.5f, 1f);
+            _crewContent.pivot = new Vector2(0.5f, 1f);
+            _crewContent.anchoredPosition = Vector2.zero;
+            _crewContent.sizeDelta = new Vector2(420f, 400f);
+            var scroll = scrollGo.GetComponent<ScrollRect>();
+            scroll.content = _crewContent; scroll.viewport = vr;
+            scroll.horizontal = false; scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 30f;
+
+            float y = -10f;
             foreach (CrewMember member in CrewRoster.All)
             {
                 if (member.Id == SoloGameSession.HELMSMAN_ID) continue;
@@ -176,7 +206,7 @@ namespace SecondCatch.UI
             var go = new GameObject("Hire_" + member.Id, typeof(RectTransform), typeof(Image), typeof(Button));
             go.layer = gameObject.layer;
             var rect = (RectTransform)go.transform;
-            rect.SetParent(_crewBody, false);
+            rect.SetParent(_crewContent, false);
             rect.anchoredPosition = new Vector2(0f, y);
             rect.sizeDelta = new Vector2(400f, 60f);
             go.GetComponent<Image>().color = new Color(0.5f, 0.36f, 0.2f);
