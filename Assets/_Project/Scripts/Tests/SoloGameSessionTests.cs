@@ -43,25 +43,46 @@ namespace SecondCatch.Tests
         }
 
         [Test]
-        public void TwoVoyagesPreserveUpgradeAndPreventDuplicatePurchases()
+        public void TwoVoyagesPreserveUpgradeAndResetSoldBarrelsAndCollectedSchools()
         {
             var session = new SoloGameSession();
             Assert.IsFalse(session.CatchFish(FishCargo.AzureFish));
             Assert.IsTrue(session.Depart());
             Assert.IsFalse(session.Depart());
-            for (int i = 0; i < 20; i++) Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
+            Assert.AreEqual(10, session.TakeSchoolIntoNet(1, 10, 100, FishCargo.AzureFish));
+            Assert.AreEqual(6, session.TakeSchoolIntoNet(2, 6, 100, FishCargo.AmberFish));
+            session.LandNetCatch();
+            for (int i = 0; i < 10; i++)
+                Assert.AreEqual(DeckFishStoreResult.Stored, session.StoreDeckFish(FishCargo.AzureFish));
+            for (int i = 0; i < 6; i++)
+                Assert.AreEqual(DeckFishStoreResult.Stored, session.StoreDeckFish(FishCargo.AmberFish));
+            Assert.AreEqual(0, session.DeckFishCount);
             Assert.IsFalse(session.Sell());
             Assert.IsTrue(session.Dock());
+
+            Assert.IsTrue(session.SellFish(FishCargo.AzureFish));
+            Assert.AreEqual(30, session.Coins);
+            Assert.AreEqual(6, session.Cargo.Second.Count);
+            Assert.AreEqual(FishCargo.AmberFish, session.Cargo.Second.FishId);
+            Assert.IsFalse(session.SellFish(FishCargo.AzureFish));
             Assert.IsTrue(session.Sell());
             Assert.IsFalse(session.Sell());
             Assert.AreEqual(60, session.Coins);
             Assert.IsTrue(session.BuySpeedUpgrade());
             Assert.IsFalse(session.BuySpeedUpgrade());
-            Assert.AreEqual(10, session.Coins);
+
             Assert.IsTrue(session.Depart());
+            Assert.AreEqual(10, session.Coins);
             Assert.AreEqual(1.12f, session.Boat.SpeedMultiplier);
             Assert.AreEqual(0, session.Cargo.Count);
+            Assert.IsNull(session.Cargo.First.FishId);
+            Assert.IsNull(session.Cargo.Second.FishId);
+            Assert.AreEqual(6, session.TakeSchoolIntoNet(2, 6, 100, FishCargo.AmberFish));
+            session.LandNetCatch();
+            Assert.AreEqual(DeckFishStoreResult.Stored, session.StoreDeckFish(FishCargo.AmberFish));
+            Assert.AreEqual(FishCargo.AmberFish, session.Cargo.First.FishId);
         }
+
         [Test]
         public void BarrelOverflowUsesEmptyBarrelAndRejectsUnknownSpecies()
         {
@@ -177,20 +198,26 @@ namespace SecondCatch.Tests
         [Test]
         public void SinkingLosesHalfOnceAndReturnsAtThirtyPercentHp()
         {
-            var session = new SoloGameSession(); session.Depart();
-            for (int i = 0; i < 5; i++) session.CatchFish(FishCargo.AzureFish);
+            var session = new SoloGameSession();
+            Assert.IsTrue(session.Depart());
+            for (int i = 0; i < 5; i++) Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
+            for (int i = 0; i < 4; i++) Assert.IsTrue(session.CatchFish(FishCargo.AmberFish));
             Assert.IsFalse(session.Damage(-1));
             Assert.IsTrue(session.Damage(100));
             Assert.IsFalse(session.AtSea);
             Assert.AreEqual(18, session.Boat.Hp);
-            Assert.AreEqual(2, session.Cargo.Count);
+            Assert.AreEqual(5, session.LastCargoLost);
+            Assert.AreEqual(4, session.Cargo.Count);
             Assert.IsFalse(session.Damage(100));
-            Assert.AreEqual(2, session.Cargo.Count);
             Assert.IsFalse(session.Depart());
             Assert.IsFalse(session.Sell());
             Assert.IsTrue(session.Dock());
             Assert.IsTrue(session.Depart());
             Assert.AreEqual(18, session.Boat.Hp);
+            Assert.AreEqual(FishCargo.AzureFish, session.Cargo.First.FishId);
+            Assert.AreEqual(2, session.Cargo.First.Count);
+            Assert.AreEqual(FishCargo.AmberFish, session.Cargo.Second.FishId);
+            Assert.AreEqual(2, session.Cargo.Second.Count);
         }
     }
 }
