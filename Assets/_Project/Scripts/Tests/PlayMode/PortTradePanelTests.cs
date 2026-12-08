@@ -1,10 +1,12 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.UI;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -228,6 +230,63 @@ namespace SecondCatch.Tests
             Assert.IsTrue(session.HarpoonLineUpgraded);
             Assert.IsFalse(line.interactable);
             shipyard.Close();
+        }
+
+        [UnityTest]
+        public IEnumerator ShipyardShowsEveryTierCostBeforeThePlayerCanBuy()
+        {
+            yield return StartNewGame();
+            var shipyard = SceneComponent<ShipyardPanel>();
+            shipyard.Open();
+            var session = App.Session;
+            var popup = shipyard.GetComponentsInChildren<Text>(true).Single(label => label.name == "TierPopup");
+            for (int tier = 1; tier <= BoatState.MaxShipTier; tier++)
+            {
+                int coins = SoloGameSession.ShipTierPrices[tier];
+                int fins = SoloGameSession.ShipTierFins[tier];
+                int scales = SoloGameSession.ShipTierScales[tier];
+                session.CheatCoins(coins);
+                yield return null;
+                var button = ShipyardButton(shipyard, "Tier" + tier);
+                var price = button.transform.Find("Price").GetComponent<Text>();
+                string materials = $"Плавники: {fins} · Чешуя: {scales}";
+                Assert.IsFalse(button.interactable);
+                Assert.AreEqual($"Монеты: {coins}\n{materials}", price.text);
+                Canvas.ForceUpdateCanvases();
+                Assert.LessOrEqual(price.preferredWidth, price.rectTransform.rect.width);
+                Assert.LessOrEqual(price.preferredHeight, price.rectTransform.rect.height);
+
+                var rect = (RectTransform)button.transform;
+                var pointer = new PointerEventData(EventSystem.current)
+                {
+                    position = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center))
+                };
+                var hits = new List<RaycastResult>();
+                EventSystem.current.RaycastAll(pointer, hits);
+                Assert.IsNotEmpty(hits);
+                Assert.AreSame(button.gameObject, hits[0].gameObject);
+                ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
+                Assert.IsTrue(popup.gameObject.activeInHierarchy);
+                StringAssert.Contains($"Монеты: {coins} · {materials}", popup.text);
+                Assert.LessOrEqual(popup.preferredHeight, popup.rectTransform.rect.height);
+                ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler);
+                Assert.AreEqual(tier - 1, session.Boat.ShipTier);
+                Assert.AreEqual(coins, session.Coins);
+                ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerExitHandler);
+                Assert.IsFalse(popup.gameObject.activeSelf);
+
+                session.CheatFins(fins);
+                yield return null;
+                Assert.IsFalse(button.interactable, "The ship also requires scales");
+                session.CheatScales(scales);
+                yield return null;
+                Click(button);
+                Assert.AreEqual(tier, session.Boat.ShipTier);
+                Assert.AreEqual(0, session.Coins);
+                Assert.AreEqual(0, session.CrimsonFins);
+                Assert.AreEqual(0, session.Scales);
+                Assert.AreEqual("куплено", price.text);
+            }
         }
 
         private static Button ShipyardButton(ShipyardPanel panel, string name) =>

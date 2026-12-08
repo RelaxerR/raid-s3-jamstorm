@@ -59,7 +59,7 @@ namespace SecondCatch.UI
                 _tierButtons[i].onClick.AddListener(() => { _port?.BuyShipTier(); Refresh(); });
                 var name = CreateText(rect, "Name", 20, new Vector2(0f, 20f), new Vector2(220f, 30f));
                 name.text = BoatState.TierNames[i]; name.color = Color.white; name.fontStyle = FontStyle.Bold;
-                _tierPrices[i] = CreateText(rect, "Price", 18, Vector2.zero, new Vector2(210f, 26f));
+                _tierPrices[i] = CreateText(rect, "Price", 16, Vector2.zero, new Vector2(214f, 54f));
                 _tierPrices[i].rectTransform.anchorMin = _tierPrices[i].rectTransform.anchorMax = new Vector2(0f, 0f);
                 _tierPrices[i].rectTransform.pivot = new Vector2(0f, 0f);
                 _tierPrices[i].rectTransform.anchoredPosition = new Vector2(8f, 6f);
@@ -68,7 +68,7 @@ namespace SecondCatch.UI
                 var hover = icon.AddComponent<ShipTierIcon>();
                 hover.Init(this, tier);
             }
-            _popup = CreateText(rootRect, "TierPopup", 18, new Vector2(0f, 30f), new Vector2(720f, 60f));
+            _popup = CreateText(rootRect, "TierPopup", 17, new Vector2(0f, 26f), new Vector2(740f, 80f));
             _popup.color = new Color(0.95f, 0.92f, 0.85f);
             _popup.gameObject.SetActive(false);
 
@@ -101,13 +101,13 @@ namespace SecondCatch.UI
             if (_popup == null) return;
             float speed = 1f + tier * 0.25f;
             int cap = tier * 50;
-            string price = tier == 0 ? "стартовый" : $"{SoloGameSession.ShipTierPrices[tier]} монет";
+            string price = tier == 0 ? "Стартовое судно" : TierPrice(tier, " · ");
             int barrels = tier >= 1 ? 3 : 1;
             int harpoons = tier >= 1 ? 2 : 1;
             int unique = 1 + tier;
             string spirit = tier >= 2 ? " · охота на духа" : "";
-            _popup.text = $"{BoatState.TierNames[tier]} · скорость ×{speed:0.00} · ёмкость +{cap} · {price}\n"
-                + $"Бочки: {barrels} · гарпуны: {harpoons} · уникальная рыба: {unique}{spirit}";
+            _popup.text = $"{BoatState.TierNames[tier]} · скорость ×{speed:0.00} · ёмкость +{cap}\n"
+                + $"Бочки: {barrels} · гарпуны: {harpoons} · уникальная рыба: {unique}{spirit}\n{price}";
             _popup.gameObject.SetActive(true);
         }
         internal void HideTierPopup() { if (_popup != null) _popup.gameObject.SetActive(false); }
@@ -128,7 +128,7 @@ namespace SecondCatch.UI
                 _tierButtons[i].interactable = next && session.CanBuyShipTier;
                 _tierIcons[i].color = owned ? new Color(0.35f, 0.5f, 0.35f, 0.95f)
                     : next ? new Color(0.5f, 0.4f, 0.22f, 0.95f) : new Color(0.2f, 0.2f, 0.22f, 0.8f);
-                _tierPrices[i].text = i == 0 ? "есть" : owned ? "куплено" : $"{SoloGameSession.ShipTierPrices[i]} монет";
+                _tierPrices[i].text = i == 0 ? "есть" : owned ? "куплено" : TierPrice(i, "\n");
             }
             Set(_speed, _speedLabel, session.CanBuySpeedUpgrade,
                 session.Boat.SpeedLevel < BoatState.MaxSpeedLevel
@@ -151,6 +151,10 @@ namespace SecondCatch.UI
                 : session.LineLevel >= 3 ? "Леска · максимум"
                 : $"Леска: сопротивление {session.LineLevel}/3 · {SoloGameSession.LineUpgradePrices[session.LineLevel]} плавник");
         }
+
+        private static string TierPrice(int tier, string afterCoins) =>
+            $"Монеты: {SoloGameSession.ShipTierPrices[tier]}{afterCoins}"
+            + $"Плавники: {SoloGameSession.ShipTierFins[tier]} · Чешуя: {SoloGameSession.ShipTierScales[tier]}";
 
         private static void Set(Button button, Text label, bool available, string text)
         {
