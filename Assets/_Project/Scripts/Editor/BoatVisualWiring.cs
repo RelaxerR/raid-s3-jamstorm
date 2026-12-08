@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using SecondCatch.Boat;
 using SecondCatch.Fishing;
+using SecondCatch.Player;
 using SecondCatch.Stations;
 using UnityEditor;
 using UnityEngine;
@@ -388,6 +389,317 @@ namespace SecondCatch.EditorTools
             var children = new List<Transform>();
             foreach (Transform c in t) children.Add(c);
             foreach (var c in children) Prune(c, keep, log);
+        }
+
+        /// <summary>Корень «висят в воздухе» (ГД 2026-12-08): убрать масштаб корня Boat (ломал buoyancy), масштабировать только визуал BoatV1 (+20%), персонаж +30%, центрировать визуал и посадить сущности на палубу y=0.</summary>
+        [MenuItem("Second Catch/Fix Boat Scale")]
+        public static void FixBoatScale()
+        {
+            var scenes = new[]
+            {
+                "Assets/_Project/Scenes/HomeShallows.unity",
+                "Assets/_Project/Scenes/Tutorial.unity",
+            };
+            foreach (var path in scenes)
+            {
+                var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Single);
+                var boat = Object.FindFirstObjectByType<BoatController>();
+                var log = new StringBuilder();
+                if (boat)
+                {
+                    boat.transform.localScale = Vector3.one;
+                    Transform boatV1 = null;
+                    foreach (var t in boat.GetComponentsInChildren<Transform>(true)) if (t.name == "BoatV1") { boatV1 = t; break; }
+                    if (boatV1 != null)
+                    {
+                        boatV1.localScale = Vector3.one * 0.432f;
+                        var p = boatV1.localPosition; p.x *= 1.2f; p.z *= 1.2f; boatV1.localPosition = p;
+                        var all = CombinedBounds(boatV1);
+                        var c = boat.transform.InverseTransformPoint(all.center);
+                        var lp = boatV1.localPosition; lp.x -= c.x; lp.z -= c.z; boatV1.localPosition = lp;
+                        var basePart = Find(boatV1, "BoatBase");
+                        if (basePart != null)
+                        {
+                            var hull = CombinedBounds(basePart);
+                            float top = boat.transform.InverseTransformPoint(new Vector3(hull.center.x, hull.max.y, hull.center.z)).y;
+                            var lp2 = boatV1.localPosition; lp2.y -= top; boatV1.localPosition = lp2;
+                            log.AppendLine($"  BoatV1 scale 0.432, centered, hull top -> 0 (localY={lp2.y:F3})");
+                        }
+                    }
+                    var player = boat.transform.Find("Player");
+                    if (player != null)
+                    {
+                        player.localScale = Vector3.one * 1.3f;
+                        var pp = player.localPosition; pp.y = 0.1f; player.localPosition = pp;
+                        var pc = player.GetComponent<PlayerController>();
+                        if (pc != null)
+                        {
+                            using var so = new SerializedObject(pc);
+                            so.FindProperty("_deckHalfExtents").vector2Value = new Vector2(0.8f, 1.9f);
+                            so.ApplyModifiedPropertiesWithoutUndo();
+                        }
+                    }
+                    foreach (var cargo in boat.GetComponentsInChildren<CargoHold>(true))
+                    {
+                        var cp = cargo.transform.localPosition; cp.y = 0.1f; cargo.transform.localPosition = cp;
+                    }
+                    log.AppendLine("  root scale 1, player 1.3/y0.1, barrels y0.1, deck 0.8/1.9");
+                }
+                UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+                Debug.Log($"FixBoatScale {path}:\n{log}");
+            }
+        }
+
+        /// <summary>Станции на палубу (ГД 2026-12-08): все StationInteraction + ремонт сажаются на уровень пола лодки.</summary>
+        [MenuItem("Second Catch/Align Stations")]
+        public static void AlignStations()
+        {
+            var scenes = new[]
+            {
+                "Assets/_Project/Scenes/HomeShallows.unity",
+                "Assets/_Project/Scenes/Tutorial.unity",
+            };
+            foreach (var path in scenes)
+            {
+                var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Single);
+                var boat = Object.FindFirstObjectByType<BoatController>();
+                int n = 0;
+                if (boat)
+                {
+                    foreach (var st in boat.GetComponentsInChildren<StationInteraction>(true))
+                    {
+                        var p = st.transform.localPosition; p.y = 0.1f; st.transform.localPosition = p; n++;
+                        using var so = new SerializedObject(st);
+                        var ip = so.FindProperty("_interactionPoint").objectReferenceValue as Transform;
+                        if (ip != null) { var ipP = ip.localPosition; ipP.y = 0f; ip.localPosition = ipP; }
+                        so.FindProperty("_interactionRadius").floatValue = 1.0f;
+                        so.ApplyModifiedPropertiesWithoutUndo();
+                    }
+                    foreach (var t in boat.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (t.name.Contains("RepairStation") || t.name == "SteeringConsole")
+                        {
+                            var p = t.localPosition; p.y = 0.1f; t.localPosition = p;
+                        }
+                    }
+                }
+                UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+                Debug.Log($"AlignStations {path}: {n} stations -> deck y0.1");
+            }
+        }
+
+        /// <summary>Диагностика высот: визуал корпуса vs геймплейные сущности vs вода — поиск причины «висят в воздухе».</summary>
+        public static void DiagnoseHeights()
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/HomeShallows.unity", UnityEditor.SceneManagement.OpenSceneMode.Single);
+            var sb = new StringBuilder();
+            var boat = Object.FindFirstObjectByType<BoatController>();
+            if (boat == null) { Debug.Log("no boat"); return; }
+            sb.AppendLine($"Boat root world={boat.transform.position} localScale={boat.transform.localScale}");
+            var sea = GameObject.Find("SeaSurface");
+            if (sea) sb.AppendLine($"Water SeaSurface worldY={sea.transform.position.y}");
+            Transform boatV1 = null;
+            foreach (var t in boat.GetComponentsInChildren<Transform>(true)) if (t.name == "BoatV1") { boatV1 = t; break; }
+            if (boatV1 != null)
+            {
+                sb.AppendLine($"BoatV1 localPos={boatV1.localPosition} localScale={boatV1.localScale}");
+                var basePart = Find(boatV1, "BoatBase");
+                if (basePart != null) { var b = CombinedBounds(basePart); sb.AppendLine($"BoatBase hull worldY=[{b.min.y:F3},{b.max.y:F3}] center={b.center}"); }
+                var all = CombinedBounds(boatV1); sb.AppendLine($"BoatV1 all worldY=[{all.min.y:F3},{all.max.y:F3}]");
+            }
+            foreach (var name in new[] { "Hull", "Player", "Barrel1", "Barrel2", "Barrel3" })
+            {
+                var t = boat.transform.Find(name);
+                if (t != null) sb.AppendLine($"{name} world={t.position} local={t.localPosition}");
+            }
+            var helm = Object.FindFirstObjectByType<HelmStation>();
+            var net = Object.FindFirstObjectByType<NetStation>();
+            var harpoon = Object.FindFirstObjectByType<HarpoonStation>();
+            if (helm) sb.AppendLine($"Helm world={helm.transform.position}");
+            if (net) sb.AppendLine($"Net world={net.transform.position}");
+            if (harpoon) sb.AppendLine($"Harpoon world={harpoon.transform.position} launcher={(harpoon.CameraAnchor ? harpoon.CameraAnchor.position.ToString() : "null")}");
+            Debug.Log(sb.ToString());
+        }
+
+        /// <summary>Палуба персонажа (ГД 2026-12-08): Y на уровень пола (фикс сброса при снятии паузы), зона ходьбы уже под корпус.</summary>
+        [MenuItem("Second Catch/Adjust Player Deck")]
+        public static void AdjustPlayerDeck()
+        {
+            var scenes = new[]
+            {
+                "Assets/_Project/Scenes/HomeShallows.unity",
+                "Assets/_Project/Scenes/Tutorial.unity",
+            };
+            foreach (var path in scenes)
+            {
+                var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Single);
+                var boat = Object.FindFirstObjectByType<BoatController>();
+                if (boat)
+                {
+                    var player = boat.transform.Find("Player");
+                    if (player != null)
+                    {
+                        var pp = player.localPosition; pp.y = 0.1f; player.localPosition = pp;
+                        var pc = player.GetComponent<PlayerController>();
+                        if (pc != null)
+                        {
+                            using var so = new SerializedObject(pc);
+                            so.FindProperty("_deckHalfExtents").vector2Value = new Vector2(0.8f, 1.9f);
+                            var sections = so.FindProperty("_walkableSections");
+                            for (int i = 0; i < sections.arraySize; i++)
+                            {
+                                var el = sections.GetArrayElementAtIndex(i);
+                                el.FindPropertyRelative("Port").floatValue = Mathf.Max(el.FindPropertyRelative("Port").floatValue, -0.8f);
+                                el.FindPropertyRelative("Starboard").floatValue = Mathf.Min(el.FindPropertyRelative("Starboard").floatValue, 0.8f);
+                            }
+                            so.ApplyModifiedPropertiesWithoutUndo();
+                        }
+                    }
+                }
+                UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+                Debug.Log($"AdjustPlayerDeck {path}: player Y=0.1, deck half extents 0.8/1.9");
+            }
+        }
+
+        /// <summary>Выравнивание палубы (ГД 2026-12-08): визуал корпуса садится на геймплейную палубу (y=0), бочки/персонаж на пол, доски DEB_ получают FloatingPlank.</summary>
+        [MenuItem("Second Catch/Align Deck")]
+        public static void AlignDeck()
+        {
+            var scenes = new[]
+            {
+                "Assets/_Project/Scenes/HomeShallows.unity",
+                "Assets/_Project/Scenes/Tutorial.unity",
+            };
+            foreach (var path in scenes)
+            {
+                var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Single);
+                var boat = Object.FindFirstObjectByType<BoatController>();
+                var log = new StringBuilder();
+                if (boat)
+                {
+                    Transform boatV1 = null;
+                    foreach (var t in boat.GetComponentsInChildren<Transform>(true)) if (t.name == "BoatV1") { boatV1 = t; break; }
+                    if (boatV1 != null)
+                    {
+                        var basePart = Find(boatV1, "BoatBase");
+                        if (basePart != null)
+                        {
+                            Bounds hull = CombinedBounds(basePart);
+                            float hullTopLocal = boat.transform.InverseTransformPoint(new Vector3(hull.center.x, hull.max.y, hull.center.z)).y;
+                            var p = boatV1.localPosition; p.y -= hullTopLocal; boatV1.localPosition = p;
+                            log.AppendLine($"  BoatV1 hull top -> deck y=0 (localY={p.y:F3})");
+                        }
+                    }
+                    var player = boat.transform.Find("Player");
+                    if (player != null) { var pp = player.localPosition; pp.y = 0.1f; player.localPosition = pp; log.AppendLine("  Player -> deck"); }
+                    foreach (var cargo in boat.GetComponentsInChildren<CargoHold>(true))
+                    {
+                        var cp = cargo.transform.localPosition; cp.y = 0.1f; cargo.transform.localPosition = cp;
+                    }
+                    log.AppendLine("  Barrels -> deck");
+                }
+                int planks = 0;
+                foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include))
+                {
+                    string nl = t.name.ToLower();
+                    if (!(nl.Contains("plank") || nl.StartsWith("deb_"))) continue;
+                    if (t.GetComponent<FloatingPlank>() != null) continue;
+                    if (t.GetComponent<Collider>() == null) t.gameObject.AddComponent<BoxCollider>();
+                    t.gameObject.AddComponent<FloatingPlank>();
+                    planks++;
+                }
+                log.AppendLine($"  Planks tagged: {planks}");
+                UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+                Debug.Log($"AlignDeck {path}:\n{log}");
+            }
+        }
+
+        /// <summary>C2: назначает FloatingPlank всем плавающим доскам (имя содержит plank) + коллайдер для гарпуна.</summary>
+        [MenuItem("Second Catch/Add Floating Planks")]
+        public static void AddFloatingPlanks()
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/HomeShallows.unity", UnityEditor.SceneManagement.OpenSceneMode.Single);
+            int count = 0;
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include))
+            {
+                string nl = t.name.ToLower();
+                if (!(nl.Contains("plank") || nl.StartsWith("deb_"))) continue;
+                var go = t.gameObject;
+                if (go.GetComponent<FloatingPlank>() != null) continue;
+                if (go.GetComponent<Collider>() == null) go.AddComponent<BoxCollider>();
+                go.AddComponent<FloatingPlank>();
+                count++;
+            }
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+            Debug.Log($"AddFloatingPlanks: {count} planks");
+        }
+
+        /// <summary>B4: тайминги респавна косяков — ближние 4 от порта 10 мин (600 с), прочие 20 мин (1200 с).</summary>
+        [MenuItem("Second Catch/Set School Respawn")]
+        public static void SetSchoolRespawn()
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/HomeShallows.unity", UnityEditor.SceneManagement.OpenSceneMode.Single);
+            var port = GameObject.Find("PortZone");
+            Vector3 portPos = port != null ? port.transform.position : Vector3.zero;
+            var schools = Object.FindObjectsByType<FishSchool>(FindObjectsInactive.Include)
+                .OrderBy(s => (s.transform.position - portPos).sqrMagnitude).ToArray();
+            for (int i = 0; i < schools.Length; i++)
+            {
+                using var so = new SerializedObject(schools[i]);
+                so.FindProperty("_respawnSeconds").floatValue = i < 4 ? 600f : 1200f;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+            Debug.Log($"SetSchoolRespawn: {schools.Length} schools, nearest 4 -> 600s, rest -> 1200s");
+        }
+
+        /// <summary>B4: длина суток 20 минут (1200 с) в сцене HomeShallows.</summary>
+        public static void SetDayLength()
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/HomeShallows.unity", UnityEditor.SceneManagement.OpenSceneMode.Single);
+            foreach (var day in Object.FindObjectsByType<SecondCatch.World.DayNightCycle>(FindObjectsInactive.Include))
+            {
+                using var so = new SerializedObject(day);
+                so.FindProperty("dayLengthInSeconds").floatValue = 1200f;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                Debug.Log("DayNightCycle dayLengthInSeconds -> 1200");
+            }
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+        }
+
+        /// <summary>Фаза A сцена: лодка +20% (корень Boat), персонаж +30%, проводка второй бочки (скрывается до покупки).</summary>
+        public static void PhaseAScene()
+        {
+            var scenes = new[]
+            {
+                "Assets/_Project/Scenes/HomeShallows.unity",
+                "Assets/_Project/Scenes/Tutorial.unity",
+            };
+            foreach (var path in scenes)
+            {
+                var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Single);
+                var boat = Object.FindFirstObjectByType<BoatController>();
+                var log = new StringBuilder();
+                if (boat)
+                {
+                    boat.transform.localScale *= 1.2f;
+                    log.AppendLine($"  Boat root scale x1.2 -> {boat.transform.localScale}");
+                    var player = boat.transform.Find("Player");
+                    if (player != null) { player.localScale *= 1.3f / 1.2f; log.AppendLine($"  Player +30% total -> {player.localScale}"); }
+                    foreach (var cargo in boat.GetComponentsInChildren<CargoHold>(true))
+                    {
+                        if (cargo.BarrelIndex != 1) continue;
+                        var body = cargo.transform.Find("BarrelBody");
+                        if (body == null) continue;
+                        using var so = new SerializedObject(cargo);
+                        so.FindProperty("_purchasedModel").objectReferenceValue = body.gameObject;
+                        so.ApplyModifiedPropertiesWithoutUndo();
+                        log.AppendLine("  Barrel2 visual wired to _purchasedModel (hidden until bought)");
+                    }
+                }
+                UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+                Debug.Log($"PhaseAScene {path}:\n{log}");
+            }
         }
 
         /// <summary>Сажает лодку в воду (BoatV1 localY=-0.99) и скрывает лишние greybox-кубы (консоль руля, маркеры ремонта) — только рендереры, коллайдеры сохраняются.</summary>

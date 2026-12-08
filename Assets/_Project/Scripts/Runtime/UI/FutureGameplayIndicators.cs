@@ -17,6 +17,11 @@ namespace SecondCatch.UI
         [SerializeField] private Text _fishReceived;
         [SerializeField] private Text _spiritAppeared;
 
+        private int _woodCount;
+        private int _scales;
+        private float _woodWidth = -1f;
+        private float _woodPixelsPerUnit;
+
         public void HideAll()
         {
             SetVisible(_cargo, false);
@@ -32,14 +37,45 @@ namespace SecondCatch.UI
         {
             if (_cargoFill != null)
                 _cargoFill.fillAmount = (float)session.Cargo.Count / session.Cargo.Capacity;
-            string text = $"Улов · Бочка 1 {DescribeBarrel(session.Cargo.First)}\nБочка 2 {DescribeBarrel(session.Cargo.Second)}";
+            string text = $"Улов · Бочка 1 {DescribeBarrel(session.Cargo.First)}";
+            if (session.Cargo.HasSecondBarrel) text += $"\nБочка 2 {DescribeBarrel(session.Cargo.Second)}";
             if (session.Cargo.HasExtraBarrel) text += $"\nБочка 3 {DescribeBarrel(session.Cargo.Extra)}";
-            Show(_cargo, text + $"\nТуша {session.UniqueFishCount}/{session.UniqueFishCapacity}");
+            text += $"\nТуша {session.UniqueFishCount}/{session.UniqueFishCapacity}";
+            // Чек-лист активного контракта (ГД 2026-12-08).
+            var contract = session.Contract;
+            if (contract.State == FishContractState.Active)
+            {
+                int progress = session.ContractProgress;
+                bool done = progress >= contract.TargetCount;
+                text += $"\nКонтракт: {contract.DisplayName} {progress}/{contract.TargetCount}"
+                    + (done ? " ✓ Вернитесь в порт и сдайте контракт!" : "");
+            }
+            else if (contract.State == FishContractState.Available)
+                text += $"\nКонтракт: {contract.DisplayName} ×{contract.TargetCount} — примите в порту";
+            Show(_cargo, text);
+            // Высота под фактическое число строк (бочки тира + чек-лист контракта), иначе текст обрезается.
+            if (_cargo != null)
+                _cargo.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _cargo.preferredHeight + 4f);
         }
 
         internal static string DescribeBarrel(FishBarrel barrel) =>
-            $"{barrel.Count}/{barrel.Capacity} · {FishCargo.SpeciesName(barrel.FishId)}";
-        public void SetWood(int count) => Show(_wood, $"Древесина: {count}");
+            barrel == null ? "—" : $"{barrel.Count}/{barrel.Capacity} · {FishCargo.SpeciesName(barrel.FishId)}";
+        public void SetWood(int count, int scales)
+        {
+            if (_wood == null) return;
+            SetVisible(_wood, true);
+            float width = _wood.rectTransform.rect.width;
+            float pixelsPerUnit = _wood.pixelsPerUnit;
+            if (_woodCount == count && _scales == scales && _woodWidth == width && _woodPixelsPerUnit == pixelsPerUnit)
+                return;
+
+            _woodCount = count;
+            _scales = scales;
+            _woodWidth = width;
+            _woodPixelsPerUnit = pixelsPerUnit;
+            _wood.text = $"Древесина: {count} · Чешуя: {scales}";
+            _wood.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _wood.preferredHeight + 4f);
+        }
         public void SetHarpoonLine(float tension, float length, float progress, float maxLength)
         {
             if (_tension != null)

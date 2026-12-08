@@ -15,6 +15,8 @@ namespace SecondCatch.Stations
         [SerializeField] private UnityEngine.Camera _camera;
         [SerializeField] private Transform _launcher;
         [SerializeField] private Collider _target;
+        private Collider _patrolFish;
+        private RaycastHit[] _fishHits = new RaycastHit[32];
         [SerializeField] private GameObject _carcass;
         [SerializeField] private OceanSystem _ocean;
         [SerializeField] private Material _lineMaterial;
@@ -50,17 +52,24 @@ namespace SecondCatch.Stations
         private bool _tensionWarning;
 
         public override PlayerControlMode ControlMode => PlayerControlMode.Harpoon;
+        // Гарпун доступен только после покупки в верфи (ГД 2026-12-08).
+        public override bool CanEnter(PlayerController player) => base.CanEnter(player)
+            && _voyage != null && _voyage.Session?.HarpoonOwned == true;
         public bool TakingLine => _openingDistanceLeft > 0f;
         public override bool AllowsCameraOrbit => false;
         public Transform CameraAnchor => _launcher;
+        public Transform FishTarget => _target != null ? _target.transform : null;
+        // Прицел-пушка (ГД 2026-12-08): камера вращается мышью, выстрел по центру экрана.
+        public float AimYaw { get; private set; }
+        public float AimPitch { get; private set; }
+        public Vector3 AimDirection => Quaternion.Euler(AimPitch, AimYaw, 0f) * Vector3.forward;
         public bool Fighting => _fight != null;
         public bool Secured { get; private set; }
         public bool CardOpen { get; private set; }
         public bool CaughtThisVoyage => _voyage?.Session?.UniqueFishCaughtThisVoyage == true;
         public bool WillReplace => _voyage?.Session?.UniqueFishFull == true;
-        public float LineLength => _voyage?.Session?.HarpoonLineUpgraded == true
-            ? HarpoonLine.UpgradedMaximumLength
-            : HarpoonLine.BaseMaximumLength;
+        // Длина базовая; улучшение лески теперь даёт сопротивление натяжению (ГД 2026-12-08).
+        public float LineLength => HarpoonLine.BaseMaximumLength;
         public bool Running => _fight?.Running == true;
         public int RunDirection { get; private set; }
         public float Tension => _fight?.Tension ?? 0f;
@@ -69,7 +78,7 @@ namespace SecondCatch.Stations
         public string RecentLoss { get; private set; }
         public bool OnTarget { get; private set; }
         public bool CrewActive => Operator == null && _voyage != null && _voyage.Voyaging
-            && _voyage.Session?.CrewAt(SoloGameSession.HARPOON_ID) != null;
+            && _voyage.Session?.HarpoonOwned == true && _voyage.Session.CrewAt(SoloGameSession.HARPOON_ID) != null;
         private float _crewStowAt;
         public string Status => TakingLine ? "Рыба отходит от борта" : Fighting ? (Running ? $"Рывок {(RunDirection < 0 ? "←" : "→")}" : "Рыба отдыхает")
             : Secured ? "Рыба зафиксирована у борта"
@@ -78,7 +87,7 @@ namespace SecondCatch.Stations
             : OnTarget ? "Рыба в прицеле" : "Наведите курсор на багряную рыбу";
 
         // Start at the tip past the bow collision proxy so shots down toward the water clear the deck.
-        private Vector3 Muzzle => _launcher.TransformPoint(Vector3.forward * 0.85f);
+        internal Vector3 Muzzle => _launcher.TransformPoint(Vector3.forward * 0.85f);
 
         private void Awake()
         {
@@ -91,6 +100,7 @@ namespace SecondCatch.Stations
             }
 
             _patrolCenter = _target.transform.position;
+            _patrolFish = _target;
             _lineProperties = new MaterialPropertyBlock();
             _line = gameObject.AddComponent<LineRenderer>();
             _line.sharedMaterial = _lineMaterial;
@@ -110,7 +120,22 @@ namespace SecondCatch.Stations
 
         public override void HandleInput(Vector2 input) { }
 
-        protected override void OnEntered() => _voyage.Audio?.Play(_aimSound, 0.35f);
+        protected override void OnEntered()
+        {
+            _voyage.Audio?.Play(_aimSound, 0.35f);
+            Vector3 f = Boat != null ? Boat.transform.forward : Vector3.forward;
+            AimYaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
+            AimPitch = 0f;
+        }
+
+        private void UpdateAim()
+        {
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            if (mouse == null) return;
+            Vector2 delta = mouse.delta.ReadValue();
+            AimYaw += delta.x * 0.15f;
+            AimPitch = Mathf.Clamp(AimPitch - delta.y * 0.15f, -60f, 60f);
+        }
 
         protected override void OnExited()
         {
@@ -128,6 +153,9 @@ namespace SecondCatch.Stations
         {
             var session = _voyage.Session;
             bool voyaging = _voyage.Voyaging;
+            // Гарпун виден только после покупки в верфи (ГД 2026-12-08).
+            bool owned = session?.HarpoonOwned == true;
+            if (_launcher != null && _launcher.gameObject.activeSelf != owned) _launcher.gameObject.SetActive(owned);
             _carcass.SetActive(session?.UniqueFishCount > 0);
             _target.gameObject.SetActive(voyaging
                 && (RecentLoss == null || Time.time >= _feedbackUntil));
@@ -155,7 +183,7 @@ namespace SecondCatch.Stations
             {
                 MoveFish(Muzzle + Boat.transform.TransformDirection(_fixedOffset), Vector3.zero);
                 if (Operator != null && !CardOpen && GameplayInput.TryGetPrimaryClick(out Vector2 pointer)
-                    && TryAim(pointer, out _, out _))
+                    && TryAim(pointer, out Collider fish, out _) && fish == _target)
                     CardOpen = true;
                 if (CrewActive && Time.time >= _crewStowAt) AutoStow();
             }
@@ -169,7 +197,7 @@ namespace SecondCatch.Stations
                 if (!Fighting && !TakingLine)
                 {
                     Patrol();
-                    if (Operator != null && RecentLoss == null) Aim();
+                    if (Operator != null && RecentLoss == null) { UpdateAim(); Aim(); }
                     else if (CrewActive && RecentLoss == null) AutoShot();
                 }
             }
@@ -178,31 +206,69 @@ namespace SecondCatch.Stations
 
         private void Patrol()
         {
-            if (!_target.gameObject.activeSelf) return;
+            if (_patrolFish == null || !_patrolFish.gameObject.activeSelf) return;
             float phase = Time.time * 0.7f;
             Vector3 position = _patrolCenter + new Vector3(Mathf.Sin(phase), 0f, 0.8f * Mathf.Cos(phase));
-            MoveFish(position, new Vector3(Mathf.Cos(phase), 0f, -0.8f * Mathf.Sin(phase)));
+            MoveFish(position, new Vector3(Mathf.Cos(phase), 0f, -0.8f * Mathf.Sin(phase)), _patrolFish.transform);
         }
 
-        private void MoveFish(Vector3 position, Vector3 direction)
+        private void MoveFish(Vector3 position, Vector3 direction, Transform fish = null)
         {
-            position.y = _ocean.GetWaterHeight(position, out _, out _) + 0.18f;
-            _target.transform.position = position;
-            if (direction.sqrMagnitude > 0.001f) _target.transform.rotation = Quaternion.LookRotation(direction);
+            // Процедурное плавание CrimsonFish (ГД 2026-12-08): виляние хвостом + покачивание.
+            Transform t = fish != null ? fish : _target.transform;
+            float swim = Time.time * 6f;
+            position.y = _ocean.GetWaterHeight(position, out _, out _) + 0.18f + Mathf.Sin(swim * 0.7f) * 0.05f;
+            t.position = position;
+            if (direction.sqrMagnitude > 0.001f)
+                t.rotation = Quaternion.LookRotation(direction)
+                    * Quaternion.Euler(Mathf.Sin(swim) * 4f, Mathf.Sin(swim) * 10f, Mathf.Cos(swim * 0.8f) * 5f);
         }
 
-        private bool TryAim(Vector2 pointer, out Vector3 aimPoint, out Vector3 hitPoint)
+        private bool TryAim(Vector2 pointer, out Collider fish, out Vector3 aimPoint)
         {
-            aimPoint = hitPoint = Vector3.zero;
+            fish = null;
+            aimPoint = Vector3.zero;
             if (!_camera.pixelRect.Contains(pointer)) return false;
             Ray ray = _camera.ScreenPointToRay(pointer);
             Physics.SyncTransforms();
             bool blocked = TryHitObstacle(ray, _camera.farClipPlane, out RaycastHit obstacle);
             aimPoint = blocked ? obstacle.point : ray.GetPoint(LineLength + Vector3.Distance(ray.origin, Muzzle));
-            if (!_target.gameObject.activeSelf || !_target.Raycast(ray, out RaycastHit impact, blocked ? obstacle.distance : _camera.farClipPlane))
-                return false;
-            hitPoint = aimPoint = impact.point;
+            // Гарпун бьёт любую CrimsonFish под прицелом (ГД 2026-12-08).
+            float maxDist = blocked ? obstacle.distance : _camera.farClipPlane;
+            RaycastHit impact = default;
+            bool found = false;
+            float best = float.MaxValue;
+            int count = Physics.RaycastNonAlloc(ray, _fishHits, maxDist);
+            // Полный буфер может потерять рыбу за коллайдерами оператора/лодки — расширяем, как для препятствий.
+            while (count == _fishHits.Length)
+            {
+                _fishHits = new RaycastHit[_fishHits.Length * 2];
+                count = Physics.RaycastNonAlloc(ray, _fishHits, maxDist);
+            }
+            for (int i = 0; i < count; i++)
+            {
+                var h = _fishHits[i];
+                bool isFish = (_patrolFish != null && h.collider == _patrolFish)
+                    || h.collider.GetComponentInParent<LeviathanSwimmer>() != null;
+                if (!isFish || !h.collider.gameObject.activeSelf) continue;
+                if (h.distance < best) { best = h.distance; impact = h; found = true; }
+            }
+            if (!found) return false;
+            fish = impact.collider;
+            aimPoint = impact.point;
             return true;
+        }
+
+        // C2: попадание гарпуна по плавающей доске в радиусе лески.
+        private bool TryHitPlank(Vector2 pointer, out FloatingPlank plank)
+        {
+            plank = null;
+            if (!_camera.pixelRect.Contains(pointer)) return false;
+            Ray ray = _camera.ScreenPointToRay(pointer);
+            if (!Physics.Raycast(ray, out RaycastHit hit, _camera.farClipPlane)) return false;
+            plank = hit.collider.GetComponentInParent<FloatingPlank>();
+            if (plank == null || plank.Collected) { plank = null; return false; }
+            return Vector3.Distance(Muzzle, hit.point) <= LineLength;
         }
 
         private bool TryHitObstacle(Ray ray, float distance, out RaycastHit obstacle)
@@ -234,17 +300,14 @@ namespace SecondCatch.Stations
 
         private void Aim()
         {
-            bool shot = GameplayInput.TryGetPrimaryClick(out Vector2 pointer);
-            if (!_camera.pixelRect.Contains(pointer))
-            {
-                OnTarget = false;
-                return;
-            }
+            bool shot = GameplayInput.TryGetPrimaryClick(out Vector2 _);
+            // Прицел-пушка: выстрел по центру экрана (ГД 2026-12-08).
+            Vector2 pointer = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
 
             Vector3 muzzle = Muzzle;
-            OnTarget = TryAim(pointer, out Vector3 aimPoint, out Vector3 hitPoint)
-                && Vector3.Distance(muzzle, hitPoint) <= LineLength
-                && !TryHitObstacle(new Ray(muzzle, hitPoint - muzzle), Vector3.Distance(muzzle, hitPoint), out _);
+            OnTarget = TryAim(pointer, out Collider fish, out Vector3 aimPoint)
+                && Vector3.Distance(muzzle, aimPoint) <= LineLength
+                && !TryHitObstacle(new Ray(muzzle, aimPoint - muzzle), Vector3.Distance(muzzle, aimPoint), out _);
             if (!shot || Time.time < _nextShot) return;
             _nextShot = Time.time + ShotCooldown;
             _traceUntil = Time.time + TraceSeconds;
@@ -253,7 +316,13 @@ namespace SecondCatch.Stations
             _shotEnd = Vector3.MoveTowards(muzzle, aimPoint, LineLength);
             _missed = !OnTarget;
             _cast = OnTarget;
-            if (_missed) SetFeedback("Промах · подойдите ближе или наведите курсор");
+            if (_cast) _target = fish;
+            if (TryHitPlank(pointer, out FloatingPlank plank))
+            {
+                plank.Collect();
+                SetFeedback("Доска подтянута · +древесина");
+            }
+            else if (_missed) SetFeedback("Промах · подойдите ближе или наведите курсор");
         }
 
         private void AttachLine()
@@ -286,7 +355,8 @@ namespace SecondCatch.Stations
 
         private void BeginFight(Vector3 horizontal, float height)
         {
-            _fight = new HarpoonLine(horizontal.magnitude, height, LineLength);
+            float resistance = _voyage.Session != null ? SoloGameSession.LineResistance[_voyage.Session.LineLevel] : 1f;
+            _fight = new HarpoonLine(horizontal.magnitude, height, LineLength, resistance);
             _tensionWarning = false;
             UpdateRunDirection(horizontal);
         }
@@ -353,6 +423,7 @@ namespace SecondCatch.Stations
             SetFeedback(reason);
             _feedbackAudio.PlayOneShot(_lossSound);
             _target.gameObject.SetActive(false);
+            _target = _patrolFish;
             LogTransition(reason);
         }
 
@@ -375,7 +446,8 @@ namespace SecondCatch.Stations
             if (keep)
             {
                 // Повторная охота разрешена: новая рыба появляется сразу, замена — через карточку.
-                _target.gameObject.SetActive(true);
+                _target = _patrolFish;
+                if (_target != null) _target.gameObject.SetActive(true);
                 _carcass.SetActive(true);
             }
             SetFeedback(keep ? (replacing ? "Туша заменена" : "Багряная рыба на палубе") : "Багряная рыба отпущена");

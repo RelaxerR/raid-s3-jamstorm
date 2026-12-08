@@ -51,7 +51,8 @@ namespace SecondCatch.UI
 
         private void LateUpdate()
         {
-            bool fighting = _station != null && _station.Fighting;
+            // HUD борьбы только при ручной ловле (ГД 2026-12-08); авто-ловля экипажем — без виджета.
+            bool fighting = _station != null && _station.Fighting && _station.Operator != null;
             _ring.enabled = fighting;
             _arrow.enabled = fighting;
             if (!fighting)

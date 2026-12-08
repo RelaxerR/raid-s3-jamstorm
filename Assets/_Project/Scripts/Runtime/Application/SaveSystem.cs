@@ -13,7 +13,8 @@ namespace SecondCatch.Solo
     {
         public long coins;
         public int wood, netFish, speedLevel, hullLevel, shipTier, uniqueFish, crimsonFins;
-        public bool extraBarrel, lineUpgraded;
+        public bool extraBarrel, lineUpgraded, harpoonOwned, secondBarrel;
+        public int lineLevel, scales;
         public string b0id, b1id, bxid;
         public int b0, b1, bx;
         public int contractStage, contractProgress, contractState, contractsDelivered;
@@ -43,7 +44,7 @@ namespace SecondCatch.Application
             if (profile != null) Directory.Delete(profile, recursive: true);
         }
 
-        private static string SavePath => Path.Combine(
+        internal static string SavePath => Path.Combine(
             _testProfileDirectory ?? UnityEngine.Application.persistentDataPath, "session.json");
         private static string TestTutorialFlagPath => Path.Combine(_testProfileDirectory, "tutorial.done");
         public static bool HasSave => File.Exists(SavePath);
@@ -76,8 +77,20 @@ namespace SecondCatch.Application
 
         public static Solo.SessionSave Load()
         {
-            try { return HasSave ? JsonUtility.FromJson<Solo.SessionSave>(File.ReadAllText(SavePath)) : null; }
+            try { return HasSave ? Deserialize(File.ReadAllText(SavePath)) : null; }
             catch (Exception e) { Debug.LogException(e); return null; }
+        }
+
+        internal static Solo.SessionSave Deserialize(string json)
+        {
+            var save = JsonUtility.FromJson<Solo.SessionSave>(json);
+            if (save != null && save.lineUpgraded && !save.harpoonOwned)
+            {
+                // Old saves recorded the purchased line only. An explicit ownership flag takes precedence.
+                save.harpoonOwned = true;
+                JsonUtility.FromJsonOverwrite(json, save);
+            }
+            return save;
         }
 
         public static void Delete()

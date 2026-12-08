@@ -338,6 +338,21 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &7267747
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &12072851
 GameObject:
   m_ObjectHideFlags: 0
@@ -702,6 +717,36 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 28852285}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &32767440
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
+--- !u!114 &41518238
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000022}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &53718205
 GameObject:
   m_ObjectHideFlags: 0
@@ -792,6 +837,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 53718205}
   m_Mesh: {fileID: 2268437981091911018, guid: 99660b8218da64db4918987dc427fe17, type: 3}
+--- !u!114 &56672539
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1001 &59664725
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -802,27 +862,27 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.36049694
+      value: 0.432
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.36049694
+      value: 0.432
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.36049694
+      value: 0.432
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 16.569448
+      value: 19.85593
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.99
+      value: -1.329433
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 6.712318
+      value: 8.043678
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
       propertyPath: m_LocalRotation.w
@@ -940,7 +1000,7 @@ MonoBehaviour:
   _markerMaterial: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
   _schoolId: 14
   _portion: 45
-  _respawnSeconds: 30
+  _respawnSeconds: 1200
   _captureSeconds: 0.4
 --- !u!65 &60318758
 BoxCollider:
@@ -984,6 +1044,21 @@ Transform:
   - {fileID: 1441422113}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &68532096
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &79214260
 GameObject:
   m_ObjectHideFlags: 0
@@ -1543,6 +1618,21 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &114069816
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &118885310
 GameObject:
   m_ObjectHideFlags: 0
@@ -2199,6 +2289,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 201272190}
   m_Mesh: {fileID: -4505662295974180828, guid: ad37c87c4eb054664884f08436a01747, type: 3}
+--- !u!114 &209924805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &231343963
 GameObject:
   m_ObjectHideFlags: 0
@@ -2227,7 +2332,7 @@ Transform:
   m_GameObject: {fileID: 231343963}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.025, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.2, y: 1, z: 0.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2725,6 +2830,36 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 267826268}
   m_Mesh: {fileID: 6253993464563283962, guid: b8a0ecbfcc5dc427fa7090c9e7673250, type: 3}
+--- !u!114 &308067010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000041}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
+--- !u!114 &318193206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &337325568
 GameObject:
   m_ObjectHideFlags: 0
@@ -2761,7 +2896,7 @@ MonoBehaviour:
   _markerMaterial: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
   _schoolId: 15
   _portion: 45
-  _respawnSeconds: 30
+  _respawnSeconds: 1200
   _captureSeconds: 0.4
 --- !u!65 &337325570
 BoxCollider:
@@ -2831,7 +2966,7 @@ Transform:
   m_GameObject: {fileID: 339207597}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.19, y: 0.15, z: 1.16}
+  m_LocalPosition: {x: -0.19, y: 0, z: 1.16}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2852,7 +2987,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Stations.NetStation
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 339207598}
-  _interactionRadius: 0.45
+  _interactionRadius: 0.35
   _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 48
@@ -2907,7 +3042,7 @@ MonoBehaviour:
   _markerMaterial: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
   _schoolId: 8
   _portion: 45
-  _respawnSeconds: 30
+  _respawnSeconds: 1200
   _captureSeconds: 0.4
 --- !u!65 &340817788
 BoxCollider:
@@ -3337,6 +3472,21 @@ Transform:
   - {fileID: 1479552831}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &380712943
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000051}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &388953989
 GameObject:
   m_ObjectHideFlags: 0
@@ -3567,7 +3717,7 @@ Transform:
   m_GameObject: {fileID: 421378379}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.54, y: 0.18, z: -0.3}
+  m_LocalPosition: {x: 0.54, y: 0.1, z: -0.3}
   m_LocalScale: {x: 0.41664, y: 0.41664, z: 0.41664}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3651,6 +3801,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 421378379}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &421710797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &422210760
 GameObject:
   m_ObjectHideFlags: 0
@@ -4115,6 +4280,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 463013772}
   m_Mesh: {fileID: 2268437981091911018, guid: 99660b8218da64db4918987dc427fe17, type: 3}
+--- !u!114 &466628287
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000044}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &475818115
 GameObject:
   m_ObjectHideFlags: 0
@@ -4367,6 +4547,21 @@ Transform:
   - {fileID: 960841095}
   m_Father: {fileID: 993826026}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &550437496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000068}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &553905234
 GameObject:
   m_ObjectHideFlags: 0
@@ -4717,6 +4912,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 557240897}
   m_Mesh: {fileID: -4505662295974180828, guid: ad37c87c4eb054664884f08436a01747, type: 3}
+--- !u!114 &563788639
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000054}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &570327413
 GameObject:
   m_ObjectHideFlags: 0
@@ -4743,7 +4953,7 @@ Transform:
   m_GameObject: {fileID: 570327413}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.13, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.2, y: 0.2, z: 0.78}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4828,6 +5038,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3098121000}
   m_Mesh: {fileID: 2534964839176971238, guid: b1a84c424419d4a8fb27aa4050ecfd03, type: 3}
+--- !u!114 &574331256
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &584199281
 GameObject:
   m_ObjectHideFlags: 0
@@ -5152,6 +5377,21 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &643640320
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &646171241
 GameObject:
   m_ObjectHideFlags: 0
@@ -5216,6 +5456,21 @@ Transform:
   - {fileID: 2045599781}
   m_Father: {fileID: 993826026}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &648824871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000052}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &649206355
 GameObject:
   m_ObjectHideFlags: 0
@@ -5458,6 +5713,21 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &696091627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000065}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &701689385
 GameObject:
   m_ObjectHideFlags: 0
@@ -5638,6 +5908,36 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 707292248}
   m_Mesh: {fileID: 6253993464563283962, guid: b8a0ecbfcc5dc427fa7090c9e7673250, type: 3}
+--- !u!114 &709771895
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
+--- !u!114 &710986336
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000034}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &715464019
 GameObject:
   m_ObjectHideFlags: 0
@@ -6266,7 +6566,7 @@ MonoBehaviour:
   _markerMaterial: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
   _schoolId: 9
   _portion: 45
-  _respawnSeconds: 30
+  _respawnSeconds: 1200
   _captureSeconds: 0.4
 --- !u!65 &745678341
 BoxCollider:
@@ -6400,6 +6700,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 745683544}
   m_Mesh: {fileID: -4505662295974180828, guid: ad37c87c4eb054664884f08436a01747, type: 3}
+--- !u!114 &776252773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &777084001
 GameObject:
   m_ObjectHideFlags: 0
@@ -6612,6 +6927,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 781475976}
   m_Mesh: {fileID: 5303365602561700437, guid: 2017ecba4be464a91b5bac6e02b798f1, type: 3}
+--- !u!114 &792215482
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000032}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &799446954
 GameObject:
   m_ObjectHideFlags: 0
@@ -6816,6 +7146,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 801045323}
   m_Mesh: {fileID: -4387250996277496372, guid: 8b5a3a187b4ef478081a3f290efed1e4, type: 3}
+--- !u!114 &806368063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000076}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &850148680
 GameObject:
   m_ObjectHideFlags: 0
@@ -6841,7 +7186,7 @@ Transform:
   m_GameObject: {fileID: 850148680}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -7069,6 +7414,36 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 895577478}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &924017233
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000053}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
+--- !u!114 &933378230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &938390235
 GameObject:
   m_ObjectHideFlags: 0
@@ -7576,6 +7951,10 @@ PrefabInstance:
       propertyPath: _markerMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _respawnSeconds
+      value: 600
+      objectReference: {fileID: 0}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0.82412624
@@ -7797,6 +8176,10 @@ PrefabInstance:
       propertyPath: _markerMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _respawnSeconds
+      value: 1200
+      objectReference: {fileID: 0}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0.82412624
@@ -7986,7 +8369,7 @@ MonoBehaviour:
   _markerMaterial: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
   _schoolId: 13
   _portion: 45
-  _respawnSeconds: 30
+  _respawnSeconds: 1200
   _captureSeconds: 0.4
 --- !u!65 &1029332773
 BoxCollider:
@@ -8189,6 +8572,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1047513006}
   m_Mesh: {fileID: 5310843592759069718, guid: e6cd1f879959e4d7999ad1e95f46567d, type: 3}
+--- !u!114 &1049362124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000055}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1055138549
 GameObject:
   m_ObjectHideFlags: 0
@@ -8425,6 +8823,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1070990612}
   m_Mesh: {fileID: 3137994181989824085, guid: 3b6e5f45cacbe49f8a10e25dd1f50825, type: 3}
+--- !u!114 &1071851479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000071}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1117927192
 GameObject:
   m_ObjectHideFlags: 0
@@ -8515,6 +8928,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1117927192}
   m_Mesh: {fileID: 2268437981091911018, guid: 99660b8218da64db4918987dc427fe17, type: 3}
+--- !u!114 &1126661741
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000059}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1130742656
 GameObject:
   m_ObjectHideFlags: 0
@@ -8784,6 +9212,21 @@ Transform:
   - {fileID: 475818116}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1169372168
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1173884272
 GameObject:
   m_ObjectHideFlags: 0
@@ -9308,6 +9751,21 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &1201283244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1204585689
 GameObject:
   m_ObjectHideFlags: 0
@@ -9420,6 +9878,51 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1204585689}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1205180187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
+--- !u!114 &1218859151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000074}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
+--- !u!114 &1257163085
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000038}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1281076289
 GameObject:
   m_ObjectHideFlags: 0
@@ -9489,7 +9992,7 @@ MonoBehaviour:
   _markerMaterial: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
   _schoolId: 10
   _portion: 45
-  _respawnSeconds: 30
+  _respawnSeconds: 1200
   _captureSeconds: 0.4
 --- !u!65 &1288202416
 BoxCollider:
@@ -9533,6 +10036,21 @@ Transform:
   - {fileID: 351581920}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1308748994
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1317558531
 GameObject:
   m_ObjectHideFlags: 0
@@ -9569,7 +10087,7 @@ MonoBehaviour:
   _markerMaterial: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
   _schoolId: 11
   _portion: 45
-  _respawnSeconds: 30
+  _respawnSeconds: 1200
   _captureSeconds: 0.4
 --- !u!65 &1317558533
 BoxCollider:
@@ -9793,6 +10311,36 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1325019651}
   m_Mesh: {fileID: -4387250996277496372, guid: 8b5a3a187b4ef478081a3f290efed1e4, type: 3}
+--- !u!114 &1331744214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
+--- !u!114 &1334026514
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000039}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1342412691
 GameObject:
   m_ObjectHideFlags: 0
@@ -10191,7 +10739,7 @@ MonoBehaviour:
   _markerMaterial: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
   _schoolId: 12
   _portion: 45
-  _respawnSeconds: 30
+  _respawnSeconds: 1200
   _captureSeconds: 0.4
 --- !u!65 &1363783830
 BoxCollider:
@@ -10609,6 +11157,21 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &1434793583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000066}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1441422112
 GameObject:
   m_ObjectHideFlags: 0
@@ -10824,6 +11387,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1449862560}
   m_Mesh: {fileID: -4505662295974180828, guid: ad37c87c4eb054664884f08436a01747, type: 3}
+--- !u!114 &1452245173
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000057}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1460223554
 GameObject:
   m_ObjectHideFlags: 0
@@ -10851,7 +11429,7 @@ Transform:
   m_GameObject: {fileID: 1460223554}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.26, y: 0, z: 1.24}
+  m_LocalPosition: {x: 0.26, y: 0.1, z: 1.24}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -11551,7 +12129,7 @@ Transform:
   m_GameObject: {fileID: 1521205971}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.38, y: 0.5, z: 0.25}
+  m_LocalPosition: {x: 0.38, y: 0.1, z: 0.25}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -11578,6 +12156,51 @@ MonoBehaviour:
   _purchasedModel: {fileID: 0}
   _releaseRadius: 0.55
   _releaseSeconds: 1.2
+--- !u!114 &1524681045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000024}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
+--- !u!114 &1528174441
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
+--- !u!114 &1529896899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000029}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1537261662
 GameObject:
   m_ObjectHideFlags: 0
@@ -11984,6 +12607,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1589191608}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1590244972
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000064}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1591684567
 GameObject:
   m_ObjectHideFlags: 0
@@ -12010,7 +12648,7 @@ Transform:
   m_GameObject: {fileID: 1591684567}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -12046,7 +12684,7 @@ Transform:
   m_GameObject: {fileID: 1592356770}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.12, y: 0.232, z: -1.68}
+  m_LocalPosition: {x: -0.12, y: 0.1, z: -1.68}
   m_LocalScale: {x: 0.41664, y: 0.41664, z: 0.41664}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -12866,11 +13504,60 @@ PrefabInstance:
       propertyPath: _markerMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _respawnSeconds
+      value: 600
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+--- !u!114 &1709748049
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000069}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
+--- !u!114 &1718697001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000037}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
+--- !u!114 &1728686792
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000046}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1737287489
 GameObject:
   m_ObjectHideFlags: 0
@@ -12899,7 +13586,7 @@ Transform:
   m_GameObject: {fileID: 1737287489}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.1, z: 0}
   m_LocalScale: {x: 0.41664, y: 0.41664, z: 0.41664}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -12983,6 +13670,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1737287489}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1743203985
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1747108361
 GameObject:
   m_ObjectHideFlags: 0
@@ -13203,6 +13905,21 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1764438238
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000048}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1774554821
 GameObject:
   m_ObjectHideFlags: 0
@@ -14065,6 +14782,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1812714166}
   m_Mesh: {fileID: -4387250996277496372, guid: 8b5a3a187b4ef478081a3f290efed1e4, type: 3}
+--- !u!114 &1814896045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1823333389
 GameObject:
   m_ObjectHideFlags: 0
@@ -14195,6 +14927,36 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1833691938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000036}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
+--- !u!114 &1836029987
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000049}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1850127725
 GameObject:
   m_ObjectHideFlags: 0
@@ -14221,7 +14983,7 @@ Transform:
   m_GameObject: {fileID: 1850127725}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -14409,6 +15171,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1854111342}
   m_Mesh: {fileID: -4387250996277496372, guid: 8b5a3a187b4ef478081a3f290efed1e4, type: 3}
+--- !u!114 &1859980243
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1880581863
 GameObject:
   m_ObjectHideFlags: 0
@@ -14713,7 +15490,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e579616ec7610da4d85058ccd17fcfee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.World.DayNightCycle
-  dayLengthInSeconds: 120
+  dayLengthInSeconds: 1200
   timeOfDay: 0.4
   directionalLight: {fileID: 1556566099}
   skyboxBlendCurve:
@@ -14809,6 +15586,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1939103173
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000047}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1940369343
 GameObject:
   m_ObjectHideFlags: 0
@@ -14947,8 +15739,8 @@ Transform:
   m_GameObject: {fileID: 1943054898}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.333, y: 0.428, z: -1.52}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -0.333, y: 0.1, z: -1.52}
+  m_LocalScale: {x: 1.3, y: 1.3, z: 1.3}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1613413061}
@@ -15351,6 +16143,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1978915854}
   m_Mesh: {fileID: 5303365602561700437, guid: 2017ecba4be464a91b5bac6e02b798f1, type: 3}
+--- !u!114 &1982837721
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000033}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1990979203
 GameObject:
   m_ObjectHideFlags: 0
@@ -15780,7 +16587,7 @@ Transform:
   m_GameObject: {fileID: 2036936412}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.55, y: 0.18, z: -0.3}
+  m_LocalPosition: {x: -0.55, y: 0.1, z: -0.3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -15901,6 +16708,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2045599780}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &2049074250
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000056}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &2067685605
 GameObject:
   m_ObjectHideFlags: 0
@@ -15937,6 +16759,36 @@ Transform:
   - {fileID: 2103550730}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2082280078
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000043}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
+--- !u!114 &2099466555
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &2100000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16001,7 +16853,7 @@ MonoBehaviour:
   _movementReference: {fileID: 1193594398}
   _walkSpeed: 1.5
   _deckCenter: {x: 0, y: 0}
-  _deckHalfExtents: {x: 1, y: 2}
+  _deckHalfExtents: {x: 0.8, y: 1.9}
   _edgePadding: 0.18
   _walkableSections:
   - Z: -1.85
@@ -16090,7 +16942,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 1592356771}
-  _interactionRadius: 0.55
+  _interactionRadius: 0.6
   _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 0
@@ -16115,11 +16967,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ace3cd9e18124a84853e82c0788bc2d3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 231343964}
-  _interactionRadius: 0.9
+  _interactionRadius: 0.7
   _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 0
@@ -16347,6 +17199,21 @@ Transform:
   - {fileID: 1130742657}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2120244367
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000062}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1001 &2200000000
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18650,6 +19517,10 @@ PrefabInstance:
       propertyPath: _markerMaterial
       value:
       objectReference: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _respawnSeconds
+      value: 1200
+      objectReference: {fileID: 0}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0.82412624
@@ -18851,6 +19722,10 @@ PrefabInstance:
       propertyPath: _markerMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _respawnSeconds
+      value: 1200
+      objectReference: {fileID: 0}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0.82412624
@@ -19052,6 +19927,10 @@ PrefabInstance:
       propertyPath: _markerMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _respawnSeconds
+      value: 1200
+      objectReference: {fileID: 0}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0.82412624
@@ -19253,6 +20132,10 @@ PrefabInstance:
       propertyPath: _markerMaterial
       value:
       objectReference: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _respawnSeconds
+      value: 1200
+      objectReference: {fileID: 0}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0.82412624
@@ -19304,7 +20187,7 @@ Transform:
   m_GameObject: {fileID: 2810030010}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.37, y: 0.5, z: 0.18}
+  m_LocalPosition: {x: -0.37, y: 0.1, z: 0.18}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -19328,7 +20211,7 @@ MonoBehaviour:
   _amberMaterial: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
   _insertSound: {fileID: 8300000, guid: e39c61be41fd24b58b0b40a95c8a86bb, type: 3}
   _barrelIndex: 1
-  _purchasedModel: {fileID: 0}
+  _purchasedModel: {fileID: 2810030013}
   _releaseRadius: 0.55
   _releaseSeconds: 1.2
 --- !u!1 &2810030013
@@ -21295,8 +22178,579 @@ PrefabInstance:
     - {fileID: 7349413347092986818, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
     - {fileID: 6047798866731940697, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8729730696357399940, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2818000087}
+    - targetCorrespondingSourceObject: {fileID: 1490676693839535628, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2818000086}
+    - targetCorrespondingSourceObject: {fileID: 8718915534460672102, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2818000085}
+    - targetCorrespondingSourceObject: {fileID: 57717669507299545, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2818000084}
+    - targetCorrespondingSourceObject: {fileID: 4339986302717562820, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2818000083}
+    - targetCorrespondingSourceObject: {fileID: 5052519078984385633, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1528174441}
+    - targetCorrespondingSourceObject: {fileID: 1491160860562860580, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 806368063}
+    - targetCorrespondingSourceObject: {fileID: 1424550357084572229, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1859980243}
+    - targetCorrespondingSourceObject: {fileID: 284125382318126329, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1218859151}
+    - targetCorrespondingSourceObject: {fileID: 5945644297486058754, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1205180187}
+    - targetCorrespondingSourceObject: {fileID: 1150813203273690949, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1743203985}
+    - targetCorrespondingSourceObject: {fileID: 7600044101113874634, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1071851479}
+    - targetCorrespondingSourceObject: {fileID: 1499603776942507021, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 421710797}
+    - targetCorrespondingSourceObject: {fileID: 5684245705055015102, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1709748049}
+    - targetCorrespondingSourceObject: {fileID: 6868851314836362432, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 550437496}
+    - targetCorrespondingSourceObject: {fileID: 3646852503343057453, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 933378230}
+    - targetCorrespondingSourceObject: {fileID: 5006901242172391776, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1434793583}
+    - targetCorrespondingSourceObject: {fileID: 8712344216705160774, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 696091627}
+    - targetCorrespondingSourceObject: {fileID: 8281287894903064122, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1590244972}
+    - targetCorrespondingSourceObject: {fileID: 6708809175315466049, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 114069816}
+    - targetCorrespondingSourceObject: {fileID: 7328941867208662339, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2120244367}
+    - targetCorrespondingSourceObject: {fileID: 6809583138414115818, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7267747}
+    - targetCorrespondingSourceObject: {fileID: 5256553405560754005, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 709771895}
+    - targetCorrespondingSourceObject: {fileID: 3541999819815078113, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1126661741}
+    - targetCorrespondingSourceObject: {fileID: 9096841878132797335, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 574331256}
+    - targetCorrespondingSourceObject: {fileID: 5767097023604638246, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1452245173}
+    - targetCorrespondingSourceObject: {fileID: 6564683477227951128, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2049074250}
+    - targetCorrespondingSourceObject: {fileID: 3921857665676462967, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1049362124}
+    - targetCorrespondingSourceObject: {fileID: 260217211978900260, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 563788639}
+    - targetCorrespondingSourceObject: {fileID: 5028520122653741362, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 924017233}
+    - targetCorrespondingSourceObject: {fileID: 3274628168514012250, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 648824871}
+    - targetCorrespondingSourceObject: {fileID: 1785446812038335598, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 380712943}
+    - targetCorrespondingSourceObject: {fileID: 512937425157452330, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1201283244}
+    - targetCorrespondingSourceObject: {fileID: 5557636577271738675, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1836029987}
+    - targetCorrespondingSourceObject: {fileID: 3883946720242598267, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1764438238}
+    - targetCorrespondingSourceObject: {fileID: 8786653650061420740, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1939103173}
+    - targetCorrespondingSourceObject: {fileID: 5758305681708951223, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1728686792}
+    - targetCorrespondingSourceObject: {fileID: 3384485385198002963, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1814896045}
+    - targetCorrespondingSourceObject: {fileID: 7340926102755017680, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 466628287}
+    - targetCorrespondingSourceObject: {fileID: 572456060209593977, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2082280078}
+    - targetCorrespondingSourceObject: {fileID: 9063166686456559582, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 776252773}
+    - targetCorrespondingSourceObject: {fileID: 4951943582196270518, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 308067010}
+    - targetCorrespondingSourceObject: {fileID: 1982047831915769444, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2099466555}
+    - targetCorrespondingSourceObject: {fileID: 5055673525840107648, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1334026514}
+    - targetCorrespondingSourceObject: {fileID: 250605282635564832, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1257163085}
+    - targetCorrespondingSourceObject: {fileID: 7322982191605703092, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1718697001}
+    - targetCorrespondingSourceObject: {fileID: 7385884178618186352, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1833691938}
+    - targetCorrespondingSourceObject: {fileID: 3319908478112554033, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 56672539}
+    - targetCorrespondingSourceObject: {fileID: 3572589462628460232, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 710986336}
+    - targetCorrespondingSourceObject: {fileID: 3193070535519510465, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1982837721}
+    - targetCorrespondingSourceObject: {fileID: 1313523300424996751, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 792215482}
+    - targetCorrespondingSourceObject: {fileID: 9119466191338560980, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 68532096}
+    - targetCorrespondingSourceObject: {fileID: 9210290356620405366, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1169372168}
+    - targetCorrespondingSourceObject: {fileID: 3016796721918614941, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1529896899}
+    - targetCorrespondingSourceObject: {fileID: 1052041361023082196, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 318193206}
+    - targetCorrespondingSourceObject: {fileID: 8479649038002429343, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1308748994}
+    - targetCorrespondingSourceObject: {fileID: 1003488704717636195, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 32767440}
+    - targetCorrespondingSourceObject: {fileID: 5138183260898844679, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1331744214}
+    - targetCorrespondingSourceObject: {fileID: 3803809931351741159, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1524681045}
+    - targetCorrespondingSourceObject: {fileID: 1138372581194142851, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 643640320}
+    - targetCorrespondingSourceObject: {fileID: 4665484478863229096, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 41518238}
+    - targetCorrespondingSourceObject: {fileID: 1557496409098644645, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 209924805}
   m_SourcePrefab: {fileID: 100100000, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+--- !u!1 &2818000021 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1557496409098644645, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000022 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4665484478863229096, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000023 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1138372581194142851, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000024 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3803809931351741159, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000025 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5138183260898844679, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000026 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1003488704717636195, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000027 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8479649038002429343, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000028 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1052041361023082196, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000029 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3016796721918614941, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000030 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9210290356620405366, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000031 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9119466191338560980, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000032 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1313523300424996751, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000033 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3193070535519510465, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000034 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3572589462628460232, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000035 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3319908478112554033, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000036 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7385884178618186352, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000037 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7322982191605703092, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000038 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 250605282635564832, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000039 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5055673525840107648, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000040 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1982047831915769444, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000041 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4951943582196270518, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000042 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9063166686456559582, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000043 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 572456060209593977, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000044 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7340926102755017680, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000045 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3384485385198002963, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000046 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5758305681708951223, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000047 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8786653650061420740, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000048 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3883946720242598267, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000049 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5557636577271738675, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000050 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 512937425157452330, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000051 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1785446812038335598, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000052 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3274628168514012250, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000053 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5028520122653741362, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000054 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 260217211978900260, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000055 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3921857665676462967, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000056 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6564683477227951128, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000057 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5767097023604638246, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000058 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9096841878132797335, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000059 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3541999819815078113, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000060 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5256553405560754005, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000061 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6809583138414115818, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000062 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7328941867208662339, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000063 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6708809175315466049, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000064 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8281287894903064122, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000065 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8712344216705160774, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000066 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5006901242172391776, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000067 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3646852503343057453, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000068 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6868851314836362432, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000069 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5684245705055015102, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000070 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1499603776942507021, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000071 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7600044101113874634, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000072 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1150813203273690949, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000073 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5945644297486058754, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000074 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 284125382318126329, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000075 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1424550357084572229, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000076 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1491160860562860580, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000077 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5052519078984385633, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000078 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4339986302717562820, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000079 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 57717669507299545, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000080 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8718915534460672102, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000081 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1490676693839535628, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2818000082 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8729730696357399940, guid: 68d48a24e7dfc4a87a4a8e09254751f7, type: 3}
+  m_PrefabInstance: {fileID: 2818000020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2818000083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000078}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
+--- !u!114 &2818000084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000079}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
+--- !u!114 &2818000085
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000080}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
+--- !u!114 &2818000086
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000081}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
+--- !u!114 &2818000087
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2818000082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b527e3e0b51124ea1aab3f3630a6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
+  _woodMin: 1
+  _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1001 &2818000100
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21489,6 +22943,10 @@ PrefabInstance:
       propertyPath: _markerMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _respawnSeconds
+      value: 600
+      objectReference: {fileID: 0}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalPosition.y
       value: -0.9626939
@@ -21714,6 +23172,10 @@ PrefabInstance:
       propertyPath: _markerMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _respawnSeconds
+      value: 600
+      objectReference: {fileID: 0}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalPosition.y
       value: -0.9626939
@@ -21935,6 +23397,10 @@ PrefabInstance:
       propertyPath: _markerMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _respawnSeconds
+      value: 1200
+      objectReference: {fileID: 0}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalPosition.y
       value: -0.9626939
@@ -22160,6 +23626,10 @@ PrefabInstance:
       propertyPath: _markerMaterial
       value:
       objectReference: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _respawnSeconds
+      value: 1200
+      objectReference: {fileID: 0}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalPosition.y
       value: -0.9626939
@@ -22381,6 +23851,10 @@ PrefabInstance:
       propertyPath: _markerMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _respawnSeconds
+      value: 1200
+      objectReference: {fileID: 0}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalPosition.y
       value: -0.9626939
@@ -22606,6 +24080,10 @@ PrefabInstance:
       propertyPath: _markerMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _respawnSeconds
+      value: 1200
+      objectReference: {fileID: 0}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalPosition.y
       value: -0.9626939
@@ -22827,6 +24305,10 @@ PrefabInstance:
       propertyPath: _markerMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _respawnSeconds
+      value: 1200
+      objectReference: {fileID: 0}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalPosition.y
       value: -0.9626939
@@ -23052,6 +24534,10 @@ PrefabInstance:
       propertyPath: _markerMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _respawnSeconds
+      value: 1200
+      objectReference: {fileID: 0}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalPosition.y
       value: -0.9626939
@@ -23273,6 +24759,10 @@ PrefabInstance:
       propertyPath: _markerMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _respawnSeconds
+      value: 1200
+      objectReference: {fileID: 0}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalPosition.y
       value: -0.9626939
@@ -23498,6 +24988,10 @@ PrefabInstance:
       propertyPath: _markerMaterial
       value:
       objectReference: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _respawnSeconds
+      value: 1200
+      objectReference: {fileID: 0}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalPosition.y
       value: -0.9626939
@@ -23541,7 +25035,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Stations.HarpoonStation
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 570327414}
-  _interactionRadius: 0.51
+  _interactionRadius: 1
   _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 0
@@ -23917,7 +25411,7 @@ Transform:
   m_GameObject: {fileID: 3000100020}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.21, y: 0.5, z: -1.17}
+  m_LocalPosition: {x: 0.21, y: 0.1, z: -1.17}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

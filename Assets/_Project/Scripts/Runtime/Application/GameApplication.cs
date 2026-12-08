@@ -63,6 +63,19 @@ namespace SecondCatch.Application
             IsTutorial = true;
         });
 
+        // Перезапуск обучения из паузы (ГД 2026-12-08): свежая сессия обучения, кампания сохраняется.
+        public bool RestartTutorial()
+        {
+            if (!IsTutorial) return StartTutorial();
+            var campaign = _campaignBeforeTutorial;
+            return Navigate(GameScenes.TUTORIAL, () =>
+            {
+                _campaignBeforeTutorial = campaign;
+                Session = new SoloGameSession(_woodPrice);
+                IsTutorial = true;
+            });
+        }
+
         public void EndTutorial()
         {
             if (!IsTutorial) return;

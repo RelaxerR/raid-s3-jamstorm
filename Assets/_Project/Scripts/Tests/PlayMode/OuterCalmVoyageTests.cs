@@ -27,7 +27,9 @@ namespace SecondCatch.Tests
             Assert.AreEqual(Vector3.forward, wind.Direction);
 
             // Start just inside the northern edge. Let gameplay movement cross both ways.
-            PlaceBoat(boat, waves.Center + Vector3.forward * 198f + Vector3.up * boat.transform.position.y);
+            PlaceBoat(boat, waves.Center + Vector3.forward * 199.5f + Vector3.up * boat.transform.position.y);
+            // Детерминированный сильный ветер: случайный слабый ветер не успевал протащить лодку через границу за таймаут.
+            boat.Wind.SetWind(Vector3.forward, float.MaxValue, 1f);
             boat.SetHelmActive(true);
             boat.SetRowing(true);
             yield return WaitFor(() => boat.RowingInput == 1f, "Rowing did not reach full input");

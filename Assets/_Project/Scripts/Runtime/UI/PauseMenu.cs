@@ -13,6 +13,7 @@ namespace SecondCatch.UI
         private static PauseMenu _instance;
         private GameObject _root;
         private GameObject _confirm;
+        private Text _toPortLabel;
         private Button _toPort;
 
         public static void Ensure()
@@ -45,7 +46,9 @@ namespace SecondCatch.UI
             UiFactory.CreateText(pr, "Title", "Пауза", 32, TextAnchor.MiddleCenter, Color.white)
                 .rectTransform.anchoredPosition = new Vector2(0f, 180f);
             UiFactory.CreateButton(pr, "Resume", "Продолжить", new Vector2(0f, 95f), new Vector2(380f, 54f), () => ApplyOpen(false));
-            _toPort = UiFactory.CreateButton(pr, "ToPort", "Вернуться в порт", new Vector2(0f, 25f), new Vector2(380f, 54f), () => _confirm.SetActive(true));
+            _toPort = UiFactory.CreateButton(pr, "ToPort", "Вернуться в порт", new Vector2(0f, 25f), new Vector2(380f, 54f),
+                () => { if (InTutorial()) { GameApplication.Instance?.RestartTutorial(); ApplyOpen(false); } else _confirm.SetActive(true); });
+            _toPortLabel = _toPort.GetComponentInChildren<Text>();
             UiFactory.CreateButton(pr, "Settings", "Настройки", new Vector2(0f, -45f), new Vector2(380f, 54f), () => SettingsPanel.Show());
             UiFactory.CreateButton(pr, "ToMenu", "В главное меню", new Vector2(0f, -115f), new Vector2(380f, 54f),
                 () => GameApplication.Instance?.OpenMenu());
@@ -78,7 +81,8 @@ namespace SecondCatch.UI
         {
             IsPaused = open;
             if (_root != null) _root.SetActive(open);
-            if (open) _toPort.gameObject.SetActive(GameApplication.Instance.CanReturnToPortFromPause);
+            if (open && _toPortLabel != null) _toPortLabel.text = InTutorial() ? "Перезапустить обучение" : "Вернуться в порт";
+            if (open && _toPort != null) _toPort.gameObject.SetActive(InTutorial() || GameApplication.Instance.CanReturnToPortFromPause);
             if (!open)
             {
                 if (_confirm != null) _confirm.SetActive(false);
@@ -86,6 +90,9 @@ namespace SecondCatch.UI
             }
             Time.timeScale = open ? 0f : 1f;
         }
+
+        // В обучении кнопка перезапускает обучение, а не возвращает в порт (ГД 2026-12-08).
+        private static bool InTutorial() => UnityEngine.Object.FindFirstObjectByType<TutorialController>(FindObjectsInactive.Include) != null;
 
         private void OnDestroy()
         {

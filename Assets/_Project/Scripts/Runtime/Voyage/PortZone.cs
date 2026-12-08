@@ -19,7 +19,8 @@ namespace SecondCatch.Application
         private const float DockHoldSeconds = 0.3f;
         public bool ReadyToDock { get; private set; }
         public bool InBerth => _boatInZone && _voyage.Voyaging;
-        public bool CanDock => ReadyToDock && InBerth && _zone.bounds.Contains(_hull.bounds.center);
+        // Швартовка всегда доступна в зоне причаливания (ГД 2026-12-08), без требования выйти и зайти.
+        public bool CanDock => InBerth && _zone.bounds.Contains(_hull.bounds.center);
         internal bool HoldingDock => CanDock && _dockPress;
 
         private void Awake()

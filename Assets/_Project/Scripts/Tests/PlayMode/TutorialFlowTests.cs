@@ -3,8 +3,11 @@ using System.Linq;
 using NUnit.Framework;
 using SecondCatch.Application;
 using SecondCatch.Boat;
+using SecondCatch.Fishing;
+using SecondCatch.Player;
 using SecondCatch.Solo;
 using SecondCatch.Stations;
+using SecondCatch.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -31,16 +34,25 @@ namespace SecondCatch.Tests
             Click(ButtonNamed(tutorial, "Next"));
             Assert.AreEqual(1f, Time.timeScale);
 
-            for (int i = 0; i < 9; i++)
-            {
-                Transform target = tutorial.CurrentTarget;
-                Assert.NotNull(target, $"Нет цели чекпоинта {i}");
-                PlaceBoat(boat, target.position + Vector3.up * 3f);
-                yield return null;
-                yield return null;
-                if (Time.timeScale == 0f) Click(ButtonNamed(tutorial, "Next"));
-            }
+            yield return PassBuoys(tutorial, boat);
+            Assert.AreEqual(TutorialController.Step.Sail, tutorial.CurrentStep);
+            Assert.IsTrue(tutorial.GetComponentsInChildren<Text>().Any(label => label.text.Contains("↕")));
+            Click(ButtonNamed(tutorial, "Next"));
+            Assert.IsNull(session.CrewAt(SoloGameSession.SAIL_ID));
+            Assert.AreEqual(SailPosition.Folded, boat.Sail.Position);
+            yield return ScrollWheel(120f);
+            Assert.AreEqual(SailPosition.Folded, boat.Sail.Position);
+            var sailButton = SceneComponent<StationActionBar>().GetComponentsInChildren<Button>()
+                .Single(button => button.name == "SailSlot");
+            Click(sailButton);
+            Assert.AreEqual(SailPosition.Partial, boat.Sail.Position);
+
+            yield return PassBuoys(tutorial, boat);
+            Assert.AreEqual(TutorialController.Step.Snake, tutorial.CurrentStep);
+            Click(ButtonNamed(tutorial, "Next"));
+            yield return PassBuoys(tutorial, boat);
             Assert.AreEqual(TutorialController.Step.Sailor, tutorial.CurrentStep);
+            Click(ButtonNamed(tutorial, "Next"));
 
             using (var input = new GameViewInputScope())
             {
@@ -58,9 +70,12 @@ namespace SecondCatch.Tests
             Assert.IsTrue(tutorial.SailorSaved, "Моряк должен присоединиться к команде");
             Assert.AreEqual("crew.anna", session.CrewAt(SoloGameSession.SAIL_ID));
             Assert.AreEqual(TutorialController.Step.Fishing, tutorial.CurrentStep);
+            Assert.IsTrue(tutorial.GetComponentsInChildren<Text>().Any(label => label.text.Contains("Колесо вверх")));
             Click(ButtonNamed(tutorial, "Next"));
+            yield return ScrollWheel(120f);
+            Assert.AreEqual(SailPosition.Full, boat.Sail.Position);
 
-            Assert.IsTrue(SceneComponent<HomeShallowsController>().CollectFish());
+            yield return FishAtTutorialMarker(tutorial, boat, session);
             yield return null;
             Assert.AreEqual(TutorialController.Step.Return, tutorial.CurrentStep);
             Click(ButtonNamed(tutorial, "Next"));
@@ -130,6 +145,84 @@ namespace SecondCatch.Tests
 
             Assert.IsFalse(App.ReturnToPortFromPause());
             Assert.AreEqual(1, campaign.Cargo.Count);
+        }
+
+        private static IEnumerator FishAtTutorialMarker(TutorialController tutorial, BoatController boat, SoloGameSession session)
+        {
+            var school = Schools().Single(school => Vector3.Distance(school.transform.position, tutorial.CurrentTarget.position) < 0.1f);
+            Assert.IsTrue(school.isActiveAndEnabled);
+            var net = SceneComponent<NetStation>();
+            var deck = SceneComponent<DeckCatch>();
+            var player = SceneComponent<PlayerController>();
+            var camera = SceneComponent<UnityEngine.Camera>();
+            using var input = new GameViewInputScope();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                if (player.ActiveStation != null) yield return Press(keyboard, Key.E);
+                PlacePlayer(player, net);
+                Assert.AreSame(net, player.GetAvailableStation());
+                yield return Press(keyboard, Key.E);
+                Assert.AreSame(net, player.ActiveStation);
+                yield return Press(keyboard, Key.W);
+                yield return WaitFor(() => net.State == NetState.Deployed, "W did not lower the tutorial net");
+
+                // Approach the marked school from open water under the sail raised after rescuing Anna.
+                Vector3 heading = Vector3.back;
+                boat.transform.rotation = Quaternion.LookRotation(heading);
+                boat.Wind.SetWind(heading, 10f, 1f);
+                PlaceBoat(boat, school.transform.position - heading * 5f + Vector3.up);
+                yield return WaitFor(() => net.Count > 0, "Passing the tutorial school did not fill the deployed net");
+                Assert.AreEqual(0, session.Cargo.Count);
+                yield return Press(keyboard, Key.S);
+                yield return WaitFor(() => net.State == NetState.Stowed && deck.GetComponentInChildren<FishOnDeck>() != null,
+                    "S did not land the tutorial catch on deck");
+                yield return Press(keyboard, Key.E);
+                Assert.AreEqual(PlayerControlMode.Walking, player.ControlMode);
+                Assert.AreEqual(TutorialController.Step.Fishing, tutorial.CurrentStep);
+
+                float deadline = Time.realtimeSinceStartup + 8f;
+                while (session.Cargo.Count == 0)
+                {
+                    Assert.Less(Time.realtimeSinceStartup, deadline, "Clicking a visible tutorial fish did not put it in the barrel");
+                    var fish = VisibleDeckFish(deck, camera).FirstOrDefault();
+                    if (fish != null) yield return Click(mouse, camera.WorldToScreenPoint(fish.transform.position));
+                    else yield return null;
+                }
+                Assert.AreEqual(1, session.Cargo.First.Count);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+                InputSystem.RemoveDevice(keyboard);
+            }
+        }
+
+        private static IEnumerator PassBuoys(TutorialController tutorial, BoatController boat)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                var target = tutorial.CurrentTarget;
+                Assert.NotNull(target, $"Missing buoy {i} for {tutorial.CurrentStep}");
+                PlaceBoat(boat, target.position + Vector3.up * 3f);
+                yield return null;
+                yield return null;
+            }
+        }
+
+        private static IEnumerator ScrollWheel(float delta)
+        {
+            using var input = new GameViewInputScope();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                InputSystem.QueueStateEvent(mouse, new MouseState { scroll = new Vector2(0f, delta) });
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                yield return null;
+            }
+            finally { InputSystem.RemoveDevice(mouse); }
         }
 
         private static IEnumerator StartTutorial()

@@ -44,6 +44,8 @@ namespace SecondCatch.UI
         private Text _buyBarrelLabel;
         private Text _buyHarpoonLineLabel;
         private readonly System.Collections.Generic.List<(CrewMember member, Button button, Text label)> _crewRows = new();
+        private RectTransform _crewContent;
+        private const float CrewRowHeight = 60f;
 
         private void Awake()
         {
@@ -58,6 +60,11 @@ namespace SecondCatch.UI
             _depart.onClick.AddListener(Depart);
             _menu.onClick.AddListener(OpenMenu);
             EnsureExtraPurchaseRow();
+            // Лавка не дублирует верфь (ГД 2026-12-08): убираем покупки улучшений, оставляем продажу рыбы и древесину.
+            _buyUpgrade.gameObject.SetActive(false);
+            _buyBarrel.gameObject.SetActive(false);
+            _buyHarpoonLine.gameObject.SetActive(false);
+            if (_speedUpgrade != null) _speedUpgrade.gameObject.SetActive(false);
             Close();
         }
 
@@ -154,26 +161,58 @@ namespace SecondCatch.UI
             close.onClick = new Button.ButtonClickedEvent();
             close.onClick.AddListener(Close);
             _crewCoins = Instantiate(_coins, _crewBody);
-            _crewCoins.rectTransform.anchoredPosition = new Vector2(53f, 32f);
+            _crewCoins.rectTransform.anchoredPosition = new Vector2(53f, 166f);
 
-            float y = -60f;
+            // Скролл списка найма (ГД 2026-12-08): строки не перекрывают кнопку закрытия.
+            var scrollGo = new GameObject("CrewScroll", typeof(RectTransform), typeof(ScrollRect), typeof(Image));
+            scrollGo.layer = gameObject.layer;
+            var scrollRect = (RectTransform)scrollGo.transform;
+            scrollRect.SetParent(_crewBody, false);
+            scrollRect.anchoredPosition = new Vector2(0f, -56f);
+            scrollRect.sizeDelta = new Vector2(420f, 300f);
+            scrollGo.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.01f);
+            var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
+            viewport.layer = gameObject.layer;
+            var vr = (RectTransform)viewport.transform;
+            vr.SetParent(scrollRect, false);
+            vr.anchorMin = Vector2.zero; vr.anchorMax = Vector2.one; vr.offsetMin = Vector2.zero; vr.offsetMax = Vector2.zero;
+            viewport.GetComponent<Image>().color = Color.white;
+            viewport.GetComponent<Mask>().showMaskGraphic = false;
+            var content = new GameObject("Content", typeof(RectTransform));
+            content.layer = gameObject.layer;
+            _crewContent = (RectTransform)content.transform;
+            _crewContent.SetParent(vr, false);
+            _crewContent.anchorMin = new Vector2(0.5f, 1f); _crewContent.anchorMax = new Vector2(0.5f, 1f);
+            _crewContent.pivot = new Vector2(0.5f, 1f);
+            _crewContent.anchoredPosition = Vector2.zero;
+            var scroll = scrollGo.GetComponent<ScrollRect>();
+            scroll.content = _crewContent; scroll.viewport = vr;
+            scroll.horizontal = false; scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 30f;
+
+            const float padding = 8f;
+            const float spacing = 4f;
+            float rowTop = padding;
             foreach (CrewMember member in CrewRoster.All)
             {
                 if (member.Id == SoloGameSession.HELMSMAN_ID) continue;
-                var row = CreateCrewRow(member, y);
+                var row = CreateCrewRow(member, rowTop);
                 _crewRows.Add((member, row.button, row.label));
-                y -= 36f;
+                rowTop += CrewRowHeight + spacing;
             }
+            _crewContent.sizeDelta = new Vector2(420f, rowTop - spacing + padding);
         }
 
-        private (Button button, Text label) CreateCrewRow(CrewMember member, float y)
+        private (Button button, Text label) CreateCrewRow(CrewMember member, float rowTop)
         {
             var go = new GameObject("Hire_" + member.Id, typeof(RectTransform), typeof(Image), typeof(Button));
             go.layer = gameObject.layer;
             var rect = (RectTransform)go.transform;
-            rect.SetParent(_crewBody, false);
-            rect.anchoredPosition = new Vector2(0f, y);
-            rect.sizeDelta = new Vector2(400f, 32f);
+            rect.SetParent(_crewContent, false);
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(0f, -rowTop);
+            rect.sizeDelta = new Vector2(400f, CrewRowHeight);
             go.GetComponent<Image>().color = new Color(0.5f, 0.36f, 0.2f);
             var button = go.GetComponent<Button>();
             var label = new GameObject("Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
@@ -198,10 +237,10 @@ namespace SecondCatch.UI
             var parent = hub ? _crewBody : (RectTransform)_tradeBody.transform;
             var action = (RectTransform)_crew.transform;
             action.SetParent(parent, false);
-            action.anchoredPosition = hub ? new Vector2(0f, -16f) : new Vector2(118f, -122f);
+            action.anchoredPosition = hub ? new Vector2(0f, 126f) : new Vector2(118f, -122f);
             var description = _crewDescription.rectTransform;
             description.SetParent(parent, false);
-            description.anchoredPosition = hub ? new Vector2(54f, 80f) : new Vector2(-118f, -122f);
+            description.anchoredPosition = hub ? new Vector2(54f, 217f) : new Vector2(-118f, -122f);
             description.sizeDelta = hub ? new Vector2(278f, 64f) : new Vector2(234f, 42f);
             _crewPortrait.SetActive(hub);
 
@@ -298,14 +337,15 @@ namespace SecondCatch.UI
             SetAvailable(_buyHarpoonLine, session?.CanBuyHarpoonLineUpgrade == true);
             if (!ready) return;
 
-            string barrels = $"1: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.First)}     2: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.Second)}";
+            string barrels = $"1: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.First)}";
+            if (session.Cargo.HasSecondBarrel) barrels += $"     2: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.Second)}";
             if (session.Cargo.HasExtraBarrel) barrels += $"     3: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.Extra)}";
             _cargo.text = $"Улов {session.Cargo.Count}/{session.Cargo.Capacity} · лазурная {SoloGameSession.AZURE_FISH_PRICE} · янтарная {SoloGameSession.AMBER_FISH_PRICE} монет\n"
                 + barrels + "\n"
                 + $"Багряная рыба {session.UniqueFishCount}/{session.UniqueFishCapacity} · {SoloGameSession.UNIQUE_FISH_PRICE} монет + плавник";
             _coins.text = $"Монеты: {session.Coins}";
             if (_crewCoins != null) _crewCoins.text = _coins.text;
-            _wood.text = $"Древесина: {session.Wood} · Плавники: {session.CrimsonFins}";
+            _wood.text = $"Древесина: {session.Wood} · Плавники: {session.CrimsonFins} · Чешуя: {session.Scales}";
             _buyWoodLabel.text = $"Купить древесину · {session.WoodPrice} монет";
             _speedUpgrade.text = $"Скорость {session.Boat.SpeedLevel}/{BoatState.MaxSpeedLevel} · тяга ×{session.Boat.SpeedMultiplier:0.00}";
             _buyUpgradeLabel.text = session.Boat.SpeedLevel < BoatState.MaxSpeedLevel
@@ -323,13 +363,13 @@ namespace SecondCatch.UI
                     || session.CanAssignCrew(row.member.Id, row.member.StationId);
                 row.button.interactable = can;
                 row.button.image.color = can ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
-                row.label.text = !session.IsUnlocked(row.member)
-                    ? $"{row.member.Name} · {row.member.StationLabel} · контракт {row.member.UnlockContracts}"
+                string status = !session.IsUnlocked(row.member)
+                    ? $"нужен контракт {row.member.UnlockContracts}"
                     : !session.IsHired(row.member.Id)
-                        ? $"Нанять {row.member.Name} · {row.member.StationLabel} · {row.member.Price} монет"
+                        ? $"нанять · {row.member.Price} монет"
                         : session.CrewAt(row.member.StationId) == row.member.Id
-                            ? $"{row.member.Name} · {row.member.StationLabel} ✓"
-                            : $"Назначить {row.member.Name} · {row.member.StationLabel}";
+                            ? "в экипаже ✓" : "назначить";
+                row.label.text = $"{row.member.Name} · {row.member.StationLabel} · {status}\n{row.member.Description}";
             }
         }
     }

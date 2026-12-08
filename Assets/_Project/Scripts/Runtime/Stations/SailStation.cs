@@ -97,13 +97,7 @@ namespace SecondCatch.Stations
 
         private void Advance(float dt)
         {
-            // Анна ставит полный парус при рабочем ветре и складывает его в штиль, чтобы гребля была доступна.
-            if (CrewActive && Boat != null && !Boat.IsRespawning)
-            {
-                var wind = Boat.Wind;
-                bool useful = wind != null && wind.SailExposure > 0f && wind.SailInfluence > 0f && wind.Speed > 0.05f;
-                SetPosition(useful ? SailPosition.Full : SailPosition.Folded);
-            }
+            // Положение паруса всегда ручное (ГД 2026-12-08): экипаж не перекрывает колесо/кнопки.
             // Парус сам держит рабочий трим по ветру, даже когда игрок у руля. Ручное вращение A/D убрано.
             if (Boat != null && !Boat.IsRespawning && _position != SailPosition.Folded
                 && Boat.Wind != null && Boat.TryFindWorkingTrim(out float target))

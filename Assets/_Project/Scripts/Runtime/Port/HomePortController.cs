@@ -31,6 +31,8 @@ namespace SecondCatch.Application
         public bool BuyBarrel() => ConfirmTrade(Session?.BuyExtraBarrel() == true, _purchaseSound);
         public bool BuyShipTier() => ConfirmTrade(Session?.BuyShipTier() == true, _purchaseSound);
         public bool BuyHarpoonLine() => ConfirmTrade(Session?.BuyHarpoonLineUpgrade() == true, _purchaseSound);
+        public bool BuyHarpoon() => ConfirmTrade(Session?.BuyHarpoon() == true, _purchaseSound);
+        public bool BuySecondBarrel() => ConfirmTrade(Session?.BuySecondBarrel() == true, _purchaseSound);
         public void SelectHelmsman()
         {
             if (Session?.HasHelmsman == true) AssignHelmsman();

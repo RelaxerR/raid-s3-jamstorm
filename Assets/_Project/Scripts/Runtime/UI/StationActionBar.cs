@@ -43,6 +43,7 @@ namespace SecondCatch.UI
 
         private void CycleSail()
         {
+            // Парус всегда доступен вручную, без экипажа (ГД 2026-12-08).
             if (_sail == null) return;
             int pos = (int)_sail.Position;
             if (pos >= 2) _sailDir = -1;

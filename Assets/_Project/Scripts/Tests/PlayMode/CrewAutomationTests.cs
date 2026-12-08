@@ -20,7 +20,7 @@ namespace SecondCatch.Tests
         {
             yield return StartNewGame();
             var session = App.Session;
-            DeliverOne(session);
+            for (int i = 0; i < 4; i++) DeliverOne(session);
             Earn(session, 400);
             Assert.IsTrue(session.HireCrew("crew.petr"));
             Assert.IsTrue(session.AssignCrew("crew.petr", SoloGameSession.NET_ID));
@@ -49,35 +49,66 @@ namespace SecondCatch.Tests
         }
 
         [UnityTest]
-        public IEnumerator HarpoonCrewHooksAndStowsTheCrimsonFish()
+        public IEnumerator AssignedHarpoonCrewCannotShootBeforeTheHarpoonIsPurchased()
+        {
+            yield return StartNewGame();
+            var session = App.Session;
+            DeliverOne(session);
+            Earn(session, 200);
+            Assert.IsFalse(session.HarpoonOwned);
+            yield return DepartWithFomaNearFish(session);
+            var harpoon = SceneComponent<HarpoonStation>();
+            Assert.IsFalse(harpoon.CrewActive);
+            var trace = harpoon.GetComponent<LineRenderer>();
+            float until = Time.time + 1f;
+            while (Time.time < until)
+            {
+                Assert.IsFalse(trace.enabled, "The crew fired an unpurchased harpoon");
+                yield return null;
+            }
+            Assert.AreEqual(0, session.UniqueFishCount);
+        }
+
+        [UnityTest]
+        public IEnumerator HarpoonCrewHooksAndStowsASecondCrimsonFishInTheSameVoyage()
         {
             yield return StartNewGame();
             var session = App.Session;
             for (int i = 0; i < 3; i++) DeliverOne(session);
             Earn(session, 400);
+            Assert.IsTrue(session.BuyHarpoon());
+            session.CheatSetShipTier(1);
+            yield return DepartWithFomaNearFish(session);
+            var harpoon = SceneComponent<HarpoonStation>();
+            Assert.IsTrue(harpoon.CrewActive, "Фома не вышел на гарпун");
+            Assert.IsTrue(session.TryStowUniqueFish(), "Fill the first slot before the crew lands its catch");
+
+            float deadline = Time.realtimeSinceStartup + 40f;
+            while (session.UniqueFishCount < 2)
+            {
+                Assert.Less(Time.realtimeSinceStartup, deadline, $"Фома не поймал багряную рыбу: {harpoon.Status}");
+                yield return null;
+            }
+            Assert.AreEqual(2, session.UniqueFishCount);
+            Assert.IsTrue(session.UniqueFishFull);
+            Assert.IsFalse(harpoon.Secured);
+        }
+
+        private static IEnumerator DepartWithFomaNearFish(SoloGameSession session)
+        {
             Assert.IsTrue(session.HireCrew("crew.foma"));
             Assert.IsTrue(session.AssignCrew("crew.foma", SoloGameSession.HARPOON_ID));
             Assert.IsTrue(App.Depart());
             yield return WaitForScene(GameScenes.SEA);
 
             var boat = SceneComponent<BoatController>();
-            var harpoon = SceneComponent<HarpoonStation>();
             var target = GameObject.Find("CrimsonFish");
             boat.transform.rotation = Quaternion.LookRotation(Vector3.back);
             Vector3 position = target.transform.position - boat.transform.forward * 12f;
             position.y = boat.transform.position.y;
             PlaceBoat(boat, position);
             boat.Wind.SetWind(Vector3.forward, 0f, 1f);
-            Assert.IsTrue(harpoon.CrewActive, "Фома не вышел на гарпун");
-
-            float deadline = Time.realtimeSinceStartup + 40f;
-            while (session.UniqueFishCount == 0)
-            {
-                Assert.Less(Time.realtimeSinceStartup, deadline, $"Фома не поймал багряную рыбу: {harpoon.Status}");
-                yield return null;
-            }
-            Assert.AreEqual(1, session.UniqueFishCount);
-            Assert.IsTrue(session.UniqueFishCaughtThisVoyage);
+            Assert.Less(Vector3.Distance(SceneComponent<HarpoonStation>().Muzzle, target.transform.position), 20f);
         }
 
         private static void DeliverOne(SoloGameSession session)

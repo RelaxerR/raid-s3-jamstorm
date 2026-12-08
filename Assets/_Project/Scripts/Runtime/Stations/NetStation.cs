@@ -94,10 +94,10 @@ namespace SecondCatch.Stations
             }
         }
 
-        /// <summary>Удалённое управление сетью с руля (action bar), без присутствия у станции.</summary>
+        /// <summary>Удалённое управление сетью с руля (action bar): только при нанятом сетевике (ГД 2026-12-08). Ручное у станции (W/S) не затрагивается.</summary>
         public void RemoteToggle()
         {
-            if (_voyage == null || !_voyage.Voyaging) return;
+            if (_voyage == null || !_voyage.Voyaging || !CrewActive) return;
             if (State == NetState.Stowed)
             {
                 State = NetState.Lowering;

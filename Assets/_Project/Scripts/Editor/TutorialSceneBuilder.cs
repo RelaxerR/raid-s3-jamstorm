@@ -72,8 +72,8 @@ namespace SecondCatch.EditorTools
             }
             foreach (Vector3 point in snake)
             {
-                Reef(root.transform, point + side * 6f + dir * 2f, y, grey);
-                Reef(root.transform, point - side * 6f - dir * 2f, y, grey);
+                Reef(root.transform, point + side * 9f + dir * 2f, y, grey);
+                Reef(root.transform, point - side * 9f - dir * 2f, y, grey);
                 Reef(root.transform, point + dir * 6f, y, grey);
             }
 

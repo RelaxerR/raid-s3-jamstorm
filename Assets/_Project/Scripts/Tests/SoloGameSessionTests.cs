@@ -1,10 +1,27 @@
 using NUnit.Framework;
+using SecondCatch.Application;
 using SecondCatch.Solo;
 
 namespace SecondCatch.Tests
 {
     public sealed class SoloGameSessionTests
     {
+        [TestCase("{\"lineUpgraded\":false}", false, 0)]
+        [TestCase("{\"lineUpgraded\":true}", true, 1)]
+        [TestCase("{\"lineUpgraded\":true,\"harpoonOwned\":false}", false, 1)]
+        [TestCase("{\"lineLevel\":3,\"harpoonOwned\":true}", true, 3)]
+        public void SavedHarpoonOwnershipFallsBackToTheLegacyUpgradeOnlyWhenAbsent(string json, bool owned, int level)
+        {
+            var session = new SoloGameSession();
+            session.ApplySave(SaveSystem.Deserialize(json));
+            Assert.AreEqual(owned, session.HarpoonOwned);
+            Assert.AreEqual(level, session.LineLevel);
+
+            var roundTrip = SaveSystem.Deserialize(UnityEngine.JsonUtility.ToJson(session.ToSave()));
+            Assert.AreEqual(owned, roundTrip.harpoonOwned);
+            Assert.AreEqual(level, roundTrip.lineLevel);
+        }
+
         [Test]
         public void NewSessionStartsInPortAndRejectedCommandsPreserveRevision()
         {
@@ -65,7 +82,7 @@ namespace SecondCatch.Tests
         [Test]
         public void BarrelOverflowUsesEmptyBarrelAndRejectsUnknownSpecies()
         {
-            var session = new SoloGameSession(); session.Depart();
+            var session = new SoloGameSession(); session.CheatAddSecondBarrel(); session.Depart();
             Assert.IsFalse(session.CatchFish("other"));
             for (int i = 0; i < 100; i++) Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
             Assert.AreEqual(100, session.Cargo.First.Count);
@@ -105,6 +122,7 @@ namespace SecondCatch.Tests
         public void MixedNetKeepsSpeciesThroughSpillReleaseAndTrade()
         {
             var session = new SoloGameSession();
+            session.CheatAddSecondBarrel();
             Assert.IsTrue(session.Depart());
             Assert.AreEqual(3, session.TakeSchoolIntoNet(1, 3, 100, FishCargo.AmberFish));
             Assert.AreEqual(5, session.TakeSchoolIntoNet(2, 5, 100, FishCargo.AzureFish));

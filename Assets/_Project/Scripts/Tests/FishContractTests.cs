@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using SecondCatch.Application;
 using SecondCatch.Solo;
 
 namespace SecondCatch.Tests
@@ -9,6 +10,7 @@ namespace SecondCatch.Tests
         public void DeliveryUsesOnlyTheTargetSpeciesAndPaysOnce()
         {
             var session = new SoloGameSession();
+            session.CheatAddSecondBarrel();
             var contract = session.Contract;
             Assert.IsFalse(session.DeliverContract());
             Assert.IsTrue(session.AcceptContract());
@@ -76,9 +78,9 @@ namespace SecondCatch.Tests
             Assert.AreEqual(FishContractState.Closed, session.Contract.State);
             Assert.IsFalse(session.CanAcceptContract);
             Assert.IsFalse(session.AcceptContract());
-            Assert.AreEqual(5, session.ContractsDelivered);
-            Assert.AreEqual(36 + 60 + 90 + 150 + 120, session.Coins);
-            Assert.AreEqual(1, session.CrimsonFins);
+            Assert.AreEqual(8, session.ContractsDelivered);
+            Assert.AreEqual(36 + 60 + 90 + 150 + 120 + 144 + 240 + 120, session.Coins);
+            Assert.AreEqual(2, session.CrimsonFins);
             Assert.AreEqual(0, session.UniqueFishCount);
             Assert.AreEqual(0, session.Cargo.Count);
         }
@@ -88,6 +90,7 @@ namespace SecondCatch.Tests
         public void WrongSpeciesAndInsufficientCatchLeaveEverythingUntouched(int targetFish)
         {
             var session = new SoloGameSession();
+            session.CheatAddSecondBarrel();
             session.Depart();
             Assert.IsFalse(session.AcceptContract());
             for (int i = 0; i < FishContract.Target; i++)
@@ -105,6 +108,27 @@ namespace SecondCatch.Tests
             Assert.AreEqual(1, session.UniqueFishCount);
             Assert.AreEqual(0, session.Coins);
             Assert.AreEqual(FishContractState.Active, session.Contract.State);
+        }
+
+        [Test]
+        public void OldSaveMigratesSecondBarrelCatchAndOpensNextContract()
+        {
+            // Старый формат: вторая бочка была у всех (поля secondBarrel нет), цепочка из 5 контрактов завершена.
+            var old = new SessionSave
+            {
+                coins = 100,
+                b0id = FishCargo.AzureFish, b0 = 5,
+                b1id = FishCargo.AmberFish, b1 = 7,
+                contractStage = 4, contractState = (int)FishContractState.Closed, contractsDelivered = 5,
+            };
+            var session = new SoloGameSession();
+            session.ApplySave(old);
+            Assert.IsTrue(session.Cargo.HasSecondBarrel, "Вторая бочка старого сохранения восстановлена по улову");
+            Assert.AreEqual(5, session.Cargo.FindBarrel(FishCargo.AzureFish).Count);
+            Assert.AreEqual(7, session.Cargo.FindBarrel(FishCargo.AmberFish).Count, "Янтарная рыба не потеряна при миграции");
+            Assert.AreEqual(5, session.ContractsDelivered);
+            Assert.AreEqual(FishContractState.Available, session.Contract.State, "Завершённая старая цепочка открывает шестой контракт");
+            Assert.AreEqual(5, session.Contract.Stage);
         }
 
         [Test]

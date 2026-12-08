@@ -24,7 +24,7 @@ namespace SecondCatch.Tests
             yield return WaitForScene(GameScenes.SEA);
             var cargo = CargoLabel();
             Assert.IsTrue(cargo.gameObject.activeInHierarchy);
-            Assert.AreEqual("Улов · Бочка 1 0/100 · пусто\nБочка 2 0/100 · пусто\nТуша 0/1", cargo.text);
+            Assert.AreEqual("Улов · Бочка 1 0/100 · пусто\nТуша 0/1\nКонтракт: Лазурная ×10 — примите в порту", cargo.text);
             var school = Schools()[0];
             yield return LandSchoolAndStoreFish(SceneComponent<BoatController>(), school, 10);
             yield return WaitFor(() => cargo.text.Contains("Бочка 1 10/100 · Лазурная"), "The cargo indicator did not refresh");
@@ -37,6 +37,7 @@ namespace SecondCatch.Tests
             yield return StartNewGame();
 
             var session = App.Session;
+            session.CheatAddSecondBarrel();
             Assert.IsTrue(session.Depart());
             for (int i = 0; i < 5; i++) Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
             Assert.IsTrue(session.Dock());
@@ -55,8 +56,8 @@ namespace SecondCatch.Tests
 
             Text cargo = CargoLabel();
             Text wood = GameObject.Find("WoodIndicator").GetComponentInChildren<Text>();
-            Assert.AreEqual("Улов · Бочка 1 100/100 · Лазурная\nБочка 2 100/100 · Янтарная\nТуша 1/1", cargo.text);
-            Assert.AreEqual("Древесина: 1", wood.text);
+            Assert.AreEqual("Улов · Бочка 1 100/100 · Лазурная\nБочка 2 100/100 · Янтарная\nТуша 1/1\nКонтракт: Лазурная ×10 — примите в порту", cargo.text);
+            Assert.AreEqual("Древесина: 1 · Чешуя: 0", wood.text);
 
             Canvas.ForceUpdateCanvases();
             Assert.That(cargo.preferredHeight, Is.LessThanOrEqualTo(cargo.rectTransform.rect.height));
@@ -65,12 +66,19 @@ namespace SecondCatch.Tests
             Bounds cargoBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(parent, cargo.transform.parent);
             Bounds woodBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(parent, wood.transform.parent);
             Assert.Less(woodBounds.max.y, cargoBounds.min.y);
+
+            float originalHeight = wood.rectTransform.rect.height;
+            wood.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 85f);
+            yield return WaitFor(() => wood.rectTransform.rect.height > originalHeight,
+                "The resource row did not grow after its width changed");
+            Assert.LessOrEqual(wood.preferredHeight, wood.rectTransform.rect.height);
         }
 
         [UnityTest]
         public IEnumerator HoldingENearBarrelReleasesOnlyThatBarrel()
         {
             yield return StartNewGame();
+            App.Session.CheatAddSecondBarrel();
             Assert.IsTrue(App.Depart());
             yield return WaitForScene(GameScenes.SEA);
             var session = App.Session;

@@ -143,8 +143,16 @@ namespace SecondCatch.Camera
                 Vector3 forward = Vector3.ProjectOnPlane(_boat.forward, Vector3.up);
                 forward = forward.sqrMagnitude > 0.0001f ? forward.normalized : Vector3.forward;
                 Vector3 anchor = harpoonStation.CameraAnchor.position;
-                Vector3 desiredPosition = anchor - forward * _harpoonBackDistance + Vector3.up * _harpoonHeight;
-                Vector3 desiredFocus = anchor + forward * _harpoonLookAhead + Vector3.up * 0.2f;
+                // Прицел-пушка (ГД 2026-12-08): камера от лица пушки, прицел в центре; после попадания — общий план.
+                bool fighting = harpoonStation.Fighting || harpoonStation.TakingLine || harpoonStation.Secured;
+                Vector3 aimDir = harpoonStation.AimDirection;
+                Vector3 fish = harpoonStation.FishTarget != null
+                    ? harpoonStation.FishTarget.position : anchor + aimDir * _harpoonLookAhead;
+                // Ближе к гарпуну при прицеливании (ГД 2026-12-08).
+                float back = fighting ? _harpoonBackDistance * 1.8f : _harpoonBackDistance * 0.5f;
+                float height = fighting ? _harpoonHeight * 1.4f : _harpoonHeight * 0.7f;
+                Vector3 desiredPosition = anchor - aimDir * back + Vector3.up * height;
+                Vector3 desiredFocus = fighting ? Vector3.Lerp(anchor, fish, 0.5f) + Vector3.up * 0.3f : anchor + aimDir * _harpoonLookAhead;
                 float harpoonFollow = 1f - Mathf.Exp(-StationBlendSpeed * dt);
                 transform.position = Vector3.Lerp(transform.position, desiredPosition, harpoonFollow);
                 transform.rotation = Quaternion.Slerp(transform.rotation,

@@ -137,12 +137,20 @@ namespace SecondCatch.Solo
         public static readonly int[] SpeedUpgradePrices = { 50, 100, 150 };
         public static readonly int[] HullUpgradePrices = { 150, 300, 500 };
         public static readonly int[] ShipTierPrices = { 0, 600, 1800 };
+        // Тиры за монеты + плавники + чешую (ГД 2026-12-08); числа — заглушки до баланса.
+        public static readonly int[] ShipTierFins = { 0, 2, 5 };
+        public static readonly int[] ShipTierScales = { 0, 5, 15 };
         public bool CanBuyShipTier => InPort && Boat.ShipTier < BoatState.MaxShipTier
-            && Coins >= ShipTierPrices[Boat.ShipTier + 1];
+            && Coins >= ShipTierPrices[Boat.ShipTier + 1]
+            && CrimsonFins >= ShipTierFins[Boat.ShipTier + 1]
+            && Scales >= ShipTierScales[Boat.ShipTier + 1];
         public bool BuyShipTier()
         {
             if (!CanBuyShipTier) return false;
-            Coins -= ShipTierPrices[Boat.ShipTier + 1];
+            int next = Boat.ShipTier + 1;
+            Coins -= ShipTierPrices[next];
+            CrimsonFins -= ShipTierFins[next];
+            Scales -= ShipTierScales[next];
             Boat.ShipTier++;
             Revision++;
             return true;
@@ -157,9 +165,23 @@ namespace SecondCatch.Solo
         };
 
         public int CrimsonFins { get; private set; }
-        public bool HarpoonLineUpgraded { get; private set; }
-        public bool CanBuyHarpoonLineUpgrade => InPort && !HarpoonLineUpgraded && CrimsonFins >= HARPOON_LINE_FIN_COST;
-        public bool CanBuyExtraBarrel => InPort && !Cargo.HasExtraBarrel && Coins >= EXTRA_BARREL_PRICE;
+        public int Scales { get; private set; }
+        public void AddScales(int amount) { if (amount <= 0) return; Scales += amount; Revision++; }
+        public bool HarpoonOwned { get; private set; }
+        public int LineLevel { get; private set; }
+        public bool HarpoonLineUpgraded => LineLevel > 0;
+        // Сопротивление натяжению (ГД 2026-12-08): 3 тира, меньше множитель = крепче леска.
+        public static readonly float[] LineResistance = { 1f, 0.7f, 0.45f, 0.25f };
+        public static readonly int[] LineUpgradePrices = { 1, 2, 3 };
+        public const int HARPOON_PRICE = 200;
+        public const int SECOND_BARREL_PRICE = 100;
+        // Порционное открытие функционала контрактами (ГД 2026-12-08).
+        public bool HarpoonUnlocked => ContractsDelivered >= 3;
+        public bool CanBuyHarpoon => InPort && HarpoonUnlocked && !HarpoonOwned && Coins >= HARPOON_PRICE;
+        public bool CanBuySecondBarrel => InPort && Boat.MaxBarrels >= 2 && ContractsDelivered >= 2 && !Cargo.HasSecondBarrel && Coins >= SECOND_BARREL_PRICE;
+        // Леска улучшается только при купленном гарпуне (ГД 2026-12-08).
+        public bool CanBuyHarpoonLineUpgrade => InPort && HarpoonOwned && LineLevel < 3 && CrimsonFins >= LineUpgradePrices[LineLevel];
+        public bool CanBuyExtraBarrel => InPort && Boat.MaxBarrels >= 3 && Cargo.HasSecondBarrel && !Cargo.HasExtraBarrel && Coins >= EXTRA_BARREL_PRICE;
         public bool CanBuyHullUpgrade => InPort && Boat.HullLevel < BoatState.MaxHullLevel
             && Coins >= HullUpgradePrices[Boat.HullLevel];
 
@@ -343,7 +365,7 @@ namespace SecondCatch.Solo
 
         public bool TryStowUniqueFish(bool replace = false)
         {
-            if (!AtSea || (!replace && (UniqueFishCaughtThisVoyage || UniqueFishFull))) return false;
+            if (!AtSea || (UniqueFishFull && !replace)) return false;
             if (!UniqueFishFull) UniqueFishCount++;
             UniqueFishCaughtThisVoyage = true;
             Revision++;
@@ -473,10 +495,11 @@ namespace SecondCatch.Solo
         public SessionSave ToSave() => new SessionSave
         {
             coins = Coins, wood = Wood, speedLevel = Boat.SpeedLevel, hullLevel = Boat.HullLevel,
-            shipTier = Boat.ShipTier, uniqueFish = UniqueFishCount, crimsonFins = CrimsonFins,
-            extraBarrel = Cargo.HasExtraBarrel, lineUpgraded = HarpoonLineUpgraded,
+            shipTier = Boat.ShipTier, uniqueFish = UniqueFishCount, crimsonFins = CrimsonFins, scales = Scales,
+            extraBarrel = Cargo.HasExtraBarrel, lineUpgraded = HarpoonLineUpgraded, lineLevel = LineLevel,
+            harpoonOwned = HarpoonOwned, secondBarrel = Cargo.HasSecondBarrel,
             b0id = Cargo.First.FishId, b0 = Cargo.First.Count,
-            b1id = Cargo.Second.FishId, b1 = Cargo.Second.Count,
+            b1id = Cargo.Second?.FishId, b1 = Cargo.Second?.Count ?? 0,
             bxid = Cargo.Extra?.FishId, bx = Cargo.Extra?.Count ?? 0,
             contractStage = Contract.Stage, contractState = (int)Contract.State,
             contractsDelivered = ContractsDelivered
@@ -487,15 +510,21 @@ namespace SecondCatch.Solo
             if (s == null) return;
             Coins = s.coins; Wood = s.wood;
             Boat.RestoreLevels(s.speedLevel, s.hullLevel, s.shipTier);
-            UniqueFishCount = s.uniqueFish; CrimsonFins = s.crimsonFins;
-            HarpoonLineUpgraded = s.lineUpgraded;
-            if (s.extraBarrel) Cargo.AddExtraBarrel();
+            UniqueFishCount = s.uniqueFish; CrimsonFins = s.crimsonFins; Scales = s.scales;
+            LineLevel = s.lineLevel > 0 ? Math.Clamp(s.lineLevel, 0, 3) : (s.lineUpgraded ? 1 : 0);
+            HarpoonOwned = s.harpoonOwned;
+            // Миграция старых сохранений: вторая/третья бочки были у всех; восстанавливаем по наличию улова.
+            if (s.secondBarrel || s.b1 > 0 || !string.IsNullOrEmpty(s.b1id)) Cargo.AddSecondBarrel();
+            if (s.extraBarrel || s.bx > 0 || !string.IsNullOrEmpty(s.bxid)) Cargo.AddExtraBarrel();
             Cargo.Clear();
             if (s.b0 > 0 && s.b0id != null) Cargo.Add(s.b0id, s.b0, out _);
             if (s.b1 > 0 && s.b1id != null) Cargo.Add(s.b1id, s.b1, out _);
             if (s.bx > 0 && s.bxid != null) Cargo.Add(s.bxid, s.bx, out _);
             Contract.Restore(s.contractStage, (FishContractState)s.contractState);
             ContractsDelivered = s.contractsDelivered;
+            // Миграция: старая завершённая цепочка (5 контрактов) — открываем следующий новый контракт, сохраняя сдачи.
+            if (Contract.State == FishContractState.Closed && ContractsDelivered < FishContract.StageCount)
+                Contract.Restore(ContractsDelivered, FishContractState.Available);
             // Найм действует на рейс: сохранение в порту означает полный пул таверны без нанятых.
             ReleaseVoyageCrew();
             Phase = VoyagePhase.InPort;
@@ -527,6 +556,24 @@ namespace SecondCatch.Solo
             return true;
         }
 
+        public bool BuyHarpoon()
+        {
+            if (!CanBuyHarpoon) return false;
+            Coins -= HARPOON_PRICE;
+            HarpoonOwned = true;
+            Revision++;
+            return true;
+        }
+
+        public bool BuySecondBarrel()
+        {
+            if (!CanBuySecondBarrel) return false;
+            Coins -= SECOND_BARREL_PRICE;
+            Cargo.AddSecondBarrel();
+            Revision++;
+            return true;
+        }
+
         public bool BuyExtraBarrel()
         {
             if (!CanBuyExtraBarrel) return false;
@@ -539,8 +586,8 @@ namespace SecondCatch.Solo
         public bool BuyHarpoonLineUpgrade()
         {
             if (!CanBuyHarpoonLineUpgrade) return false;
-            CrimsonFins -= HARPOON_LINE_FIN_COST;
-            HarpoonLineUpgraded = true;
+            CrimsonFins -= LineUpgradePrices[LineLevel];
+            LineLevel++;
             Revision++;
             return true;
         }
@@ -552,6 +599,54 @@ namespace SecondCatch.Solo
             Wood++;
             Revision++;
             return true;
+        }
+
+        // C2 (ГД 2026-12-08): доски, подтянутые гарпуном, пополняют запас древесины для ремонта.
+        public void AddWood(int amount)
+        {
+            if (amount <= 0) return;
+            Wood += amount;
+            Revision++;
+        }
+
+        // Чит-панель разработчика (ГД 2026-12-08): быстрая проверка механик без гринда.
+        public void CheatCoins(long amount) { Coins += amount; Revision++; }
+        public void CheatFins(int amount) { CrimsonFins += amount; Revision++; }
+        public void CheatScales(int amount) => AddScales(amount);
+        public void CheatSetShipTier(int tier) { Boat.RestoreLevels(Boat.SpeedLevel, Boat.HullLevel, Math.Clamp(tier, 0, BoatState.MaxShipTier)); Revision++; }
+        public void CheatAddSecondBarrel() { Cargo.AddSecondBarrel(); Revision++; }
+        public void CheatUnlockHarpoon() { HarpoonOwned = true; Revision++; }
+        public void CheatMaxUpgrades()
+        {
+            HarpoonOwned = true; LineLevel = 3; ContractsDelivered = FishContract.StageCount;
+            Boat.RestoreLevels(BoatState.MaxSpeedLevel, BoatState.MaxHullLevel, BoatState.MaxShipTier);
+            if (!Cargo.HasSecondBarrel) Cargo.AddSecondBarrel();
+            if (!Cargo.HasExtraBarrel) Cargo.AddExtraBarrel();
+            Revision++;
+        }
+        public void CheatHireAll()
+        {
+            foreach (CrewMember member in CrewRoster.All)
+            {
+                _hired.Add(member.Id);
+                _crewStations.Assign(member.Id, member.StationId);
+            }
+            Revision++;
+        }
+        public void CheatFillCargo()
+        {
+            Cargo.Add(FishCargo.AzureFish, 100, out _);
+            Cargo.Add(FishCargo.AmberFish, 100, out _);
+            Revision++;
+        }
+        public void CheatCompleteContract()
+        {
+            if (Contract.Kind == ContractKind.Unique) UniqueFishCount = Contract.TargetCount;
+            else foreach (FishBarrel barrel in Cargo.Barrels)
+                if (barrel.FishId == Contract.FishId) { barrel.Remove(barrel.Count); }
+            if (Contract.Kind == ContractKind.Species) Cargo.Add(Contract.FishId, Contract.TargetCount, out _);
+            Contract.State = FishContractState.Active;
+            Revision++;
         }
 
         public bool TrySpendWood()

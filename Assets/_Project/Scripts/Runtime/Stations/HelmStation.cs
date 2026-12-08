@@ -145,7 +145,8 @@ namespace SecondCatch.Stations
         private void UpdateVisual()
         {
             if (_rudderVisual != null)
-                _rudderVisual.localRotation = Quaternion.AngleAxis(RudderAngle, Vector3.up) * _initialRotation;
+                // Визуал руля инвертирован относительно ввода (ГД 2026-12-08): влево — руль вправо.
+            _rudderVisual.localRotation = Quaternion.AngleAxis(-RudderAngle, Vector3.up) * _initialRotation;
         }
 
         protected override void OnDisable()

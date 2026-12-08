@@ -7,7 +7,7 @@ namespace SecondCatch.World
     {
         private static readonly int Blend = Shader.PropertyToID("_Blend");
 
-        [SerializeField, Min(1)] private float dayLengthInSeconds = 120f;
+        [SerializeField, Min(1)] private float dayLengthInSeconds = 1200f;
         [SerializeField, Range(0, 1)] private float timeOfDay = 0.4f;
         [SerializeField] private Light directionalLight;
         [SerializeField] private AnimationCurve skyboxBlendCurve = AnimationCurve.Linear(0, 0, 1, 1);
