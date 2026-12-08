@@ -55,7 +55,13 @@ namespace SecondCatch.UI
 
         internal static string DescribeBarrel(FishBarrel barrel) =>
             barrel == null ? "—" : $"{barrel.Count}/{barrel.Capacity} · {FishCargo.SpeciesName(barrel.FishId)}";
-        public void SetWood(int count, int scales) => Show(_wood, $"Древесина: {count} · Чешуя: {scales}");
+        public void SetWood(int count, int scales)
+        {
+            Show(_wood, $"Древесина: {count} · Чешуя: {scales}");
+            // Высота под фактический текст: на Linux шрифт выше, фиксированный rect обрезает строку.
+            if (_wood != null)
+                _wood.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _wood.preferredHeight + 4f);
+        }
         public void SetHarpoonLine(float tension, float length, float progress, float maxLength)
         {
             if (_tension != null)
