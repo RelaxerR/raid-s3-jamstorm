@@ -544,7 +544,8 @@ namespace SecondCatch.Tests
                 Assert.AreEqual(1, App.Session.Cargo.Count);
                 Assert.AreEqual(0, clicked.transform.parent.GetComponent<CargoHold>().BarrelIndex);
                 Assert.AreEqual(0, App.Session.DeckFishCount);
-                Assert.AreEqual(revision + 20, App.Session.Revision);
+                // +20: сбор рыбы и 19 потерь; +1 сверху — возможная чешуя при клик-сборе (30%).
+                Assert.That(App.Session.Revision, Is.InRange(revision + 20, revision + 21));
                 Assert.AreEqual(19, losses.Count);
                 Assert.AreEqual(19, losses.Distinct().Count());
                 CollectionAssert.DoesNotContain(losses, clicked);

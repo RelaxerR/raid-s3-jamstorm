@@ -16,7 +16,7 @@ namespace SecondCatch.Stations
         [SerializeField] private Transform _launcher;
         [SerializeField] private Collider _target;
         private Collider _patrolFish;
-        private readonly RaycastHit[] _fishHits = new RaycastHit[32];
+        private RaycastHit[] _fishHits = new RaycastHit[32];
         [SerializeField] private GameObject _carcass;
         [SerializeField] private OceanSystem _ocean;
         [SerializeField] private Material _lineMaterial;
@@ -238,6 +238,12 @@ namespace SecondCatch.Stations
             bool found = false;
             float best = float.MaxValue;
             int count = Physics.RaycastNonAlloc(ray, _fishHits, maxDist);
+            // Полный буфер может потерять рыбу за коллайдерами оператора/лодки — расширяем, как для препятствий.
+            while (count == _fishHits.Length)
+            {
+                _fishHits = new RaycastHit[_fishHits.Length * 2];
+                count = Physics.RaycastNonAlloc(ray, _fishHits, maxDist);
+            }
             for (int i = 0; i < count; i++)
             {
                 var h = _fishHits[i];
