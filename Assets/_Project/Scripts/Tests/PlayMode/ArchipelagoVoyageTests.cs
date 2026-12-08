@@ -4,6 +4,9 @@ using NUnit.Framework;
 using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.World;
+using SecondCatch.Player;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using SecondCatch.UI;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -12,6 +15,59 @@ namespace SecondCatch.Tests
 {
     public sealed class ArchipelagoVoyageTests : VoyageTestFixture
     {
+        [UnityTest]
+        public IEnumerator ForwardAndReverseRowingCanLeaveThePierPassage()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            yield return WaitForScene(GameScenes.SEA);
+            var boat = SceneComponent<BoatController>();
+            var player = SceneComponent<PlayerController>();
+            var berth = boat.transform.position;
+            using var input = new GameViewInputScope();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            Time.timeScale = 4f;
+            try
+            {
+                foreach (bool sternFirst in new[] { false, true })
+                foreach (float angle in new[] { 0f, -12f, 12f })
+                {
+                    // Set up offshore. Every following movement uses the unmodified scene helm and hull.
+                    var offshore = berth + Vector3.forward * 9f;
+                    boat.transform.rotation = Quaternion.Euler(0f, (sternFirst ? 0f : 180f) + angle, 0f);
+                    PlaceBoat(boat, offshore);
+                    PlacePlayer(player, boat.Helm);
+                    Assert.IsTrue(boat.Helm.TryEnter(player));
+                    yield return new WaitForFixedUpdate();
+                    var enter = sternFirst ? Key.S : Key.W;
+                    var leave = sternFirst ? Key.W : Key.S;
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(enter));
+                    float enteringUntil = Time.time + (sternFirst ? 36f : 18f);
+                    while (Time.time < enteringUntil && boat.transform.position.z > berth.z + 1.5f)
+                        yield return null;
+                    var inside = boat.transform.position;
+                    string route = $"sternFirst={sternFirst}, angle={angle}, offshore={offshore}, inside={inside}";
+                    Assert.LessOrEqual(inside.z, berth.z + 1.55f, route);
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                    yield return new WaitForSeconds(1f);
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(leave));
+                    float leavingUntil = Time.time + (sternFirst ? 24f : 60f);
+                    while (Time.time < leavingUntil && boat.transform.position.z < offshore.z)
+                        yield return null;
+                    TestContext.WriteLine($"{route}, exit={boat.transform.position}");
+                    Assert.GreaterOrEqual(boat.transform.position.z, offshore.z, route);
+                    player.ExitStation();
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                    yield return null;
+                }
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                InputSystem.RemoveDevice(keyboard);
+            }
+        }
+
         [UnityTest]
         public IEnumerator PortRouteUsesArchipelagoFishingAndSceneSky()
         {

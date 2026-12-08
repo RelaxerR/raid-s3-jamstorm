@@ -40,6 +40,7 @@ namespace SecondCatch.Stations
         public NetState State { get; private set; }
         public int Count => _voyage != null ? _voyage.Session?.NetFishCount ?? 0 : 0;
         public int Capacity => _capacity;
+        public int SpilledThisHaul { get; private set; }
         public bool Deployed => State == NetState.Deployed;
         public bool CrewActive => Operator == null && _voyage != null && _voyage.Voyaging
             && _voyage.Session?.CrewAt(SoloGameSession.NET_ID) != null;
@@ -78,20 +79,8 @@ namespace SecondCatch.Stations
         public override void HandleInput(Vector2 input)
         {
             if (Operator == null || _voyage == null || !_voyage.Voyaging) return;
-            if (input.y > 0.1f && State == NetState.Stowed)
-            {
-                State = NetState.Lowering;
-                _voyage.Audio?.Play(_castSound, 0.45f);
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                _loggedSpill = false;
-#endif
-            }
-            else if (input.y < -0.1f && State == NetState.Deployed)
-            {
-                State = NetState.Raising;
-                _raiseStartedAt = _voyage.Session.VoyageSeconds;
-                _voyage.Audio?.Play(_pullSound, 0.45f);
-            }
+            if ((input.y > 0.1f && State == NetState.Stowed) || (input.y < -0.1f && Deployed))
+                RemoteToggle();
         }
 
         /// <summary>Удалённое управление сетью с руля (action bar), без присутствия у станции.</summary>
@@ -101,6 +90,10 @@ namespace SecondCatch.Stations
             if (State == NetState.Stowed)
             {
                 State = NetState.Lowering;
+                SpilledThisHaul = 0;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                _loggedSpill = false;
+#endif
                 _voyage.Audio?.Play(_castSound, 0.45f);
             }
             else if (State == NetState.Deployed)
@@ -184,7 +177,9 @@ namespace SecondCatch.Stations
                 _spillSeconds -= 1f;
                 // Каждая секунда использует текущий остаток и округляет потерю вверх до целой рыбы.
                 int lost = (int)(((long)Count * _spillPercentPerSecond + 99) / 100);
+                int beforeSpill = Count;
                 _voyage.Session.SpillNetFish(lost);
+                SpilledThisHaul += beforeSpill - Count;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 if (!_loggedSpill)
                 {
@@ -200,6 +195,7 @@ namespace SecondCatch.Stations
         {
             State = NetState.Stowed;
             _deployment = 0f;
+            SpilledThisHaul = 0;
             ResetSpill();
             UpdateVisual();
         }
