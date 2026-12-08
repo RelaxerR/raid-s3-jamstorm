@@ -60,6 +60,38 @@ namespace SecondCatch.Tests
         }
 
         [UnityTest]
+        public IEnumerator TavernRowsStayInsideTheListAndTheLastHireIsClickableAfterScrolling()
+        {
+            yield return StartNewGame();
+            var session = App.Session;
+            session.CheatMaxUpgrades();
+            session.CheatCoins(1000);
+            var panel = SceneComponent<PortTradePanel>();
+            panel.ShowCrew();
+            yield return null;
+            var scroll = panel.GetComponentInChildren<ScrollRect>();
+            Canvas.ForceUpdateCanvases();
+            foreach (var member in CrewRoster.All.Where(member => member.Id != SoloGameSession.HELMSMAN_ID))
+            {
+                var button = ButtonIn(panel, "Hire_" + member.Id);
+                var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.content, button.transform);
+                Assert.GreaterOrEqual(bounds.min.y, scroll.content.rect.yMin - 0.1f, member.Name);
+                Assert.LessOrEqual(bounds.max.y, scroll.content.rect.yMax + 0.1f, member.Name);
+            }
+
+            scroll.verticalNormalizedPosition = 0f;
+            yield return null;
+            var boatswain = ButtonIn(panel, "Hire_crew.luka");
+            var visible = RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport, boatswain.transform);
+            Assert.GreaterOrEqual(visible.min.y, scroll.viewport.rect.yMin - 0.1f);
+            Assert.LessOrEqual(visible.max.y, scroll.viewport.rect.yMax + 0.1f);
+            Click(boatswain);
+            Assert.IsTrue(session.IsHired("crew.luka"));
+            Click(boatswain);
+            Assert.AreEqual("crew.luka", session.CrewAt(SoloGameSession.REPAIR_ID));
+        }
+
+        [UnityTest]
         public IEnumerator PortButtonsReflectSessionAcrossSalePurchaseAndNewVoyage()
         {
             yield return StartNewGame();
