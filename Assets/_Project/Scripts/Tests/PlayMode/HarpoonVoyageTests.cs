@@ -115,16 +115,23 @@ namespace SecondCatch.Tests
             {
                 PlaceInOpenWater(boat, target, 2f);
                 yield return EnterHarpoon(SceneComponent<PlayerController>(), harpoon, keyboard);
-                // Повторяем прицельный выстрел: рыба патрулирует, камера доусаживается — один клик может промахнуться.
-                float shotDeadline = Time.time + 12f;
-                while (!harpoon.TakingLine && Time.time < shotDeadline)
+                // Let the reticle follow the moving target. The hull can briefly hide the fish as the boat rocks.
+                float shotDeadline = Time.realtimeSinceStartup + 12f;
+                while (!harpoon.TakingLine)
                 {
-                    InputSystem.QueueStateEvent(mouse, MouseAt(camera, target).WithButton(MouseButton.Left));
-                    yield return new WaitForSeconds(1.1f);
-                    InputSystem.QueueStateEvent(mouse, new MouseState());
+                    Assert.Less(Time.realtimeSinceStartup, shotDeadline, "Close hit should start the opening swim");
+                    Assert.IsFalse(harpoon.Fighting, "A close hit must swim out before the fight starts");
+                    InputSystem.QueueStateEvent(mouse, MouseAt(camera, target));
                     yield return null;
+                    if (!harpoon.OnTarget) continue;
+
+                    InputSystem.QueueStateEvent(mouse, MouseAt(camera, target).WithButton(MouseButton.Left));
+                    yield return null;
+                    InputSystem.QueueStateEvent(mouse, MouseAt(camera, target));
+                    float traceDeadline = Time.time + 0.5f;
+                    while (!harpoon.TakingLine && !harpoon.Fighting && Time.time < traceDeadline)
+                        yield return null;
                 }
-                Assert.IsTrue(harpoon.TakingLine, "Close hit should start the opening swim");
                 float hitDistance = HorizontalDistance(harpoon, target);
                 Assert.IsTrue(harpoon.GetComponent<LineRenderer>().enabled);
                 InputSystem.QueueStateEvent(mouse, new MouseState());
