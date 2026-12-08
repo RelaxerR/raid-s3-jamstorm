@@ -398,7 +398,8 @@ namespace SecondCatch.EditorTools
             int count = 0;
             foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include))
             {
-                if (!t.name.ToLower().Contains("plank")) continue;
+                string nl = t.name.ToLower();
+                if (!(nl.Contains("plank") || nl.StartsWith("deb_"))) continue;
                 var go = t.gameObject;
                 if (go.GetComponent<FloatingPlank>() != null) continue;
                 if (go.GetComponent<Collider>() == null) go.AddComponent<BoxCollider>();

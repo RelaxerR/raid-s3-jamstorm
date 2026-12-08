@@ -191,9 +191,13 @@ namespace SecondCatch.Stations
 
         private void MoveFish(Vector3 position, Vector3 direction)
         {
-            position.y = _ocean.GetWaterHeight(position, out _, out _) + 0.18f;
+            // Процедурное плавание CrimsonFish (ГД 2026-12-08): виляние хвостом + покачивание.
+            float swim = Time.time * 6f;
+            position.y = _ocean.GetWaterHeight(position, out _, out _) + 0.18f + Mathf.Sin(swim * 0.7f) * 0.05f;
             _target.transform.position = position;
-            if (direction.sqrMagnitude > 0.001f) _target.transform.rotation = Quaternion.LookRotation(direction);
+            if (direction.sqrMagnitude > 0.001f)
+                _target.transform.rotation = Quaternion.LookRotation(direction)
+                    * Quaternion.Euler(Mathf.Sin(swim) * 4f, Mathf.Sin(swim) * 10f, Mathf.Cos(swim * 0.8f) * 5f);
         }
 
         private bool TryAim(Vector2 pointer, out Vector3 aimPoint, out Vector3 hitPoint)
