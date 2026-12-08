@@ -421,8 +421,10 @@ namespace SecondCatch.Tests
             float previousFrameStep = Time.captureDeltaTime;
             try
             {
-                PlaceInOpenWater(boat, patrol, 23f);
-                boat.transform.rotation = Quaternion.LookRotation(Vector3.forward);
+                // The southwest test lane lies inside HomeShallows' 400 m map, away from the shore debris.
+                PlaceBoat(boat, new Vector3(-110f, boat.transform.position.y, -110f));
+                boat.transform.rotation = Quaternion.identity;
+                boat.Wind.SetWind(Vector3.forward, 0f, 1f);
                 var player = SceneComponent<PlayerController>();
                 yield return EnterHarpoon(player, harpoon, keyboard);
                 SceneComponent<BoatCameraController>().enabled = false;
