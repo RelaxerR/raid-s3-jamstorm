@@ -138,7 +138,9 @@ namespace SecondCatch.UI
                 : session.Cargo.HasExtraBarrel ? "Третья бочка куплена" : $"Третья бочка · {SoloGameSession.EXTRA_BARREL_PRICE} монет";
             Set(_barrel, _barrelLabel, barrelAvailable, barrelText);
             Set(_harpoon, _harpoonLabel, session.CanBuyHarpoon,
-                session.HarpoonOwned ? "Гарпун куплен" : $"Гарпун · {SoloGameSession.HARPOON_PRICE} монет");
+                session.HarpoonOwned ? "Гарпун куплен"
+                : !session.HarpoonUnlocked ? "Гарпун · нужно 3 контракта"
+                : $"Гарпун · {SoloGameSession.HARPOON_PRICE} монет");
             Set(_line, _lineLabel, session.CanBuyHarpoonLineUpgrade,
                 !session.HarpoonOwned ? "Леска · нужен гарпун"
                 : session.LineLevel >= 3 ? "Леска · максимум"

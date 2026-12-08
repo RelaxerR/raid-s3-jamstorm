@@ -165,8 +165,10 @@ namespace SecondCatch.Solo
         public static readonly int[] LineUpgradePrices = { 1, 2, 3 };
         public const int HARPOON_PRICE = 200;
         public const int SECOND_BARREL_PRICE = 100;
-        public bool CanBuyHarpoon => InPort && !HarpoonOwned && Coins >= HARPOON_PRICE;
-        public bool CanBuySecondBarrel => InPort && !Cargo.HasSecondBarrel && Coins >= SECOND_BARREL_PRICE;
+        // Порционное открытие функционала контрактами (ГД 2026-12-08).
+        public bool HarpoonUnlocked => ContractsDelivered >= 3;
+        public bool CanBuyHarpoon => InPort && HarpoonUnlocked && !HarpoonOwned && Coins >= HARPOON_PRICE;
+        public bool CanBuySecondBarrel => InPort && ContractsDelivered >= 2 && !Cargo.HasSecondBarrel && Coins >= SECOND_BARREL_PRICE;
         // Леска улучшается только при купленном гарпуне (ГД 2026-12-08).
         public bool CanBuyHarpoonLineUpgrade => InPort && HarpoonOwned && LineLevel < 3 && CrimsonFins >= LineUpgradePrices[LineLevel];
         public bool CanBuyExtraBarrel => InPort && Cargo.HasSecondBarrel && !Cargo.HasExtraBarrel && Coins >= EXTRA_BARREL_PRICE;
