@@ -613,6 +613,8 @@ namespace SecondCatch.Solo
         public void CheatCoins(long amount) { Coins += amount; Revision++; }
         public void CheatFins(int amount) { CrimsonFins += amount; Revision++; }
         public void CheatScales(int amount) => AddScales(amount);
+        public void CheatSetShipTier(int tier) { Boat.RestoreLevels(Boat.SpeedLevel, Boat.HullLevel, Math.Clamp(tier, 0, BoatState.MaxShipTier)); Revision++; }
+        public void CheatAddSecondBarrel() { Cargo.AddSecondBarrel(); Revision++; }
         public void CheatUnlockHarpoon() { HarpoonOwned = true; Revision++; }
         public void CheatMaxUpgrades()
         {

@@ -10,6 +10,7 @@ namespace SecondCatch.Tests
         public void HullUpgradeRaisesMaxHpAndChargesTheLadder()
         {
             var session = new SoloGameSession();
+            session.CheatAddSecondBarrel();
             session.Depart();
             session.CatchSchool(1, 100);
             session.CatchSchool(2, 100);
@@ -40,6 +41,7 @@ namespace SecondCatch.Tests
         public void HullUpgradeRejectedAtSeaAndStopsAtMaxLevel()
         {
             var session = new SoloGameSession();
+            session.CheatAddSecondBarrel();
             session.Depart();
             session.CatchSchool(1, 100);
             session.CatchSchool(2, 100);

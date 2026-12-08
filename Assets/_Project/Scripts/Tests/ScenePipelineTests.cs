@@ -182,7 +182,7 @@ namespace SecondCatch.Tests
             Assert.AreEqual(0, seaLoads, "Inline-порт не перезагружает сцену моря");
             Assert.AreEqual(beforeDamage + 2, session.Revision, "Гибель и подтверждение возврата");
             Assert.AreEqual(18, session.Boat.Hp);
-            Assert.AreEqual(100, session.Cargo.Count);
+            Assert.AreEqual(50, session.Cargo.Count);
             Assert.IsFalse(app.ReturnToPort());
 
             yield return SceneManager.LoadSceneAsync(GameScenes.Path(GameScenes.BOOT), LoadSceneMode.Additive);

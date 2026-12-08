@@ -1,9 +1,11 @@
 using System.Linq;
 using NUnit.Framework;
+using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.Camera;
 using SecondCatch.Stations;
 using SecondCatch.Player;
+using SecondCatch.Solo;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
@@ -99,6 +101,11 @@ namespace SecondCatch.Tests
                 var camera = roots.SelectMany(root => root.GetComponentsInChildren<BoatCameraController>()).Single();
                 Call(player, "Awake");
                 Call(camera, "OnEnable");
+                // Гарпун доступен только после покупки — открываем его в сессии превью-сцены.
+                var voyage = roots.SelectMany(root => root.GetComponentsInChildren<HomeShallowsController>()).Single();
+                var session = new SoloGameSession();
+                session.CheatUnlockHarpoon();
+                Set(voyage, "_session", session);
                 Vector3 center = (Vector3)Call(camera, "FocusPosition");
                 Assert.Less(Vector3.Distance(center, player.Boat.transform.position), 0.05f);
                 foreach (StationInteraction station in Get<StationInteraction[]>(player, "_stations"))

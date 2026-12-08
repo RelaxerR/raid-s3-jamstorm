@@ -60,6 +60,7 @@ namespace SecondCatch.Tests
             Assert.AreEqual(100, session.Coins);
             Assert.AreEqual(1, session.CrimsonFins);
 
+            session.CheatUnlockHarpoon();
             Assert.IsTrue(session.CanBuyHarpoonLineUpgrade);
             Assert.IsTrue(session.BuyHarpoonLineUpgrade());
             Assert.AreEqual(0, session.CrimsonFins);
@@ -72,6 +73,8 @@ namespace SecondCatch.Tests
         public void ExtraBarrelAddsHundredCapacityAndIsBoughtOnlyOnce()
         {
             var session = new SoloGameSession();
+            session.CheatSetShipTier(1);
+            session.CheatAddSecondBarrel();
             session.Depart();
             session.CatchSchool(1, 50);
             session.Dock();
@@ -100,6 +103,8 @@ namespace SecondCatch.Tests
         public void ExtraBarrelSurvivesVoyageAndLosesHalfWithTheRest()
         {
             var session = new SoloGameSession();
+            session.CheatSetShipTier(1);
+            session.CheatAddSecondBarrel();
             session.Depart();
             session.CatchSchool(1, 50);
             session.Dock();

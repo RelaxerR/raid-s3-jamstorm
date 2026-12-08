@@ -65,7 +65,7 @@ namespace SecondCatch.Tests
         [Test]
         public void BarrelOverflowUsesEmptyBarrelAndRejectsUnknownSpecies()
         {
-            var session = new SoloGameSession(); session.Depart();
+            var session = new SoloGameSession(); session.CheatAddSecondBarrel(); session.Depart();
             Assert.IsFalse(session.CatchFish("other"));
             for (int i = 0; i < 100; i++) Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
             Assert.AreEqual(100, session.Cargo.First.Count);
@@ -105,6 +105,7 @@ namespace SecondCatch.Tests
         public void MixedNetKeepsSpeciesThroughSpillReleaseAndTrade()
         {
             var session = new SoloGameSession();
+            session.CheatAddSecondBarrel();
             Assert.IsTrue(session.Depart());
             Assert.AreEqual(3, session.TakeSchoolIntoNet(1, 3, 100, FishCargo.AmberFish));
             Assert.AreEqual(5, session.TakeSchoolIntoNet(2, 5, 100, FishCargo.AzureFish));

@@ -10,6 +10,7 @@ namespace SecondCatch.Tests
         public void DeliveryUsesOnlyTheTargetSpeciesAndPaysOnce()
         {
             var session = new SoloGameSession();
+            session.CheatAddSecondBarrel();
             var contract = session.Contract;
             Assert.IsFalse(session.DeliverContract());
             Assert.IsTrue(session.AcceptContract());
@@ -89,6 +90,7 @@ namespace SecondCatch.Tests
         public void WrongSpeciesAndInsufficientCatchLeaveEverythingUntouched(int targetFish)
         {
             var session = new SoloGameSession();
+            session.CheatAddSecondBarrel();
             session.Depart();
             Assert.IsFalse(session.AcceptContract());
             for (int i = 0; i < FishContract.Target; i++)
