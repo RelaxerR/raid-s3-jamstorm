@@ -365,7 +365,7 @@ namespace SecondCatch.Solo
 
         public bool TryStowUniqueFish(bool replace = false)
         {
-            if (!AtSea || (!replace && (UniqueFishCaughtThisVoyage || UniqueFishFull))) return false;
+            if (!AtSea || (UniqueFishFull && !replace)) return false;
             if (!UniqueFishFull) UniqueFishCount++;
             UniqueFishCaughtThisVoyage = true;
             Revision++;

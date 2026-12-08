@@ -78,7 +78,7 @@ namespace SecondCatch.Stations
         public string RecentLoss { get; private set; }
         public bool OnTarget { get; private set; }
         public bool CrewActive => Operator == null && _voyage != null && _voyage.Voyaging
-            && _voyage.Session?.CrewAt(SoloGameSession.HARPOON_ID) != null;
+            && _voyage.Session?.HarpoonOwned == true && _voyage.Session.CrewAt(SoloGameSession.HARPOON_ID) != null;
         private float _crewStowAt;
         public string Status => TakingLine ? "Рыба отходит от борта" : Fighting ? (Running ? $"Рывок {(RunDirection < 0 ? "←" : "→")}" : "Рыба отдыхает")
             : Secured ? "Рыба зафиксирована у борта"

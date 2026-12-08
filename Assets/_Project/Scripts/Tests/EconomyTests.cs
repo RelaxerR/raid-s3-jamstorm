@@ -123,19 +123,30 @@ namespace SecondCatch.Tests
             Assert.AreEqual(50, session.Cargo.Extra.Count);
         }
 
-        [Test]
-        public void ReplacementHuntKeepsOneCarcassAndGrantsOneFinOnSale()
+        [TestCase(0, 1)]
+        [TestCase(1, 2)]
+        [TestCase(2, 3)]
+        public void OneVoyageFillsEveryTrophySlotAndOnlyReplacesWhenFull(int tier, int capacity)
         {
             var session = new SoloGameSession();
-            session.Depart();
-            Assert.IsTrue(session.TryStowUniqueFish());
+            session.CheatSetShipTier(tier);
+            Assert.IsTrue(session.Depart());
+            for (int count = 1; count <= capacity; count++)
+            {
+                Assert.IsFalse(session.UniqueFishFull);
+                Assert.IsTrue(session.TryStowUniqueFish());
+                Assert.AreEqual(count, session.UniqueFishCount);
+                Assert.IsTrue(session.UniqueFishCaughtThisVoyage);
+            }
+
+            Assert.IsTrue(session.UniqueFishFull);
             Assert.IsFalse(session.TryStowUniqueFish());
             Assert.IsTrue(session.TryStowUniqueFish(replace: true));
-            Assert.AreEqual(1, session.UniqueFishCount);
-            session.Dock();
+            Assert.AreEqual(capacity, session.UniqueFishCount);
+            Assert.IsTrue(session.Dock());
             Assert.IsTrue(session.Sell());
-            Assert.AreEqual(100, session.Coins);
-            Assert.AreEqual(1, session.CrimsonFins);
+            Assert.AreEqual(capacity * SoloGameSession.UNIQUE_FISH_PRICE, session.Coins);
+            Assert.AreEqual(capacity, session.CrimsonFins);
         }
     }
 }
