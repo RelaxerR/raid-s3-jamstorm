@@ -61,9 +61,8 @@ namespace SecondCatch.Stations
         public bool CardOpen { get; private set; }
         public bool CaughtThisVoyage => _voyage?.Session?.UniqueFishCaughtThisVoyage == true;
         public bool WillReplace => _voyage?.Session?.UniqueFishFull == true;
-        public float LineLength => _voyage?.Session?.HarpoonLineUpgraded == true
-            ? HarpoonLine.UpgradedMaximumLength
-            : HarpoonLine.BaseMaximumLength;
+        // Длина базовая; улучшение лески теперь даёт сопротивление натяжению (ГД 2026-12-08).
+        public float LineLength => HarpoonLine.BaseMaximumLength;
         public bool Running => _fight?.Running == true;
         public int RunDirection { get; private set; }
         public float Tension => _fight?.Tension ?? 0f;
@@ -291,7 +290,8 @@ namespace SecondCatch.Stations
 
         private void BeginFight(Vector3 horizontal, float height)
         {
-            _fight = new HarpoonLine(horizontal.magnitude, height, LineLength);
+            float resistance = _voyage.Session != null ? SoloGameSession.LineResistance[_voyage.Session.LineLevel] : 1f;
+            _fight = new HarpoonLine(horizontal.magnitude, height, LineLength, resistance);
             _tensionWarning = false;
             UpdateRunDirection(horizontal);
         }

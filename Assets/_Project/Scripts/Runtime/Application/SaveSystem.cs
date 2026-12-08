@@ -10,6 +10,7 @@ namespace SecondCatch.Solo
         public long coins;
         public int wood, netFish, speedLevel, hullLevel, shipTier, uniqueFish, crimsonFins;
         public bool extraBarrel, lineUpgraded, harpoonOwned, secondBarrel;
+        public int lineLevel;
         public string b0id, b1id, bxid;
         public int b0, b1, bx;
         public int contractStage, contractProgress, contractState, contractsDelivered;

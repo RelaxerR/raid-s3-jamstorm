@@ -141,7 +141,8 @@ namespace SecondCatch.UI
                 session.HarpoonOwned ? "Гарпун куплен" : $"Гарпун · {SoloGameSession.HARPOON_PRICE} монет");
             Set(_line, _lineLabel, session.CanBuyHarpoonLineUpgrade,
                 !session.HarpoonOwned ? "Леска · нужен гарпун"
-                : session.HarpoonLineUpgraded ? "Леска улучшена" : $"Леска +5 м · {SoloGameSession.HARPOON_LINE_FIN_COST} плавник");
+                : session.LineLevel >= 3 ? "Леска · максимум"
+                : $"Леска: сопротивление {session.LineLevel}/3 · {SoloGameSession.LineUpgradePrices[session.LineLevel]} плавник");
         }
 
         private static void Set(Button button, Text label, bool available, string text)

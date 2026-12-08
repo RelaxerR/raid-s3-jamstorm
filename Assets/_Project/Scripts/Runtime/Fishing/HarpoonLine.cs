@@ -18,11 +18,14 @@ namespace SecondCatch.Fishing
         // Оставляем работу на второй отдых даже при попадании прямо у борта.
         internal const float MinimumFightDistance = AlongsideDistance + ReelSpeed * (CycleSeconds - RunSeconds) + InitialSlack;
         private readonly float _startDistance;
+        private readonly float _resistance;
         private float _elapsed;
 
-        public HarpoonLine(float horizontal, float height, float maximumLength = BaseMaximumLength)
+        // resistance (ГД 2026-12-08): множитель роста натяжения. Меньше = крепче леска (тиры 0..3).
+        public HarpoonLine(float horizontal, float height, float maximumLength = BaseMaximumLength, float resistance = 1f)
         {
             MaximumLength = maximumLength;
+            _resistance = Mathf.Max(0.1f, resistance);
             _startDistance = horizontal;
             Length = Mathf.Min(MaximumLength, ActualDistance(horizontal, height) + InitialSlack);
         }
@@ -51,7 +54,7 @@ namespace SecondCatch.Fishing
                 // Против хода рыба не забирает леску, но натяжение быстро растёт; по ходу — прогресс тает.
                 float escapeSpeed = resisting ? 0f : yielding ? EscapeSpeed : 1.5f;
                 range += Mathf.Min(escapeSpeed * seconds, Mathf.Max(0f, Length - ActualDistance(distance, height)));
-                tensionRate = resisting ? 0.20f : yielding ? -0.12f : 0.10f;
+                tensionRate = resisting ? 0.20f * _resistance : yielding ? -0.12f : 0.10f * _resistance;
             }
             else if (reelInput > 0f)
             {
