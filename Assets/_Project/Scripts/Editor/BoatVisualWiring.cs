@@ -391,6 +391,98 @@ namespace SecondCatch.EditorTools
             foreach (var c in children) Prune(c, keep, log);
         }
 
+        /// <summary>Корень «висят в воздухе» (ГД 2026-12-08): убрать масштаб корня Boat (ломал buoyancy), масштабировать только визуал BoatV1 (+20%), персонаж +30%, центрировать визуал и посадить сущности на палубу y=0.</summary>
+        [MenuItem("Second Catch/Fix Boat Scale")]
+        public static void FixBoatScale()
+        {
+            var scenes = new[]
+            {
+                "Assets/_Project/Scenes/HomeShallows.unity",
+                "Assets/_Project/Scenes/Tutorial.unity",
+            };
+            foreach (var path in scenes)
+            {
+                var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Single);
+                var boat = Object.FindFirstObjectByType<BoatController>();
+                var log = new StringBuilder();
+                if (boat)
+                {
+                    boat.transform.localScale = Vector3.one;
+                    Transform boatV1 = null;
+                    foreach (var t in boat.GetComponentsInChildren<Transform>(true)) if (t.name == "BoatV1") { boatV1 = t; break; }
+                    if (boatV1 != null)
+                    {
+                        boatV1.localScale = Vector3.one * 0.432f;
+                        var p = boatV1.localPosition; p.x *= 1.2f; p.z *= 1.2f; boatV1.localPosition = p;
+                        var all = CombinedBounds(boatV1);
+                        var c = boat.transform.InverseTransformPoint(all.center);
+                        var lp = boatV1.localPosition; lp.x -= c.x; lp.z -= c.z; boatV1.localPosition = lp;
+                        var basePart = Find(boatV1, "BoatBase");
+                        if (basePart != null)
+                        {
+                            var hull = CombinedBounds(basePart);
+                            float top = boat.transform.InverseTransformPoint(new Vector3(hull.center.x, hull.max.y, hull.center.z)).y;
+                            var lp2 = boatV1.localPosition; lp2.y -= top; boatV1.localPosition = lp2;
+                            log.AppendLine($"  BoatV1 scale 0.432, centered, hull top -> 0 (localY={lp2.y:F3})");
+                        }
+                    }
+                    var player = boat.transform.Find("Player");
+                    if (player != null)
+                    {
+                        player.localScale = Vector3.one * 1.3f;
+                        var pp = player.localPosition; pp.y = 0.1f; player.localPosition = pp;
+                        var pc = player.GetComponent<PlayerController>();
+                        if (pc != null)
+                        {
+                            using var so = new SerializedObject(pc);
+                            so.FindProperty("_deckHalfExtents").vector2Value = new Vector2(0.8f, 1.9f);
+                            so.ApplyModifiedPropertiesWithoutUndo();
+                        }
+                    }
+                    foreach (var cargo in boat.GetComponentsInChildren<CargoHold>(true))
+                    {
+                        var cp = cargo.transform.localPosition; cp.y = 0.1f; cargo.transform.localPosition = cp;
+                    }
+                    log.AppendLine("  root scale 1, player 1.3/y0.1, barrels y0.1, deck 0.8/1.9");
+                }
+                UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+                Debug.Log($"FixBoatScale {path}:\n{log}");
+            }
+        }
+
+        /// <summary>Диагностика высот: визуал корпуса vs геймплейные сущности vs вода — поиск причины «висят в воздухе».</summary>
+        public static void DiagnoseHeights()
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/HomeShallows.unity", UnityEditor.SceneManagement.OpenSceneMode.Single);
+            var sb = new StringBuilder();
+            var boat = Object.FindFirstObjectByType<BoatController>();
+            if (boat == null) { Debug.Log("no boat"); return; }
+            sb.AppendLine($"Boat root world={boat.transform.position} localScale={boat.transform.localScale}");
+            var sea = GameObject.Find("SeaSurface");
+            if (sea) sb.AppendLine($"Water SeaSurface worldY={sea.transform.position.y}");
+            Transform boatV1 = null;
+            foreach (var t in boat.GetComponentsInChildren<Transform>(true)) if (t.name == "BoatV1") { boatV1 = t; break; }
+            if (boatV1 != null)
+            {
+                sb.AppendLine($"BoatV1 localPos={boatV1.localPosition} localScale={boatV1.localScale}");
+                var basePart = Find(boatV1, "BoatBase");
+                if (basePart != null) { var b = CombinedBounds(basePart); sb.AppendLine($"BoatBase hull worldY=[{b.min.y:F3},{b.max.y:F3}] center={b.center}"); }
+                var all = CombinedBounds(boatV1); sb.AppendLine($"BoatV1 all worldY=[{all.min.y:F3},{all.max.y:F3}]");
+            }
+            foreach (var name in new[] { "Hull", "Player", "Barrel1", "Barrel2", "Barrel3" })
+            {
+                var t = boat.transform.Find(name);
+                if (t != null) sb.AppendLine($"{name} world={t.position} local={t.localPosition}");
+            }
+            var helm = Object.FindFirstObjectByType<HelmStation>();
+            var net = Object.FindFirstObjectByType<NetStation>();
+            var harpoon = Object.FindFirstObjectByType<HarpoonStation>();
+            if (helm) sb.AppendLine($"Helm world={helm.transform.position}");
+            if (net) sb.AppendLine($"Net world={net.transform.position}");
+            if (harpoon) sb.AppendLine($"Harpoon world={harpoon.transform.position} launcher={(harpoon.CameraAnchor ? harpoon.CameraAnchor.position.ToString() : "null")}");
+            Debug.Log(sb.ToString());
+        }
+
         /// <summary>Палуба персонажа (ГД 2026-12-08): Y на уровень пола (фикс сброса при снятии паузы), зона ходьбы уже под корпус.</summary>
         [MenuItem("Second Catch/Adjust Player Deck")]
         public static void AdjustPlayerDeck()
