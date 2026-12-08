@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using SecondCatch.Boat;
 using SecondCatch.Fishing;
+using SecondCatch.Player;
 using SecondCatch.Stations;
 using UnityEditor;
 using UnityEngine;
@@ -388,6 +389,46 @@ namespace SecondCatch.EditorTools
             var children = new List<Transform>();
             foreach (Transform c in t) children.Add(c);
             foreach (var c in children) Prune(c, keep, log);
+        }
+
+        /// <summary>Палуба персонажа (ГД 2026-12-08): Y на уровень пола (фикс сброса при снятии паузы), зона ходьбы уже под корпус.</summary>
+        [MenuItem("Second Catch/Adjust Player Deck")]
+        public static void AdjustPlayerDeck()
+        {
+            var scenes = new[]
+            {
+                "Assets/_Project/Scenes/HomeShallows.unity",
+                "Assets/_Project/Scenes/Tutorial.unity",
+            };
+            foreach (var path in scenes)
+            {
+                var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Single);
+                var boat = Object.FindFirstObjectByType<BoatController>();
+                if (boat)
+                {
+                    var player = boat.transform.Find("Player");
+                    if (player != null)
+                    {
+                        var pp = player.localPosition; pp.y = 0.1f; player.localPosition = pp;
+                        var pc = player.GetComponent<PlayerController>();
+                        if (pc != null)
+                        {
+                            using var so = new SerializedObject(pc);
+                            so.FindProperty("_deckHalfExtents").vector2Value = new Vector2(0.8f, 1.9f);
+                            var sections = so.FindProperty("_walkableSections");
+                            for (int i = 0; i < sections.arraySize; i++)
+                            {
+                                var el = sections.GetArrayElementAtIndex(i);
+                                el.FindPropertyRelative("Port").floatValue = Mathf.Max(el.FindPropertyRelative("Port").floatValue, -0.8f);
+                                el.FindPropertyRelative("Starboard").floatValue = Mathf.Min(el.FindPropertyRelative("Starboard").floatValue, 0.8f);
+                            }
+                            so.ApplyModifiedPropertiesWithoutUndo();
+                        }
+                    }
+                }
+                UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+                Debug.Log($"AdjustPlayerDeck {path}: player Y=0.1, deck half extents 0.8/1.9");
+            }
         }
 
         /// <summary>Выравнивание палубы (ГД 2026-12-08): визуал корпуса садится на геймплейную палубу (y=0), бочки/персонаж на пол, доски DEB_ получают FloatingPlank.</summary>

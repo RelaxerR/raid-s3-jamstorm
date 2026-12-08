@@ -161,9 +161,8 @@ namespace SecondCatch.UI
                     && !_harpoon.Fighting && !_harpoon.TakingLine && !_harpoon.Secured && _harpoon.RecentLoss == null;
                 if (aiming)
                 {
-                    GameplayInput.TryGetPrimaryClick(out Vector2 pointer);
-                    aiming = _repairCamera != null && _repairCamera.pixelRect.Contains(pointer);
-                    _crosshair.rectTransform.position = pointer;
+                    // Прицел-пушка: всегда в центре экрана (ГД 2026-12-08).
+                    _crosshair.rectTransform.position = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
                     _crosshair.color = _harpoon.OnTarget ? new Color(0.5f, 1f, 0.5f) : Color.white;
                 }
                 _crosshair.enabled = aiming;

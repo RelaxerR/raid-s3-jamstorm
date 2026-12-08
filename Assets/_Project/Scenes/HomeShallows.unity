@@ -16797,7 +16797,7 @@ MonoBehaviour:
   _movementReference: {fileID: 1193594398}
   _walkSpeed: 1.5
   _deckCenter: {x: 0, y: 0}
-  _deckHalfExtents: {x: 1, y: 2}
+  _deckHalfExtents: {x: 0.8, y: 1.9}
   _edgePadding: 0.18
   _walkableSections:
   - Z: -1.85

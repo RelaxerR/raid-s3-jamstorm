@@ -57,6 +57,10 @@ namespace SecondCatch.Stations
         public override bool AllowsCameraOrbit => false;
         public Transform CameraAnchor => _launcher;
         public Transform FishTarget => _target != null ? _target.transform : null;
+        // Прицел-пушка (ГД 2026-12-08): камера вращается мышью, выстрел по центру экрана.
+        public float AimYaw { get; private set; }
+        public float AimPitch { get; private set; }
+        public Vector3 AimDirection => Quaternion.Euler(AimPitch, AimYaw, 0f) * Vector3.forward;
         public bool Fighting => _fight != null;
         public bool Secured { get; private set; }
         public bool CardOpen { get; private set; }
@@ -112,7 +116,22 @@ namespace SecondCatch.Stations
 
         public override void HandleInput(Vector2 input) { }
 
-        protected override void OnEntered() => _voyage.Audio?.Play(_aimSound, 0.35f);
+        protected override void OnEntered()
+        {
+            _voyage.Audio?.Play(_aimSound, 0.35f);
+            Vector3 f = Boat != null ? Boat.transform.forward : Vector3.forward;
+            AimYaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
+            AimPitch = 0f;
+        }
+
+        private void UpdateAim()
+        {
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            if (mouse == null) return;
+            Vector2 delta = mouse.delta.ReadValue();
+            AimYaw += delta.x * 0.15f;
+            AimPitch = Mathf.Clamp(AimPitch - delta.y * 0.15f, -60f, 60f);
+        }
 
         protected override void OnExited()
         {
@@ -174,7 +193,7 @@ namespace SecondCatch.Stations
                 if (!Fighting && !TakingLine)
                 {
                     Patrol();
-                    if (Operator != null && RecentLoss == null) Aim();
+                    if (Operator != null && RecentLoss == null) { UpdateAim(); Aim(); }
                     else if (CrewActive && RecentLoss == null) AutoShot();
                 }
             }
@@ -255,12 +274,9 @@ namespace SecondCatch.Stations
 
         private void Aim()
         {
-            bool shot = GameplayInput.TryGetPrimaryClick(out Vector2 pointer);
-            if (!_camera.pixelRect.Contains(pointer))
-            {
-                OnTarget = false;
-                return;
-            }
+            bool shot = GameplayInput.TryGetPrimaryClick(out Vector2 _);
+            // Прицел-пушка: выстрел по центру экрана (ГД 2026-12-08).
+            Vector2 pointer = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
 
             Vector3 muzzle = Muzzle;
             OnTarget = TryAim(pointer, out Vector3 aimPoint, out Vector3 hitPoint)
