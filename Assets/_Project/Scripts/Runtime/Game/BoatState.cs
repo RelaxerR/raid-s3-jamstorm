@@ -22,7 +22,11 @@ namespace SecondCatch.Solo
         public const int MaxHullLevel = 3;
         public const int HullHpPerLevel = 30;
         public int HullLevel { get; internal set; }
-        public int UniqueFishCapacity => 1;
+        // Тиры (ГД 2026-12-08): Баркас/Шхуна расширяют вместимость уникальной рыбы, станции и охоту на духа.
+        public int UniqueFishCapacity => 1 + ShipTier;
+        public int MaxBarrels => ShipTier >= 1 ? 3 : 1;
+        public int MaxHarpoons => ShipTier >= 1 ? 2 : 1;
+        public bool SpiritHuntUnlocked => ShipTier >= 2;
         public int Hp { get; private set; } = BaseHp;
         public const int MaxSpeedLevel = 3;
         public const float SpeedStepMultiplier = 1.12f;

@@ -137,12 +137,20 @@ namespace SecondCatch.Solo
         public static readonly int[] SpeedUpgradePrices = { 50, 100, 150 };
         public static readonly int[] HullUpgradePrices = { 150, 300, 500 };
         public static readonly int[] ShipTierPrices = { 0, 600, 1800 };
+        // Тиры за монеты + плавники + чешую (ГД 2026-12-08); числа — заглушки до баланса.
+        public static readonly int[] ShipTierFins = { 0, 2, 5 };
+        public static readonly int[] ShipTierScales = { 0, 5, 15 };
         public bool CanBuyShipTier => InPort && Boat.ShipTier < BoatState.MaxShipTier
-            && Coins >= ShipTierPrices[Boat.ShipTier + 1];
+            && Coins >= ShipTierPrices[Boat.ShipTier + 1]
+            && CrimsonFins >= ShipTierFins[Boat.ShipTier + 1]
+            && Scales >= ShipTierScales[Boat.ShipTier + 1];
         public bool BuyShipTier()
         {
             if (!CanBuyShipTier) return false;
-            Coins -= ShipTierPrices[Boat.ShipTier + 1];
+            int next = Boat.ShipTier + 1;
+            Coins -= ShipTierPrices[next];
+            CrimsonFins -= ShipTierFins[next];
+            Scales -= ShipTierScales[next];
             Boat.ShipTier++;
             Revision++;
             return true;

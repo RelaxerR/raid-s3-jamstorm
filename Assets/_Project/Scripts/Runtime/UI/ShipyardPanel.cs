@@ -102,7 +102,12 @@ namespace SecondCatch.UI
             float speed = 1f + tier * 0.25f;
             int cap = tier * 50;
             string price = tier == 0 ? "стартовый" : $"{SoloGameSession.ShipTierPrices[tier]} монет";
-            _popup.text = $"{BoatState.TierNames[tier]} · скорость ×{speed:0.00} · ёмкость +{cap} · {price}";
+            int barrels = tier >= 1 ? 3 : 1;
+            int harpoons = tier >= 1 ? 2 : 1;
+            int unique = 1 + tier;
+            string spirit = tier >= 2 ? " · охота на духа" : "";
+            _popup.text = $"{BoatState.TierNames[tier]} · скорость ×{speed:0.00} · ёмкость +{cap} · {price}\n"
+                + $"Бочки: {barrels} · гарпуны: {harpoons} · уникальная рыба: {unique}{spirit}";
             _popup.gameObject.SetActive(true);
         }
         internal void HideTierPopup() { if (_popup != null) _popup.gameObject.SetActive(false); }
