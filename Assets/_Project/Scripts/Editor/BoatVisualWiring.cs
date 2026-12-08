@@ -390,6 +390,25 @@ namespace SecondCatch.EditorTools
             foreach (var c in children) Prune(c, keep, log);
         }
 
+        /// <summary>C2: назначает FloatingPlank всем плавающим доскам (имя содержит plank) + коллайдер для гарпуна.</summary>
+        [MenuItem("Second Catch/Add Floating Planks")]
+        public static void AddFloatingPlanks()
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/HomeShallows.unity", UnityEditor.SceneManagement.OpenSceneMode.Single);
+            int count = 0;
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include))
+            {
+                if (!t.name.ToLower().Contains("plank")) continue;
+                var go = t.gameObject;
+                if (go.GetComponent<FloatingPlank>() != null) continue;
+                if (go.GetComponent<Collider>() == null) go.AddComponent<BoxCollider>();
+                go.AddComponent<FloatingPlank>();
+                count++;
+            }
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+            Debug.Log($"AddFloatingPlanks: {count} planks");
+        }
+
         /// <summary>B4: тайминги респавна косяков — ближние 4 от порта 10 мин (600 с), прочие 20 мин (1200 с).</summary>
         [MenuItem("Second Catch/Set School Respawn")]
         public static void SetSchoolRespawn()

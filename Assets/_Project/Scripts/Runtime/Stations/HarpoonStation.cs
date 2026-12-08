@@ -210,6 +210,18 @@ namespace SecondCatch.Stations
             return true;
         }
 
+        // C2: попадание гарпуна по плавающей доске в радиусе лески.
+        private bool TryHitPlank(Vector2 pointer, out FloatingPlank plank)
+        {
+            plank = null;
+            if (!_camera.pixelRect.Contains(pointer)) return false;
+            Ray ray = _camera.ScreenPointToRay(pointer);
+            if (!Physics.Raycast(ray, out RaycastHit hit, _camera.farClipPlane)) return false;
+            plank = hit.collider.GetComponentInParent<FloatingPlank>();
+            if (plank == null || plank.Collected) { plank = null; return false; }
+            return Vector3.Distance(Muzzle, hit.point) <= LineLength;
+        }
+
         private bool TryHitObstacle(Ray ray, float distance, out RaycastHit obstacle)
         {
             const int layers = Physics.DefaultRaycastLayers;
@@ -258,7 +270,12 @@ namespace SecondCatch.Stations
             _shotEnd = Vector3.MoveTowards(muzzle, aimPoint, LineLength);
             _missed = !OnTarget;
             _cast = OnTarget;
-            if (_missed) SetFeedback("Промах · подойдите ближе или наведите курсор");
+            if (TryHitPlank(pointer, out FloatingPlank plank))
+            {
+                plank.Collect();
+                SetFeedback("Доска подтянута · +древесина");
+            }
+            else if (_missed) SetFeedback("Промах · подойдите ближе или наведите курсор");
         }
 
         private void AttachLine()

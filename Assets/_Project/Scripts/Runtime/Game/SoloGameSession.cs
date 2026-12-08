@@ -587,6 +587,14 @@ namespace SecondCatch.Solo
             return true;
         }
 
+        // C2 (ГД 2026-12-08): доски, подтянутые гарпуном, пополняют запас древесины для ремонта.
+        public void AddWood(int amount)
+        {
+            if (amount <= 0) return;
+            Wood += amount;
+            Revision++;
+        }
+
         public bool TrySpendWood()
         {
             if (Wood == 0) return false;
