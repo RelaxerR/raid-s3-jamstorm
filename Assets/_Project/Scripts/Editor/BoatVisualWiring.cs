@@ -450,6 +450,39 @@ namespace SecondCatch.EditorTools
             }
         }
 
+        /// <summary>Станции на палубу (ГД 2026-12-08): все StationInteraction + ремонт сажаются на уровень пола лодки.</summary>
+        [MenuItem("Second Catch/Align Stations")]
+        public static void AlignStations()
+        {
+            var scenes = new[]
+            {
+                "Assets/_Project/Scenes/HomeShallows.unity",
+                "Assets/_Project/Scenes/Tutorial.unity",
+            };
+            foreach (var path in scenes)
+            {
+                var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Single);
+                var boat = Object.FindFirstObjectByType<BoatController>();
+                int n = 0;
+                if (boat)
+                {
+                    foreach (var st in boat.GetComponentsInChildren<StationInteraction>(true))
+                    {
+                        var p = st.transform.localPosition; p.y = 0.1f; st.transform.localPosition = p; n++;
+                    }
+                    foreach (var t in boat.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (t.name.Contains("RepairStation") || t.name == "SteeringConsole")
+                        {
+                            var p = t.localPosition; p.y = 0.1f; t.localPosition = p;
+                        }
+                    }
+                }
+                UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+                Debug.Log($"AlignStations {path}: {n} stations -> deck y0.1");
+            }
+        }
+
         /// <summary>Диагностика высот: визуал корпуса vs геймплейные сущности vs вода — поиск причины «висят в воздухе».</summary>
         public static void DiagnoseHeights()
         {

@@ -120,7 +120,7 @@ namespace SecondCatch.UI
             _renderedSession = session; _renderedRevision = revision;
             if (session == null) return;
 
-            _status.text = $"Монеты: {session.Coins} · Плавники: {session.CrimsonFins} · Корабль: {BoatState.TierNames[session.Boat.ShipTier]}";
+            _status.text = $"Монеты: {session.Coins} · Плавники: {session.CrimsonFins} · Чешуя: {session.Scales} · Корабль: {BoatState.TierNames[session.Boat.ShipTier]}";
             for (int i = 0; i < 3; i++)
             {
                 bool owned = session.Boat.ShipTier >= i;

@@ -341,7 +341,7 @@ namespace SecondCatch.UI
                 + $"Багряная рыба {session.UniqueFishCount}/{session.UniqueFishCapacity} · {SoloGameSession.UNIQUE_FISH_PRICE} монет + плавник";
             _coins.text = $"Монеты: {session.Coins}";
             if (_crewCoins != null) _crewCoins.text = _coins.text;
-            _wood.text = $"Древесина: {session.Wood} · Плавники: {session.CrimsonFins}";
+            _wood.text = $"Древесина: {session.Wood} · Плавники: {session.CrimsonFins} · Чешуя: {session.Scales}";
             _buyWoodLabel.text = $"Купить древесину · {session.WoodPrice} монет";
             _speedUpgrade.text = $"Скорость {session.Boat.SpeedLevel}/{BoatState.MaxSpeedLevel} · тяга ×{session.Boat.SpeedMultiplier:0.00}";
             _buyUpgradeLabel.text = session.Boat.SpeedLevel < BoatState.MaxSpeedLevel

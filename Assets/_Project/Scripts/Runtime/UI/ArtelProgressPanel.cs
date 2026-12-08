@@ -63,7 +63,8 @@ namespace SecondCatch.UI
                 + $"Корабль: {BoatState.TierNames[s.Boat.ShipTier]} {(shipMax ? "✓" : "→ Шхуна")}\n"
                 + $"Экипаж нанят: {hired}/{CrewRoster.All.Length}\n"
                 + $"Гарпун: {(s.HarpoonOwned ? "куплен ✓" : "нет")}\n"
-                + $"Багряные плавники: {s.CrimsonFins} {(trophy ? "✓" : "")}\n\n"
+                + $"Багряные плавники: {s.CrimsonFins} {(trophy ? "✓" : "")}\n"
+                + $"Чешуя: {s.Scales}\n\n"
                 + (done ? "★ Вы — хозяин артели! ★"
                         : "Цель: Шхуна + багряный трофей.\nЛовите рыбу, сдавайте контракты,\nнанимайте экипаж и растите до артели.");
         }

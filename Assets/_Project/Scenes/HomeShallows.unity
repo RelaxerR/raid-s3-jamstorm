@@ -352,6 +352,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &12072851
 GameObject:
   m_ObjectHideFlags: 0
@@ -730,6 +731,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &41518238
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -744,6 +746,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &53718205
 GameObject:
   m_ObjectHideFlags: 0
@@ -848,6 +851,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1001 &59664725
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1054,6 +1058,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &79214260
 GameObject:
   m_ObjectHideFlags: 0
@@ -1627,6 +1632,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &118885310
 GameObject:
   m_ObjectHideFlags: 0
@@ -2297,6 +2303,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &231343963
 GameObject:
   m_ObjectHideFlags: 0
@@ -2837,6 +2844,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &318193206
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2851,6 +2859,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &337325568
 GameObject:
   m_ObjectHideFlags: 0
@@ -2957,7 +2966,7 @@ Transform:
   m_GameObject: {fileID: 339207597}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.19, y: 0.15, z: 1.16}
+  m_LocalPosition: {x: -0.19, y: 0.1, z: 1.16}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3477,6 +3486,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &388953989
 GameObject:
   m_ObjectHideFlags: 0
@@ -3707,7 +3717,7 @@ Transform:
   m_GameObject: {fileID: 421378379}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.54, y: 0.18, z: -0.3}
+  m_LocalPosition: {x: 0.54, y: 0.1, z: -0.3}
   m_LocalScale: {x: 0.41664, y: 0.41664, z: 0.41664}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3805,6 +3815,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &422210760
 GameObject:
   m_ObjectHideFlags: 0
@@ -4283,6 +4294,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &475818115
 GameObject:
   m_ObjectHideFlags: 0
@@ -4549,6 +4561,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &553905234
 GameObject:
   m_ObjectHideFlags: 0
@@ -4913,6 +4926,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &570327413
 GameObject:
   m_ObjectHideFlags: 0
@@ -5038,6 +5052,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &584199281
 GameObject:
   m_ObjectHideFlags: 0
@@ -5376,6 +5391,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &646171241
 GameObject:
   m_ObjectHideFlags: 0
@@ -5454,6 +5470,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &649206355
 GameObject:
   m_ObjectHideFlags: 0
@@ -5710,6 +5727,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &701689385
 GameObject:
   m_ObjectHideFlags: 0
@@ -5904,6 +5922,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &710986336
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5918,6 +5937,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &715464019
 GameObject:
   m_ObjectHideFlags: 0
@@ -6694,6 +6714,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &777084001
 GameObject:
   m_ObjectHideFlags: 0
@@ -6920,6 +6941,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &799446954
 GameObject:
   m_ObjectHideFlags: 0
@@ -7138,6 +7160,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &850148680
 GameObject:
   m_ObjectHideFlags: 0
@@ -7163,7 +7186,7 @@ Transform:
   m_GameObject: {fileID: 850148680}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -7405,6 +7428,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &933378230
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7419,6 +7443,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &938390235
 GameObject:
   m_ObjectHideFlags: 0
@@ -8561,6 +8586,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1055138549
 GameObject:
   m_ObjectHideFlags: 0
@@ -8811,6 +8837,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1117927192
 GameObject:
   m_ObjectHideFlags: 0
@@ -8915,6 +8942,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1130742656
 GameObject:
   m_ObjectHideFlags: 0
@@ -9198,6 +9226,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1173884272
 GameObject:
   m_ObjectHideFlags: 0
@@ -9736,6 +9765,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1204585689
 GameObject:
   m_ObjectHideFlags: 0
@@ -9862,6 +9892,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &1218859151
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9876,6 +9907,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &1257163085
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9890,6 +9922,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1281076289
 GameObject:
   m_ObjectHideFlags: 0
@@ -10017,6 +10050,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1317558531
 GameObject:
   m_ObjectHideFlags: 0
@@ -10291,6 +10325,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &1334026514
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10305,6 +10340,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1342412691
 GameObject:
   m_ObjectHideFlags: 0
@@ -11135,6 +11171,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1441422112
 GameObject:
   m_ObjectHideFlags: 0
@@ -11364,6 +11401,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1460223554
 GameObject:
   m_ObjectHideFlags: 0
@@ -11391,7 +11429,7 @@ Transform:
   m_GameObject: {fileID: 1460223554}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.26, y: 0, z: 1.24}
+  m_LocalPosition: {x: 0.26, y: 0.1, z: 1.24}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -12132,6 +12170,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &1528174441
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12146,6 +12185,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &1529896899
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12160,6 +12200,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1537261662
 GameObject:
   m_ObjectHideFlags: 0
@@ -12580,6 +12621,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1591684567
 GameObject:
   m_ObjectHideFlags: 0
@@ -12606,7 +12648,7 @@ Transform:
   m_GameObject: {fileID: 1591684567}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -12642,7 +12684,7 @@ Transform:
   m_GameObject: {fileID: 1592356770}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.12, y: 0.232, z: -1.68}
+  m_LocalPosition: {x: -0.12, y: 0.1, z: -1.68}
   m_LocalScale: {x: 0.41664, y: 0.41664, z: 0.41664}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -13485,6 +13527,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &1718697001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13499,6 +13542,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &1728686792
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13513,6 +13557,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1737287489
 GameObject:
   m_ObjectHideFlags: 0
@@ -13541,7 +13586,7 @@ Transform:
   m_GameObject: {fileID: 1737287489}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.1, z: 0}
   m_LocalScale: {x: 0.41664, y: 0.41664, z: 0.41664}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -13639,6 +13684,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1747108361
 GameObject:
   m_ObjectHideFlags: 0
@@ -13873,6 +13919,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1774554821
 GameObject:
   m_ObjectHideFlags: 0
@@ -14749,6 +14796,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1823333389
 GameObject:
   m_ObjectHideFlags: 0
@@ -14893,6 +14941,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &1836029987
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14907,6 +14956,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1850127725
 GameObject:
   m_ObjectHideFlags: 0
@@ -14933,7 +14983,7 @@ Transform:
   m_GameObject: {fileID: 1850127725}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -15135,6 +15185,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1880581863
 GameObject:
   m_ObjectHideFlags: 0
@@ -15549,6 +15600,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1940369343
 GameObject:
   m_ObjectHideFlags: 0
@@ -16105,6 +16157,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &1990979203
 GameObject:
   m_ObjectHideFlags: 0
@@ -16534,7 +16587,7 @@ Transform:
   m_GameObject: {fileID: 2036936412}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.55, y: 0.18, z: -0.3}
+  m_LocalPosition: {x: -0.55, y: 0.1, z: -0.3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -16669,6 +16722,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1 &2067685605
 GameObject:
   m_ObjectHideFlags: 0
@@ -16719,6 +16773,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &2099466555
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16733,6 +16788,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &2100000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17157,6 +17213,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1001 &2200000000
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -22658,6 +22715,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &2818000084
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22672,6 +22730,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &2818000085
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22686,6 +22745,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &2818000086
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22700,6 +22760,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!114 &2818000087
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22714,6 +22775,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FloatingPlank
   _woodMin: 1
   _woodMax: 2
+  _flyDuration: 0.55
 --- !u!1001 &2818000100
 PrefabInstance:
   m_ObjectHideFlags: 0

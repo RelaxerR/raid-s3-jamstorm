@@ -130,7 +130,7 @@ namespace SecondCatch.UI
             if (_futureIndicators != null && session != null)
             {
                 _futureIndicators.SetCargo(session);
-                _futureIndicators.SetWood(session.Wood);
+                _futureIndicators.SetWood(session.Wood, session.Scales);
                 if (_player != null && _player.ActiveStation is HarpoonStation { Fighting: true } harpoon)
                     _futureIndicators.SetHarpoonLine(harpoon.Tension, harpoon.Length, harpoon.Progress, harpoon.LineLength);
                 else
