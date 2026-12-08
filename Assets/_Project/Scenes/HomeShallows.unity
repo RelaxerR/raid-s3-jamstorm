@@ -4250,8 +4250,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   _type: 1
   _reefDamage: 15
   _rockDamage: 25
@@ -18211,8 +18211,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   _type: 0
   _reefDamage: 15
   _rockDamage: 25
@@ -19231,7 +19231,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _net
-      value: 
+      value:
       objectReference: {fileID: 339207599}
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _fishId
@@ -19239,7 +19239,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _voyage
-      value: 
+      value:
       objectReference: {fileID: 1100}
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _portion
@@ -19251,7 +19251,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _markerMaterial
-      value: 
+      value:
       objectReference: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalRotation.w
@@ -22183,7 +22183,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _markerMaterial
-      value: 
+      value:
       objectReference: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalPosition.y
@@ -23521,7 +23521,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _markerMaterial
-      value: 
+      value:
       objectReference: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
     - target: {fileID: 8443444032976681896, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: m_LocalPosition.y
@@ -23861,8 +23861,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ff0667a8bb2e418e99a6ffac708d4ef0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   _service: 0
 --- !u!114 &3000100002
 MonoBehaviour:
@@ -23874,8 +23874,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ff0667a8bb2e418e99a6ffac708d4ef0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   _service: 1
 --- !u!114 &3000100003
 MonoBehaviour:
@@ -23887,8 +23887,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ff0667a8bb2e418e99a6ffac708d4ef0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   _service: 2
 --- !u!114 &3000100004
 MonoBehaviour:
@@ -23900,8 +23900,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ff0667a8bb2e418e99a6ffac708d4ef0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   _service: 3
 --- !u!114 &3000100005
 MonoBehaviour:
@@ -23913,8 +23913,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ff0667a8bb2e418e99a6ffac708d4ef0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   _service: 4
 --- !u!1 &3000100020
 GameObject:
@@ -23959,7 +23959,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 907994a44cfef5b4497b93987d8ef677, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.CargoHold
   _voyage: {fileID: 1100}
   _fishPrefab: {fileID: 8343508557334242772, guid: c89e6fa88cff2034b8d56daddb855f9f, type: 3}

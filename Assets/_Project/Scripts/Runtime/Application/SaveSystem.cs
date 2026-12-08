@@ -1,6 +1,10 @@
 using System;
 using System.IO;
+using System.Runtime.CompilerServices;
 using UnityEngine;
+
+[assembly: InternalsVisibleTo("PlayModeTests")]
+[assembly: InternalsVisibleTo("Tests")]
 
 namespace SecondCatch.Solo
 {
@@ -22,13 +26,45 @@ namespace SecondCatch.Application
     /// <summary>Персистентность сессии (Продолжить между запусками) и флаг обучения.</summary>
     public static class SaveSystem
     {
-        private static string SavePath => Path.Combine(UnityEngine.Application.persistentDataPath, "session.json");
+        // PlayMode tests supply their own profile so New Game and tutorial flags cannot touch a player's data.
+        private static string _testProfileDirectory;
+
+        internal static void BeginTestProfile()
+        {
+            string profile = Path.Combine(Path.GetTempPath(), "second-catch-tests-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(profile);
+            _testProfileDirectory = profile;
+        }
+
+        internal static void EndTestProfile()
+        {
+            string profile = _testProfileDirectory;
+            _testProfileDirectory = null;
+            if (profile != null) Directory.Delete(profile, recursive: true);
+        }
+
+        private static string SavePath => Path.Combine(
+            _testProfileDirectory ?? UnityEngine.Application.persistentDataPath, "session.json");
+        private static string TestTutorialFlagPath => Path.Combine(_testProfileDirectory, "tutorial.done");
         public static bool HasSave => File.Exists(SavePath);
 
         public static bool TutorialDone
         {
-            get => PlayerPrefs.GetInt("tutorial.done", 0) == 1;
-            set { PlayerPrefs.SetInt("tutorial.done", value ? 1 : 0); PlayerPrefs.Save(); }
+            get => _testProfileDirectory != null
+                ? File.Exists(TestTutorialFlagPath)
+                : PlayerPrefs.GetInt("tutorial.done", 0) == 1;
+            set
+            {
+                if (_testProfileDirectory != null)
+                {
+                    if (value) File.WriteAllText(TestTutorialFlagPath, "");
+                    else File.Delete(TestTutorialFlagPath);
+                    return;
+                }
+
+                PlayerPrefs.SetInt("tutorial.done", value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
         }
 
         public static void Save(Solo.SoloGameSession session)

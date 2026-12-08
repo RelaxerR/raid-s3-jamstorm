@@ -41,11 +41,12 @@ def check(baseline=None):
             continue
         if not Path(str(asset) + '.meta').exists():
             errors.append(f'Missing meta: {asset.relative_to(ROOT)}')
-    expected = [f'Assets/_Project/Scenes/{scene}.unity' for scene in ('Boot', 'MainMenu', 'HomeShallows')]
+    scene_order = ('Boot', 'MainMenu', 'HomeShallows', 'Tutorial')
+    expected = [f'Assets/_Project/Scenes/{scene}.unity' for scene in scene_order]
     build = (ROOT / 'ProjectSettings/EditorBuildSettings.asset').read_text()
     entries = re.findall(r'- enabled: (\d)\s+path: ([^\n]+)\s+guid: ([0-9a-f]+)', build)
     if [path for enabled, path, guid in entries if enabled == '1'] != expected:
-        errors.append('Build scene order differs from Boot -> MainMenu -> HomeShallows')
+        errors.append('Build scene order differs from ' + ' -> '.join(scene_order))
     for enabled, path, guid in entries:
         if guids.get(guid) != path + '.meta':
             errors.append(f'Build scene GUID/path mismatch: {path}')

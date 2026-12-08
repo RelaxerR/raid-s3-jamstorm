@@ -7,7 +7,7 @@ using UnityEditor.Build.Reporting;
 
 namespace SecondCatch.EditorTools
 {
-    /// <summary>Единая точка сборки трёх сцен v2 для Windows и локальной проверки настроек.</summary>
+    /// <summary>Единая точка сборки сцен v2 для Windows и локальной проверки настроек.</summary>
     public static class ProjectBuild
     {
         [MenuItem("Second Catch/Validate scene list")]

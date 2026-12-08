@@ -26,6 +26,7 @@ namespace SecondCatch.Tests
             Assert.IsTrue(session.AssignCrew("crew.petr", SoloGameSession.NET_ID));
             Assert.IsTrue(session.HireCrew(SoloGameSession.SAILOR_ID));
             Assert.IsTrue(session.AssignCrew(SoloGameSession.SAILOR_ID, SoloGameSession.BARREL_ID));
+            yield return null;
             Assert.IsTrue(App.Depart());
             yield return WaitForScene(GameScenes.SEA);
 
