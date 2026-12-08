@@ -390,6 +390,25 @@ namespace SecondCatch.EditorTools
             foreach (var c in children) Prune(c, keep, log);
         }
 
+        /// <summary>B4: тайминги респавна косяков — ближние 4 от порта 10 мин (600 с), прочие 20 мин (1200 с).</summary>
+        [MenuItem("Second Catch/Set School Respawn")]
+        public static void SetSchoolRespawn()
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/HomeShallows.unity", UnityEditor.SceneManagement.OpenSceneMode.Single);
+            var port = GameObject.Find("PortZone");
+            Vector3 portPos = port != null ? port.transform.position : Vector3.zero;
+            var schools = Object.FindObjectsByType<FishSchool>(FindObjectsInactive.Include)
+                .OrderBy(s => (s.transform.position - portPos).sqrMagnitude).ToArray();
+            for (int i = 0; i < schools.Length; i++)
+            {
+                using var so = new SerializedObject(schools[i]);
+                so.FindProperty("_respawnSeconds").floatValue = i < 4 ? 600f : 1200f;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+            Debug.Log($"SetSchoolRespawn: {schools.Length} schools, nearest 4 -> 600s, rest -> 1200s");
+        }
+
         /// <summary>B4: длина суток 20 минут (1200 с) в сцене HomeShallows.</summary>
         public static void SetDayLength()
         {

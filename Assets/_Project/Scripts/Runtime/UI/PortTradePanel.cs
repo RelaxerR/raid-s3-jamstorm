@@ -167,7 +167,7 @@ namespace SecondCatch.UI
                 if (member.Id == SoloGameSession.HELMSMAN_ID) continue;
                 var row = CreateCrewRow(member, y);
                 _crewRows.Add((member, row.button, row.label));
-                y -= 36f;
+                y -= 64f;
             }
         }
 
@@ -178,7 +178,7 @@ namespace SecondCatch.UI
             var rect = (RectTransform)go.transform;
             rect.SetParent(_crewBody, false);
             rect.anchoredPosition = new Vector2(0f, y);
-            rect.sizeDelta = new Vector2(400f, 32f);
+            rect.sizeDelta = new Vector2(400f, 60f);
             go.GetComponent<Image>().color = new Color(0.5f, 0.36f, 0.2f);
             var button = go.GetComponent<Button>();
             var label = new GameObject("Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
@@ -329,13 +329,13 @@ namespace SecondCatch.UI
                     || session.CanAssignCrew(row.member.Id, row.member.StationId);
                 row.button.interactable = can;
                 row.button.image.color = can ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
-                row.label.text = !session.IsUnlocked(row.member)
-                    ? $"{row.member.Name} · {row.member.StationLabel} · контракт {row.member.UnlockContracts}"
+                string status = !session.IsUnlocked(row.member)
+                    ? $"нужен контракт {row.member.UnlockContracts}"
                     : !session.IsHired(row.member.Id)
-                        ? $"Нанять {row.member.Name} · {row.member.StationLabel} · {row.member.Price} монет"
+                        ? $"нанять · {row.member.Price} монет"
                         : session.CrewAt(row.member.StationId) == row.member.Id
-                            ? $"{row.member.Name} · {row.member.StationLabel} ✓"
-                            : $"Назначить {row.member.Name} · {row.member.StationLabel}";
+                            ? "в экипаже ✓" : "назначить";
+                row.label.text = $"{row.member.Name} · {row.member.StationLabel} · {status}\n{row.member.Description}";
             }
         }
     }
