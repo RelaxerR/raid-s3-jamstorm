@@ -62,6 +62,8 @@ namespace SecondCatch.Application
             ApplyUpgradeScales(_boat, _session.Boat);
             SecondCatch.UI.PauseMenu.Ensure();
             SecondCatch.UI.DevCheatPanel.Ensure();
+            SecondCatch.UI.ArtelProgressPanel.Ensure();
+            SecondCatch.Camera.CameraOcclusionMask.Ensure();
         }
 
         // Гребля 1.2/1.4/1.6/1.8 м/с и поворот ~15→25°/с по уровням скорости; парус масштабируется отдельно.
