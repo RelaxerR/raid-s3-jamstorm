@@ -418,29 +418,35 @@ namespace SecondCatch.Tests
             using var input = new GameViewInputScope();
             var keyboard = InputSystem.AddDevice<Keyboard>();
             var mouse = InputSystem.AddDevice<Mouse>();
-            float timeScale = Time.timeScale;
+            float previousFrameStep = Time.captureDeltaTime;
             try
             {
                 PlaceInOpenWater(boat, patrol, 23f);
-                yield return EnterHarpoon(SceneComponent<PlayerController>(), harpoon, keyboard);
+                boat.transform.rotation = Quaternion.LookRotation(Vector3.forward);
+                var player = SceneComponent<PlayerController>();
+                yield return EnterHarpoon(player, harpoon, keyboard);
                 SceneComponent<BoatCameraController>().enabled = false;
-                var first = CreateStationaryFish(harpoon, patrol.transform.position.y, 14f, 20f);
-                var second = CreateStationaryFish(harpoon, patrol.transform.position.y, 14f, -20f);
+                var first = CreateStationaryFish(harpoon, patrol.transform.position.y, 14f, 0f);
+                var second = CreateStationaryFish(harpoon, patrol.transform.position.y, 14f, 10f);
+                AimRangeShot(camera, harpoon, second, player, 14f);
                 Vector3 secondPosition = second.transform.position;
-                AimAtFish(camera, first);
+                AimRangeShot(camera, harpoon, first, player, 14f);
                 yield return WaitFor(() => harpoon.OnTarget, "The first fish was not in sight");
-                // Allow several input frames within the short trace even on a slow runner.
-                Time.timeScale = 0.1f;
+                // Give the 0.23 s trace a fixed number of input frames regardless of runner speed.
+                Time.captureDeltaTime = 1f / 120f;
                 InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
                 var trace = harpoon.GetComponent<LineRenderer>();
                 yield return WaitFor(() => trace.enabled, "No shot was fired");
                 InputSystem.QueueStateEvent(mouse, new MouseState());
                 camera.transform.LookAt(camera.transform.position + Vector3.up + camera.transform.forward);
-                yield return WaitFor(() => !harpoon.OnTarget, "Aim did not leave the first fish");
-                AimAtFish(camera, second);
-                yield return WaitFor(() => harpoon.OnTarget, "The second fish did not enter the reticle");
+                yield return null;
+                Assert.IsFalse(harpoon.OnTarget, "Aim did not leave the first fish");
+                AimAtClearFish(camera, harpoon, second, player);
+                yield return null;
+                Assert.IsTrue(harpoon.OnTarget, "The second fish did not enter the reticle");
                 Assert.IsFalse(harpoon.Fighting || harpoon.TakingLine, "Aim must switch before the trace ends");
-                Time.timeScale = timeScale;
+                Assert.AreSame(first.transform, harpoon.FishTarget, "The confirmed target changed during the trace");
+                Time.captureDeltaTime = previousFrameStep;
                 yield return WaitFor(() => harpoon.Fighting, "The confirmed shot did not attach");
                 Assert.AreSame(first.transform, harpoon.FishTarget);
                 Assert.That(Vector3.Distance(trace.GetPosition(1), first.transform.position), Is.LessThan(0.01f));
@@ -448,7 +454,7 @@ namespace SecondCatch.Tests
             }
             finally
             {
-                Time.timeScale = timeScale;
+                Time.captureDeltaTime = previousFrameStep;
                 InputSystem.RemoveDevice(mouse);
                 InputSystem.RemoveDevice(keyboard);
             }
@@ -475,10 +481,17 @@ namespace SecondCatch.Tests
             // Set the distance to the near surface. Keep the independent camera ray clear of the bow.
             fish.transform.position = muzzle + direction * (distance + fish.radius);
             camera.transform.position = muzzle + Vector3.up * 0.35f;
-            RaycastHit hit = AimAtFish(camera, fish);
+            RaycastHit hit = AimAtClearFish(camera, harpoon, fish, player);
             Assert.That(Vector3.Distance(muzzle, hit.point), Is.EqualTo(distance).Within(0.05f));
+            return hit;
+        }
+
+        private static RaycastHit AimAtClearFish(UnityEngine.Camera camera, HarpoonStation harpoon, Collider fish,
+            PlayerController player)
+        {
+            RaycastHit hit = AimAtFish(camera, fish);
             AssertClearPath(camera.transform.position, hit.point, player, "Camera");
-            AssertClearPath(muzzle, hit.point, player, "Muzzle");
+            AssertClearPath(harpoon.Muzzle, hit.point, player, "Muzzle");
             return hit;
         }
 
