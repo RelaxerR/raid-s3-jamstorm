@@ -56,6 +56,7 @@ namespace SecondCatch.Stations
         public bool TakingLine => _openingDistanceLeft > 0f;
         public override bool AllowsCameraOrbit => false;
         public Transform CameraAnchor => _launcher;
+        public Transform FishTarget => _target != null ? _target.transform : null;
         public bool Fighting => _fight != null;
         public bool Secured { get; private set; }
         public bool CardOpen { get; private set; }
