@@ -15,6 +15,7 @@ namespace SecondCatch.Stations
         [SerializeField] private UnityEngine.Camera _camera;
         [SerializeField] private Transform _launcher;
         [SerializeField] private Collider _target;
+        private Collider _patrolFish;
         [SerializeField] private GameObject _carcass;
         [SerializeField] private OceanSystem _ocean;
         [SerializeField] private Material _lineMaterial;
@@ -97,6 +98,7 @@ namespace SecondCatch.Stations
             }
 
             _patrolCenter = _target.transform.position;
+            _patrolFish = _target;
             _lineProperties = new MaterialPropertyBlock();
             _line = gameObject.AddComponent<LineRenderer>();
             _line.sharedMaterial = _lineMaterial;
@@ -202,20 +204,21 @@ namespace SecondCatch.Stations
 
         private void Patrol()
         {
-            if (!_target.gameObject.activeSelf) return;
+            if (_patrolFish == null || !_patrolFish.gameObject.activeSelf) return;
             float phase = Time.time * 0.7f;
             Vector3 position = _patrolCenter + new Vector3(Mathf.Sin(phase), 0f, 0.8f * Mathf.Cos(phase));
-            MoveFish(position, new Vector3(Mathf.Cos(phase), 0f, -0.8f * Mathf.Sin(phase)));
+            MoveFish(position, new Vector3(Mathf.Cos(phase), 0f, -0.8f * Mathf.Sin(phase)), _patrolFish.transform);
         }
 
-        private void MoveFish(Vector3 position, Vector3 direction)
+        private void MoveFish(Vector3 position, Vector3 direction, Transform fish = null)
         {
             // Процедурное плавание CrimsonFish (ГД 2026-12-08): виляние хвостом + покачивание.
+            Transform t = fish != null ? fish : _target.transform;
             float swim = Time.time * 6f;
             position.y = _ocean.GetWaterHeight(position, out _, out _) + 0.18f + Mathf.Sin(swim * 0.7f) * 0.05f;
-            _target.transform.position = position;
+            t.position = position;
             if (direction.sqrMagnitude > 0.001f)
-                _target.transform.rotation = Quaternion.LookRotation(direction)
+                t.rotation = Quaternion.LookRotation(direction)
                     * Quaternion.Euler(Mathf.Sin(swim) * 4f, Mathf.Sin(swim) * 10f, Mathf.Cos(swim * 0.8f) * 5f);
         }
 
@@ -227,8 +230,20 @@ namespace SecondCatch.Stations
             Physics.SyncTransforms();
             bool blocked = TryHitObstacle(ray, _camera.farClipPlane, out RaycastHit obstacle);
             aimPoint = blocked ? obstacle.point : ray.GetPoint(LineLength + Vector3.Distance(ray.origin, Muzzle));
-            if (!_target.gameObject.activeSelf || !_target.Raycast(ray, out RaycastHit impact, blocked ? obstacle.distance : _camera.farClipPlane))
-                return false;
+            // Гарпун бьёт любую CrimsonFish под прицелом (ГД 2026-12-08).
+            float maxDist = blocked ? obstacle.distance : _camera.farClipPlane;
+            RaycastHit impact = default;
+            bool found = false;
+            float best = float.MaxValue;
+            foreach (var h in Physics.RaycastAll(ray, maxDist))
+            {
+                bool isFish = (_patrolFish != null && h.collider == _patrolFish)
+                    || h.collider.GetComponentInParent<LeviathanSwimmer>() != null;
+                if (!isFish || !h.collider.gameObject.activeSelf) continue;
+                if (h.distance < best) { best = h.distance; impact = h; found = true; }
+            }
+            if (!found) return false;
+            _target = impact.collider;
             hitPoint = aimPoint = impact.point;
             return true;
         }
@@ -396,6 +411,7 @@ namespace SecondCatch.Stations
             SetFeedback(reason);
             _feedbackAudio.PlayOneShot(_lossSound);
             _target.gameObject.SetActive(false);
+            _target = _patrolFish;
             LogTransition(reason);
         }
 
@@ -418,7 +434,8 @@ namespace SecondCatch.Stations
             if (keep)
             {
                 // Повторная охота разрешена: новая рыба появляется сразу, замена — через карточку.
-                _target.gameObject.SetActive(true);
+                _target = _patrolFish;
+                if (_target != null) _target.gameObject.SetActive(true);
                 _carcass.SetActive(true);
             }
             SetFeedback(keep ? (replacing ? "Туша заменена" : "Багряная рыба на палубе") : "Багряная рыба отпущена");
