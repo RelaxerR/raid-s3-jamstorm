@@ -16,6 +16,7 @@ namespace SecondCatch.Stations
         [SerializeField] private Transform _launcher;
         [SerializeField] private Collider _target;
         private Collider _patrolFish;
+        private readonly RaycastHit[] _fishHits = new RaycastHit[32];
         [SerializeField] private GameObject _carcass;
         [SerializeField] private OceanSystem _ocean;
         [SerializeField] private Material _lineMaterial;
@@ -236,8 +237,10 @@ namespace SecondCatch.Stations
             RaycastHit impact = default;
             bool found = false;
             float best = float.MaxValue;
-            foreach (var h in Physics.RaycastAll(ray, maxDist))
+            int count = Physics.RaycastNonAlloc(ray, _fishHits, maxDist);
+            for (int i = 0; i < count; i++)
             {
+                var h = _fishHits[i];
                 bool isFish = (_patrolFish != null && h.collider == _patrolFish)
                     || h.collider.GetComponentInParent<LeviathanSwimmer>() != null;
                 if (!isFish || !h.collider.gameObject.activeSelf) continue;

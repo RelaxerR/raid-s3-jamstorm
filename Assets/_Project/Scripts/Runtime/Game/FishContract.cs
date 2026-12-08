@@ -23,7 +23,7 @@ namespace SecondCatch.Solo
             (SoloGameSession.UNIQUE_FISH_ID, 1, ContractKind.Unique),
             (FishCargo.AzureFish, 40, ContractKind.Species),
             (FishCargo.AmberFish, 40, ContractKind.Species),
-            (SoloGameSession.UNIQUE_FISH_ID, 2, ContractKind.Unique),
+            (SoloGameSession.UNIQUE_FISH_ID, 1, ContractKind.Unique),
         };
 
         public int Stage { get; internal set; }

@@ -178,10 +178,10 @@ namespace SecondCatch.Solo
         // Порционное открытие функционала контрактами (ГД 2026-12-08).
         public bool HarpoonUnlocked => ContractsDelivered >= 3;
         public bool CanBuyHarpoon => InPort && HarpoonUnlocked && !HarpoonOwned && Coins >= HARPOON_PRICE;
-        public bool CanBuySecondBarrel => InPort && ContractsDelivered >= 2 && !Cargo.HasSecondBarrel && Coins >= SECOND_BARREL_PRICE;
+        public bool CanBuySecondBarrel => InPort && Boat.MaxBarrels >= 2 && ContractsDelivered >= 2 && !Cargo.HasSecondBarrel && Coins >= SECOND_BARREL_PRICE;
         // Леска улучшается только при купленном гарпуне (ГД 2026-12-08).
         public bool CanBuyHarpoonLineUpgrade => InPort && HarpoonOwned && LineLevel < 3 && CrimsonFins >= LineUpgradePrices[LineLevel];
-        public bool CanBuyExtraBarrel => InPort && Cargo.HasSecondBarrel && !Cargo.HasExtraBarrel && Coins >= EXTRA_BARREL_PRICE;
+        public bool CanBuyExtraBarrel => InPort && Boat.MaxBarrels >= 3 && Cargo.HasSecondBarrel && !Cargo.HasExtraBarrel && Coins >= EXTRA_BARREL_PRICE;
         public bool CanBuyHullUpgrade => InPort && Boat.HullLevel < BoatState.MaxHullLevel
             && Coins >= HullUpgradePrices[Boat.HullLevel];
 
@@ -513,14 +513,18 @@ namespace SecondCatch.Solo
             UniqueFishCount = s.uniqueFish; CrimsonFins = s.crimsonFins; Scales = s.scales;
             LineLevel = s.lineLevel > 0 ? Math.Clamp(s.lineLevel, 0, 3) : (s.lineUpgraded ? 1 : 0);
             HarpoonOwned = s.harpoonOwned;
-            if (s.secondBarrel) Cargo.AddSecondBarrel();
-            if (s.extraBarrel) Cargo.AddExtraBarrel();
+            // Миграция старых сохранений: вторая/третья бочки были у всех; восстанавливаем по наличию улова.
+            if (s.secondBarrel || s.b1 > 0 || !string.IsNullOrEmpty(s.b1id)) Cargo.AddSecondBarrel();
+            if (s.extraBarrel || s.bx > 0 || !string.IsNullOrEmpty(s.bxid)) Cargo.AddExtraBarrel();
             Cargo.Clear();
             if (s.b0 > 0 && s.b0id != null) Cargo.Add(s.b0id, s.b0, out _);
             if (s.b1 > 0 && s.b1id != null) Cargo.Add(s.b1id, s.b1, out _);
             if (s.bx > 0 && s.bxid != null) Cargo.Add(s.bxid, s.bx, out _);
             Contract.Restore(s.contractStage, (FishContractState)s.contractState);
             ContractsDelivered = s.contractsDelivered;
+            // Миграция: старая завершённая цепочка (5 контрактов) — открываем следующий новый контракт, сохраняя сдачи.
+            if (Contract.State == FishContractState.Closed && ContractsDelivered < FishContract.StageCount)
+                Contract.Restore(ContractsDelivered, FishContractState.Available);
             // Найм действует на рейс: сохранение в порту означает полный пул таверны без нанятых.
             ReleaseVoyageCrew();
             Phase = VoyagePhase.InPort;

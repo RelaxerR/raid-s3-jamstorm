@@ -47,7 +47,7 @@ namespace SecondCatch.UI
                 .rectTransform.anchoredPosition = new Vector2(0f, 180f);
             UiFactory.CreateButton(pr, "Resume", "Продолжить", new Vector2(0f, 95f), new Vector2(380f, 54f), () => ApplyOpen(false));
             _toPort = UiFactory.CreateButton(pr, "ToPort", "Вернуться в порт", new Vector2(0f, 25f), new Vector2(380f, 54f),
-                () => { if (InTutorial()) { GameApplication.Instance?.StartTutorial(); ApplyOpen(false); } else _confirm.SetActive(true); });
+                () => { if (InTutorial()) { GameApplication.Instance?.RestartTutorial(); ApplyOpen(false); } else _confirm.SetActive(true); });
             _toPortLabel = _toPort.GetComponentInChildren<Text>();
             UiFactory.CreateButton(pr, "Settings", "Настройки", new Vector2(0f, -45f), new Vector2(380f, 54f), () => SettingsPanel.Show());
             UiFactory.CreateButton(pr, "ToMenu", "В главное меню", new Vector2(0f, -115f), new Vector2(380f, 54f),

@@ -21,6 +21,7 @@ namespace SecondCatch.Tests
         public IEnumerator RunInputChangesOutcomeAndLeavingTheStationImmediatelyLosesTheFish()
         {
             yield return StartNewGame();
+            App.Session.CheatUnlockHarpoon();
             Assert.IsTrue(App.Depart());
             yield return WaitForScene(GameScenes.SEA);
             var boat = SceneComponent<BoatController>();
@@ -102,6 +103,7 @@ namespace SecondCatch.Tests
         public IEnumerator CloseHitSwimsOutAndRequiresMoreThanOneReelingPhase()
         {
             yield return StartNewGame();
+            App.Session.CheatUnlockHarpoon();
             Assert.IsTrue(App.Depart());
             yield return WaitForScene(GameScenes.SEA);
             var boat = SceneComponent<BoatController>();
@@ -180,6 +182,7 @@ namespace SecondCatch.Tests
         public IEnumerator ALongShotMissesAndPayingOutAtTheLimitLosesTheFish()
         {
             yield return StartNewGame();
+            App.Session.CheatUnlockHarpoon();
             Assert.IsTrue(App.Depart());
             yield return WaitForScene(GameScenes.SEA);
             var boat = SceneComponent<BoatController>();
@@ -231,6 +234,7 @@ namespace SecondCatch.Tests
         public IEnumerator CatchCardReleasesKeepsAndReplacesOneCarcassAcrossVoyages()
         {
             yield return StartNewGame();
+            App.Session.CheatUnlockHarpoon();
             using var input = new GameViewInputScope();
             var keyboard = InputSystem.AddDevice<Keyboard>();
             var mouse = InputSystem.AddDevice<Mouse>();
@@ -324,6 +328,7 @@ namespace SecondCatch.Tests
         public IEnumerator ClickingSecuredFishIgnoresOnlyTheOperator()
         {
             yield return StartNewGame();
+            App.Session.CheatUnlockHarpoon();
             Assert.IsTrue(App.Depart());
             yield return WaitForScene(GameScenes.SEA);
             var boat = SceneComponent<BoatController>();

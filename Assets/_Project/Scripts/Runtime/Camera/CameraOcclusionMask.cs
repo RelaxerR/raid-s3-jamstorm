@@ -10,6 +10,7 @@ namespace SecondCatch.Camera
     {
         private Transform _target;
         private readonly List<Renderer> _hidden = new();
+        private readonly RaycastHit[] _hits = new RaycastHit[32];
         private static readonly int LayerBoat = LayerMask.NameToLayer("VoyageCoast");
 
         public static void Ensure()
@@ -35,9 +36,10 @@ namespace SecondCatch.Camera
             Vector3 delta = to - from;
             float dist = delta.magnitude;
             if (dist < 0.1f) return;
-            var hits = Physics.RaycastAll(from, delta / dist, dist, ~0, QueryTriggerInteraction.Ignore);
-            foreach (var h in hits)
+            int count = Physics.RaycastNonAlloc(from, delta / dist, _hits, dist, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
             {
+                var h = _hits[i];
                 if (h.collider.transform.IsChildOf(_target)) continue;
                 if (h.collider.gameObject.layer == LayerBoat) continue;
                 var r = h.collider.GetComponentInParent<Renderer>();
