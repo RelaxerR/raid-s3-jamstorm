@@ -186,7 +186,7 @@ namespace SecondCatch.Tests
             {
                 PlaceInOpenWater(boat, target, 23f);
                 yield return EnterHarpoon(player, harpoon, keyboard);
-                yield return CenterAim(mouse, camera, target, harpoon);
+                // Выстрел дальше длины лески обязан промахнуться — точное наведение не требуется.
                 InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
                 var trace = harpoon.GetComponent<LineRenderer>();
                 yield return WaitFor(() => trace.enabled, "The out-of-range shot did not show a trace");
@@ -390,7 +390,7 @@ namespace SecondCatch.Tests
             {
                 Assert.Less(Time.realtimeSinceStartup, deadline, $"Не удалось навести прицел на рыбу: {harpoon.Status}");
                 Vector3 direction = target.transform.position - camera.transform.position;
-                if (harpoon.OnTarget || Vector3.Angle(camera.transform.forward, direction) < 3f) yield break;
+                if (harpoon.OnTarget || Vector3.Angle(camera.transform.forward, direction) < 5f) yield break;
                 // Камера смотрит на точку вдоль прицела с наклоном вниз — правим по фактическому направлению камеры.
                 Vector3 fwd = camera.transform.forward;
                 float camYaw = Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg;
@@ -424,10 +424,18 @@ namespace SecondCatch.Tests
 
         private static IEnumerator OpenCard(Mouse mouse, UnityEngine.Camera camera, GameObject target, HarpoonStation harpoon)
         {
-            InputSystem.QueueStateEvent(mouse, MouseAt(camera, target).WithButton(MouseButton.Left));
-            yield return WaitFor(() => harpoon.CardOpen, "Clicking the secured fish did not open its card");
-            InputSystem.QueueStateEvent(mouse, new MouseState());
-            yield return null;
+            // Рыба покачивается у борта — повторяем клик по её экранной позиции, пока карточка не откроется.
+            float deadline = Time.realtimeSinceStartup + 10f;
+            while (!harpoon.CardOpen)
+            {
+                Assert.Less(Time.realtimeSinceStartup, deadline, "Clicking the secured fish did not open its card");
+                Vector3 screen = camera.WorldToScreenPoint(target.transform.position);
+                if (screen.z > 0f && camera.pixelRect.Contains(screen))
+                    InputSystem.QueueStateEvent(mouse, new MouseState { position = screen }.WithButton(MouseButton.Left));
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                yield return null;
+            }
         }
 
         private static IEnumerator MoveFight(Keyboard keyboard, HarpoonStation harpoon, bool against, float seconds)

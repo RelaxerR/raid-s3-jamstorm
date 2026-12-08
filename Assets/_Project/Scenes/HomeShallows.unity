@@ -2987,7 +2987,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Stations.NetStation
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 339207598}
-  _interactionRadius: 1
+  _interactionRadius: 0.35
   _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 48
@@ -16942,7 +16942,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 1592356771}
-  _interactionRadius: 1
+  _interactionRadius: 0.6
   _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 0
@@ -16967,11 +16967,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ace3cd9e18124a84853e82c0788bc2d3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 231343964}
-  _interactionRadius: 1
+  _interactionRadius: 0.7
   _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 0
