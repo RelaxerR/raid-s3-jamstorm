@@ -568,6 +568,7 @@ namespace SecondCatch.Tests
             Assert.AreNotSame(extra, player.GetAvailableBarrel());
             Assert.AreEqual(50, session.CatchSchool(80, 50));
             Assert.IsTrue(App.ReturnToPort());
+            yield return WaitForPort();
             Assert.IsTrue(session.Sell());
             Assert.IsTrue(session.BuyExtraBarrel());
             Assert.IsTrue(App.Depart());

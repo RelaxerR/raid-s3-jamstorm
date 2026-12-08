@@ -60,7 +60,12 @@ namespace SecondCatch.Application
 
         private void Start()
         {
-            if (_voyage == null || _boat == null) { enabled = false; return; }
+            if (_voyage == null || _boat == null)
+            {
+                Debug.LogError($"Обучение: не задана ссылка {(_voyage == null ? nameof(_voyage) : nameof(_boat))}.", this);
+                enabled = false;
+                return;
+            }
             // В обучении гибель ведёт на чекпоинт, а не в порт: штатное окно итога не нужно.
             var summary = UnityEngine.Object.FindFirstObjectByType<DeathSummaryView>();
             if (summary != null) Destroy(summary);

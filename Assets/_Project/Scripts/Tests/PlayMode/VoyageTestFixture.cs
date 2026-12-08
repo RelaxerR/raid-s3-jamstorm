@@ -54,6 +54,12 @@ namespace SecondCatch.Tests
             }
         }
 
+        [SetUp]
+        public void IsolateSaveProfile() => SaveSystem.BeginTestProfile();
+
+        [TearDown]
+        public void DeleteSaveProfile() => SaveSystem.EndTestProfile();
+
         [UnityTearDown]
         public IEnumerator UnloadVoyage()
         {

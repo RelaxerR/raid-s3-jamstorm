@@ -12,7 +12,7 @@ namespace SecondCatch.Fishing
         private float _timer;
 
         public bool Active { get; private set; }
-        public bool Available => _voyage != null && _voyage.Session != null && _voyage.Session.SailorAssigned;
+        public bool Available => _voyage != null && _voyage.Voyaging && _voyage.Session.SailorAssigned;
 
         public void Init(HomeShallowsController voyage, DeckCatch deck)
         {
@@ -34,8 +34,8 @@ namespace SecondCatch.Fishing
             // Нанятая Мира приступает к сбору сама; кнопка 2 приостанавливает работу.
             if (Available && !_wasAvailable) { Active = true; _timer = 0f; }
             _wasAvailable = Available;
+            if (!Available) { Active = false; return; }
             if (!Active) return;
-            if (!Available || _voyage == null || !_voyage.Voyaging) { Active = false; return; }
             _timer -= Time.deltaTime;
             if (_timer > 0f) return;
             _timer = _interval;

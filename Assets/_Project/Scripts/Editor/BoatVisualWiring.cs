@@ -78,7 +78,7 @@ namespace SecondCatch.EditorTools
             using (var so = new SerializedObject(sail))
             {
                 var old = so.FindProperty("_sailVisual").objectReferenceValue as Transform;
-                if (old != null && old != canvas) { HideRenderers(old); log.AppendLine("Old sail visual hidden: " + old.name); }
+                if (old != null && old != canvas) { old.gameObject.SetActive(false); log.AppendLine("Old sail disabled: " + old.name); }
                 if (canvas != null) so.FindProperty("_sailVisual").objectReferenceValue = canvas;
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
@@ -87,7 +87,7 @@ namespace SecondCatch.EditorTools
             var oldRudder = Find(boat.transform, "RudderPivot");
             if (oldRudder != null) HideRenderers(oldRudder);
             var oldSail = Find(boat.transform, "SailCloth");
-            if (oldSail != null) HideRenderers(oldSail);
+            if (oldSail != null) oldSail.gameObject.SetActive(false);
 
             // Серая палуба: скрываем только рендерер, коллайдер (_coastHull) остаётся.
             using (var so = new SerializedObject(boat))

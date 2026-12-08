@@ -4,6 +4,7 @@ using NUnit.Framework;
 using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.Solo;
+using SecondCatch.Stations;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -24,6 +25,7 @@ namespace SecondCatch.Tests
             var boat = SceneComponent<BoatController>();
             var session = App.Session;
             Assert.NotNull(session);
+            Assert.IsTrue(SceneComponent<HarpoonStation>().enabled, "Учебный гарпун привязан к багряной рыбе");
             Assert.AreEqual(TutorialController.Step.Rowing, tutorial.CurrentStep);
             Assert.AreEqual(0f, Time.timeScale, "Вводный текст ставит игру на паузу");
             Click(ButtonNamed(tutorial, "Next"));
@@ -92,6 +94,42 @@ namespace SecondCatch.Tests
             Assert.IsTrue(App.Session.AtSea, "Респавн на чекпоинте, а не возврат в порт");
             Assert.AreEqual(TutorialController.Step.Rowing, tutorial.CurrentStep);
             Assert.Less(Vector3.Distance(boat.transform.position, checkpoint), 2f);
+        }
+
+        [UnityTest]
+        public IEnumerator LeavingTutorialPreservesCampaignOnDiskAndInMemory()
+        {
+            yield return StartNewGame();
+            var campaign = App.Session;
+            campaign.ApplySave(new SessionSave { coins = 314 });
+            Assert.IsTrue(App.OpenMenu());
+            yield return WaitForScene(GameScenes.MENU);
+            Assert.AreEqual(314, SaveSystem.Load().coins);
+
+            Assert.IsTrue(App.StartTutorial());
+            yield return WaitForScene(GameScenes.TUTORIAL);
+            Assert.AreNotSame(campaign, App.Session);
+            Click(ButtonNamed(SceneComponent<TutorialController>(), "Next"));
+            Assert.IsTrue(App.OpenMenu());
+            yield return WaitForScene(GameScenes.MENU);
+
+            Assert.AreSame(campaign, App.Session);
+            Assert.AreEqual(314, SaveSystem.Load().coins);
+            Assert.IsFalse(SaveSystem.TutorialDone);
+        }
+
+        [UnityTest]
+        public IEnumerator ReturnToPortFromPauseCannotDiscardCargoInPort()
+        {
+            yield return StartNewGame();
+            var campaign = App.Session;
+            Assert.IsTrue(App.Depart());
+            Assert.IsTrue(campaign.CatchFish(FishCargo.AzureFish));
+            Assert.IsTrue(App.ReturnToPort());
+            yield return WaitForPort();
+
+            Assert.IsFalse(App.ReturnToPortFromPause());
+            Assert.AreEqual(1, campaign.Cargo.Count);
         }
 
         private static IEnumerator StartTutorial()

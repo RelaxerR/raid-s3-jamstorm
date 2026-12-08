@@ -85,7 +85,8 @@ namespace SecondCatch.Stations
             : CaughtThisVoyage ? (WillReplace ? "Трюм заполнен. E — выйти" : "Трюм свободен. E — выйти")
             : OnTarget ? "Рыба в прицеле" : "Наведите курсор на багряную рыбу";
 
-        private Vector3 Muzzle => _launcher.TransformPoint(Vector3.forward * 0.55f);
+        // Start at the tip past the bow collision proxy so shots down toward the water clear the deck.
+        private Vector3 Muzzle => _launcher.TransformPoint(Vector3.forward * 0.85f);
 
         private void Awake()
         {

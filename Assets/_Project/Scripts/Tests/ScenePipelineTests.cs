@@ -23,7 +23,11 @@ namespace SecondCatch.Tests
         [UnityTearDown]
         public IEnumerator LeavePlayMode()
         {
-            if (UnityEngine.Application.isPlaying) yield return new ExitPlayMode();
+            if (UnityEngine.Application.isPlaying)
+            {
+                SaveSystem.EndTestProfile();
+                yield return new ExitPlayMode();
+            }
         }
 
         [Test]
@@ -71,7 +75,9 @@ namespace SecondCatch.Tests
         {
             EditorSceneManager.OpenScene(GameScenes.Path(GameScenes.BOOT));
             yield return new EnterPlayMode();
+            SaveSystem.BeginTestProfile();
             yield return ExerciseVoyage();
+            SaveSystem.EndTestProfile();
             yield return new ExitPlayMode();
         }
 
