@@ -469,6 +469,11 @@ namespace SecondCatch.EditorTools
                     foreach (var st in boat.GetComponentsInChildren<StationInteraction>(true))
                     {
                         var p = st.transform.localPosition; p.y = 0.1f; st.transform.localPosition = p; n++;
+                        using var so = new SerializedObject(st);
+                        var ip = so.FindProperty("_interactionPoint").objectReferenceValue as Transform;
+                        if (ip != null) { var ipP = ip.localPosition; ipP.y = 0f; ip.localPosition = ipP; }
+                        so.FindProperty("_interactionRadius").floatValue = 1.0f;
+                        so.ApplyModifiedPropertiesWithoutUndo();
                     }
                     foreach (var t in boat.GetComponentsInChildren<Transform>(true))
                     {

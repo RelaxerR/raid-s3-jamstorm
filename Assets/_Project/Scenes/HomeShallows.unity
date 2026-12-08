@@ -2332,7 +2332,7 @@ Transform:
   m_GameObject: {fileID: 231343963}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.025, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.2, y: 1, z: 0.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2966,7 +2966,7 @@ Transform:
   m_GameObject: {fileID: 339207597}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.19, y: 0.1, z: 1.16}
+  m_LocalPosition: {x: -0.19, y: 0, z: 1.16}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2987,7 +2987,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Stations.NetStation
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 339207598}
-  _interactionRadius: 0.45
+  _interactionRadius: 1
   _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 48
@@ -4953,7 +4953,7 @@ Transform:
   m_GameObject: {fileID: 570327413}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.13, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.2, y: 0.2, z: 0.78}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -16942,7 +16942,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 1592356771}
-  _interactionRadius: 0.55
+  _interactionRadius: 1
   _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 0
@@ -16971,7 +16971,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 231343964}
-  _interactionRadius: 0.9
+  _interactionRadius: 1
   _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 0
@@ -25060,7 +25060,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Stations.HarpoonStation
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 570327414}
-  _interactionRadius: 0.51
+  _interactionRadius: 1
   _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 0
