@@ -22,6 +22,7 @@ namespace SecondCatch.Application
         private const string ReturnText = "Возвращение\nИдите в порт и швартуйтесь удержанием E у причала.";
         private const string DoneText = "Обучение пройдено!\nКнопка «Обучение» в меню погаснет.";
         private const string DeathText = "Лодка погибла на рифах.\nРеспавн на старте чекпоинта.";
+        private const string RescuedSailorId = "crew.anna";
 
         [SerializeField] private HomeShallowsController _voyage;
         [SerializeField] private BoatController _boat;
@@ -45,6 +46,7 @@ namespace SecondCatch.Application
         public Step CurrentStep => _step;
         public int CurrentBuoy => _buoy;
         public bool SailorSaved => _sailorSaved;
+        internal bool IsModalOpen => (_window != null && _window.activeSelf) || (_death != null && _death.activeSelf);
 
         public Transform CurrentTarget => _step switch
         {
@@ -87,7 +89,7 @@ namespace SecondCatch.Application
             if (_voyage == null || _boat == null || _step == Step.Done) return;
             var app = GameApplication.Instance;
             if (app == null || app.IsLoading) return;
-            if ((_window != null && _window.activeSelf) || (_death != null && _death.activeSelf)) return;
+            if (IsModalOpen || PauseMenu.IsPaused) return;
             if (_voyage.IsDestroyed) return;
             var session = _voyage.Session;
             if (session == null) return;
@@ -138,7 +140,7 @@ namespace SecondCatch.Application
 
         private void RescueSailor()
         {
-            _sailorSaved = _voyage.Session.GrantCrew("crew.anna", SoloGameSession.SAIL_ID);
+            _sailorSaved = _voyage.Session.GrantCrew(RescuedSailorId, SoloGameSession.SAIL_ID);
             _checkpoint = BoatPose();
             _step = Step.Fishing;
             Show(SailorDoneText + "\n\n" + FishingText, null);
@@ -153,9 +155,10 @@ namespace SecondCatch.Application
 
         private void ConfirmRespawn()
         {
+            _voyage.ResumeAtCheckpoint(_checkpoint.position, _checkpoint.rotation);
+            if (_sailorSaved) _voyage.Session.GrantCrew(RescuedSailorId, SoloGameSession.SAIL_ID);
             _death.SetActive(false);
             Time.timeScale = 1f;
-            _voyage.ResumeAtCheckpoint(_checkpoint.position, _checkpoint.rotation);
         }
 
         private Pose BoatPose() => new Pose(_boat.transform.position, _boat.transform.rotation);

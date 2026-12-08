@@ -65,7 +65,8 @@ namespace SecondCatch.UI
         {
             if (!GameplayInput.CancelPressed) return;
             if (SettingsPanel.IsOpen) { SettingsPanel.Hide(); return; }
-            if (GameApplication.Instance?.CanPause != true) return;
+            if (GameApplication.Instance?.CanPause != true
+                || UnityEngine.Object.FindAnyObjectByType<TutorialController>()?.IsModalOpen == true) return;
             if (_confirm.activeSelf) { _confirm.SetActive(false); return; }
             // ESC у станции сначала выводит игрока из неё: пауза не перехватывает этот кадр,
             // иначе Time.timeScale=0 замораживает выход со станции и ввод в рейсе.
