@@ -188,6 +188,34 @@ namespace SecondCatch.Tests
         protected static bool HasText(PortTradePanel panel, string fragment) =>
             panel.GetComponentsInChildren<Text>().Any(text => text.text.Contains(fragment));
 
+        protected static IEnumerable<FishOnDeck> VisibleDeckFish(DeckCatch deck, UnityEngine.Camera camera)
+        {
+            Physics.SyncTransforms();
+            return deck.GetComponentsInChildren<FishOnDeck>().Where(candidate =>
+            {
+                Vector3 point = camera.WorldToScreenPoint(candidate.transform.position);
+                return point.z > 0f && camera.pixelRect.Contains(point)
+                    && Physics.Raycast(camera.ScreenPointToRay(point), out var hit, 100f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                    && hit.collider.gameObject == candidate.gameObject;
+            });
+        }
+
+        protected static IEnumerator Press(Keyboard keyboard, Key key)
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+        }
+
+        protected static IEnumerator Click(Mouse mouse, Vector2 position)
+        {
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = position }.WithButton(MouseButton.Left));
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = position });
+            yield return null;
+        }
+
         protected static void Click(Button button)
         {
             Assert.IsTrue(button.gameObject.activeInHierarchy, button.name);

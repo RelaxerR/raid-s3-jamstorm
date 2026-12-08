@@ -107,7 +107,7 @@ namespace SecondCatch.Tests
                     foreach (float z in new[] { -2f, 2f })
                         AssertInFrame(camera, boat.transform.TransformPoint(new Vector3(x, 0f, z)));
 
-                FishOnDeck fish = PickableFish(deck, camera);
+                FishOnDeck fish = VisibleDeckFish(deck, camera).First();
                 Assert.AreSame(boat.transform, fish.transform.parent.parent);
                 Vector2 target = camera.WorldToScreenPoint(fish.transform.position);
                 Vector3 start = hold.transform.InverseTransformPoint(fish.transform.position);
@@ -135,7 +135,7 @@ namespace SecondCatch.Tests
                 yield return Click(mouse, plainDeck);
                 Assert.AreEqual(1, session.Cargo.Count);
 
-                FishOnDeck incompatible = PickableFish(deck, camera);
+                FishOnDeck incompatible = VisibleDeckFish(deck, camera).First();
                 FieldInfo fishId = typeof(FishOnDeck).GetField("_fishId", BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.NotNull(fishId);
                 fishId.SetValue(incompatible, "fish.other");
@@ -152,7 +152,7 @@ namespace SecondCatch.Tests
                 boat.ResetMotion();
                 while (session.Cargo.Count < session.Cargo.Capacity)
                     Assert.IsTrue(session.CatchFish(FishCargo.AzureFish));
-                FishOnDeck rejected = PickableFish(deck, camera);
+                FishOnDeck rejected = VisibleDeckFish(deck, camera).First();
                 yield return Click(mouse, camera.WorldToScreenPoint(rejected.transform.position));
                 yield return WaitFor(() => Hint().Contains("Бочка заполнена"), "HUD did not explain the rejection");
                 Assert.AreEqual("sfx_barrel_full", feedbackAudio.clip.name);
@@ -518,7 +518,7 @@ namespace SecondCatch.Tests
             SetDeckField(deck, "_lossChance", 0f);
             LandFullDeck();
             yield return WaitFor(() => deck.GetComponentsInChildren<FishOnDeck>().Length == 20, "The deck did not fill");
-            FishOnDeck clicked = PickableFish(deck, camera);
+            FishOnDeck clicked = VisibleDeckFish(deck, camera).First();
             var losses = new List<FishOnDeck>();
             deck.FishLost += losses.Add;
             long revision = App.Session.Revision;
@@ -697,20 +697,6 @@ namespace SecondCatch.Tests
             Assert.AreEqual(second, net.Count);
         }
 
-        private static FishOnDeck PickableFish(DeckCatch deck, UnityEngine.Camera camera,
-            System.Predicate<FishOnDeck> filter = null)
-        {
-            Physics.SyncTransforms();
-            return deck.GetComponentsInChildren<FishOnDeck>().First(candidate =>
-            {
-                if (filter != null && !filter(candidate)) return false;
-                Vector3 point = camera.WorldToScreenPoint(candidate.transform.position);
-                return camera.pixelRect.Contains(point)
-                    && Physics.Raycast(camera.ScreenPointToRay(point), out var hit, 100f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                    && hit.collider.gameObject == candidate.gameObject;
-            });
-        }
-
         private static void AssertInFrame(UnityEngine.Camera camera, Vector3 worldPoint)
         {
             Vector3 point = camera.WorldToViewportPoint(worldPoint);
@@ -721,20 +707,5 @@ namespace SecondCatch.Tests
 
         private static string Hint() => SceneComponent<InteractionHintView>().GetComponentInChildren<Text>().text;
 
-        private static IEnumerator Press(Keyboard keyboard, Key key)
-        {
-            InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
-            yield return null;
-            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
-            yield return null;
-        }
-
-        private static IEnumerator Click(Mouse mouse, Vector2 position)
-        {
-            InputSystem.QueueStateEvent(mouse, new MouseState { position = position }.WithButton(MouseButton.Left));
-            yield return null;
-            InputSystem.QueueStateEvent(mouse, new MouseState { position = position });
-            yield return null;
-        }
     }
 }
