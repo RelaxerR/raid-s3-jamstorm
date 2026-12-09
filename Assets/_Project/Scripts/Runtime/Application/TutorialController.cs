@@ -14,14 +14,15 @@ namespace SecondCatch.Application
         public enum Step { Rowing, Sail, Snake, Sailor, Fishing, Return, Done }
 
         private const string IntroText = "Обучение · Вёсла\nW/S — гребля, A/D — поворот.\nПройдите буи А, Б, В.";
-        private const string SailText = "Парус и рифы\nКнопка ↕ внизу экрана меняет положение паруса.\nПКМ + колесо мыши — зум камеры.\nВетер толкает лодку, волны дрейфуют к острову.\nПройдите буи А, Б, В между рифами. Пробоины чинятся древесиной на станции ремонта.";
+        private const string SailText = "Парус и рифы\nКнопка ↕ внизу экрана меняет положение паруса.\nУ станции паруса (E): W/S или колесо мыши.\nПКМ + мышь — обзор камеры.\nВетер толкает лодку, волны дрейфуют к острову.\nПройдите буи А, Б, В между рифами. Пробоины чинятся древесиной на станции ремонта.";
         private const string SnakeText = "Узкий фарватер\nМежду рифами несколько путей. Держите ход и не задевайте камни.\nГибель вернёт на старт чекпоинта.";
         private const string SailorText = "Моряк на досках\nПодплывите к доскам и нажмите E.";
         private const string SailorDoneText = "Анна спасена и встала к парусу.\nКолесо вверх — поднять парус, вниз — опустить.";
-        private const string FishingText = "Промысел\nУ сети нажмите E. W опускает сеть, S поднимает.\nПройдите через косяк с опущенной сетью.\nПоднимите сеть и выйдите со станции.\nЛКМ по рыбе на палубе — убрать в бочку.";
-        private const string ReturnText = "Возвращение\nИдите в порт и швартуйтесь удержанием E у причала.";
-        private const string DoneText = "Обучение пройдено!\nКнопка «Обучение» в меню погаснет.";
+        private const string FishingText = "Промысел\nУ сети нажмите E. W опускает сеть, S поднимает.\nПройдите через косяк с опущенной сетью.\nПоднимите сеть и выйдите со станции.\nКлик по рыбе на палубе — в бочку.";
+        private const string ReturnText = "Возвращение\nВернитесь в порт и пришвартуйтесь.";
+        private const string DoneText = "Обучение пройдено!\nВ порту примите контракт мастера: контракты открывают найм экипажа и улучшения.\nКнопка «Обучение» в меню погаснет.";
         private const string DeathText = "Лодка погибла на рифах.\nРеспавн на старте чекпоинта.";
+        private const string RescuedSailorId = "crew.anna";
 
         [SerializeField] private HomeShallowsController _voyage;
         [SerializeField] private BoatController _boat;
@@ -45,6 +46,7 @@ namespace SecondCatch.Application
         public Step CurrentStep => _step;
         public int CurrentBuoy => _buoy;
         public bool SailorSaved => _sailorSaved;
+        internal bool IsModalOpen => (_window != null && _window.activeSelf) || (_death != null && _death.activeSelf);
 
         public Transform CurrentTarget => _step switch
         {
@@ -87,7 +89,7 @@ namespace SecondCatch.Application
             if (_voyage == null || _boat == null || _step == Step.Done) return;
             var app = GameApplication.Instance;
             if (app == null || app.IsLoading) return;
-            if ((_window != null && _window.activeSelf) || (_death != null && _death.activeSelf)) return;
+            if (IsModalOpen || PauseMenu.IsPaused) return;
             if (_voyage.IsDestroyed) return;
             var session = _voyage.Session;
             if (session == null) return;
@@ -139,7 +141,7 @@ namespace SecondCatch.Application
 
         private void RescueSailor()
         {
-            _sailorSaved = _voyage.Session.GrantCrew("crew.anna", SoloGameSession.SAIL_ID);
+            _sailorSaved = _voyage.Session.GrantCrew(RescuedSailorId, SoloGameSession.SAIL_ID);
             _checkpoint = BoatPose();
             _step = Step.Fishing;
             Show(SailorDoneText + "\n\n" + FishingText, null);
@@ -154,9 +156,10 @@ namespace SecondCatch.Application
 
         private void ConfirmRespawn()
         {
+            _voyage.ResumeAtCheckpoint(_checkpoint.position, _checkpoint.rotation);
+            if (_sailorSaved) _voyage.Session.GrantCrew(RescuedSailorId, SoloGameSession.SAIL_ID);
             _death.SetActive(false);
             Time.timeScale = 1f;
-            _voyage.ResumeAtCheckpoint(_checkpoint.position, _checkpoint.rotation);
         }
 
         private Pose BoatPose() => new Pose(_boat.transform.position, _boat.transform.rotation);

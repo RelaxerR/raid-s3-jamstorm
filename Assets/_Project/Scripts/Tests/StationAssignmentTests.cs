@@ -10,14 +10,20 @@ namespace SecondCatch.Tests
             var session = new SoloGameSession();
             Assert.IsFalse(session.AssignHelmsman());
             Assert.IsFalse(session.HireHelmsman());
+            Assert.IsTrue(session.AcceptContract());
+            session.Depart();
+            for (int i = 0; i < 10; i++) session.CatchFish(FishCargo.AzureFish);
+            session.Dock();
+            Assert.IsTrue(session.DeliverContract());
+            Assert.AreEqual(36, session.Coins);
             session.Depart();
             session.CatchSchool(1, 50);
             session.Dock();
             Assert.IsTrue(session.Sell());
-            Assert.AreEqual(150, session.Coins);
+            Assert.AreEqual(186, session.Coins);
 
             Assert.IsTrue(session.HireHelmsman());
-            Assert.AreEqual(50, session.Coins);
+            Assert.AreEqual(86, session.Coins);
             Assert.IsFalse(session.HelmsmanAssigned);
             Assert.IsFalse(session.HireHelmsman());
             session.Depart();
@@ -30,7 +36,7 @@ namespace SecondCatch.Tests
             session.CatchSchool(2, 50);
             session.Dock();
             Assert.IsTrue(session.Sell());
-            Assert.AreEqual(200, session.Coins);
+            Assert.AreEqual(236, session.Coins);
 
             int assigned = 0;
             session.OnStationAssigned += (member, station) =>
@@ -43,7 +49,7 @@ namespace SecondCatch.Tests
             Assert.IsTrue(session.AssignHelmsman());
             Assert.IsFalse(session.AssignHelmsman());
             Assert.AreEqual(1, assigned);
-            Assert.AreEqual(100, session.Coins);
+            Assert.AreEqual(136, session.Coins);
             session.Depart();
             Assert.IsTrue(session.HelmsmanAssigned);
             Assert.IsTrue(session.Damage(session.Boat.Hp));

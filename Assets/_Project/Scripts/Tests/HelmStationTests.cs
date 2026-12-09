@@ -16,6 +16,11 @@ namespace SecondCatch.Tests
         public void AssignedHelmsmanKeepsThePlayersRudderAndRowsForward(float turn)
         {
             var session = new SoloGameSession();
+            Assert.IsTrue(session.AcceptContract());
+            session.Depart();
+            for (int i = 0; i < 10; i++) session.CatchFish(FishCargo.AzureFish);
+            session.Dock();
+            Assert.IsTrue(session.DeliverContract());
             session.Depart();
             session.CatchSchool(1, 50);
             session.Dock();

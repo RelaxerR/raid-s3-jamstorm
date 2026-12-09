@@ -101,7 +101,7 @@ namespace SecondCatch.Tests
                 Assert.AreEqual(0, net.Count);
                 Assert.AreEqual(0, session.Cargo.Count);
                 Assert.AreEqual("Улов · Бочка 1 0/100 · пусто\nТуша 0/1\nКонтракт: Лазурная ×10 — примите в порту", CargoLabel().text);
-                StringAssert.Contains("ЛКМ", Hint());
+                StringAssert.Contains("Клик по рыбе", Hint());
 
                 foreach (float x in new[] { -1f, 1f })
                     foreach (float z in new[] { -2f, 2f })
@@ -632,6 +632,74 @@ namespace SecondCatch.Tests
             FieldInfo field = typeof(DeckCatch).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.NotNull(field);
             field.SetValue(deck, value);
+        }
+
+        private static readonly bool[] DrainBeforeHaul = { false, true };
+
+        [UnityTest]
+        public IEnumerator ThreeSchoolsReconcileSpillAtHelmWithFishLandedFromStation(
+            [ValueSource(nameof(DrainBeforeHaul))] bool drainCompletely)
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            yield return WaitForScene(GameScenes.SEA);
+            var boat = SceneComponent<BoatController>();
+            var player = SceneComponent<PlayerController>();
+            var net = SceneComponent<NetStation>();
+            var deck = SceneComponent<DeckCatch>();
+            var label = SceneComponent<NetFillView>().transform.Find("NetBarBg/NetBarLabel").GetComponent<Text>();
+            using var input = new GameViewInputScope();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                // Ручное управление у станции: хоткей 1 с руля доступен только нанятому сетевику (ГД 2026-12-08).
+                PlacePlayer(player, net);
+                Assert.IsTrue(net.TryEnter(player));
+                yield return Press(keyboard, Key.W);
+                yield return WaitFor(() => net.Deployed, "W did not lower the net from the station");
+                player.ExitStation();
+                PlacePlayer(player, boat.Helm);
+                Assert.IsTrue(boat.Helm.TryEnter(player));
+                var schools = Schools().Where(s => s.SchoolId >= 101).Take(3).ToArray();
+                Assert.AreEqual(3, schools.Length);
+                int caught = 0;
+                foreach (FishSchool school in schools)
+                {
+                    boat.transform.position = school.transform.position + Vector3.up;
+                    Physics.SyncTransforms();
+                    yield return WaitFor(() => App.Session.WasSchoolCollected(school.SchoolId), school.name);
+                    caught += 10;
+                    Assert.AreEqual(caught, net.Count + net.SpilledThisHaul, school.name);
+                    TestContext.WriteLine($"School {school.SchoolId}: net {net.Count}, lost {net.SpilledThisHaul}");
+                }
+                boat.transform.position = new Vector3(-15f, boat.transform.position.y, 26f);
+                Physics.SyncTransforms();
+                boat.SetSailRaised(true);
+                yield return WaitFor(() => net.SpilledThisHaul > 0 && label.text.Contains("Улов уходит!"), "Spill at helm");
+                Assert.AreSame(boat.Helm, player.ActiveStation);
+                StringAssert.Contains("S на станции сети", label.text);
+                if (drainCompletely)
+                {
+                    Time.timeScale = 4f;
+                    yield return WaitFor(() => net.Count == 0 && label.text.Contains("ушло на ходу: 30"),
+                        "The helm must explain an empty net even after the last fish has escaped");
+                }
+                player.ExitStation();
+                PlacePlayer(player, net);
+                Assert.IsTrue(net.TryEnter(player));
+                int remaining = net.Count;
+                int lost = net.SpilledThisHaul;
+                if (!drainCompletely) Assert.Greater(remaining, 0);
+                Assert.AreEqual(caught, remaining + lost);
+                yield return SetNetState(net, NetState.Stowed);
+                Assert.AreEqual(remaining, deck.Count);
+                yield return WaitFor(() => deck.GetComponentsInChildren<FishOnDeck>().Length == remaining,
+                    "A deck fish must spawn for every fish left at the start of the haul");
+                Assert.AreEqual(0, net.Count);
+                Assert.AreEqual(0, App.Session.Cargo.Count);
+                TestContext.WriteLine($"Caught {caught}, lost {lost}, before raise {remaining}, deck {deck.Count}");
+            }
+            finally { InputSystem.RemoveDevice(keyboard); }
         }
 
         [UnityTest]

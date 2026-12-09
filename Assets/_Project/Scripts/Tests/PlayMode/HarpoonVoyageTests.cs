@@ -213,9 +213,7 @@ namespace SecondCatch.Tests
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {
-                PlaceInOpenWater(boat, target, 23f);
-                // Face out to sea, with the pier and the moving patrol behind the boat.
-                boat.transform.rotation = Quaternion.LookRotation(Vector3.forward);
+                PlaceBoatForRangeShots(boat);
                 yield return EnterHarpoon(player, harpoon, keyboard);
                 SceneComponent<BoatCameraController>().enabled = false;
                 var fish = CreateStationaryFish(harpoon, target.transform.position.y, 23f, 0f);
@@ -421,10 +419,7 @@ namespace SecondCatch.Tests
             float previousFrameStep = Time.captureDeltaTime;
             try
             {
-                // The southwest test lane lies inside HomeShallows' 400 m map, away from the shore debris.
-                PlaceBoat(boat, new Vector3(-110f, boat.transform.position.y, -110f));
-                boat.transform.rotation = Quaternion.identity;
-                boat.Wind.SetWind(Vector3.forward, 0f, 1f);
+                PlaceBoatForRangeShots(boat);
                 var player = SceneComponent<PlayerController>();
                 yield return EnterHarpoon(player, harpoon, keyboard);
                 SceneComponent<BoatCameraController>().enabled = false;
@@ -460,6 +455,15 @@ namespace SecondCatch.Tests
                 InputSystem.RemoveDevice(mouse);
                 InputSystem.RemoveDevice(keyboard);
             }
+        }
+
+        private static void PlaceBoatForRangeShots(BoatController boat)
+        {
+            // The southwest lane keeps both shots clear of shore debris. Stop drift relative to the stationary targets.
+            boat.Waves.enabled = false;
+            boat.Wind.SetWind(Vector3.forward, 0f, 1f);
+            boat.transform.rotation = Quaternion.identity;
+            PlaceBoat(boat, new Vector3(-110f, boat.transform.position.y, -110f));
         }
 
         private static SphereCollider CreateStationaryFish(HarpoonStation harpoon, float waterHeight, float distance, float yaw)

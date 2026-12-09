@@ -21,8 +21,8 @@ namespace SecondCatch.UI
             var root = (RectTransform)transform;
             root.anchorMin = root.anchorMax = new Vector2(0.5f, 0f);
             root.pivot = new Vector2(0.5f, 0f);
-            root.anchoredPosition = new Vector2(0f, 26f);
-            root.sizeDelta = new Vector2(280f, 30f);
+            root.anchoredPosition = new Vector2(0f, 2f);
+            root.sizeDelta = new Vector2(310f, 44f);
             var rootImage = gameObject.AddComponent<Image>();
             rootImage.color = new Color(0f, 0f, 0f, 0f);
             rootImage.raycastTarget = true;
@@ -90,15 +90,21 @@ namespace SecondCatch.UI
             _fill.color = spilling
                 ? Color.Lerp(new Color(0.85f, 0.2f, 0.15f), new Color(1f, 0.5f, 0.35f), Mathf.PingPong(Time.time * 2f, 1f))
                 : new Color(0.3f, 0.8f, 0.6f);
-            _label.text = $"Сеть {count}/{capacity}" + (spilling ? " · улов вытекает!" : "");
+            string loss = _net.SpilledThisHaul > 0 ? $" · ушло на ходу: {_net.SpilledThisHaul}" : "";
+            _label.text = $"Сеть {count}/{capacity}" + loss;
+            if (_net.Deployed && count > 0)
+                _label.text += spilling ? "\nУлов уходит! S на станции сети" : "\nПоднять улов: S на станции сети";
             if (_hover)
             {
                 _tooltip.SetActive(true);
                 _tooltipText.text = spilling
-                    ? "На ходу улов вытекает из сети.\nПоднимите сеть (S), чтобы сохранить рыбу."
-                    : _net.Deployed
-                        ? "Сеть в воде: косяки попадают при касании корпусом.\nS — поднять и выложить улов на палубу."
-                        : "Сеть поднята. W — опустить для ловли.";
+                    ? "На ходу рыба уходит.\nЗаймите станцию сети и нажмите S."
+                    : _net.State switch
+                    {
+                        NetState.Deployed => "Косяки попадают в сеть при касании.\nНа станции сети нажмите S для подъёма.",
+                        NetState.Stowed => "На станции сети нажмите W, чтобы опустить сеть.",
+                        _ => _net.Status
+                    };
             }
             else _tooltip.SetActive(false);
         }

@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using SecondCatch.Stations;
+using SecondCatch.Boat;
 using UnityEngine;
 
 namespace SecondCatch.Tests
@@ -37,7 +38,44 @@ namespace SecondCatch.Tests
             Assert.AreEqual(0f, Boat.YawSpeed);
         }
 
-        private void ConfigureCoast(Vector3 position, Vector3 size)
+        [Test]
+        public void ReefUsesClosingSpeedAndRearmsOnlyAfterTheHullClearsIt()
+        {
+            var coast = ConfigureCoast(new Vector3(0f, 0f, 3f), new Vector3(14f, 4f, 0.1f));
+            var reef = coast.gameObject.AddComponent<BoatDamageSource>();
+            var child = Create("Second hull collider", Boat.transform).AddComponent<BoxCollider>();
+
+            void Move(Vector3 velocity, float seconds)
+            {
+                Set(Boat, "_propulsionVelocity", velocity);
+                Call(Boat, "MoveHull", velocity * seconds);
+                Physics.SyncTransforms();
+            }
+
+            foreach (Vector3 approach in new[] { Vector3.forward * 0.2f, new Vector3(2f, 0f, 0.7f) })
+            {
+                Boat.transform.position = Vector3.forward * 0.85f;
+                Physics.SyncTransforms();
+                Move(approach, 1f);
+                Assert.AreEqual(100f, Boat.HitPoints, $"Weak normal velocity {approach.z}");
+                Move(Vector3.back, 1f);
+            }
+
+            Move(Vector3.forward * 2f, 2f);
+            Assert.AreEqual(85f, Boat.HitPoints);
+            for (int i = 0; i < 100; i++)
+            {
+                Move(Vector3.forward * 2f, 0.04f);
+                Call(reef, "OnTriggerStay", child);
+            }
+            Assert.AreEqual(85f, Boat.HitPoints, "Holding contact with two colliders");
+            Move(Vector3.back * 0.4f, 3f);
+            Assert.AreEqual(85f, Boat.HitPoints, "Reversing away");
+            Move(Vector3.forward * 2f, 2f);
+            Assert.AreEqual(70f, Boat.HitPoints);
+        }
+
+        private BoxCollider ConfigureCoast(Vector3 position, Vector3 size)
         {
             var hull = Create("Hull", Boat.transform).AddComponent<BoxCollider>();
             hull.size = new Vector3(2f, 0.1f, 4f);
@@ -50,6 +88,7 @@ namespace SecondCatch.Tests
             coast.size = size;
             coast.gameObject.layer = layer;
             Physics.SyncTransforms();
+            return coast;
         }
 
         [TestCase(1f, 0.6f)]

@@ -14,6 +14,18 @@ namespace SecondCatch.Boat
         [SerializeField] private WaveController _waves;
         [SerializeField] private BoxCollider _coastHull;
         [SerializeField] private LayerMask _coastLayers;
+        private const float CoastSkin = 0.025f;
+        private readonly System.Collections.Generic.List<BoatDamageSource> _reefContacts = new();
+        private Collider[] _nearbyCoast = new Collider[8];
+        internal bool SweepsLayer(int layer) => _coastHull != null && (_coastLayers.value & (1 << layer)) != 0;
+        internal bool IsCoastHull(Collider other) => other == _coastHull;
+        internal bool BeginReefContact(BoatDamageSource source)
+        {
+            if (_reefContacts.Contains(source)) return false;
+            _reefContacts.Add(source);
+            return true;
+        }
+
         private Vector3 _waveVelocity;
         private Vector3 _propulsionVelocity;
         private Vector3 _lastHullDirection = Vector3.forward;
@@ -216,19 +228,39 @@ namespace SecondCatch.Boat
             Transform hull = _coastHull.transform;
             Vector3 halfSize = CoastHalfSize;
             Vector3 direction = displacement / distance;
-            const float skin = 0.025f;
-            if (Physics.BoxCast(hull.TransformPoint(_coastHull.center), halfSize, direction, out RaycastHit hit,
-                hull.rotation, distance + skin, _coastLayers, QueryTriggerInteraction.Ignore))
+            Vector3 center = hull.TransformPoint(_coastHull.center);
+            if (_reefContacts.Count > 0) ReleaseSeparatedReefs(center, halfSize, hull.rotation);
+            if (Physics.BoxCast(center, halfSize, direction, out RaycastHit hit,
+                hull.rotation, distance + CoastSkin, _coastLayers, QueryTriggerInteraction.Ignore))
             {
-                transform.position += direction * Mathf.Max(0f, hit.distance - skin);
+                transform.position += direction * Mathf.Max(0f, hit.distance - CoastSkin);
+                if (hit.collider.TryGetComponent<BoatDamageSource>(out var hazard) && hazard.isActiveAndEnabled)
+                {
+                    float closingSpeed = -Vector3.Dot(Velocity, hit.normal);
+                    hazard.HitHull(_coastHull, hit.point, closingSpeed, this);
+                }
                 _propulsionVelocity = Vector3.zero;
                 _waveVelocity = Vector3.zero;
                 _longitudinalSpeed = 0f;
-                if (hit.collider.TryGetComponent<BoatDamageSource>(out var hazard))
-                    hazard.HitHull(_coastHull, hit.point);
                 return;
             }
             transform.position += displacement;
+        }
+
+        private void ReleaseSeparatedReefs(Vector3 center, Vector3 halfSize, Quaternion rotation)
+        {
+            // BoxCast stops a skin width short of the surface. Keep the latch across that gap.
+            int count;
+            while ((count = Physics.OverlapBoxNonAlloc(center, halfSize + Vector3.one * (2f * CoastSkin),
+                _nearbyCoast, rotation, _coastLayers, QueryTriggerInteraction.Collide)) == _nearbyCoast.Length)
+                System.Array.Resize(ref _nearbyCoast, count * 2);
+            for (int contact = _reefContacts.Count - 1; contact >= 0; contact--)
+            {
+                bool touching = false;
+                for (int i = 0; i < count && !touching; i++)
+                    touching = _reefContacts[contact] != null && _nearbyCoast[i].gameObject == _reefContacts[contact].gameObject;
+                if (!touching) _reefContacts.RemoveAt(contact);
+            }
         }
 
         private void AdvancePropulsion(float dt)

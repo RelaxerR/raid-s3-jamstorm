@@ -29,13 +29,15 @@ namespace SecondCatch.Tests
             var crew = ButtonIn(panel, "CrewAction");
             Assert.IsFalse(crew.interactable);
             Assert.IsTrue(HasText(panel, "Сохраняет угол руля и гребёт вперёд"));
+            Assert.IsTrue(session.AcceptContract());
             session.Depart();
             session.CatchSchool(1, 50);
             session.Dock();
+            Assert.IsTrue(session.DeliverContract());
             session.Sell();
             yield return null;
             Click(crew);
-            Assert.AreEqual(50, session.Coins);
+            Assert.AreEqual(56, session.Coins);
             Assert.IsTrue(HasText(panel, "Назначить на руль"));
             Click(crew);
             Assert.IsTrue(HasText(panel, "Иван на руле"));
@@ -58,7 +60,7 @@ namespace SecondCatch.Tests
             panel = SceneComponent<PortTradePanel>();
             panel.ShowCrew();
             Assert.IsTrue(HasText(panel, "Нанять · 100 монет"), "После рейса Иван возвращается в пул таверны");
-            Assert.IsFalse(ButtonIn(panel, "CrewAction").interactable, "50 монет не хватает на повторный найм");
+            Assert.IsFalse(ButtonIn(panel, "CrewAction").interactable, "56 монет не хватает на повторный найм");
         }
 
         [UnityTest]
