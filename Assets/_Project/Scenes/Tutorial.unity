@@ -242,6 +242,8 @@ MonoBehaviour:
   _tradeAudio: {fileID: 0}
   _sellSound: {fileID: 0}
   _purchaseSound: {fileID: 0}
+  _musicPort: {fileID: 8300000, guid: 01e81baa668ab9545a06a9bbb6b7d09c, type: 3}
+  _musicGroup: {fileID: -1413524046376438169, guid: 92fa3c2fef6394f7fa54a4f7f5995576, type: 2}
 --- !u!82 &1105
 AudioSource:
   m_ObjectHideFlags: 0
@@ -4312,13 +4314,43 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 76585152f728e43e7920dd59c76231ef, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1519399614}
   m_SourcePrefab: {fileID: 100100000, guid: 76585152f728e43e7920dd59c76231ef, type: 3}
 --- !u!4 &1519399612 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 76585152f728e43e7920dd59c76231ef, type: 3}
   m_PrefabInstance: {fileID: 1519399611}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1519399613 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 76585152f728e43e7920dd59c76231ef, type: 3}
+  m_PrefabInstance: {fileID: 1519399611}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &1519399614
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1519399613}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 3aff9714dac185e4cbb2d6c2148c6a1c, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1521205971
 GameObject:
   m_ObjectHideFlags: 0
@@ -7885,6 +7917,8 @@ MonoBehaviour:
   _reefHit: {fileID: 8300000, guid: 0aa121ca0ccc94c0d80807298f68b778, type: 3}
   _rockHit: {fileID: 8300000, guid: 272886f17279f40f481afa95629ed21a, type: 3}
   _debrisHit: {fileID: 8300000, guid: 5fbf2fa4e1f2d48a59e242f8fbac2bf5, type: 3}
+  _musicSea: {fileID: 8300000, guid: 9a70deecf09237545a93d6e1888c8ce3, type: 3}
+  _musicGroup: {fileID: -1413524046376438169, guid: 92fa3c2fef6394f7fa54a4f7f5995576, type: 2}
 --- !u!82 &2500000025
 AudioSource:
   m_ObjectHideFlags: 0

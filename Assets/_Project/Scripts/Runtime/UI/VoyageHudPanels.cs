@@ -28,7 +28,10 @@ namespace SecondCatch.UI
             _root.pivot = new Vector2(1f, 1f);
             _root.anchoredPosition = new Vector2(minimap.anchoredPosition.x, minimap.anchoredPosition.y - minimap.rect.height - 12f);
             _root.sizeDelta = new Vector2(minimap.rect.width, 200f);
-            go.GetComponent<Image>().color = new Color(0.07f, 0.1f, 0.13f, 0.85f);
+            var skin = go.GetComponent<Image>();
+            UiSprites.Apply(skin, "panel_bg");
+            skin.type = Image.Type.Sliced;
+            skin.color = Color.white;
             _contract = CreateText("Contract", 16, new Vector2(8f, -96f), new Vector2(-8f, -8f));
             _hints = CreateText("Hints", 15, new Vector2(8f, -8f), new Vector2(-8f, -104f));
             _hints.color = new Color(1f, 0.9f, 0.6f, 1f);

@@ -55,6 +55,8 @@ namespace SecondCatch.UI
                 rect.anchoredPosition = new Vector2((i - 1) * 250f, 130f);
                 rect.sizeDelta = new Vector2(230f, 115f);
                 _tierIcons[i] = icon.GetComponent<Image>();
+                UiSprites.Apply(_tierIcons[i], "boat_tier_" + (i + 1));
+                _tierIcons[i].preserveAspect = true;
                 _tierButtons[i] = icon.GetComponent<Button>();
                 _tierButtons[i].onClick.AddListener(() => { _port?.BuyShipTier(); Refresh(); });
                 var name = CreateText(rect, "Name", 20, new Vector2(0f, 20f), new Vector2(220f, 30f));

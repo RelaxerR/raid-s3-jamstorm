@@ -68,6 +68,10 @@ namespace SecondCatch.UI
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             foreach (Text label in GetComponentsInChildren<Text>(true))
                 label.font = font;
+            UiSprites.Apply(_crosshair, "hud_harpoon_crosshair", 64f);
+            if (_catchIcon == null) _catchIcon = UiSprites.Get("hud_cargo_fill_icon");
+            if (_cardBackground == null) _cardBackground = UiSprites.Get("panel_bg");
+            if (_slot == null) _slot = UiSprites.Get("panel_slot");
             Relayout();
             _panels = gameObject.AddComponent<VoyageHudPanels>();
             if (_minimap != null) _panels.Build((RectTransform)transform, (RectTransform)_minimap.transform);
@@ -96,14 +100,14 @@ namespace SecondCatch.UI
                 var map = (RectTransform)_minimap.transform;
                 map.anchorMin = map.anchorMax = new Vector2(1f, 1f);
                 map.pivot = new Vector2(1f, 1f);
-                map.anchoredPosition = new Vector2(-40f, -40f);
+                map.anchoredPosition = new Vector2(-50f, -50f);
             }
             if (_boatStatus != null)
             {
                 var status = (RectTransform)_boatStatus.transform;
                 status.anchorMin = status.anchorMax = new Vector2(0f, 1f);
                 status.pivot = new Vector2(0f, 1f);
-                status.anchoredPosition = new Vector2(40f, -100f);
+                status.anchoredPosition = new Vector2(50f, -102f);
                 status.sizeDelta = new Vector2(340f, status.sizeDelta.y);
                 _boatStatus.RelocateHP((RectTransform)transform);
             }
@@ -112,14 +116,14 @@ namespace SecondCatch.UI
                 var mode = (RectTransform)_controlMode.transform;
                 mode.anchorMin = mode.anchorMax = new Vector2(0f, 0f);
                 mode.pivot = new Vector2(0f, 0f);
-                mode.anchoredPosition = new Vector2(40f, 40f);
+                mode.anchoredPosition = new Vector2(50f, 50f);
             }
             if (_interactionHint != null)
             {
                 var hint = (RectTransform)_interactionHint.transform;
                 hint.anchorMin = hint.anchorMax = new Vector2(1f, 0f);
                 hint.pivot = new Vector2(1f, 0f);
-                hint.anchoredPosition = new Vector2(-40f, 40f);
+                hint.anchoredPosition = new Vector2(-50f, 50f);
                 hint.sizeDelta = new Vector2(460f, hint.sizeDelta.y);
             }
         }
@@ -150,7 +154,7 @@ namespace SecondCatch.UI
                     var netRect = (RectTransform)_netFill.transform;
                     netRect.anchorMin = netRect.anchorMax = new Vector2(0.5f, 0f);
                     netRect.pivot = new Vector2(0.5f, 0f);
-                    netRect.anchoredPosition = new Vector2(0f, 80f);
+                    netRect.anchoredPosition = new Vector2(0f, 88f);
                     netRect.sizeDelta = new Vector2(420f, netRect.sizeDelta.y);
                 }
             }
@@ -173,7 +177,7 @@ namespace SecondCatch.UI
                     var barRect = (RectTransform)_actionBar.transform;
                     barRect.anchorMin = barRect.anchorMax = new Vector2(0.5f, 0f);
                     barRect.pivot = new Vector2(0.5f, 0f);
-                    barRect.anchoredPosition = new Vector2(0f, 124f);
+                    barRect.anchoredPosition = new Vector2(0f, 170f);
                 }
             }
             if (_futureIndicators != null && session != null)

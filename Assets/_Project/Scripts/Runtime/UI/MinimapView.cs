@@ -21,6 +21,13 @@ namespace SecondCatch.UI
 
         private void Awake()
         {
+            // Текст под мини-картой убран по ГД 2026-12-10: подписи живут в панели под картой.
+            if (_caption != null) _caption.gameObject.SetActive(false);
+            var frame = GetComponent<Image>();
+            if (frame == null) frame = gameObject.AddComponent<Image>();
+            UiSprites.Apply(frame, "hud_minimap_frame");
+            frame.type = Image.Type.Sliced;
+            frame.raycastTarget = false;
             if (_boatMarker == null) return;
             var text = _boatMarker.GetComponent<Text>();
             if (text == null) return;

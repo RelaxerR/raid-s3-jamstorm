@@ -29,6 +29,10 @@ namespace SecondCatch.UI
         public void Render(PlayerController player, DeckCatch deckCatch = null, HarpoonStation stationFeedback = null)
         {
             if (_label == null) return;
+            // Панель скейлится под текст, чтобы строки не выходили за края (ГД 2026-12-10).
+            var root = transform as RectTransform;
+            if (root == null) root = gameObject.AddComponent<RectTransform>();
+            root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _label.preferredHeight + 16f);
             if (player == null) { _label.text = "Управление недоступно"; return; }
             if (player.CanDock)
             {

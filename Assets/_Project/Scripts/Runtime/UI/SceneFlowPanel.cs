@@ -11,7 +11,7 @@ namespace SecondCatch.UI
             var sea = GetComponent<HomeShallowsController>();
             if (app != null && sea == null && GetComponent<HomePortController>() != null) return;
             GUILayout.BeginArea(sea != null && app != null
-                ? new Rect(20, 20, 200, 40)
+                ? new Rect(50, 50, 200, 40)
                 : new Rect(30, 120, 600, 600));
             if (app == null)
             {

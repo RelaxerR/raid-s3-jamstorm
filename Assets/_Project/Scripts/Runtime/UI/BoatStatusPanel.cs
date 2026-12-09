@@ -31,12 +31,17 @@ namespace SecondCatch.UI
             _root = transform as RectTransform;
             if (_root == null) _root = gameObject.AddComponent<RectTransform>();
             if (_hitPointsFill != null) _track = (RectTransform)_hitPointsFill.transform.parent;
-            if (GetComponent<Image>() == null)
+            var rootImage = GetComponent<Image>();
+            if (rootImage == null)
             {
-                var background = gameObject.AddComponent<Image>();
-                background.color = new Color(0.07f, 0.1f, 0.13f, 0.85f);
-                background.raycastTarget = true;
+                rootImage = gameObject.AddComponent<Image>();
+                rootImage.color = new Color(0.07f, 0.1f, 0.13f, 0.85f);
             }
+            // Без raycastTarget кнопка сворачивания не получала клики ЛКМ (ГД 2026-12-10).
+            rootImage.raycastTarget = true;
+            UiSprites.Apply(rootImage, "panel_bg");
+            rootImage.type = Image.Type.Sliced;
+            rootImage.color = Color.white;
             var toggle = gameObject.AddComponent<Button>();
             toggle.transition = Selectable.Transition.None;
             toggle.onClick.AddListener(() => _collapsed = !_collapsed);
@@ -59,8 +64,23 @@ namespace SecondCatch.UI
             _track.SetParent(hudRoot, false);
             _track.anchorMin = _track.anchorMax = new Vector2(0.5f, 0f);
             _track.pivot = new Vector2(0.5f, 0f);
-            _track.anchoredPosition = new Vector2(0f, 40f);
+            _track.anchoredPosition = new Vector2(0f, 50f);
             _track.sizeDelta = new Vector2(420f, 26f);
+            var trackImage = _track.GetComponent<Image>();
+            if (trackImage != null)
+            {
+                UiSprites.Apply(trackImage, "hud_hp_bar");
+                trackImage.type = Image.Type.Sliced;
+            }
+            if (_hitPointsFill != null) UiSprites.Apply(_hitPointsFill, "hud_hp_bar_strip");
+            var hullIcon = new GameObject("HullIcon", typeof(RectTransform), typeof(Image));
+            hullIcon.layer = gameObject.layer;
+            var iconRect = (RectTransform)hullIcon.transform;
+            iconRect.SetParent(hudRoot, false);
+            iconRect.anchorMin = iconRect.anchorMax = new Vector2(0.5f, 0f);
+            iconRect.pivot = new Vector2(0.5f, 0.5f);
+            iconRect.anchoredPosition = new Vector2(-240f, 63f);
+            UiSprites.Apply(hullIcon.GetComponent<Image>(), "icon_upgrade_hp", 40f);
             _hpText = CreateChildText("HpValue", 18, Vector2.zero, Vector2.zero, _track);
             _hpText.alignment = TextAnchor.MiddleCenter;
             _hpText.color = Color.white;

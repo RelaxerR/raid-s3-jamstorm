@@ -116,7 +116,9 @@ namespace SecondCatch.UI
                 var child = copy.transform.GetChild(i);
                 if (child.name == "SellAmberIcon")
                 {
-                    child.GetComponent<Image>().color = new Color(0.45f, 0.75f, 0.45f);
+                    var iconImage = child.GetComponent<Image>();
+                    iconImage.sprite = UiSprites.Get("icon_fish_predator");
+                    iconImage.color = Color.white;
                     break;
                 }
             }
