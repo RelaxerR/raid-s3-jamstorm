@@ -128,7 +128,7 @@ namespace SecondCatch.UI
                 _tierButtons[i].interactable = next && session.CanBuyShipTier;
                 _tierIcons[i].color = owned ? new Color(0.35f, 0.5f, 0.35f, 0.95f)
                     : next ? new Color(0.5f, 0.4f, 0.22f, 0.95f) : new Color(0.2f, 0.2f, 0.22f, 0.8f);
-                _tierPrices[i].text = i == 0 ? "есть" : owned ? "куплено"
+                _tierPrices[i].text = i == 0 ? "Есть" : owned ? "Куплено"
                     : session.TierUnlocked(i) ? TierPrice(i, "\n")
                     : i == 1 ? $"После контракта {FishContract.StageCount}\n{TierPrice(i, "\n")}"
                     : "Шхуна · RoadMap";
@@ -162,7 +162,8 @@ namespace SecondCatch.UI
         private static void Set(Button button, Text label, bool available, string text)
         {
             button.interactable = available;
-            button.image.color = available ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
+            // Белая подсветка делала белый текст нечитаемым (ГД 2026-12-09).
+            button.image.color = available ? new Color(0.62f, 0.46f, 0.26f, 1f) : new Color(0.3f, 0.26f, 0.2f, 0.7f);
             label.text = text;
         }
 

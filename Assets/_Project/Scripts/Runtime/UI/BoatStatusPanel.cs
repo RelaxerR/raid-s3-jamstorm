@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace SecondCatch.UI
 {
-    /// <summary>Показывает движение, парус, ветер, HP, получение урона и возврат в порт.</summary>
+    /// <summary>Показывает движение, парус, ветер и урон; HP-бар с числом живёт отдельно внизу HUD (ГД 2026-12-09).</summary>
     public sealed class BoatStatusPanel : MonoBehaviour
     {
         [SerializeField] private Text _status;
@@ -15,20 +15,93 @@ namespace SecondCatch.UI
         [SerializeField] private Color _criticalColor = new Color(0.95f, 0.25f, 0.2f);
         [SerializeField] private Color _damageColor = new Color(1f, 0.65f, 0.15f);
 
+        private RectTransform _root;
+        private RectTransform _track;
+        private Text _hpText;
+        private Text _header;
+        private bool _collapsed;
+
+        private void Awake()
+        {
+            _root = (RectTransform)transform;
+            if (_hitPointsFill != null) _track = (RectTransform)_hitPointsFill.transform.parent;
+            if (GetComponent<Image>() == null)
+            {
+                var background = gameObject.AddComponent<Image>();
+                background.color = new Color(0.07f, 0.1f, 0.13f, 0.85f);
+                background.raycastTarget = true;
+            }
+            var toggle = gameObject.AddComponent<Button>();
+            toggle.transition = Selectable.Transition.None;
+            toggle.onClick.AddListener(() => _collapsed = !_collapsed);
+            _header = CreateChildText("Header", 18, new Vector2(8f, -8f), new Vector2(-8f, -32f));
+            _header.alignment = TextAnchor.UpperLeft;
+            _header.fontStyle = FontStyle.Bold;
+            _header.color = Color.white;
+            if (_status != null)
+            {
+                _status.rectTransform.offsetMin = new Vector2(8f, 8f);
+                _status.rectTransform.offsetMax = new Vector2(-8f, -36f);
+            }
+        }
+
+        /// <summary>HP-бар с числовым значением — в нижнюю центральную часть HUD (ГД 2026-12-09).</summary>
+        public void RelocateHP(RectTransform hudRoot)
+        {
+            if (_track == null || hudRoot == null) return;
+            _track.SetParent(hudRoot, false);
+            _track.anchorMin = _track.anchorMax = new Vector2(0.5f, 0f);
+            _track.pivot = new Vector2(0.5f, 0f);
+            _track.anchoredPosition = new Vector2(0f, 40f);
+            _track.sizeDelta = new Vector2(420f, 26f);
+            _hpText = CreateChildText("HpValue", 18, Vector2.zero, Vector2.zero, _track);
+            _hpText.alignment = TextAnchor.MiddleCenter;
+            _hpText.color = Color.white;
+            _hpText.fontStyle = FontStyle.Bold;
+        }
+
+        private Text CreateChildText(string name, int size, Vector2 offsetMin, Vector2 offsetMax, RectTransform parent = null)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
+            go.layer = gameObject.layer;
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(parent != null ? parent : _root, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = offsetMin;
+            rect.offsetMax = offsetMax;
+            var text = go.GetComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = size;
+            text.raycastTarget = false;
+            return text;
+        }
+
         public void Render(BoatController boat)
         {
             BoatHealth health = boat != null ? boat.Health : null;
+            float fraction = boat != null ? boat.HitPoints / boat.MaxHitPoints : 0f;
             if (_hitPointsFill != null)
             {
-                float fraction = boat != null ? boat.HitPoints / boat.MaxHitPoints : 0f;
                 _hitPointsFill.rectTransform.anchorMax = new Vector2(fraction, 1f);
                 _hitPointsFill.color = health != null && health.DamageFeedbackActive ? _damageColor
                     : Color.Lerp(_criticalColor, _healthyColor, fraction);
             }
+            if (_hpText != null)
+                _hpText.text = boat != null ? $"HP {boat.HitPoints:0}/{boat.MaxHitPoints:0}" : "HP —";
+            if (_header != null)
+                _header.text = _collapsed ? "Лодка ▸" : "Лодка ▾";
             if (_status == null) return;
+            _status.gameObject.SetActive(!_collapsed);
+            if (_collapsed)
+            {
+                _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 36f);
+                return;
+            }
             if (boat == null)
             {
                 _status.text = "Лодка недоступна";
+                _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _status.preferredHeight + 44f);
                 return;
             }
             bool sail = boat.SailSpeedContribution > 0f;
@@ -55,11 +128,11 @@ namespace SecondCatch.UI
             string movement = boat.IsRespawning ? "Лодка возвращается в порт"
                 : boat.Wind != null && boat.Wind.IsInOuterCalm ? "К острову на вёслах · W у руля" : $"Движение {source}";
             string helmsman = boat.HelmActive ? "игрок" : boat.Helm != null && boat.Helm.CrewSteering ? "Иван" : "свободен";
-            _status.text = $"ЛОДКА   HP {boat.HitPoints:0}/{boat.MaxHitPoints:0}{damage}\n" +
-                $"Скорость {boat.LongitudinalSpeed:+0.0;-0.0;0.0} · ход {boat.CurrentSpeed:0.0} ед/с\n" +
+            _status.text = $"Скорость {boat.LongitudinalSpeed:+0.0;-0.0;0.0} · ход {boat.CurrentSpeed:0.0} ед/с{damage}\n" +
                 $"Парус {sailPosition} · {boat.SailAngle:+0;-0;0}°\n" +
                 $"Эффективность вперёд {boat.SailEfficiency:0%}\n{wind}\n" +
                 $"{movement}\n{boat.RowingAvailabilityText}\nРуль · {helmsman} · {steering} {boat.RudderAngle:+0;-0;0}°";
+            _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _status.preferredHeight + 44f);
         }
     }
 }

@@ -43,6 +43,7 @@ namespace SecondCatch.UI
         private NetFillView _netFill;
         private StationActionBar _actionBar;
         private BarrelAutomation _barrelAutomation;
+        private VoyageHudPanels _panels;
 
         /// <summary>Подключает prefab HUD к контроллерам другой сцены без поиска объектов.</summary>
         public void Bind(BoatController boat, PlayerController player, Transform mapCenter = null)
@@ -67,6 +68,9 @@ namespace SecondCatch.UI
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             foreach (Text label in GetComponentsInChildren<Text>(true))
                 label.font = font;
+            Relayout();
+            _panels = gameObject.AddComponent<VoyageHudPanels>();
+            if (_minimap != null) _panels.Build((RectTransform)transform, (RectTransform)_minimap.transform);
             if (_harpoon != null)
             {
                 CreateCatchCard(font);
@@ -81,6 +85,42 @@ namespace SecondCatch.UI
                 deathGo.layer = gameObject.layer;
                 deathGo.transform.SetParent(transform, false);
                 deathGo.AddComponent<DeathSummaryView>().Build(_voyage, font);
+            }
+        }
+
+        // Новые места панелей и отступы 20-50 px от краёв (ГД 2026-12-09).
+        private void Relayout()
+        {
+            if (_minimap != null)
+            {
+                var map = (RectTransform)_minimap.transform;
+                map.anchorMin = map.anchorMax = new Vector2(1f, 1f);
+                map.pivot = new Vector2(1f, 1f);
+                map.anchoredPosition = new Vector2(-40f, -40f);
+            }
+            if (_boatStatus != null)
+            {
+                var status = (RectTransform)_boatStatus.transform;
+                status.anchorMin = status.anchorMax = new Vector2(0f, 1f);
+                status.pivot = new Vector2(0f, 1f);
+                status.anchoredPosition = new Vector2(40f, -100f);
+                status.sizeDelta = new Vector2(340f, status.sizeDelta.y);
+                _boatStatus.RelocateHP((RectTransform)transform);
+            }
+            if (_controlMode != null)
+            {
+                var mode = (RectTransform)_controlMode.transform;
+                mode.anchorMin = mode.anchorMax = new Vector2(0f, 0f);
+                mode.pivot = new Vector2(0f, 0f);
+                mode.anchoredPosition = new Vector2(40f, 40f);
+            }
+            if (_interactionHint != null)
+            {
+                var hint = (RectTransform)_interactionHint.transform;
+                hint.anchorMin = hint.anchorMax = new Vector2(1f, 0f);
+                hint.pivot = new Vector2(1f, 0f);
+                hint.anchoredPosition = new Vector2(-40f, 40f);
+                hint.sizeDelta = new Vector2(460f, hint.sizeDelta.y);
             }
         }
 
@@ -107,6 +147,11 @@ namespace SecondCatch.UI
                     go.transform.SetParent(transform, false);
                     _netFill = go.AddComponent<NetFillView>();
                     _netFill.Build(net, font);
+                    var netRect = (RectTransform)_netFill.transform;
+                    netRect.anchorMin = netRect.anchorMax = new Vector2(0.5f, 0f);
+                    netRect.pivot = new Vector2(0.5f, 0f);
+                    netRect.anchoredPosition = new Vector2(0f, 80f);
+                    netRect.sizeDelta = new Vector2(420f, netRect.sizeDelta.y);
                 }
             }
             if (_netFill != null) _netFill.Render();
@@ -125,6 +170,10 @@ namespace SecondCatch.UI
                     barGo.transform.SetParent(transform, false);
                     _actionBar = barGo.AddComponent<StationActionBar>();
                     _actionBar.Build(net, _boat.Sail, _barrelAutomation, font);
+                    var barRect = (RectTransform)_actionBar.transform;
+                    barRect.anchorMin = barRect.anchorMax = new Vector2(0.5f, 0f);
+                    barRect.pivot = new Vector2(0.5f, 0f);
+                    barRect.anchoredPosition = new Vector2(0f, 124f);
                 }
             }
             if (_futureIndicators != null && session != null)
@@ -198,6 +247,10 @@ namespace SecondCatch.UI
                 }
                 _minimap.RenderSchools(positions, nearest, label);
             }
+            if (_panels != null)
+                _panels.Render(session, _voyage, boatAvailable ? _boat : null,
+                    _voyage != null ? _voyage.Net : null, _deckCatch,
+                    _minimap != null ? _minimap.NearestSchoolLabel : "");
         }
 
         private void CreateCatchCard(Font font)

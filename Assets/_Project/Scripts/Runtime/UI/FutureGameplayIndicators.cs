@@ -21,6 +21,7 @@ namespace SecondCatch.UI
         private int _scales;
         private float _woodWidth = -1f;
         private float _woodPixelsPerUnit;
+        private Text _scalesPlate;
 
         public void HideAll()
         {
@@ -73,8 +74,30 @@ namespace SecondCatch.UI
             _scales = scales;
             _woodWidth = width;
             _woodPixelsPerUnit = pixelsPerUnit;
-            _wood.text = $"Древесина: {count} · Чешуя: {scales}";
+            // Две отдельные плашки в панели улова (ГД 2026-12-09).
+            if (_scalesPlate == null)
+            {
+                var go = new GameObject("ScalesPlate", typeof(RectTransform), typeof(Text));
+                go.layer = gameObject.layer;
+                var rect = (RectTransform)go.transform;
+                rect.SetParent(_wood.transform.parent, false);
+                rect.anchorMin = _wood.rectTransform.anchorMin;
+                rect.anchorMax = _wood.rectTransform.anchorMax;
+                rect.pivot = _wood.rectTransform.pivot;
+                rect.sizeDelta = new Vector2(150f, _wood.rectTransform.rect.height);
+                _scalesPlate = go.GetComponent<Text>();
+                _scalesPlate.font = _wood.font;
+                _scalesPlate.fontSize = _wood.fontSize;
+                _scalesPlate.color = _wood.color;
+                _scalesPlate.alignment = _wood.alignment;
+                _scalesPlate.raycastTarget = false;
+            }
+            _wood.text = $"Древесина: {count}";
+            _scalesPlate.text = $"Чешуя: {scales}";
+            _scalesPlate.rectTransform.anchoredPosition = _wood.rectTransform.anchoredPosition
+                + new Vector2(_wood.rectTransform.rect.width + 12f, 0f);
             _wood.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _wood.preferredHeight + 4f);
+            _scalesPlate.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _scalesPlate.preferredHeight + 4f);
         }
         public void SetHarpoonLine(float tension, float length, float progress, float maxLength)
         {

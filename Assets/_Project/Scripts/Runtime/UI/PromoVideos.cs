@@ -58,24 +58,7 @@ namespace SecondCatch.UI
             hint.fontSize = 22;
             hint.alignment = TextAnchor.MiddleCenter;
             hint.color = Color.white;
-            hint.text = "Удерживайте Space 1,5 с — пропустить ролик";
-            var bar = new GameObject("SkipBar", typeof(RectTransform)).AddComponent<Image>();
-            bar.transform.SetParent(go.transform, false);
-            var barRect = bar.rectTransform;
-            barRect.anchorMin = barRect.anchorMax = new Vector2(0.5f, 0f);
-            barRect.pivot = new Vector2(0.5f, 0f);
-            barRect.anchoredPosition = new Vector2(0f, 26f);
-            barRect.sizeDelta = new Vector2(300f, 6f);
-            bar.color = new Color(1f, 1f, 1f, 0.25f);
-            var fill = new GameObject("SkipFill", typeof(RectTransform)).AddComponent<Image>();
-            fill.transform.SetParent(bar.transform, false);
-            var fillRect = fill.rectTransform;
-            fillRect.anchorMin = new Vector2(0f, 0f);
-            fillRect.anchorMax = new Vector2(0f, 1f);
-            fillRect.pivot = new Vector2(0f, 0.5f);
-            fillRect.anchoredPosition = Vector2.zero;
-            fillRect.sizeDelta = new Vector2(0f, 0f);
-            fill.color = Color.white;
+            hint.text = "Space — пропустить";
 
             var player = go.AddComponent<VideoPlayer>();
             player.clip = clip;
@@ -95,13 +78,10 @@ namespace SecondCatch.UI
             {
                 player.Play();
                 float deadline = Time.realtimeSinceStartup + (float)clip.length + 5f;
-                float held = 0f;
                 while (!finished && !failed && Time.realtimeSinceStartup < deadline)
                 {
                     var keyboard = Keyboard.current;
-                    held = keyboard != null && keyboard.spaceKey.isPressed ? held + Time.unscaledDeltaTime : 0f;
-                    fillRect.sizeDelta = new Vector2(300f * Mathf.Clamp01(held / SkipHoldSeconds), 0f);
-                    if (held >= SkipHoldSeconds) break;
+                    if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame) break;
                     yield return null;
                 }
             }
