@@ -677,7 +677,7 @@ namespace SecondCatch.Tests
                 boat.SetSailRaised(true);
                 yield return WaitFor(() => net.SpilledThisHaul > 0 && label.text.Contains("Улов уходит!"), "Spill at helm");
                 Assert.AreSame(boat.Helm, player.ActiveStation);
-                StringAssert.Contains("S — поднять", label.text);
+                StringAssert.Contains("S на станции сети", label.text);
                 if (drainCompletely)
                 {
                     Time.timeScale = 4f;
