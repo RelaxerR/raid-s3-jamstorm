@@ -351,6 +351,14 @@ namespace SecondCatch.EditorTools
                 var tn = mb.GetType().Name;
                 if (tn == "TutorialController") markSubtree(mb.transform);
                 else if (keepComp.Contains(tn)) markPath(mb.transform);
+
+                if (mb is HarpoonStation)
+                {
+                    using var station = new SerializedObject(mb);
+                    if (station.FindProperty("_target").objectReferenceValue is not Collider target)
+                        throw new System.InvalidOperationException("Tutorial scene lacks the harpoon target.");
+                    markSubtree(target.transform);
+                }
             }
             var keepSubtreeNames = new HashSet<string> { "Boat", "Sea", "HomeIsland" };
             var keepPathNames = new HashSet<string> { "IslandCenter", "BoatRespawnPoint", "Directional Light", "Main Camera" };

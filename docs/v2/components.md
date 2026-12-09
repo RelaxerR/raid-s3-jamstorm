@@ -23,7 +23,7 @@
 | `Boat/BoatBuoyancy.cs` | Управляемая вертикальная поддержка и качка по четырём Transform | [Плавучесть](../boat-waves-buoyancy.md) |
 | `Boat/BoatHealth.cs` | Адаптер HP и контактного урона для сессии, локальные HP автономной сцены | [HP](../boat-waves-buoyancy.md) |
 | `Boat/BoatRespawnController.cs` | Возврат в порт, освобождение станций, сброс движения, восстановление игрока/HP | [Респавн](../boat-waves-buoyancy.md) |
-| `Boat/BoatDamageSource.cs` | Reef/Rock/Debris, 15/25/5 HP, cooldown контактов | [Источники урона](../boat-waves-buoyancy.md) |
+| `Boat/BoatDamageSource.cs` | Риф — удар от 0,8 м/с, скала и мусор — контакт с задержкой. Урон 15/25/5 HP | [Источники урона](../boat-waves-buoyancy.md) |
 | `Fishing/FishSchool.cs`, `Stations/NetStation.cs` | Ручная сеть, захват косяка и выгрузка | [Груз](entities/cargo.md) |
 | `Fishing/DeckCatch.cs`, `Fishing/FishOnDeck.cs` | Рыба на палубе, попадание ЛКМ и перенос в бочку | [Груз](entities/cargo.md) |
 | `Fishing/CargoHold.cs`, `Fishing/CargoFish.cs` | Локальное отображение и укладка рыбы на лодке | [Груз](entities/cargo.md) |

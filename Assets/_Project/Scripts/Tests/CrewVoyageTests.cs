@@ -12,6 +12,7 @@ namespace SecondCatch.Tests
             var session = new SoloGameSession();
             DeliverContracts(session, 5);
             Earn(session, 900);
+            session.CheatUnlockHarpoon();
             long before = session.Coins;
             int total = 0;
             foreach (CrewMember member in CrewRoster.All)
@@ -39,7 +40,7 @@ namespace SecondCatch.Tests
         {
             var session = new SoloGameSession();
             Earn(session, 900);
-            Assert.IsTrue(session.CanHireCrew(SoloGameSession.HELMSMAN_ID));
+            Assert.IsFalse(session.CanHireCrew(SoloGameSession.HELMSMAN_ID), "Иван открывается первым контрактом");
             foreach (CrewMember member in CrewRoster.All)
                 if (member.UnlockContracts > 0)
                     Assert.IsFalse(session.CanHireCrew(member.Id), member.Id);
@@ -57,6 +58,7 @@ namespace SecondCatch.Tests
         public void HireIsPortOnlyAndAssignmentIsBoundToTheMemberStation()
         {
             var session = new SoloGameSession();
+            DeliverOne(session);
             Earn(session, 300);
             Assert.IsTrue(session.HireCrew(SoloGameSession.HELMSMAN_ID));
             Assert.IsFalse(session.AssignCrew(SoloGameSession.HELMSMAN_ID, SoloGameSession.NET_ID));
@@ -73,6 +75,7 @@ namespace SecondCatch.Tests
         public void SavedSessionRestoresTheFullTavernPool()
         {
             var session = new SoloGameSession();
+            DeliverOne(session);
             Earn(session, 300);
             Assert.IsTrue(session.HireCrew(SoloGameSession.HELMSMAN_ID));
             Assert.IsTrue(session.AssignCrew(SoloGameSession.HELMSMAN_ID, SoloGameSession.HELM_ID));

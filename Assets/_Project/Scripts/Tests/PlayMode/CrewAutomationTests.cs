@@ -56,6 +56,9 @@ namespace SecondCatch.Tests
             DeliverOne(session);
             Earn(session, 200);
             Assert.IsFalse(session.HarpoonOwned);
+            Assert.IsFalse(session.CanHireCrew("crew.foma"), "Фома не наймается без купленного гарпуна");
+            // Назначение в обход гейта читом: станция всё равно не должна стрелять без гарпуна.
+            session.CheatHireAll();
             yield return DepartWithFomaNearFish(session);
             var harpoon = SceneComponent<HarpoonStation>();
             Assert.IsFalse(harpoon.CrewActive);
@@ -96,8 +99,11 @@ namespace SecondCatch.Tests
 
         private static IEnumerator DepartWithFomaNearFish(SoloGameSession session)
         {
-            Assert.IsTrue(session.HireCrew("crew.foma"));
-            Assert.IsTrue(session.AssignCrew("crew.foma", SoloGameSession.HARPOON_ID));
+            if (!session.IsHired("crew.foma"))
+            {
+                Assert.IsTrue(session.HireCrew("crew.foma"));
+                Assert.IsTrue(session.AssignCrew("crew.foma", SoloGameSession.HARPOON_ID));
+            }
             Assert.IsTrue(App.Depart());
             yield return WaitForScene(GameScenes.SEA);
 

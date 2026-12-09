@@ -72,9 +72,6 @@ namespace SecondCatch.Solo
         public const string BARREL_ID = "barrel.1";
 
         public int ContractsDelivered { get; private set; }
-        public bool SpeedUpgradeUnlocked => ContractsDelivered >= 1;
-        public bool SailorHireUnlocked => ContractsDelivered >= 1;
-        public bool ExtraBarrelUnlocked => ContractsDelivered >= 2;
 
         /// <summary>Нанятые на текущий рейс; после порта или гибели возвращаются в пул таверны.</summary>
         public bool IsHired(string crewId) => crewId != null && _hired.Contains(crewId);
@@ -84,7 +81,9 @@ namespace SecondCatch.Solo
         public bool CanHireCrew(string crewId)
         {
             CrewMember member = CrewRoster.Member(crewId);
-            return InPort && member != null && IsUnlocked(member) && !IsHired(crewId) && Coins >= member.Price;
+            // Фома не наймается без купленного гарпуна: иначе 200 монет уходят на бесполезного матроса (ГД 2026-12-09).
+            return InPort && member != null && IsUnlocked(member) && !IsHired(crewId) && Coins >= member.Price
+                && (member.StationId != HARPOON_ID || HarpoonOwned);
         }
 
         public bool CanAssignCrew(string crewId, string stationId)
