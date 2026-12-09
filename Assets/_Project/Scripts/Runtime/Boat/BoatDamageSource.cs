@@ -18,7 +18,7 @@ namespace SecondCatch.Boat
         public float Damage => Mathf.Max(0f, _type == BoatObstacleType.Reef ? _reefDamage
             : _type == BoatObstacleType.Rock ? _rockDamage : _debrisDamage);
 
-        [SerializeField, Min(0f)] private float _minimumReefImpactSpeed = 0.8f;
+        [SerializeField, Min(0f)] private float _minimumReefImpactSpeed = 1.2f;
         internal bool IsReef => _type == BoatObstacleType.Reef;
         private Collider _obstacle;
 

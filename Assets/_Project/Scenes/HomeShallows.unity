@@ -206,10 +206,10 @@ MonoBehaviour:
   _attackSound: {fileID: 8300000, guid: 90dfc2e504760438da36691d7e286f2b, type: 3}
   _spawnDistance: 18
   _spawnHeight: 1.5
-  _pursuitSpeed: 4.5
-  _attackDistance: 2.5
-  _attackInterval: 2
-  _attackDamage: 5
+  _pursuitSpeed: 3.4
+  _attackDistance: 1.5
+  _attackInterval: 6
+  _attackDamage: 15
 --- !u!114 &1103
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17751,7 +17751,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _islandCenter: {fileID: 2700000001}
   _ocean: {fileID: 2500000001}
-  _calmRadius: 12
+  _calmRadius: 50
   _maximumForceRadius: 200
   _minimumForce: 0.015
   _maximumForce: 1.2
