@@ -14,6 +14,36 @@ namespace SecondCatch.UI
         [SerializeField, Min(0f)] private float _markerPadding = 14f;
         public RectTransform FutureMarkers => _futureMarkers;
 
+        private void Awake()
+        {
+            if (_boatMarker == null) return;
+            var text = _boatMarker.GetComponent<Text>();
+            if (text == null) return;
+            // Во встроенном шрифте нет глифа «▲»: маркер рисовался пустым местом (#86).
+            var image = _boatMarker.gameObject.AddComponent<Image>();
+            image.sprite = CreateArrowSprite();
+            image.color = text.color;
+            image.raycastTarget = false;
+            Destroy(text);
+        }
+
+        private static Sprite CreateArrowSprite()
+        {
+            const int n = 32;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var pixels = new Color[n * n];
+            for (int y = 0; y < n; y++)
+            {
+                float half = (y + 0.5f) / n * (n * 0.5f);
+                for (int x = 0; x < n; x++)
+                    pixels[y * n + x] = Mathf.Abs(x - (n - 1) * 0.5f) <= half ? Color.white : Color.clear;
+            }
+            tex.SetPixels(pixels);
+            tex.Apply();
+            tex.hideFlags = HideFlags.DontSave;
+            return Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), n);
+        }
+
         public void Render(Transform boat, Vector3 center)
         {
             if (_boatMarker == null || _mapArea == null) return;

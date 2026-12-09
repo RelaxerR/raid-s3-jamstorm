@@ -26,6 +26,7 @@ namespace SecondCatch.Application
         private SoloGameSession _session;
         public SoloGameSession Session => _session;
         internal bool DockArmed => _portZone.ReadyToDock;
+        internal bool InBerth => _portZone.InBerth;
         public BoatRepairController Repair => _repair;
         internal VoyageAudio Audio => _audio;
         public NetStation Net => _net;

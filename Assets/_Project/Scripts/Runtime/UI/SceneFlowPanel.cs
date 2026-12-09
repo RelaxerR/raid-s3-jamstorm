@@ -22,9 +22,12 @@ namespace SecondCatch.UI
             GUI.enabled = !app.IsLoading;
             if (sea != null && app.Session != null)
             {
-                if (sea.Voyaging) GUILayout.Label(sea.DockArmed
-                    ? "Вернитесь между тумбами причала."
-                    : "Для возврата сначала выведите лодку целиком за тумбы.");
+                // Внутри зоны швартовки команда «вернитесь» противоречила подсказке удержания E (#84).
+                if (sea.Voyaging) GUILayout.Label(sea.InBerth
+                    ? "Швартовка доступна: удерживайте E у пирса."
+                    : sea.DockArmed
+                        ? "Вернитесь между тумбами причала."
+                        : "Для возврата сначала выведите лодку целиком за тумбы.");
                 if (GUILayout.Button("Главное меню", GUILayout.Width(150))) app.OpenMenu();
             }
             GUI.enabled = true;

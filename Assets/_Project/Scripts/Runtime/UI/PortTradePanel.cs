@@ -65,6 +65,15 @@ namespace SecondCatch.UI
             _buyBarrel.gameObject.SetActive(false);
             _buyHarpoonLine.gameObject.SetActive(false);
             if (_speedUpgrade != null) _speedUpgrade.gameObject.SetActive(false);
+            // При 1000×620 вторая строка ресурсов обрезалась vertical truncate (#87).
+            if (_wood != null)
+            {
+                _wood.resizeTextForBestFit = false;
+                _wood.fontSize = 14;
+                _wood.horizontalOverflow = HorizontalWrapMode.Wrap;
+                _wood.verticalOverflow = VerticalWrapMode.Overflow;
+                ((RectTransform)_wood.transform).sizeDelta = new Vector2(190f, 40f);
+            }
             Close();
         }
 
