@@ -81,7 +81,7 @@ namespace SecondCatch.Tests
             Assert.NotNull(map);
             var coast = map.GetComponentsInChildren<MeshCollider>();
             Assert.IsTrue(coast.Any(c => c.name == "TERR_main" && c.gameObject.layer == LayerMask.NameToLayer("VoyageCoast")));
-            Assert.AreEqual(10, Schools().Count(s => s.SchoolId >= 101));
+            Assert.AreEqual(12, Schools().Count(s => s.SchoolId >= 101));
             Assert.AreEqual(Schools().Length, Schools().Select(s => s.SchoolId).Distinct().Count());
             Assert.NotNull(SceneComponent<DayNightCycle>());
             var sky = RenderSettings.skybox;

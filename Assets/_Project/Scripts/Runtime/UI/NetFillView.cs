@@ -94,6 +94,8 @@ namespace SecondCatch.UI
             _label.text = $"Сеть {count}/{capacity}" + loss;
             if (_net.Deployed && count > 0)
                 _label.text += spilling ? "\nУлов уходит! S на станции сети" : "\nПоднять улов: S на станции сети";
+            if (_net.LacksFlow)
+                _label.text += "\nМало хода: сеть не ловит — дайте лодке дрейфовать";
             if (_hover)
             {
                 _tooltip.SetActive(true);
@@ -101,7 +103,7 @@ namespace SecondCatch.UI
                     ? "На ходу рыба уходит.\nЗаймите станцию сети и нажмите S."
                     : _net.State switch
                     {
-                        NetState.Deployed => "Косяки попадают в сеть при касании.\nНа станции сети нажмите S для подъёма.",
+                        NetState.Deployed => "Косяки попадают в сеть при касании.\nСеть ловит на ходу: дрейфа достаточно.\nНа станции сети нажмите S для подъёма.",
                         NetState.Stowed => "На станции сети нажмите W, чтобы опустить сеть.",
                         _ => _net.Status
                     };

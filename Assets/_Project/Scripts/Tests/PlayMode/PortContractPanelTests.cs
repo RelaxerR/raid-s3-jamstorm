@@ -148,7 +148,7 @@ namespace SecondCatch.Tests
             Click(action);
             Click(ButtonIn(panel, "CloseContract"));
             Assert.IsTrue(App.Depart());
-            yield return LandSchoolAndStoreFish(boat, Schools().Single(school => school.SchoolId == 102), 10);
+            yield return LandSchoolAndStoreFish(boat, Schools().Single(school => school.SchoolId == 102), 12);
             yield return WaitFor(() => SceneComponent<PortZone>().ReadyToDock, "Second voyage must clear the port");
             PlaceBoat(boat, departure);
             yield return WaitForPort();
@@ -158,7 +158,8 @@ namespace SecondCatch.Tests
             Assert.AreEqual(FishContractState.Available, session.Contract.State, "Второй контракт открывает крупную партию");
             Assert.AreEqual(2, session.Contract.Stage);
             Assert.AreEqual(96, session.Coins);
-            Assert.AreEqual(0, session.Cargo.Count);
+            // Порция янтаря 12 при контракте 10: запасные 2 рыбы остаются в бочке (ГД 2026-12-09).
+            Assert.AreEqual(2, session.Cargo.Count);
         }
     }
 }

@@ -27,6 +27,7 @@ namespace SecondCatch.Fishing
         internal float RespawnSeconds => _respawnSeconds;
         public int SchoolId => _schoolId;
         public string FishId => _fishId;
+        public int Portion => _portion;
 
         private Transform[] _fish;
         private Vector3[] _restPos;

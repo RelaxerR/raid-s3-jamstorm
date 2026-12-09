@@ -1850,7 +1850,7 @@ MonoBehaviour:
   _capacity: 100
   _lowerSeconds: 0.5
   _raiseSeconds: 1.5
-  _minimumCaptureSpeed: 0.18
+  _minimumCaptureSpeed: 0.05
   _spillDelay: 3
   _spillPercentPerSecond: 10
   _spillSpeed: 0.2
