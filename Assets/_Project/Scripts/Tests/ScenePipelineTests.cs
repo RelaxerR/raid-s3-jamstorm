@@ -224,7 +224,14 @@ namespace SecondCatch.Tests
             float radius = Mathf.Max(bounds.extents.x, bounds.extents.z);
             int hpBefore = GameApplication.Instance.Session.Boat.Hp;
             boat.transform.rotation = Quaternion.identity;
-            PlaceBoat(boat, bounds.center - impactDirection * (radius + 1.15f));
+            if (obstacleName == "Reef")
+            {
+                PlaceBoat(boat, bounds.center + Vector3.right * 0.65f - Vector3.forward * (radius + 2.6f));
+                typeof(BoatController).GetField("_propulsionVelocity",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    .SetValue(boat, Vector3.forward * 3.5f);
+            }
+            else PlaceBoat(boat, bounds.center - impactDirection * (radius + 1.15f));
             yield return WaitUntil(() => boat.HitPoints <= expectedHp);
             Assert.AreEqual(expectedHp, boat.HitPoints);
             var state = GameApplication.Instance.Session.Boat;

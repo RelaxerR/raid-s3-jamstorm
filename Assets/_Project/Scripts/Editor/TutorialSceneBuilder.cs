@@ -21,8 +21,10 @@ namespace SecondCatch.EditorTools
         [MenuItem("Second Catch/Build Tutorial Scene")]
         public static void Build()
         {
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(Target) != null) AssetDatabase.DeleteAsset(Target);
-            AssetDatabase.CopyAsset(Source, Target);
+            var source = EditorSceneManager.OpenScene(Source, OpenSceneMode.Single);
+            // Overwrite the scene asset in place so the build settings still point to its existing GUID.
+            if (!EditorSceneManager.SaveScene(source, Target, saveAsCopy: true))
+                throw new System.InvalidOperationException("Could not create Tutorial from HomeShallows.");
             var scene = EditorSceneManager.OpenScene(Target, OpenSceneMode.Single);
 
             var voyage = Object.FindFirstObjectByType<HomeShallowsController>();
