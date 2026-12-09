@@ -38,8 +38,12 @@ namespace SecondCatch.UI
             _renderedRevision = revision;
             _action.interactable = session != null && (session.CanHireHelmsman || session.CanAssignHelmsman);
             _action.image.color = _action.interactable ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
-            _label.text = session?.HasHelmsman != true ? $"Нанять · {SoloGameSession.HELMSMAN_PRICE} монет"
-                : session.HelmsmanAssigned ? "Иван на руле" : "Назначить на руль";
+            if (session?.HasHelmsman == true)
+                _label.text = session.HelmsmanAssigned ? "Иван на руле" : "Назначить на руль";
+            else if (session != null && !session.IsUnlocked(CrewRoster.Member(SoloGameSession.HELMSMAN_ID)))
+                _label.text = $"Нужен контракт {CrewRoster.Member(SoloGameSession.HELMSMAN_ID).UnlockContracts} · {SoloGameSession.HELMSMAN_PRICE} монет";
+            else
+                _label.text = $"Нанять · {SoloGameSession.HELMSMAN_PRICE} монет";
         }
     }
 }

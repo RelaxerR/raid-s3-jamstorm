@@ -107,8 +107,8 @@ namespace SecondCatch.Player
             if (wheel == 0f || _sailWheelCooldown > 0f || _boat == null
                 || !_boat.isActiveAndEnabled || _boat.IsRespawning) return;
             SailStation sail = _boat.Sail;
-            // Колесо паруса только с нанятым парусником (ГД 2026-12-08); без экипажа — вручную W/S у станции.
-            if (sail == null || !sail.CrewActive) return;
+            // Колесо у станции паруса — ручное; вне станции — только с нанятым парусником (ГД 2026-12-09).
+            if (sail == null || (!sail.CrewActive && _activeStation != sail)) return;
             if (wheel > 0f) sail.Raise(); else sail.Lower();
             _sailWheelCooldown = 0.18f;
         }

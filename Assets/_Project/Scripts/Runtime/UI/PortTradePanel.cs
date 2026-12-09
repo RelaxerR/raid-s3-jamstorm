@@ -365,10 +365,12 @@ namespace SecondCatch.UI
                 row.button.image.color = can ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
                 string status = !session.IsUnlocked(row.member)
                     ? $"нужен контракт {row.member.UnlockContracts}"
-                    : !session.IsHired(row.member.Id)
-                        ? $"нанять · {row.member.Price} монет"
-                        : session.CrewAt(row.member.StationId) == row.member.Id
-                            ? "в экипаже ✓" : "назначить";
+                    : row.member.StationId == SoloGameSession.HARPOON_ID && !session.HarpoonOwned
+                        ? "нужен гарпун"
+                        : !session.IsHired(row.member.Id)
+                            ? $"нанять · {row.member.Price} монет"
+                            : session.CrewAt(row.member.StationId) == row.member.Id
+                                ? "в экипаже ✓" : "назначить";
                 row.label.text = $"{row.member.Name} · {row.member.StationLabel} · {status}\n{row.member.Description}";
             }
         }

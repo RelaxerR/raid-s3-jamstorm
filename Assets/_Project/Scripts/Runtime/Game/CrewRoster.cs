@@ -28,14 +28,15 @@ namespace SecondCatch.Solo
     public static class CrewRoster
     {
         // Порядок открытия (ГД 2026-12-08): гарпун раньше сети, парус раньше бочки, ремонт последним.
+        // Иван открывается первым контрактом (ГД 2026-12-09).
         public static readonly CrewMember[] All =
         {
             new CrewMember(SoloGameSession.HELMSMAN_ID, "Иван", SoloGameSession.HELM_ID, "Руль",
-                "Сохраняет угол руля и гребёт вперёд", SoloGameSession.HELMSMAN_PRICE, 0),
+                "Сохраняет угол руля и гребёт вперёд", SoloGameSession.HELMSMAN_PRICE, 1),
             new CrewMember("crew.foma", "Фома", SoloGameSession.HARPOON_ID, "Гарпун",
                 "Бьёт багряную рыбу и вываживает сам", 200, 1),
             new CrewMember("crew.anna", "Анна", SoloGameSession.SAIL_ID, "Парус",
-                "Ставит парус по ветру и держит трим", 130, 2),
+                "Колесо мыши меняет положение паруса", 130, 2),
             new CrewMember(SoloGameSession.SAILOR_ID, "Мира", SoloGameSession.BARREL_ID, "Бочка",
                 "Собирает рыбу с палубы в бочку", SoloGameSession.SAILOR_PRICE, 3),
             new CrewMember("crew.petr", "Пётр", SoloGameSession.NET_ID, "Сеть",
