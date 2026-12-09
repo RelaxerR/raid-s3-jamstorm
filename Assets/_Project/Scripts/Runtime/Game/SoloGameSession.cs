@@ -128,6 +128,7 @@ namespace SecondCatch.Solo
         public long Revision { get; private set; }
         public const int AZURE_FISH_PRICE = 3;
         public const int AMBER_FISH_PRICE = 5;
+        public const int PREDATOR_FISH_PRICE = 12;
         public const string UNIQUE_FISH_ID = "fish.crimson";
         public const int UNIQUE_FISH_PRICE = 100;
         public const int DEFAULT_WOOD_PRICE = 15;
@@ -159,6 +160,7 @@ namespace SecondCatch.Solo
         {
             FishCargo.AzureFish => AZURE_FISH_PRICE,
             FishCargo.AmberFish => AMBER_FISH_PRICE,
+            FishCargo.PredatorFish => PREDATOR_FISH_PRICE,
             UNIQUE_FISH_ID => UNIQUE_FISH_PRICE,
             _ => 0
         };

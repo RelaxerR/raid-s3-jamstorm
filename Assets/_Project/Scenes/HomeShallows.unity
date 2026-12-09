@@ -2892,7 +2892,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FishSchool
   _voyage: {fileID: 1100}
   _net: {fileID: 339207599}
-  _fishId: fish.greybox
+  _fishId: fish.predator
   _markerMaterial: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
   _schoolId: 15
   _portion: 45
@@ -3038,7 +3038,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FishSchool
   _voyage: {fileID: 1100}
   _net: {fileID: 339207599}
-  _fishId: fish.greybox
+  _fishId: fish.predator
   _markerMaterial: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
   _schoolId: 8
   _portion: 45
@@ -8365,7 +8365,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FishSchool
   _voyage: {fileID: 1100}
   _net: {fileID: 339207599}
-  _fishId: fish.greybox
+  _fishId: fish.predator
   _markerMaterial: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
   _schoolId: 13
   _portion: 45
@@ -10083,7 +10083,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FishSchool
   _voyage: {fileID: 1100}
   _net: {fileID: 339207599}
-  _fishId: fish.greybox
+  _fishId: fish.predator
   _markerMaterial: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
   _schoolId: 11
   _portion: 45

@@ -340,7 +340,7 @@ namespace SecondCatch.UI
             string barrels = $"1: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.First)}";
             if (session.Cargo.HasSecondBarrel) barrels += $"     2: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.Second)}";
             if (session.Cargo.HasExtraBarrel) barrels += $"     3: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.Extra)}";
-            _cargo.text = $"Улов {session.Cargo.Count}/{session.Cargo.Capacity} · лазурная {SoloGameSession.AZURE_FISH_PRICE} · янтарная {SoloGameSession.AMBER_FISH_PRICE} монет\n"
+            _cargo.text = $"Улов {session.Cargo.Count}/{session.Cargo.Capacity} · лазурная {SoloGameSession.AZURE_FISH_PRICE} · янтарная {SoloGameSession.AMBER_FISH_PRICE} · зубатка {SoloGameSession.PREDATOR_FISH_PRICE} монет\n"
                 + barrels + "\n"
                 + $"Багряная рыба {session.UniqueFishCount}/{session.UniqueFishCapacity} · {SoloGameSession.UNIQUE_FISH_PRICE} монет + плавник";
             _coins.text = $"Монеты: {session.Coins}";

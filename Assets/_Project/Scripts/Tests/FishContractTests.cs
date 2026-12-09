@@ -78,8 +78,8 @@ namespace SecondCatch.Tests
             Assert.AreEqual(FishContractState.Closed, session.Contract.State);
             Assert.IsFalse(session.CanAcceptContract);
             Assert.IsFalse(session.AcceptContract());
-            Assert.AreEqual(8, session.ContractsDelivered);
-            Assert.AreEqual(36 + 60 + 90 + 150 + 120 + 144 + 240 + 120, session.Coins);
+            Assert.AreEqual(10, session.ContractsDelivered);
+            Assert.AreEqual(36 + 60 + 90 + 150 + 120 + 216 + 144 + 240 + 432 + 120, session.Coins);
             Assert.AreEqual(2, session.CrimsonFins);
             Assert.AreEqual(0, session.UniqueFishCount);
             Assert.AreEqual(0, session.Cargo.Count);
