@@ -35,11 +35,22 @@ namespace SecondCatch.Application
             LeftButton(root, "Credits", "Разработчики", -170f, () => { if (_credits != null) _credits.SetActive(true); });
             LeftButton(root, "Exit", "Выход из игры", -250f, () => UnityEngine.Application.Quit());
 
-            _credits = UiFactory.CreatePanel(root, "Credits", Vector2.zero, new Vector2(560f, 340f), new Color(0.08f, 0.08f, 0.1f, 0.98f)).gameObject;
+            _credits = UiFactory.CreatePanel(root, "Credits", Vector2.zero, new Vector2(880f, 540f), new Color(0.08f, 0.08f, 0.1f, 0.98f)).gameObject;
             var cr = (RectTransform)_credits.transform;
-            UiFactory.CreateText(cr, "CreditsText", "Разработчики\n\nJamstorm\n\nВячеслав Хазов — геймдизайн\nRelaxerR — программирование\n\nRaid3 · 2026", 24, TextAnchor.MiddleCenter, Color.white)
-                .rectTransform.anchoredPosition = new Vector2(0f, 25f);
-            UiFactory.CreateButton(cr, "Close", "Закрыть", new Vector2(0f, -130f), new Vector2(220f, 48f), () => _credits.SetActive(false));
+            // Список и порядок строк согласованы ГД 2026-12-09 (#101).
+            UiFactory.CreateText(cr, "CreditsText",
+                "Разработчики\n\nJamstorm\n\n"
+                + "Вячеслав Хазов — идея, геймдизайн, архитектура, программирование, промо\n"
+                + "Вячеслав Киселёв (RelaxerR) — программирование\n"
+                + "Артём Володских — окружение уровня, модель лодки, станция паруса\n"
+                + "Никита Лебедев — персонажи: рыбак и экипаж, разновидности рыбы, морской дух\n"
+                + "Никита Григорьев — пропсы: гарпун и бочки\n"
+                + "Ольга Лунева — 2D-ассеты и UI\n"
+                + "Антон Кармацкий — звук и музыка\n"
+                + "Марина Лебоутова — геймдизайн, промо-материалы\n\n"
+                + "Raid3 · 2026", 20, TextAnchor.MiddleCenter, Color.white)
+                .rectTransform.anchoredPosition = new Vector2(0f, 30f);
+            UiFactory.CreateButton(cr, "Close", "Закрыть", new Vector2(0f, -232f), new Vector2(220f, 48f), () => _credits.SetActive(false));
             _credits.SetActive(false);
         }
 
