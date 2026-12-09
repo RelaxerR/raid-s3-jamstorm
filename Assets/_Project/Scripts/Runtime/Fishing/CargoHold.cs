@@ -30,7 +30,7 @@ namespace SecondCatch.Fishing
         private FishBarrel Barrel => _voyage != null ? _voyage.Session?.Cargo.GetBarrel(_barrelIndex) : null;
         public string ReleaseHint => Time.time < _feedbackUntil ? _feedback
             : _holdTime > 0f ? $"Выпуск рыбы · {_holdTime / _releaseSeconds:0%}"
-            : Barrel?.Count > 0 ? $"Удерживайте E · выпустить рыбу из бочки {_barrelIndex + 1}"
+            : Barrel?.Count > 0 ? "Удержание E — выпустить улов"
             : $"Бочка {_barrelIndex + 1} пуста";
 
         internal bool CanReleaseNear(PlayerController player, out float distance)
