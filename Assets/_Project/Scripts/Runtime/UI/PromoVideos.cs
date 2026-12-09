@@ -1,5 +1,7 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.Video;
 
@@ -11,10 +13,15 @@ namespace SecondCatch.UI
         // В batchmode (прогоны тестов) графики нет — ролики пропускаются, поток сцен не меняется.
         public static bool SkipAll = UnityEngine.Application.isBatchMode;
 
-        /// <summary>Полноэкранная заставка со звуком ролика; поток продолжается после конца ролика.</summary>
+        private static readonly List<GameObject> Backgrounds = new();
+        private const float SkipHoldSeconds = 1.5f;
+
+        /// <summary>Полноэкранная заставка со звуком ролика; удержание Space 1,5 с пропускает ролик.</summary>
         public static IEnumerator Play(string clipName)
         {
             if (SkipAll) yield break;
+            // Видео меню не должно звучать под заставкой (ГД 2026-12-09).
+            StopAllBackgrounds();
             var clip = Resources.Load<VideoClip>(clipName);
             if (clip == null) { Debug.LogWarning("Promo clip missing: " + clipName); yield break; }
 
@@ -39,6 +46,37 @@ namespace SecondCatch.UI
             fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             fitter.aspectRatio = clip.width / (float)Mathf.Max(1, clip.height);
 
+            // Подсказка пропуска в нижнем центральном углу + индикатор удержания.
+            var hint = new GameObject("SkipHint", typeof(RectTransform)).AddComponent<Text>();
+            hint.transform.SetParent(go.transform, false);
+            var hintRect = hint.rectTransform;
+            hintRect.anchorMin = hintRect.anchorMax = new Vector2(0.5f, 0f);
+            hintRect.pivot = new Vector2(0.5f, 0f);
+            hintRect.anchoredPosition = new Vector2(0f, 46f);
+            hintRect.sizeDelta = new Vector2(760f, 34f);
+            hint.font = UiFactory.DefaultFont;
+            hint.fontSize = 22;
+            hint.alignment = TextAnchor.MiddleCenter;
+            hint.color = Color.white;
+            hint.text = "Удерживайте Space 1,5 с — пропустить ролик";
+            var bar = new GameObject("SkipBar", typeof(RectTransform)).AddComponent<Image>();
+            bar.transform.SetParent(go.transform, false);
+            var barRect = bar.rectTransform;
+            barRect.anchorMin = barRect.anchorMax = new Vector2(0.5f, 0f);
+            barRect.pivot = new Vector2(0.5f, 0f);
+            barRect.anchoredPosition = new Vector2(0f, 26f);
+            barRect.sizeDelta = new Vector2(300f, 6f);
+            bar.color = new Color(1f, 1f, 1f, 0.25f);
+            var fill = new GameObject("SkipFill", typeof(RectTransform)).AddComponent<Image>();
+            fill.transform.SetParent(bar.transform, false);
+            var fillRect = fill.rectTransform;
+            fillRect.anchorMin = new Vector2(0f, 0f);
+            fillRect.anchorMax = new Vector2(0f, 1f);
+            fillRect.pivot = new Vector2(0f, 0.5f);
+            fillRect.anchoredPosition = Vector2.zero;
+            fillRect.sizeDelta = new Vector2(0f, 0f);
+            fill.color = Color.white;
+
             var player = go.AddComponent<VideoPlayer>();
             player.clip = clip;
             player.renderMode = VideoRenderMode.RenderTexture;
@@ -57,20 +95,29 @@ namespace SecondCatch.UI
             {
                 player.Play();
                 float deadline = Time.realtimeSinceStartup + (float)clip.length + 5f;
-                while (!finished && !failed && Time.realtimeSinceStartup < deadline) yield return null;
+                float held = 0f;
+                while (!finished && !failed && Time.realtimeSinceStartup < deadline)
+                {
+                    var keyboard = Keyboard.current;
+                    held = keyboard != null && keyboard.spaceKey.isPressed ? held + Time.unscaledDeltaTime : 0f;
+                    fillRect.sizeDelta = new Vector2(300f * Mathf.Clamp01(held / SkipHoldSeconds), 0f);
+                    if (held >= SkipHoldSeconds) break;
+                    yield return null;
+                }
             }
             player.Stop();
+            audio.Stop();
             Object.Destroy(go);
             rt.Release();
             Object.Destroy(rt);
         }
 
-        /// <summary>Зацикленный фон без звука (музыка саунддизайнера играет отдельно): меню и титры.</summary>
-        public static void AttachBackgroundLoop(string clipName, RectTransform parent)
+        /// <summary>Зацикленный немой фон (музыка саунддизайнера играет отдельно): меню и титры.</summary>
+        public static GameObject AttachBackgroundLoop(string clipName, RectTransform parent)
         {
-            if (SkipAll || parent == null) return;
+            if (SkipAll || parent == null) return null;
             var clip = Resources.Load<VideoClip>(clipName);
-            if (clip == null) return;
+            if (clip == null) return null;
             var rt = new RenderTexture(Mathf.Max(2, (int)clip.width), Mathf.Max(2, (int)clip.height), 0);
             var raw = new GameObject("PromoBackground_" + clipName, typeof(RectTransform)).AddComponent<RawImage>();
             raw.transform.SetParent(parent, false);
@@ -82,8 +129,26 @@ namespace SecondCatch.UI
             player.renderMode = VideoRenderMode.RenderTexture;
             player.targetTexture = rt;
             player.isLooping = true;
-            player.audioOutputMode = VideoAudioOutputMode.None;
+            player.playOnAwake = true;
+            // Mute через AudioSource с нулевой громкостью: надёжнее, чем audioOutputMode.None.
+            player.audioOutputMode = VideoAudioOutputMode.AudioSource;
+            var audio = raw.gameObject.AddComponent<AudioSource>();
+            audio.volume = 0f;
+            audio.playOnAwake = false;
+            player.SetTargetAudioSource(0, audio);
             player.Play();
+            Backgrounds.Add(raw.gameObject);
+            return raw.gameObject;
+        }
+
+        /// <summary>Останавливает все фоновые видео (меню/титры) — при заставках и открытии титров.</summary>
+        public static void StopAllBackgrounds()
+        {
+            for (int i = Backgrounds.Count - 1; i >= 0; i--)
+            {
+                if (Backgrounds[i] == null) Backgrounds.RemoveAt(i);
+                else Backgrounds[i].SetActive(false);
+            }
         }
     }
 

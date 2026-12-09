@@ -137,6 +137,8 @@ namespace SecondCatch.Application
                 Debug.LogError(Error); return false;
             }
             IsLoading = true; Error = null;
+            // Музыка меню плавно замолкает при выходе в игру/обучение (ГД 2026-12-09).
+            if (SceneManager.GetActiveScene().name == GameScenes.MENU) MenuAudio.StopAfterFade(0.5f);
             StartCoroutine(Load(scene, commit)); return true;
         }
         private IEnumerator Load(string scene, Action commit)

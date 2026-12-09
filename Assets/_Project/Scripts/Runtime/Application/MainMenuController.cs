@@ -1,16 +1,20 @@
 using SecondCatch.UI;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace SecondCatch.Application
 {
-    /// <summary>Главное меню: вертикальный список кнопок слева (layout как Witcher 3), без арт-визуала.</summary>
+    /// <summary>Главное меню: вертикальный список кнопок слева (layout как Witcher 3), видеофон и полноэкранные титры.</summary>
     public sealed class MainMenuController : MonoBehaviour
     {
+        [SerializeField] private AudioClip _menuMusic;
         private Button _tutorial;
         private Button _continue;
         private GameObject _credits;
+        private GameObject _menuVideo;
+        private GameObject _creditsVideo;
 
         private void Awake() { Build(); }
         private void OnEnable() { Refresh(); }
@@ -23,8 +27,9 @@ namespace SecondCatch.Application
             UiFactory.Stretch(root);
             var bg = UiFactory.CreatePanel(root, "Bg", Vector2.zero, Vector2.zero, new Color(0.04f, 0.06f, 0.08f, 1f));
             UiFactory.Stretch(bg.rectTransform);
-            // Зацикленный видеофон меню без звука (ГД 2026-12-09, #103); музыка саунддизайнера играет отдельно.
-            PromoVideos.AttachBackgroundLoop("InMainMenu", root);
+            // Зацикленный видеофон меню без звука; музыка саунддизайнера — через MenuAudio (ГД 2026-12-09, #103).
+            _menuVideo = PromoVideos.AttachBackgroundLoop("InMainMenu", root);
+            MenuAudio.Play(_menuMusic);
             var title = UiFactory.CreateText(root, "Title", "ВТОРОЙ УЛОВ", 60, TextAnchor.MiddleLeft, new Color(0.9f, 0.85f, 0.7f));
             var tr = title.rectTransform;
             tr.anchorMin = tr.anchorMax = new Vector2(0f, 1f); tr.pivot = new Vector2(0f, 1f);
@@ -34,17 +39,17 @@ namespace SecondCatch.Application
             _continue = LeftButton(root, "Continue", "Продолжить", 70f, () => GameApplication.Instance?.ContinueAny());
             LeftButton(root, "NewGame", "Новая игра", -10f, () => GameApplication.Instance?.NewGame());
             LeftButton(root, "Settings", "Настройки", -90f, () => SettingsPanel.Show());
-            LeftButton(root, "Credits", "Разработчики", -170f, () => { if (_credits != null) _credits.SetActive(true); });
+            LeftButton(root, "Credits", "Разработчики", -170f, OpenCredits);
             LeftButton(root, "Exit", "Выход из игры", -250f, () => UnityEngine.Application.Quit());
 
-            _credits = UiFactory.CreatePanel(root, "Credits", Vector2.zero, new Vector2(880f, 540f), new Color(0.08f, 0.08f, 0.1f, 0.98f)).gameObject;
+            // Титры на полный экран: видеофон InTitle, возврат по ESC или кнопкой слева сверху (ГД 2026-12-09).
+            _credits = UiFactory.CreatePanel(root, "Credits", Vector2.zero, Vector2.zero, new Color(0.04f, 0.06f, 0.08f, 1f)).gameObject;
             var cr = (RectTransform)_credits.transform;
-            // Зацикленный видеофон титров без звука + затемнение для читаемости строк (ГД 2026-12-09, #103).
-            PromoVideos.AttachBackgroundLoop("InTitle", cr);
-            var shade = UiFactory.CreatePanel(cr, "CreditsShade", Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.45f));
+            UiFactory.Stretch(cr);
+            var shade = UiFactory.CreatePanel(cr, "CreditsShade", Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.55f));
             UiFactory.Stretch(shade.rectTransform);
             // Список и порядок строк согласованы ГД 2026-12-09 (#101).
-            UiFactory.CreateText(cr, "CreditsText",
+            var text = UiFactory.CreateText(cr, "CreditsText",
                 "Разработчики\n\nJamstorm\n\n"
                 + "Вячеслав Хазов — идея, геймдизайн, архитектура, программирование, промо\n"
                 + "Вячеслав Киселёв (RelaxerR) — программирование\n"
@@ -54,10 +59,46 @@ namespace SecondCatch.Application
                 + "Ольга Лунева — 2D-ассеты и UI\n"
                 + "Антон Кармацкий — звук и музыка\n"
                 + "Марина Лебоутова — геймдизайн, промо-материалы\n\n"
-                + "Raid3 · 2026", 20, TextAnchor.MiddleCenter, Color.white)
-                .rectTransform.anchoredPosition = new Vector2(0f, 30f);
-            UiFactory.CreateButton(cr, "Close", "Закрыть", new Vector2(0f, -232f), new Vector2(220f, 48f), () => _credits.SetActive(false));
+                + "Raid3 · 2026", 22, TextAnchor.MiddleCenter, Color.white);
+            UiFactory.Stretch(text.rectTransform);
+            text.rectTransform.offsetMin = new Vector2(60f, 80f);
+            text.rectTransform.offsetMax = new Vector2(-60f, -80f);
+            var back = UiFactory.CreateButton(cr, "Back", "← В меню", Vector2.zero, new Vector2(220f, 52f), CloseCredits);
+            var backRect = (RectTransform)back.transform;
+            backRect.anchorMin = backRect.anchorMax = new Vector2(0f, 1f);
+            backRect.pivot = new Vector2(0f, 1f);
+            backRect.anchoredPosition = new Vector2(24f, -24f);
             _credits.SetActive(false);
+        }
+
+        private void OpenCredits()
+        {
+            if (_credits == null) return;
+            // Видео меню замолкает и останавливается; музыка плавно затухает (ГД 2026-12-09).
+            PromoVideos.StopAllBackgrounds();
+            _credits.SetActive(true);
+            if (_creditsVideo == null)
+            {
+                _creditsVideo = PromoVideos.AttachBackgroundLoop("InTitle", (RectTransform)_credits.transform);
+                if (_creditsVideo != null) _creditsVideo.transform.SetAsFirstSibling();
+            }
+            MenuAudio.FadeTo(0f, 0.8f);
+        }
+
+        private void CloseCredits()
+        {
+            if (_credits == null) return;
+            _credits.SetActive(false);
+            if (_creditsVideo != null) { Destroy(_creditsVideo); _creditsVideo = null; }
+            if (_menuVideo != null) _menuVideo.SetActive(true);
+            MenuAudio.FadeTo(1f, 0.8f);
+        }
+
+        private void Update()
+        {
+            if (_credits != null && _credits.activeSelf
+                && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                CloseCredits();
         }
 
         private Button LeftButton(RectTransform root, string name, string label, float y, UnityAction onClick)
