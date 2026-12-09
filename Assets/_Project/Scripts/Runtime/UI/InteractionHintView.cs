@@ -41,8 +41,8 @@ namespace SecondCatch.UI
             {
                 string controls = harpoon.TakingLine ? "Следите за направлением рывка" : harpoon.Fighting
                     ? (harpoon.Running
-                        ? (harpoon.RunDirection < 0 ? "Тяни вправо (D)" : "Тяни влево (A)") + " · S — ослабить трос"
-                        : "Удерживайте W — подтянуть · S — ослабить трос")
+                        ? (harpoon.RunDirection < 0 ? "Тяни вправо (D)" : "Тяни влево (A)") + " · S — ослабить леску"
+                        : "Удерживайте W — подтянуть · S — ослабить леску")
                     : harpoon.CardOpen ? "Выберите действие"
                     : harpoon.Secured ? "ЛКМ по рыбе — открыть карточку"
                     : "ЛКМ — выстрел";

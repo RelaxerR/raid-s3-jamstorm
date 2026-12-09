@@ -80,7 +80,7 @@ namespace SecondCatch.UI
         {
             if (_tension != null)
                 _tension.color = tension >= HarpoonLine.WarningTension ? new Color(1f, 0.42f, 0.38f) : new Color(0.9f, 0.97f, 1f);
-            Show(_tension, $"Натяжение троса: {Mathf.Clamp01(tension):0%}");
+            Show(_tension, $"Натяжение лески: {Mathf.Clamp01(tension):0%}");
             Show(_reeling, $"Леска: {length:0.0}/{maxLength:0} · Вываживание: {Mathf.Clamp01(progress):0%}");
         }
 

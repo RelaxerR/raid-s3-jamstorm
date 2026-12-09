@@ -176,6 +176,28 @@ namespace SecondCatch.UI
             }
             if (_minimap != null)
                 _minimap.Render(boatAvailable ? _boat.transform : null, _mapCenter != null ? _mapCenter.position : Vector3.zero);
+            if (_minimap != null && _voyage != null && boatAvailable)
+            {
+                var schools = _voyage.Schools;
+                var positions = new System.Collections.Generic.List<Vector3>();
+                int nearest = -1;
+                float best = float.MaxValue;
+                string label = null;
+                for (int i = 0; i < schools.Count; i++)
+                {
+                    if (schools[i] == null || !schools[i].isActiveAndEnabled) continue;
+                    Vector3 pos = schools[i].transform.position;
+                    positions.Add(pos);
+                    float distance = Vector3.ProjectOnPlane(pos - _boat.transform.position, Vector3.up).magnitude;
+                    if (distance < best)
+                    {
+                        best = distance;
+                        nearest = positions.Count - 1;
+                        label = $"{SecondCatch.Solo.FishCargo.SpeciesName(schools[i].FishId)} · {distance:0} м";
+                    }
+                }
+                _minimap.RenderSchools(positions, nearest, label);
+            }
         }
 
         private void CreateCatchCard(Font font)

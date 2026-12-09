@@ -364,9 +364,9 @@ namespace SecondCatch.UI
             _buyBarrelLabel.text = session.Cargo.HasExtraBarrel
                 ? "Бочка куплена"
                 : $"Купить бочку · {SoloGameSession.EXTRA_BARREL_PRICE} монет";
-            _buyHarpoonLineLabel.text = session.HarpoonLineUpgraded
-                ? "Леска удлинена"
-                : $"Леска +5 м · {SoloGameSession.HARPOON_LINE_FIN_COST} плавник";
+            _buyHarpoonLineLabel.text = session.LineLevel >= 3
+                ? "Леска · максимум"
+                : $"Леска: сопротивление {session.LineLevel}/3 · {SoloGameSession.LineUpgradePrices[session.LineLevel]} плавник";
             foreach (var row in _crewRows)
             {
                 bool can = session.CanHireCrew(row.member.Id)

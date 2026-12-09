@@ -83,7 +83,7 @@ namespace SecondCatch.Stations
         public string Status => TakingLine ? "Рыба отходит от борта" : Fighting ? (Running ? $"Рывок {(RunDirection < 0 ? "←" : "→")}" : "Рыба отдыхает")
             : Secured ? "Рыба зафиксирована у борта"
             : Time.time < _feedbackUntil ? _feedback
-            : CaughtThisVoyage ? (WillReplace ? "Трюм заполнен. E — выйти" : "Трюм свободен. E — выйти")
+            : CaughtThisVoyage ? (WillReplace ? "Место занято. E — выйти" : "Место свободно. E — выйти")
             : OnTarget ? "Рыба в прицеле" : "Наведите курсор на багряную рыбу";
 
         // Start at the tip past the bow collision proxy so shots down toward the water clear the deck.
@@ -413,7 +413,7 @@ namespace SecondCatch.Stations
             }
             else
             {
-                LoseFish(outcome == HarpoonOutcome.Broken ? "Трос оборвался" : "Рыба сорвалась на пределе лески");
+                LoseFish(outcome == HarpoonOutcome.Broken ? "Леска оборвалась" : "Рыба сорвалась на пределе лески");
             }
         }
 

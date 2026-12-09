@@ -39,7 +39,7 @@ namespace SecondCatch.UI
             Btn(pr, "Открыть гарпун", ref y, () => S()?.CheatUnlockHarpoon());
             Btn(pr, "Макс. апгрейды + бочки", ref y, () => S()?.CheatMaxUpgrades());
             Btn(pr, "Нанять весь экипаж", ref y, () => S()?.CheatHireAll());
-            Btn(pr, "Заполнить трюм (дух)", ref y, () => S()?.CheatFillCargo());
+            Btn(pr, "Заполнить бочки (дух)", ref y, () => S()?.CheatFillCargo());
             Btn(pr, "Подготовить сдачу контракта", ref y, () => S()?.CheatCompleteContract());
             Btn(pr, "Закрыть", ref y, () => _root.SetActive(false));
             _root.SetActive(false);
