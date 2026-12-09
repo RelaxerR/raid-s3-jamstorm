@@ -93,15 +93,18 @@ namespace SecondCatch.UI
             string loss = _net.SpilledThisHaul > 0 ? $" · ушло на ходу: {_net.SpilledThisHaul}" : "";
             _label.text = $"Сеть {count}/{capacity}" + loss;
             if (_net.Deployed && count > 0)
-                _label.text += spilling ? "\nУлов уходит! S — поднять сеть" : "\nS — поднять улов на палубу";
+                _label.text += spilling ? "\nУлов уходит! S на станции сети" : "\nПоднять улов: S на станции сети";
             if (_hover)
             {
                 _tooltip.SetActive(true);
                 _tooltipText.text = spilling
-                    ? "На ходу улов вытекает из сети.\nПоднимите сеть (S), чтобы сохранить рыбу."
-                    : _net.Deployed
-                        ? "Сеть в воде: косяки попадают при касании корпусом.\nS — поднять и выложить улов на палубу."
-                        : "Сеть поднята. W — опустить для ловли.";
+                    ? "На ходу рыба уходит.\nЗаймите станцию сети и нажмите S."
+                    : _net.State switch
+                    {
+                        NetState.Deployed => "Косяки попадают в сеть при касании.\nНа станции сети нажмите S для подъёма.",
+                        NetState.Stowed => "На станции сети нажмите W, чтобы опустить сеть.",
+                        _ => _net.Status
+                    };
             }
             else _tooltip.SetActive(false);
         }
