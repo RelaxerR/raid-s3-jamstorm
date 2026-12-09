@@ -128,7 +128,10 @@ namespace SecondCatch.UI
                 _tierButtons[i].interactable = next && session.CanBuyShipTier;
                 _tierIcons[i].color = owned ? new Color(0.35f, 0.5f, 0.35f, 0.95f)
                     : next ? new Color(0.5f, 0.4f, 0.22f, 0.95f) : new Color(0.2f, 0.2f, 0.22f, 0.8f);
-                _tierPrices[i].text = i == 0 ? "есть" : owned ? "куплено" : TierPrice(i, "\n");
+                _tierPrices[i].text = i == 0 ? "есть" : owned ? "куплено"
+                    : session.TierUnlocked(i) ? TierPrice(i, "\n")
+                    : i == 1 ? $"После контракта {FishContract.StageCount}\n{TierPrice(i, "\n")}"
+                    : "Шхуна · RoadMap";
             }
             Set(_speed, _speedLabel, session.CanBuySpeedUpgrade,
                 session.Boat.SpeedLevel < BoatState.MaxSpeedLevel

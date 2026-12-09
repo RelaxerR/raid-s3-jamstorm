@@ -61,6 +61,7 @@ namespace SecondCatch.Tests
             Assert.AreEqual(1, session.CrimsonFins);
 
             session.CheatUnlockHarpoon();
+            session.CheatSetContracts(4);
             Assert.IsTrue(session.CanBuyHarpoonLineUpgrade);
             Assert.IsTrue(session.BuyHarpoonLineUpgrade());
             Assert.AreEqual(0, session.CrimsonFins);
@@ -80,6 +81,7 @@ namespace SecondCatch.Tests
             session.Dock();
             Assert.IsTrue(session.Sell());
             Assert.AreEqual(150, session.Coins);
+            session.CheatSetContracts(4);
 
             Assert.IsTrue(session.CanBuyExtraBarrel);
             Assert.IsTrue(session.BuyExtraBarrel());

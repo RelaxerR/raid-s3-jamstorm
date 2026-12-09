@@ -20,7 +20,7 @@ namespace SecondCatch.Tests
         {
             yield return StartNewGame();
             var session = App.Session;
-            for (int i = 0; i < 4; i++) DeliverOne(session);
+            for (int i = 0; i < 5; i++) DeliverOne(session);
             Earn(session, 400);
             Assert.IsTrue(session.HireCrew("crew.petr"));
             Assert.IsTrue(session.AssignCrew("crew.petr", SoloGameSession.NET_ID));
@@ -77,7 +77,7 @@ namespace SecondCatch.Tests
         {
             yield return StartNewGame();
             var session = App.Session;
-            for (int i = 0; i < 3; i++) DeliverOne(session);
+            for (int i = 0; i < 6; i++) DeliverOne(session);
             Earn(session, 400);
             Assert.IsTrue(session.BuyHarpoon());
             session.CheatSetShipTier(1);

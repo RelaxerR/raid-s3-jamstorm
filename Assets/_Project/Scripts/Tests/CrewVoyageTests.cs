@@ -40,12 +40,12 @@ namespace SecondCatch.Tests
         {
             var session = new SoloGameSession();
             Earn(session, 900);
-            Assert.IsFalse(session.CanHireCrew(SoloGameSession.HELMSMAN_ID), "Иван открывается первым контрактом");
+            Assert.IsFalse(session.CanHireCrew(SoloGameSession.HELMSMAN_ID), "Иван открывается вторым контрактом");
             foreach (CrewMember member in CrewRoster.All)
                 if (member.UnlockContracts > 0)
                     Assert.IsFalse(session.CanHireCrew(member.Id), member.Id);
 
-            for (int delivered = 1; delivered <= 4; delivered++)
+            for (int delivered = 1; delivered <= 7; delivered++)
             {
                 DeliverOne(session);
                 Assert.AreEqual(delivered, session.ContractsDelivered);
@@ -58,7 +58,7 @@ namespace SecondCatch.Tests
         public void HireIsPortOnlyAndAssignmentIsBoundToTheMemberStation()
         {
             var session = new SoloGameSession();
-            DeliverOne(session);
+            DeliverContracts(session, 2);
             Earn(session, 300);
             Assert.IsTrue(session.HireCrew(SoloGameSession.HELMSMAN_ID));
             Assert.IsFalse(session.AssignCrew(SoloGameSession.HELMSMAN_ID, SoloGameSession.NET_ID));
@@ -75,7 +75,7 @@ namespace SecondCatch.Tests
         public void SavedSessionRestoresTheFullTavernPool()
         {
             var session = new SoloGameSession();
-            DeliverOne(session);
+            DeliverContracts(session, 2);
             Earn(session, 300);
             Assert.IsTrue(session.HireCrew(SoloGameSession.HELMSMAN_ID));
             Assert.IsTrue(session.AssignCrew(SoloGameSession.HELMSMAN_ID, SoloGameSession.HELM_ID));

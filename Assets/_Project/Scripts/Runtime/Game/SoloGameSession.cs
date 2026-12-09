@@ -140,7 +140,10 @@ namespace SecondCatch.Solo
         // Тиры за монеты + плавники + чешую (ГД 2026-12-08); числа — заглушки до баланса.
         public static readonly int[] ShipTierFins = { 0, 2, 5 };
         public static readonly int[] ShipTierScales = { 0, 5, 15 };
+        // Баркас открывается финальным контрактом пула; Шхуна и улучшения тиров — RoadMap (ГД 2026-12-09).
+        public bool TierUnlocked(int tier) => tier == 1 && ContractsDelivered >= FishContract.StageCount;
         public bool CanBuyShipTier => InPort && Boat.ShipTier < BoatState.MaxShipTier
+            && TierUnlocked(Boat.ShipTier + 1)
             && Coins >= ShipTierPrices[Boat.ShipTier + 1]
             && CrimsonFins >= ShipTierFins[Boat.ShipTier + 1]
             && Scales >= ShipTierScales[Boat.ShipTier + 1];
@@ -179,10 +182,10 @@ namespace SecondCatch.Solo
         // Порционное открытие функционала контрактами (ГД 2026-12-08).
         public bool HarpoonUnlocked => ContractsDelivered >= 3;
         public bool CanBuyHarpoon => InPort && HarpoonUnlocked && !HarpoonOwned && Coins >= HARPOON_PRICE;
-        public bool CanBuySecondBarrel => InPort && Boat.MaxBarrels >= 2 && ContractsDelivered >= 2 && !Cargo.HasSecondBarrel && Coins >= SECOND_BARREL_PRICE;
+        public bool CanBuySecondBarrel => InPort && Boat.MaxBarrels >= 2 && ContractsDelivered >= 4 && !Cargo.HasSecondBarrel && Coins >= SECOND_BARREL_PRICE;
         // Леска улучшается только при купленном гарпуне (ГД 2026-12-08).
-        public bool CanBuyHarpoonLineUpgrade => InPort && HarpoonOwned && LineLevel < 3 && CrimsonFins >= LineUpgradePrices[LineLevel];
-        public bool CanBuyExtraBarrel => InPort && Boat.MaxBarrels >= 3 && Cargo.HasSecondBarrel && !Cargo.HasExtraBarrel && Coins >= EXTRA_BARREL_PRICE;
+        public bool CanBuyHarpoonLineUpgrade => InPort && HarpoonOwned && ContractsDelivered >= 4 && LineLevel < 3 && CrimsonFins >= LineUpgradePrices[LineLevel];
+        public bool CanBuyExtraBarrel => InPort && ContractsDelivered >= 4 && Boat.MaxBarrels >= 3 && Cargo.HasSecondBarrel && !Cargo.HasExtraBarrel && Coins >= EXTRA_BARREL_PRICE;
         public bool CanBuyHullUpgrade => InPort && Boat.HullLevel < BoatState.MaxHullLevel
             && Coins >= HullUpgradePrices[Boat.HullLevel];
 
@@ -617,6 +620,7 @@ namespace SecondCatch.Solo
         public void CheatSetShipTier(int tier) { Boat.RestoreLevels(Boat.SpeedLevel, Boat.HullLevel, Math.Clamp(tier, 0, BoatState.MaxShipTier)); Revision++; }
         public void CheatAddSecondBarrel() { Cargo.AddSecondBarrel(); Revision++; }
         public void CheatUnlockHarpoon() { HarpoonOwned = true; Revision++; }
+        public void CheatSetContracts(int count) { ContractsDelivered = Math.Clamp(count, 0, FishContract.StageCount); Revision++; }
         public void CheatMaxUpgrades()
         {
             HarpoonOwned = true; LineLevel = 3; ContractsDelivered = FishContract.StageCount;
