@@ -26,11 +26,20 @@ namespace SecondCatch.UI
             var text = _boatMarker.GetComponent<Text>();
             if (text == null) return;
             // Во встроенном шрифте нет глифа «▲»: маркер рисовался пустым местом (#86).
-            var image = _boatMarker.gameObject.AddComponent<Image>();
+            // На GameObject допустим только один Graphic, поэтому стрелка — дочерний Image, Text гасим.
+            text.enabled = false;
+            var arrow = new GameObject("Arrow", typeof(RectTransform), typeof(Image));
+            arrow.layer = gameObject.layer;
+            var rect = (RectTransform)arrow.transform;
+            rect.SetParent(_boatMarker, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            var image = arrow.GetComponent<Image>();
             image.sprite = CreateArrowSprite();
             image.color = text.color;
             image.raycastTarget = false;
-            Destroy(text);
         }
 
         private static Sprite CreateArrowSprite()
