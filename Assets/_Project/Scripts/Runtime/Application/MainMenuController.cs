@@ -23,6 +23,8 @@ namespace SecondCatch.Application
             UiFactory.Stretch(root);
             var bg = UiFactory.CreatePanel(root, "Bg", Vector2.zero, Vector2.zero, new Color(0.04f, 0.06f, 0.08f, 1f));
             UiFactory.Stretch(bg.rectTransform);
+            // Зацикленный видеофон меню без звука (ГД 2026-12-09, #103); музыка саунддизайнера играет отдельно.
+            PromoVideos.AttachBackgroundLoop("InMainMenu", root);
             var title = UiFactory.CreateText(root, "Title", "ВТОРОЙ УЛОВ", 60, TextAnchor.MiddleLeft, new Color(0.9f, 0.85f, 0.7f));
             var tr = title.rectTransform;
             tr.anchorMin = tr.anchorMax = new Vector2(0f, 1f); tr.pivot = new Vector2(0f, 1f);
@@ -37,6 +39,10 @@ namespace SecondCatch.Application
 
             _credits = UiFactory.CreatePanel(root, "Credits", Vector2.zero, new Vector2(880f, 540f), new Color(0.08f, 0.08f, 0.1f, 0.98f)).gameObject;
             var cr = (RectTransform)_credits.transform;
+            // Зацикленный видеофон титров без звука + затемнение для читаемости строк (ГД 2026-12-09, #103).
+            PromoVideos.AttachBackgroundLoop("InTitle", cr);
+            var shade = UiFactory.CreatePanel(cr, "CreditsShade", Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.45f));
+            UiFactory.Stretch(shade.rectTransform);
             // Список и порядок строк согласованы ГД 2026-12-09 (#101).
             UiFactory.CreateText(cr, "CreditsText",
                 "Разработчики\n\nJamstorm\n\n"
