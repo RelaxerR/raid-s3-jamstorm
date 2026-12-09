@@ -101,7 +101,7 @@ namespace SecondCatch.Tests
                 Assert.AreEqual(0, net.Count);
                 Assert.AreEqual(0, session.Cargo.Count);
                 Assert.AreEqual("Улов · Бочка 1 0/100 · пусто\nТуша 0/1\nКонтракт: Лазурная ×10 — примите в порту", CargoLabel().text);
-                StringAssert.Contains("ЛКМ", Hint());
+                StringAssert.Contains("Клик по рыбе", Hint());
 
                 foreach (float x in new[] { -1f, 1f })
                     foreach (float z in new[] { -2f, 2f })

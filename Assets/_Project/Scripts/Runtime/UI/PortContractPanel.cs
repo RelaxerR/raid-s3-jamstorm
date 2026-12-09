@@ -62,6 +62,7 @@ namespace SecondCatch.UI
                     _actionLabel.text = "Контракт закрыт";
                     break;
             }
+            _terms.text += "\nКонтракты открывают найм экипажа и покупки верфи.";
         }
     }
 }

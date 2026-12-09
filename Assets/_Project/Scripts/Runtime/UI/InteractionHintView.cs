@@ -12,7 +12,7 @@ namespace SecondCatch.UI
     {
         [SerializeField] private Text _label;
 
-        private const string CameraHint = "\nПКМ + мышь — обзор · колесо — приближение · V — вернуть камеру";
+        private const string CameraHint = "\nПКМ + мышь — обзор · V — вернуть камеру";
 
         private static string SailHint(BoatController boat)
         {
@@ -34,7 +34,7 @@ namespace SecondCatch.UI
             {
                 string tap = player.ActiveStation != null ? "Короткое E / Esc — выйти со станции"
                     : player.GetAvailableStation() != null ? "Короткое E — занять станцию" : "WASD — перемещение";
-                _label.text = "Удерживайте E 0,3 с — пришвартоваться\n" + tap;
+                _label.text = "Удержание E — пришвартоваться\n" + tap;
                 return;
             }
             if (player.ActiveStation is HarpoonStation harpoon)
@@ -59,8 +59,11 @@ namespace SecondCatch.UI
             switch (player.ControlMode)
             {
                 case PlayerControlMode.Helm:
+                    // Колесо паруса доступно только с нанятым парусником (ГД 2026-12-09); зум в игре не упоминаем.
+                    string sailControl = player.Boat.Sail != null && player.Boat.Sail.CrewActive
+                        ? "↕ или колесо — парус" : "↕ — парус";
                     _label.text = lossHint + "W/S — гребля · A/D — руль · " + player.Boat.RowingAvailabilityText
-                        + "\n" + player.Boat.Helm.ExitHint + "\nПКМ — обзор · колесо — приближение · V — вернуть камеру";
+                        + "\n" + player.Boat.Helm.ExitHint + "\n" + sailControl + " · ПКМ — обзор · V — вернуть камеру";
                     return;
                 case PlayerControlMode.Sail:
                     _label.text = lossHint + SailHint(player.Boat)
@@ -76,7 +79,7 @@ namespace SecondCatch.UI
             if (barrel != null) action = "\n" + barrel.ReleaseHint;
             if (deckCatch != null && deckCatch.Count > 0)
             {
-                string catchHint = deckCatch.Feedback ?? $"ЛКМ по рыбе — в бочку · На палубе {deckCatch.Count}";
+                string catchHint = deckCatch.Feedback ?? $"Клик по рыбе — в бочку · На палубе {deckCatch.Count}";
                 _label.text = lossHint + "WASD — перемещение" + action + "\n" + catchHint + CameraHint;
                 return;
             }
