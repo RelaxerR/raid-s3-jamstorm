@@ -10,7 +10,7 @@ namespace SecondCatch.Tests
         public void AllSixStationsTakeTheirOwnCrewForOneVoyage()
         {
             var session = new SoloGameSession();
-            DeliverContracts(session, 5);
+            DeliverContracts(session, 7);
             Earn(session, 900);
             session.CheatUnlockHarpoon();
             long before = session.Coins;

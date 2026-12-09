@@ -102,15 +102,24 @@ namespace SecondCatch.UI
             var rect = (RectTransform)copy.transform;
             float shift = rect.rect.width + 8f;
             rect.anchoredPosition = amber.anchoredPosition + new Vector2(shift, 0f);
-            foreach (var siblingName in new[] { "SellUnique", "SellAll" })
+            var row = _sellAmber.transform.parent;
+            for (int i = 0; i < row.childCount; i++)
             {
-                var sibling = _sellAmber.transform.parent.Find(siblingName) as RectTransform;
-                if (sibling != null) sibling.anchoredPosition += new Vector2(shift, 0f);
+                var sibling = row.GetChild(i) as RectTransform;
+                if (sibling != null && (sibling.name == "SellUnique" || sibling.name == "SellAll"))
+                    sibling.anchoredPosition += new Vector2(shift, 0f);
             }
             var label = copy.GetComponentInChildren<Text>();
             if (label != null) label.text = "Зубатка";
-            var icon = copy.transform.Find("SellAmberIcon");
-            if (icon != null) icon.GetComponent<Image>().color = new Color(0.45f, 0.75f, 0.45f);
+            for (int i = 0; i < copy.transform.childCount; i++)
+            {
+                var child = copy.transform.GetChild(i);
+                if (child.name == "SellAmberIcon")
+                {
+                    child.GetComponent<Image>().color = new Color(0.45f, 0.75f, 0.45f);
+                    break;
+                }
+            }
             _sellPredator = copy.GetComponent<Button>();
             _sellPredator.onClick = new Button.ButtonClickedEvent();
             _sellPredator.onClick.AddListener(() => SellFish(FishCargo.PredatorFish));

@@ -21,9 +21,15 @@ namespace SecondCatch.UI
         private Text _header;
         private bool _collapsed;
 
-        private void Awake()
+        private void Awake() => EnsureInit();
+
+        // Render может прийти до Awake на неактивном объекте (тесты HUD) — инициализация ленивая.
+        private void EnsureInit()
         {
-            _root = (RectTransform)transform;
+            if (_root != null) return;
+            // В тестах HUD компонент может жить на GameObject без RectTransform.
+            _root = transform as RectTransform;
+            if (_root == null) _root = gameObject.AddComponent<RectTransform>();
             if (_hitPointsFill != null) _track = (RectTransform)_hitPointsFill.transform.parent;
             if (GetComponent<Image>() == null)
             {
@@ -48,6 +54,7 @@ namespace SecondCatch.UI
         /// <summary>HP-бар с числовым значением — в нижнюю центральную часть HUD (ГД 2026-12-09).</summary>
         public void RelocateHP(RectTransform hudRoot)
         {
+            EnsureInit();
             if (_track == null || hudRoot == null) return;
             _track.SetParent(hudRoot, false);
             _track.anchorMin = _track.anchorMax = new Vector2(0.5f, 0f);
@@ -79,6 +86,7 @@ namespace SecondCatch.UI
 
         public void Render(BoatController boat)
         {
+            EnsureInit();
             BoatHealth health = boat != null ? boat.Health : null;
             float fraction = boat != null ? boat.HitPoints / boat.MaxHitPoints : 0f;
             if (_hitPointsFill != null)

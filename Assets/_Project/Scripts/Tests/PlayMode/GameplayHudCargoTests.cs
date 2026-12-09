@@ -57,7 +57,9 @@ namespace SecondCatch.Tests
             Text cargo = CargoLabel();
             Text wood = GameObject.Find("WoodIndicator").GetComponentInChildren<Text>();
             Assert.AreEqual("Улов · Бочка 1 100/100 · Лазурная\nБочка 2 100/100 · Янтарная\nТуша 1/1\nКонтракт: Лазурная ×10 — примите в порту", cargo.text);
-            Assert.AreEqual("Древесина: 1 · Чешуя: 0", wood.text);
+            Assert.AreEqual("Древесина: 1", wood.text);
+            Text scales = GameObject.Find("ScalesPlate").GetComponent<Text>();
+            Assert.AreEqual("Чешуя: 0", scales.text);
 
             Canvas.ForceUpdateCanvases();
             Assert.That(cargo.preferredHeight, Is.LessThanOrEqualTo(cargo.rectTransform.rect.height));

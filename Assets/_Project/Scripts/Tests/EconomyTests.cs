@@ -111,6 +111,7 @@ namespace SecondCatch.Tests
             session.CatchSchool(1, 50);
             session.Dock();
             session.Sell();
+            session.CheatSetContracts(4);
             session.BuyExtraBarrel();
 
             session.Depart();

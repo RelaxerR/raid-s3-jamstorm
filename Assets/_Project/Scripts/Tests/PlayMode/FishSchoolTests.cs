@@ -578,6 +578,7 @@ namespace SecondCatch.Tests
             Assert.IsTrue(App.ReturnToPort());
             yield return WaitForPort();
             Assert.IsTrue(session.Sell());
+            session.CheatSetContracts(4);
             Assert.IsTrue(session.BuyExtraBarrel());
             Assert.IsTrue(App.Depart());
             Assert.AreEqual(100, session.CatchSchool(81, 100));

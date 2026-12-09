@@ -21,6 +21,7 @@ namespace SecondCatch.Tests
             session.Dock();
             Assert.IsTrue(session.Sell());
             Assert.AreEqual(186, session.Coins);
+            session.CheatSetContracts(2);
 
             Assert.IsTrue(session.HireHelmsman());
             Assert.AreEqual(86, session.Coins);

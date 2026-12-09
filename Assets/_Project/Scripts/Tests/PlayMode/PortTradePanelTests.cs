@@ -35,6 +35,7 @@ namespace SecondCatch.Tests
             session.Dock();
             Assert.IsTrue(session.DeliverContract());
             session.Sell();
+            session.CheatSetContracts(2);
             yield return null;
             Click(crew);
             Assert.AreEqual(56, session.Coins);
@@ -210,6 +211,7 @@ namespace SecondCatch.Tests
             session.CheatSetShipTier(1);
             session.CheatAddSecondBarrel();
             session.CheatUnlockHarpoon();
+            session.CheatSetContracts(4);
             session.CheatCoins(150);
             session.CheatFins(1);
 
@@ -242,46 +244,42 @@ namespace SecondCatch.Tests
             shipyard.Open();
             var session = App.Session;
             var popup = shipyard.GetComponentsInChildren<Text>(true).Single(label => label.name == "TierPopup");
-            for (int tier = 1; tier <= BoatState.MaxShipTier; tier++)
-            {
-                int coins = SoloGameSession.ShipTierPrices[tier];
-                int fins = SoloGameSession.ShipTierFins[tier];
-                int scales = SoloGameSession.ShipTierScales[tier];
-                session.CheatCoins(coins);
-                yield return null;
-                var button = ShipyardButton(shipyard, "Tier" + tier);
-                var price = button.transform.Find("Price").GetComponent<Text>();
-                string materials = $"Плавники: {fins} · Чешуя: {scales}";
-                Assert.IsFalse(button.interactable);
-                Assert.AreEqual($"Монеты: {coins}\n{materials}", price.text);
-                Canvas.ForceUpdateCanvases();
-                Assert.LessOrEqual(price.preferredWidth, price.rectTransform.rect.width);
-                Assert.LessOrEqual(price.preferredHeight, price.rectTransform.rect.height);
+            // Баркас открывается финальным контрактом пула; Шхуна и улучшения тиров — RoadMap (ГД 2026-12-09).
+            var tier1 = ShipyardButton(shipyard, "Tier1");
+            var price1 = tier1.transform.Find("Price").GetComponent<Text>();
+            Assert.IsFalse(tier1.interactable);
+            StringAssert.Contains($"После контракта {FishContract.StageCount}", price1.text);
+            StringAssert.Contains($"Монеты: {SoloGameSession.ShipTierPrices[1]}", price1.text);
+            session.CheatSetContracts(FishContract.StageCount);
+            session.CheatCoins(SoloGameSession.ShipTierPrices[1]);
+            session.CheatFins(SoloGameSession.ShipTierFins[1]);
+            session.CheatScales(SoloGameSession.ShipTierScales[1]);
+            yield return null;
+            Assert.IsTrue(tier1.interactable);
+            Canvas.ForceUpdateCanvases();
+            Assert.LessOrEqual(price1.preferredWidth, price1.rectTransform.rect.width);
+            Assert.LessOrEqual(price1.preferredHeight, price1.rectTransform.rect.height);
+            var rect1 = (RectTransform)tier1.transform;
+            var pointer1 = PointerOver(tier1, rect1.rect.center);
+            ExecuteEvents.Execute(tier1.gameObject, pointer1, ExecuteEvents.pointerEnterHandler);
+            Assert.IsTrue(popup.gameObject.activeInHierarchy);
+            StringAssert.Contains($"Монеты: {SoloGameSession.ShipTierPrices[1]} · Плавники: {SoloGameSession.ShipTierFins[1]} · Чешуя: {SoloGameSession.ShipTierScales[1]}", popup.text);
+            Assert.LessOrEqual(popup.preferredHeight, popup.rectTransform.rect.height);
+            ExecuteEvents.Execute(tier1.gameObject, pointer1, ExecuteEvents.pointerClickHandler);
+            Assert.AreEqual(1, session.Boat.ShipTier);
+            Assert.AreEqual(0, session.Coins);
+            Assert.AreEqual("Куплено", price1.text);
+            ExecuteEvents.Execute(tier1.gameObject, pointer1, ExecuteEvents.pointerExitHandler);
+            Assert.IsFalse(popup.gameObject.activeSelf);
 
-                var rect = (RectTransform)button.transform;
-                var pointer = PointerOver(button, rect.rect.center);
-                ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
-                Assert.IsTrue(popup.gameObject.activeInHierarchy);
-                StringAssert.Contains($"Монеты: {coins} · {materials}", popup.text);
-                Assert.LessOrEqual(popup.preferredHeight, popup.rectTransform.rect.height);
-                ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler);
-                Assert.AreEqual(tier - 1, session.Boat.ShipTier);
-                Assert.AreEqual(coins, session.Coins);
-                ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerExitHandler);
-                Assert.IsFalse(popup.gameObject.activeSelf);
-
-                session.CheatFins(fins);
-                yield return null;
-                Assert.IsFalse(button.interactable, "The ship also requires scales");
-                session.CheatScales(scales);
-                yield return null;
-                Click(button);
-                Assert.AreEqual(tier, session.Boat.ShipTier);
-                Assert.AreEqual(0, session.Coins);
-                Assert.AreEqual(0, session.CrimsonFins);
-                Assert.AreEqual(0, session.Scales);
-                Assert.AreEqual("куплено", price.text);
-            }
+            var tier2 = ShipyardButton(shipyard, "Tier2");
+            var price2 = tier2.transform.Find("Price").GetComponent<Text>();
+            session.CheatCoins(SoloGameSession.ShipTierPrices[2]);
+            session.CheatFins(SoloGameSession.ShipTierFins[2]);
+            session.CheatScales(SoloGameSession.ShipTierScales[2]);
+            yield return null;
+            Assert.IsFalse(tier2.interactable, "Шхуна — RoadMap");
+            Assert.AreEqual("Шхуна · RoadMap", price2.text);
         }
 
         [UnityTest]
@@ -290,6 +288,7 @@ namespace SecondCatch.Tests
             yield return StartNewGame();
             var session = App.Session;
             session.CheatUnlockHarpoon();
+            session.CheatSetContracts(4);
             session.CheatFins(1);
             var shipyard = SceneComponent<ShipyardPanel>();
             shipyard.Open();
