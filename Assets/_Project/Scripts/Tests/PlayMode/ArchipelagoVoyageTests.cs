@@ -23,8 +23,9 @@ namespace SecondCatch.Tests
             yield return WaitForScene(GameScenes.SEA);
             var boat = SceneComponent<BoatController>();
             var player = SceneComponent<PlayerController>();
-            var berth = boat.transform.position;
-            float middleOfBerth = SceneComponent<PortZone>().GetComponent<BoxCollider>().bounds.center.z;
+            var zone = SceneComponent<PortZone>();
+            Vector3 sea = zone.SeaDirection;
+            Vector3 berth = boat.transform.position;
             using var input = new GameViewInputScope();
             var keyboard = InputSystem.AddDevice<Keyboard>();
             Time.timeScale = 4f;
@@ -33,9 +34,9 @@ namespace SecondCatch.Tests
                 foreach (bool sternFirst in new[] { false, true })
                 foreach (float angle in new[] { 0f, -12f, 12f })
                 {
-                    // Set up offshore. Every following movement uses the unmodified scene helm and hull.
-                    var offshore = berth + Vector3.forward * 9f;
-                    boat.transform.rotation = Quaternion.Euler(0f, (sternFirst ? 0f : 180f) + angle, 0f);
+                    // Set up offshore along the pier normal. Every following movement uses the unmodified scene helm and hull.
+                    var offshore = berth + sea * 9f;
+                    boat.transform.rotation = Quaternion.LookRotation(sternFirst ? sea : -sea) * Quaternion.Euler(0f, angle, 0f);
                     PlaceBoat(boat, offshore);
                     PlacePlayer(player, boat.Helm);
                     Assert.IsTrue(boat.Helm.TryEnter(player));
@@ -44,20 +45,20 @@ namespace SecondCatch.Tests
                     var leave = sternFirst ? Key.W : Key.S;
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState(enter));
                     float enteringUntil = Time.time + (sternFirst ? 36f : 18f);
-                    while (Time.time < enteringUntil && boat.transform.position.z > berth.z + 1.5f)
+                    while (Time.time < enteringUntil && Vector3.Dot(boat.transform.position - berth, sea) > -0.5f)
                         yield return null;
                     var inside = boat.transform.position;
                     string route = $"sternFirst={sternFirst}, angle={angle}, offshore={offshore}, inside={inside}";
                     // A pier can stop an angled hull before the aim point. Exercise the return from there.
-                    Assert.Less(inside.z, middleOfBerth, route);
+                    Assert.Less(Vector3.Dot(inside - berth, sea), 0f, route);
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                     yield return new WaitForSeconds(1f);
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState(leave));
                     float leavingUntil = Time.time + (sternFirst ? 24f : 60f);
-                    while (Time.time < leavingUntil && boat.transform.position.z < offshore.z)
+                    while (Time.time < leavingUntil && Vector3.Dot(boat.transform.position - berth, sea) < 9f)
                         yield return null;
                     TestContext.WriteLine($"{route}, exit={boat.transform.position}");
-                    Assert.GreaterOrEqual(boat.transform.position.z, offshore.z, route);
+                    Assert.GreaterOrEqual(Vector3.Dot(boat.transform.position - berth, sea), 9f, route);
                     player.ExitStation();
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                     yield return null;
@@ -97,12 +98,11 @@ namespace SecondCatch.Tests
             var boat = SceneComponent<BoatController>();
             Vector3 berth = boat.transform.position;
             int coastMask = LayerMask.GetMask("VoyageCoast");
-            foreach (var direction in new[] { Vector3.left, Vector3.right })
-            {
-                Assert.IsTrue(Physics.Raycast(berth, direction, out var hit, 8f, coastMask, QueryTriggerInteraction.Ignore),
-                    "Both piers must block the hull at water level");
-                Assert.AreEqual(PortService.Pier, hit.collider.GetComponentInParent<PortBuilding>()?.Service);
-            }
+            // Лодка стоит носом к морю у главного пирса: дек должен блокировать корпус со стороны причала.
+            var zone = SceneComponent<PortZone>();
+            Assert.IsTrue(Physics.Raycast(berth, -zone.SeaDirection, out var hit, 8f, coastMask, QueryTriggerInteraction.Ignore),
+                "The pier must block the hull at water level");
+            Assert.AreEqual(PortService.Pier, hit.collider.GetComponentInParent<PortBuilding>()?.Service);
             var obstructions = Physics.OverlapBox(berth, new Vector3(1f, 0.05f, 2f), boat.transform.rotation,
                 coastMask, QueryTriggerInteraction.Ignore);
             Assert.IsEmpty(obstructions,

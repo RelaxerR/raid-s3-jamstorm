@@ -131,7 +131,8 @@ namespace SecondCatch.UI
             if (hub != _hubMode) SetCrewLayout(hub);
             _hubMode = hub;
             _open.gameObject.SetActive(!hub);
-            _depart.gameObject.SetActive(!hub);
+            // Отплытие только кликом по подписи «В рейс» у пирса (ГД 2026-12-09); кнопка в панели скрыта.
+            _depart.gameObject.SetActive(false);
             _menu.gameObject.SetActive(!hub);
             if (hub)
             {

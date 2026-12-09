@@ -30,13 +30,15 @@ namespace SecondCatch.Tests
             var boat = SceneComponent<BoatController>();
             Vector3 departure = boat.transform.position;
             var portZone = SceneComponent<PortZone>();
-            // Подсказка швартовки перебивает станцию в причале — отходим, чтобы проверить сетевую подсказку.
-            PlaceBoat(boat, departure + Vector3.forward * 12f);
+            var school = Schools()[0];
+            // Подсказка швартовки перебивает станцию в причале — отходим к юго-западу от косяка:
+            // вне зоны швартовки и с подходом по ветру (парус тянет только на курсах к ветру).
+            Vector3 approach = school.transform.position + Vector3.left * 10f - Vector3.forward * 17f;
+            PlaceBoat(boat, new Vector3(approach.x, departure.y, approach.z));
             yield return WaitFor(() => portZone.ReadyToDock, "Boat must leave the berth");
             var player = SceneComponent<PlayerController>();
             var sail = SceneComponent<SailStation>();
             var net = SceneComponent<NetStation>();
-            var school = Schools()[0];
             var deck = SceneComponent<DeckCatch>();
             // This voyage checks wind and cargo; overboard loss has its own tests.
             SetDeckField(deck, "_lossChance", 0f);
