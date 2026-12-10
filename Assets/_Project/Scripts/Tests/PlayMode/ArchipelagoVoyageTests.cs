@@ -16,6 +16,23 @@ namespace SecondCatch.Tests
     public sealed class ArchipelagoVoyageTests : VoyageTestFixture
     {
         [UnityTest]
+        public IEnumerator EnteringHelmStopsTheFishermansLocomotion()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            yield return WaitForScene(GameScenes.SEA);
+            var player = SceneComponent<PlayerController>();
+            var helm = SceneComponent<BoatController>().Helm;
+            PlacePlayer(player, helm);
+            var animator = player.GetComponentInChildren<Animator>();
+            animator.SetFloat("Speed", 1f);
+            animator.SetFloat("Strafe", -1f);
+            Assert.IsTrue(helm.TryEnter(player));
+            Assert.AreEqual(0f, animator.GetFloat("Speed"));
+            Assert.AreEqual(0f, animator.GetFloat("Strafe"));
+        }
+
+        [UnityTest]
         public IEnumerator ForwardAndReverseRowingCanLeaveThePierPassage()
         {
             yield return StartNewGame();

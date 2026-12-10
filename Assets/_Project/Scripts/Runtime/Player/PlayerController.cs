@@ -121,18 +121,21 @@ namespace SecondCatch.Player
             if (forward.sqrMagnitude < 0.001f) forward = Vector3.forward;
             Vector3 right = Vector3.Cross(Vector3.up, forward);
             Vector3 direction = Vector3.ClampMagnitude(right * input.x + forward * input.y, 1f);
-            // Анимации персонажа (ГД 2026-12-10): Idle/Walk/Run по скорости, Strafe при боковом шаге.
-            if (_animator == null) _animator = GetComponentInChildren<Animator>();
-            if (_animator != null && _animator.runtimeAnimatorController != null)
-            {
-                _animator.SetFloat("Speed", direction.magnitude);
-                _animator.SetFloat("Strafe", Mathf.Abs(input.x) > 0.1f && Mathf.Abs(input.y) < 0.1f ? input.x : 0f);
-            }
+            float strafe = Mathf.Abs(input.x) > 0.1f && Mathf.Abs(input.y) < 0.1f ? input.x : 0f;
+            SetLocomotion(direction.magnitude, strafe);
             Vector3 before = transform.localPosition;
             transform.position += direction * (_walkSpeed * Mathf.Max(0f, MovementSpeedMultiplier) * Time.deltaTime);
             ConstrainToDeck();
             Vector3 localStep = transform.localPosition - before;
             LocalWalkDirection = Vector3.ClampMagnitude(localStep / Mathf.Max(0.001f, _walkSpeed * Time.deltaTime), 1f);
+        }
+
+        private void SetLocomotion(float speed, float strafe)
+        {
+            if (_animator == null) _animator = GetComponentInChildren<Animator>();
+            if (_animator == null || _animator.runtimeAnimatorController == null) return;
+            _animator.SetFloat("Speed", speed);
+            _animator.SetFloat("Strafe", strafe);
         }
 
         private void ConstrainToDeck()
@@ -226,6 +229,7 @@ namespace SecondCatch.Player
         internal void BeginStation(StationInteraction station)
         {
             CancelBarrelRelease();
+            SetLocomotion(0f, 0f);
             _activeStation = station;
             ControlMode = station.ControlMode;
         }
