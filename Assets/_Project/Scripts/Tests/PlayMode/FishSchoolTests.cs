@@ -711,7 +711,7 @@ namespace SecondCatch.Tests
                 PlacePlayer(player, net);
                 Assert.IsTrue(net.TryEnter(player));
                 yield return Press(keyboard, StationBindings.GetKey(StationAction.LowerNet));
-                yield return WaitFor(() => net.Deployed, "W did not lower the net from the station");
+                yield return WaitFor(() => net.Deployed, "Bound key did not lower the net from the station");
                 player.ExitStation();
                 PlacePlayer(player, boat.Helm);
                 Assert.IsTrue(boat.Helm.TryEnter(player));
@@ -732,7 +732,7 @@ namespace SecondCatch.Tests
                 boat.SetSailRaised(true);
                 yield return WaitFor(() => net.SpilledThisHaul > 0 && label.text.Contains("Улов уходит!"), "Spill at helm");
                 Assert.AreSame(boat.Helm, player.ActiveStation);
-                StringAssert.Contains("S на станции сети", label.text);
+                StringAssert.Contains($"{StationBindings.GetLabel(StationAction.RaiseNet)} на станции сети", label.text);
                 if (drainCompletely)
                 {
                     Time.timeScale = 4f;

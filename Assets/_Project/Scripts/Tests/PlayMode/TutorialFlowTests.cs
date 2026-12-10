@@ -175,7 +175,7 @@ namespace SecondCatch.Tests
                 yield return Press(keyboard, Key.E);
                 Assert.AreSame(net, player.ActiveStation);
                 yield return Press(keyboard, StationBindings.GetKey(StationAction.LowerNet));
-                yield return WaitFor(() => net.State == NetState.Deployed, "W did not lower the tutorial net");
+                yield return WaitFor(() => net.State == NetState.Deployed, "Bound key did not lower the tutorial net");
 
                 // Approach the marked school from open water under the sail raised after rescuing Anna.
                 Vector3 heading = Vector3.back;
@@ -186,7 +186,7 @@ namespace SecondCatch.Tests
                 Assert.AreEqual(0, session.Cargo.Count);
                 yield return Press(keyboard, StationBindings.GetKey(StationAction.RaiseNet));
                 yield return WaitFor(() => net.State == NetState.Stowed && deck.GetComponentInChildren<FishOnDeck>() != null,
-                    "S did not land the tutorial catch on deck");
+                    "Bound key did not land the tutorial catch on deck");
                 yield return Press(keyboard, Key.E);
                 Assert.AreEqual(PlayerControlMode.Walking, player.ControlMode);
                 Assert.AreEqual(TutorialController.Step.Fishing, tutorial.CurrentStep);
