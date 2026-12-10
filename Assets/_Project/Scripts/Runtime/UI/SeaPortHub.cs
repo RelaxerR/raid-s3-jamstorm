@@ -67,6 +67,7 @@ namespace SecondCatch.UI
         internal void SetPortVisible(bool visible)
         {
             _panelOpen = false;
+            foreach (var label in _labels) label.gameObject.SetActive(visible);
             _boatCamera.enabled = !visible;
             SetTradeVisible(visible);
             _trade.SetHubMode(true);

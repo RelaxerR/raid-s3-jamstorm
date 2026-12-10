@@ -110,7 +110,10 @@ namespace SecondCatch.Tests
         public IEnumerator MapDrawsTheMovingBoatAboveSchoolsAndSizesTheCurrentHint()
         {
             yield return StartNewGame();
+            var departureSign = SceneComponent<PortDepartureLabel>();
+            Assert.IsTrue(departureSign.GetComponent<Collider>().enabled);
             Assert.IsTrue(App.Depart());
+            Assert.IsFalse(departureSign.gameObject.activeInHierarchy);
             yield return WaitForScene(GameScenes.SEA);
             var marker = (RectTransform)GameObject.Find("BoatMarker").transform;
             var arrow = marker.Find("Arrow").GetComponent<Image>();
@@ -139,6 +142,9 @@ namespace SecondCatch.Tests
             var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(panelRect, label.rectTransform);
             Assert.IsTrue(panelRect.rect.Contains(bounds.min) && panelRect.rect.Contains(bounds.max));
             Assert.AreEqual(label.preferredHeight + 16f, ((RectTransform)panel.transform).rect.height, 0.1f);
+            Assert.IsTrue(App.ReturnToPort());
+            yield return WaitForPort();
+            Assert.IsTrue(departureSign.gameObject.activeInHierarchy);
         }
 
         [UnityTest]
