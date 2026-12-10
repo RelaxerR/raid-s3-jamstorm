@@ -16,6 +16,7 @@ namespace SecondCatch.Application
         [SerializeField] private Transform _pierDeck;
         [SerializeField] private Renderer[] _berthVisuals;
         private BoxCollider _zone;
+        private readonly Transform[] _endMarkers = new Transform[2];
         private Vector3 _seaDir = Vector3.forward;
         private bool _dockPress;
         private bool _boatInZone;
@@ -106,17 +107,34 @@ namespace SecondCatch.Application
 
         private void CreateMarker()
         {
-            var marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            marker.name = "DockZoneMarker";
-            marker.transform.SetParent(transform, false);
-            marker.transform.localPosition = _zone.center;
-            marker.transform.localScale = new Vector3(_zone.size.x, 0.15f, _zone.size.z);
-            var collider = marker.GetComponent<Collider>();
-            collider.enabled = false;
-            Destroy(collider);
-            var renderer = marker.GetComponent<Renderer>();
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.sharedMaterial = _markerMaterial;
+            for (int i = 0; i < _endMarkers.Length; i++)
+            {
+                var marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                marker.name = i == 0 ? "DockZoneLeftEdge" : "DockZoneRightEdge";
+                marker.transform.SetParent(transform, false);
+                float x = (i - 0.5f) * _zone.size.x;
+                marker.transform.localPosition = _zone.center + Vector3.right * x;
+                marker.transform.localScale = new Vector3(0.12f, 0.02f, _zone.size.z);
+                var collider = marker.GetComponent<Collider>();
+                collider.enabled = false;
+                Destroy(collider);
+                var renderer = marker.GetComponent<Renderer>();
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.sharedMaterial = _markerMaterial;
+                _endMarkers[i] = marker.transform;
+            }
+        }
+
+        private void LateUpdate()
+        {
+            var ocean = _voyage != null ? _voyage.Ocean : null;
+            if (ocean == null) return;
+            foreach (var marker in _endMarkers)
+            {
+                Vector3 position = marker.position;
+                position.y = ocean.GetWaterHeight(position, out _, out _) + 0.04f;
+                marker.position = position;
+            }
         }
 
         private void FixedUpdate()
