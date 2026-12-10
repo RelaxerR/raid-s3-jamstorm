@@ -14,6 +14,7 @@ namespace SecondCatch.Application
         [SerializeField] private Collider _hull;
         [SerializeField] private Material _markerMaterial;
         [SerializeField] private Transform _pierDeck;
+        [SerializeField] private Renderer[] _berthVisuals;
         private BoxCollider _zone;
         private Vector3 _seaDir = Vector3.forward;
         private bool _dockPress;
@@ -35,33 +36,31 @@ namespace SecondCatch.Application
             CreateMarker();
         }
 
-        // BoatV1's lamp and rudder extend 0.40 m beyond the two ends of its contact box.
-        private const float HullOverhang = 0.42f;
-
         internal Vector3 KeepClearOfPier(Transform boat, Vector3 position, Quaternion rotation)
         {
-            if (_pierDeck == null || (!_boatInZone && !_voyage.Docking) || _hull is not BoxCollider hull)
-                return position;
-
+            if (_pierDeck == null || (!_boatInZone && !_voyage.Docking)) return position;
             Vector3 edge = transform.position - _seaDir * (_zone.size.z * 0.5f);
-            Vector3 currentCenter = hull.transform.TransformPoint(hull.center);
-            if (Vector3.Dot(currentCenter - edge, _seaDir) < 0f) return position;
+            if (Vector3.Dot(boat.position - edge, _seaDir) < 0f) return position;
 
+            // Project the authored hull, rudder and lamp at the proposed pose. Their differing
+            // widths matter on angled approaches near the ends of the pier.
             Quaternion turn = rotation * Quaternion.Inverse(boat.rotation);
-            Vector3 center = position + turn * (currentCenter - boat.position);
-            Vector3 half = Vector3.Scale(hull.size, hull.transform.lossyScale) * 0.5f;
-            half.z += HullOverhang;
-            Vector3 right = turn * hull.transform.right * half.x;
-            Vector3 up = turn * hull.transform.up * half.y;
-            Vector3 forward = turn * hull.transform.forward * half.z;
-            float Reach(Vector3 axis) => Mathf.Abs(Vector3.Dot(axis, right))
-                + Mathf.Abs(Vector3.Dot(axis, up)) + Mathf.Abs(Vector3.Dot(axis, forward));
-
-            Vector3 offset = center - edge;
-            if (Mathf.Abs(Vector3.Dot(offset, transform.right)) >= _zone.size.x * 0.5f + Reach(transform.right))
-                return position;
-            float clearance = Vector3.Dot(offset, _seaDir) - Reach(_seaDir);
-            return clearance < 0f ? position - _seaDir * clearance : position;
+            Vector3 along = transform.right;
+            float correction = 0f;
+            foreach (var part in _berthVisuals)
+            {
+                Bounds local = part.localBounds;
+                var t = part.transform;
+                Vector3 center = position + turn * (t.TransformPoint(local.center) - boat.position) - edge;
+                Vector3 x = turn * t.TransformVector(Vector3.right * local.extents.x);
+                Vector3 y = turn * t.TransformVector(Vector3.up * local.extents.y);
+                Vector3 z = turn * t.TransformVector(Vector3.forward * local.extents.z);
+                float Reach(Vector3 axis) => Mathf.Abs(Vector3.Dot(axis, x)) + Mathf.Abs(Vector3.Dot(axis, y))
+                    + Mathf.Abs(Vector3.Dot(axis, z));
+                if (Mathf.Abs(Vector3.Dot(center, along)) < _zone.size.x * 0.5f + Reach(along))
+                    correction = Mathf.Max(correction, Reach(_seaDir) - Vector3.Dot(center, _seaDir) + 0.025f);
+            }
+            return position + _seaDir * correction;
         }
 
         // Зона растягивается вдоль дека со стороны моря; при сдвиге дека ГД зона следует за ним.

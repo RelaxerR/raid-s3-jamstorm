@@ -20388,6 +20388,10 @@ MonoBehaviour:
   _hull: {fileID: 352167184}
   _markerMaterial: {fileID: 2100000, guid: 4b5bbf3ab6234aa5b0ab62fbfa40cccf, type: 2}
   _pierDeck: {fileID: 1132239411}
+  _berthVisuals:
+  - {fileID: 59664731}
+  - {fileID: 59664729}
+  - {fileID: 59664730}
 --- !u!1 &2800000110
 GameObject:
   m_ObjectHideFlags: 0
@@ -29396,6 +29400,21 @@ MonoBehaviour:
   _debrisDamage: 5
   _cooldown: 2
   _minimumReefImpactSpeed: 1.2
+--- !u!23 &59664731 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -1827532282806431646, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
+  m_PrefabInstance: {fileID: 59664725}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &59664729 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4611201532897470300, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
+  m_PrefabInstance: {fileID: 59664725}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &59664730 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -9067787620269395991, guid: c73b4194a0e913446bbc15418c561d82, type: 3}
+  m_PrefabInstance: {fileID: 59664725}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
