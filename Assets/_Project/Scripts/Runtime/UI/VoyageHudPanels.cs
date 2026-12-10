@@ -24,18 +24,17 @@ namespace SecondCatch.UI
             go.layer = hudRoot.gameObject.layer;
             _root = (RectTransform)go.transform;
             _root.SetParent(minimap, false);
-            _root.anchorMin = new Vector2(0f, 0f);
-            _root.anchorMax = new Vector2(1f, 0f);
+            _root.anchorMin = _root.anchorMax = new Vector2(1f, 0f);
             _root.pivot = new Vector2(1f, 1f);
             _root.anchoredPosition = new Vector2(0f, -12f);
-            _root.sizeDelta = new Vector2(0f, 200f);
+            _root.sizeDelta = new Vector2(Mathf.Max(minimap.rect.width, 380f), 240f);
             var skin = go.GetComponent<Image>();
             UiSprites.Apply(skin, "panel_bg");
             skin.type = Image.Type.Sliced;
             skin.pixelsPerUnitMultiplier = 5f;
             skin.color = Color.white;
-            _contract = CreateText("Contract", 16, 0.38f, 1f);
-            _hints = CreateText("Hints", 15, 0f, 0.38f);
+            _contract = CreateText("Contract", 23, 0.37f, 1f);
+            _hints = CreateText("Hints", 21, 0f, 0.37f);
         }
 
         private Text CreateText(string name, int size, float bottom, float top)

@@ -104,6 +104,8 @@ namespace SecondCatch.Tests
             yield return WaitFor(() => zone.CanDock && hints.text == "Удержание E — пришвартоваться",
                 "Expected the docking command without first leaving the berth");
             StringAssert.StartsWith("Все контракты выполнены", contract.text);
+            Assert.LessOrEqual(contract.preferredHeight, contract.rectTransform.rect.height);
+            Assert.LessOrEqual(hints.preferredHeight, hints.rectTransform.rect.height);
 
             PlaceBoat(boat, berth + zone.SeaDirection * 12f);
             yield return WaitFor(() => !zone.CanDock && hints.text == "Подойдите к главному пирсу со стороны моря",
