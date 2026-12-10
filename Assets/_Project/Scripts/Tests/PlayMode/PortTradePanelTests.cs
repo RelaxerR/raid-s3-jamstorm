@@ -438,11 +438,11 @@ namespace SecondCatch.Tests
             yield return null;
             var barrel = ShipyardButton(shipyard, "Barrel");
             Assert.IsTrue(barrel.interactable);
-            StringAssert.Contains($"Третья бочка · {SoloGameSession.EXTRA_BARREL_PRICE} монет", barrel.GetComponentInChildren<Text>().text);
+            StringAssert.Contains($"третья · {SoloGameSession.EXTRA_BARREL_PRICE} монет", barrel.GetComponentInChildren<Text>().text);
             Click(barrel);
             Assert.AreEqual(0, session.Coins);
             Assert.AreEqual(300, session.Cargo.Capacity);
-            StringAssert.Contains("Третья бочка куплена", barrel.GetComponentInChildren<Text>().text);
+            StringAssert.Contains("третья куплена", barrel.GetComponentInChildren<Text>().text);
             Assert.IsFalse(barrel.interactable);
 
             var line = ShipyardButton(shipyard, "Line");
@@ -461,7 +461,7 @@ namespace SecondCatch.Tests
             var shipyard = SceneComponent<ShipyardPanel>();
             shipyard.Open();
             var session = App.Session;
-            var popup = shipyard.GetComponentsInChildren<Text>(true).Single(label => label.name == "TierPopup");
+            var popup = shipyard.GetComponentsInChildren<Text>(true).Single(label => label.transform.parent.name == "TierPopup");
             // Баркас открывается финальным контрактом пула; Шхуна и улучшения тиров — RoadMap (ГД 2026-12-09).
             var tier1 = ShipyardButton(shipyard, "Tier1");
             var price1 = tier1.transform.Find("Price").GetComponent<Text>();
@@ -488,7 +488,7 @@ namespace SecondCatch.Tests
             Assert.AreEqual(0, session.Coins);
             Assert.AreEqual("Куплено", price1.text);
             ExecuteEvents.Execute(tier1.gameObject, pointer1, ExecuteEvents.pointerExitHandler);
-            Assert.IsFalse(popup.gameObject.activeSelf);
+            Assert.IsFalse(popup.gameObject.activeInHierarchy);
 
             var tier2 = ShipyardButton(shipyard, "Tier2");
             var price2 = tier2.transform.Find("Price").GetComponent<Text>();

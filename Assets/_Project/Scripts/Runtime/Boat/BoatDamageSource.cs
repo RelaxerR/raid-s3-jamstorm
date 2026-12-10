@@ -52,7 +52,7 @@ namespace SecondCatch.Boat
         private void OnCollisionEnter(Collision collision) => DamageOnContact(collision);
         private void OnCollisionStay(Collision collision) => DamageOnContact(collision);
 
-        internal void HitHull(Collider hull, Vector3 contact, float closingSpeed, BoatController boat)
+        internal void HitHull(Collider hull, Vector3? contact, float closingSpeed, BoatController boat)
         {
             if (IsReef && (closingSpeed + 0.0001f < _minimumReefImpactSpeed || !boat.BeginReefContact(this))) return;
             ApplyDamage(hull, contact, !IsReef);

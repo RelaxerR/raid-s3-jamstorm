@@ -299,7 +299,9 @@ namespace SecondCatch.Boat
                 // Buoyancy owns vertical clearance above submerged ground.
                 if (horizontal.sqrMagnitude < 0.25f) continue;
                 if (other.TryGetComponent<BoatDamageSource>(out var hazard) && hazard.isActiveAndEnabled)
-                    hazard.HitHull(_coastHull, center - horizontal.normalized * halfSize.z, ClosingSpeed(normal), this);
+                    // ComputePenetration gives a separation direction, not a contact position.
+                    // Resolve the impact from the obstacle collider just as on trigger entry.
+                    hazard.HitHull(_coastHull, null, ClosingSpeed(normal), this);
                 shift += horizontal * ((depth + CoastSkin) / horizontal.sqrMagnitude);
             }
             return shift;

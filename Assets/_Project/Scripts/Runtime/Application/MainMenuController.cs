@@ -42,10 +42,14 @@ namespace SecondCatch.Application
             _menuControls.SetParent(root, false);
             UiFactory.Stretch(_menuControls);
             var font = UiFactory.GetFont("Templegarten");
-            var title = UiFactory.CreateText(_menuControls, "Title", "ВТОРОЙ УЛОВ", 60, TextAnchor.MiddleLeft, new Color(0.9f, 0.85f, 0.7f), font);
+            var title = UiFactory.CreateText(_menuControls, "Title", "ВТОРОЙ УЛОВ", 80, TextAnchor.MiddleCenter, new Color(0.9f, 0.85f, 0.7f), font);
+            title.fontSize = 80;
+            title.gameObject.AddComponent<UiFontSize>().size = 80;
             var tr = title.rectTransform;
-            tr.anchorMin = tr.anchorMax = new Vector2(0f, 1f); tr.pivot = new Vector2(0f, 1f);
-            tr.anchoredPosition = new Vector2(104.8f, -256.5f);
+            tr.anchorMin = tr.anchorMax = new Vector2(0f, 1f); tr.pivot = new Vector2(0.5f, 1f);
+            // Центр лесенки кнопок: средний X кнопок 79.6 + половина ширины кнопки 190 (ГД 2026-12-10).
+            tr.anchoredPosition = new Vector2(269.6f, -256.5f);
+            tr.sizeDelta = new Vector2(760f, 100f);
 
             LeftButton(_menuControls, "Tutorial", "Обучение", new Vector2(84.7f, 67f), () => GameApplication.Instance?.StartTutorial(), font);
             _continue = LeftButton(_menuControls, "Continue", "Продолжить", new Vector2(56.8f, -5f), () => GameApplication.Instance?.ContinueAny(), font);
@@ -71,8 +75,9 @@ namespace SecondCatch.Application
 
         private void BuildCredits(RectTransform root, Font font)
         {
+            // Подложка титров не нужна — текст читаем сам по себе (ГД 2026-12-10).
             var viewport = UiFactory.CreatePanel(root, "CreditsViewport", Vector2.zero, Vector2.zero,
-                new Color(0f, 0f, 0f, 0.72f)).rectTransform;
+                new Color(0f, 0f, 0f, 0f)).rectTransform;
             viewport.anchorMin = new Vector2(0.42f, 0f);
             viewport.anchorMax = Vector2.one;
             viewport.offsetMin = new Vector2(0f, 50f);
@@ -113,6 +118,8 @@ namespace SecondCatch.Application
             logos.GetComponent<LayoutElement>().preferredHeight = 96f;
             AddCreditsLogo(logos.transform, "logo_myindie_dino", -108f);
             AddCreditsLogo(logos.transform, "logo_myindie_light", 0f);
+            // Логотип Raid3 появится в ряду автоматически, когда ГД положит logo_raid3.png в UI/Resources.
+            if (UiSprites.Get("logo_raid3") != null) AddCreditsLogo(logos.transform, "logo_raid3", -216f);
 
             _creditScroll = viewport.gameObject.AddComponent<ScrollRect>();
             _creditScroll.viewport = viewport;

@@ -98,7 +98,7 @@ namespace SecondCatch.UI
             rect.offsetMin = offsetMin;
             rect.offsetMax = offsetMax;
             var text = go.GetComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.font = UiFactory.DefaultFont;
             text.fontSize = size;
             text.raycastTarget = false;
             return text;

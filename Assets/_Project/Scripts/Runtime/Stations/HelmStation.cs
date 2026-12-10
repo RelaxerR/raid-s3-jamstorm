@@ -38,6 +38,15 @@ namespace SecondCatch.Stations
             : "Esc / E — выйти";
         public float Steering => RudderAngle / Mathf.Max(1f, _maxRudderAngle);
         public float CourseCorrection => Steering;
+
+        internal Matrix4x4 BerthGeometry(Transform part)
+        {
+            if (_rudderVisual == null || !part.IsChildOf(_rudderVisual)) return part.localToWorldMatrix;
+            // Rowing animates the paddle mesh. Pier clearance follows the steering angle.
+            var steering = Quaternion.AngleAxis(-RudderAngle, Vector3.up) * _initialRotation;
+            var rest = Matrix4x4.TRS(_rudderVisual.localPosition, steering, _rudderVisual.localScale);
+            return _rudderVisual.parent.localToWorldMatrix * rest * _rudderVisual.worldToLocalMatrix * part.localToWorldMatrix;
+        }
         public bool RowingAvailable => Boat != null && Boat.RowingAvailable;
 
         private void Awake()

@@ -49,7 +49,7 @@ namespace SecondCatch.UI
             rect.offsetMin = new Vector2(18f, bottom == 0f ? 16f : 2f);
             rect.offsetMax = new Vector2(-18f, top == 1f ? -16f : -2f);
             var text = go.GetComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.font = UiFactory.DefaultFont;
             text.fontSize = size;
             text.color = new Color(0.14f, 0.09f, 0.05f);
             text.raycastTarget = false;

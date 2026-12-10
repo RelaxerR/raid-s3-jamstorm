@@ -43,8 +43,12 @@ namespace SecondCatch.UI
             UiFactory.Stretch(dim.rectTransform);
             dim.raycastTarget = true;
             // Структура v0.3.4 (5 шин громкости) + шрифт Templegarten ГД 2026-12-10.
-            var panel = UiFactory.CreatePanel(root, "Panel", Vector2.zero, new Vector2(620f, 500f), new Color(0.05f, 0.05f, 0.07f, 0.97f));
+            var panel = UiFactory.CreatePanel(root, "Panel", Vector2.zero, new Vector2(700f, 580f), new Color(0.05f, 0.05f, 0.07f, 0.97f));
             var pr = panel.rectTransform;
+            // Задний фон настроек — панельный скин ГД (2026-12-10).
+            UiSprites.Apply(panel, "panel_bg");
+            panel.type = Image.Type.Sliced;
+            panel.color = Color.white;
             UiFactory.CreateText(pr, "Title", "Настройки", 40, TextAnchor.MiddleCenter, Color.white, font)
                 .rectTransform.anchoredPosition = new Vector2(0f, 205f);
 
