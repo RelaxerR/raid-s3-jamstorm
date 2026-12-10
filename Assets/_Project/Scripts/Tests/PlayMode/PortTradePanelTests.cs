@@ -97,6 +97,41 @@ namespace SecondCatch.Tests
         }
 
         [UnityTest]
+        public IEnumerator AllFiveSaleButtonsAndTheirLabelsFitInsideTheShop()
+        {
+            yield return StartNewGame();
+            var panel = SceneComponent<PortTradePanel>();
+            panel.Open();
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+
+            var body = (RectTransform)ButtonIn(panel, "SellFish").transform.parent;
+            var resources = RectTransformUtility.CalculateRelativeRectTransformBounds(body, body.Find("Wood"));
+            float previousRight = body.rect.xMin;
+            var labels = new[] { "Лазурная", "Янтарная", "Зубатка", "Багряная", "Продать всё" };
+            var buttons = new[] { "SellFish", "SellAmber", "SellPredator", "SellUnique", "SellAll" };
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                var button = ButtonIn(panel, buttons[i]);
+                Assert.IsTrue(button.gameObject.activeInHierarchy, button.name);
+                var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(body, button.transform);
+                Assert.GreaterOrEqual(bounds.min.x, previousRight, button.name);
+                Assert.LessOrEqual(bounds.max.x, body.rect.xMax, button.name);
+                Assert.Less(bounds.max.y, resources.min.y, button.name);
+                previousRight = bounds.max.x;
+
+                var label = button.GetComponentInChildren<Text>();
+                Assert.AreEqual(labels[i], label.text);
+                Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width, button.name);
+                Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height, button.name);
+            }
+            var predator = ButtonIn(panel, "SellPredator");
+            var icon = predator.transform.Find("SellAmberIcon").GetComponent<Image>();
+            Assert.NotNull(icon.sprite);
+            Assert.AreEqual("icon_fish_predator", icon.sprite.name);
+        }
+
+        [UnityTest]
         public IEnumerator PortButtonsReflectSessionAcrossSalePurchaseAndNewVoyage()
         {
             yield return StartNewGame();

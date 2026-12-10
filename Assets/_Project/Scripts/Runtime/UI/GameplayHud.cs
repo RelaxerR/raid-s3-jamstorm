@@ -241,15 +241,17 @@ namespace SecondCatch.UI
                 FishSchool nearestSchool = null;
                 for (int i = 0; i < schools.Count; i++)
                 {
-                    if (schools[i] == null || !schools[i].isActiveAndEnabled) continue;
-                    Vector3 pos = schools[i].transform.position;
+                    FishSchool school = schools[i];
+                    if (school == null || !school.isActiveAndEnabled || _voyage.WasSchoolCollected(school.SchoolId))
+                        continue;
+                    Vector3 pos = school.transform.position;
                     positions.Add(pos);
                     float distance = Vector3.ProjectOnPlane(pos - _boat.transform.position, Vector3.up).magnitude;
                     if (distance < best)
                     {
                         best = distance;
                         nearest = positions.Count - 1;
-                        nearestSchool = schools[i];
+                        nearestSchool = school;
                     }
                 }
                 string label = nearestSchool != null

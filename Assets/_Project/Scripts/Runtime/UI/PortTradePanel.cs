@@ -96,35 +96,28 @@ namespace SecondCatch.UI
         // Продажа зубатки: отдельная кнопка в ряду продажи (ГД 2026-12-09).
         private void EnsurePredatorSellRow()
         {
-            var amber = (RectTransform)_sellAmber.transform;
-            var copy = Instantiate(_sellAmber.gameObject, _sellAmber.transform.parent);
-            copy.name = "SellPredator";
-            var rect = (RectTransform)copy.transform;
-            float shift = rect.rect.width + 8f;
-            rect.anchoredPosition = amber.anchoredPosition + new Vector2(shift, 0f);
-            var row = _sellAmber.transform.parent;
-            for (int i = 0; i < row.childCount; i++)
-            {
-                var sibling = row.GetChild(i) as RectTransform;
-                if (sibling != null && (sibling.name == "SellUnique" || sibling.name == "SellAll"))
-                    sibling.anchoredPosition += new Vector2(shift, 0f);
-            }
-            var label = copy.GetComponentInChildren<Text>();
-            if (label != null) label.text = "Зубатка";
-            for (int i = 0; i < copy.transform.childCount; i++)
-            {
-                var child = copy.transform.GetChild(i);
-                if (child.name == "SellAmberIcon")
-                {
-                    var iconImage = child.GetComponent<Image>();
-                    iconImage.sprite = UiSprites.Get("icon_fish_predator");
-                    iconImage.color = Color.white;
-                    break;
-                }
-            }
-            _sellPredator = copy.GetComponent<Button>();
+            _sellPredator = Instantiate(_sellAmber, _sellAmber.transform.parent);
+            _sellPredator.name = "SellPredator";
+            _sellPredator.GetComponentInChildren<Text>(true).text = "Зубатка";
+            var icon = _sellPredator.transform.Find("SellAmberIcon").GetComponent<Image>();
+            icon.sprite = UiSprites.Get("icon_fish_predator");
+            icon.color = Color.white;
             _sellPredator.onClick = new Button.ButtonClickedEvent();
             _sellPredator.onClick.AddListener(() => SellFish(FishCargo.PredatorFish));
+
+            var buttons = new[] { _sellFish, _sellAmber, _sellPredator, _sellUnique, _sellAll };
+            var body = (RectTransform)_tradeBody.transform;
+            const float margin = 10f;
+            const float gap = 4f;
+            float width = (body.rect.width - 2f * margin - (buttons.Length - 1) * gap) / buttons.Length;
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                var rect = (RectTransform)buttons[i].transform;
+                rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+                rect.anchoredPosition = new Vector2(body.rect.xMin + margin + width / 2f + i * (width + gap), 0f);
+                var label = buttons[i].GetComponentInChildren<Text>(true);
+                label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width - 8f);
+            }
         }
 
         private (Button button, Text label) ClonePurchaseButton(string name, Vector2 position, float width)
@@ -136,7 +129,7 @@ namespace SecondCatch.UI
             rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);
             var button = copy.GetComponent<Button>();
             button.onClick = new Button.ButtonClickedEvent();
-            return (button, copy.GetComponentInChildren<Text>());
+            return (button, copy.GetComponentInChildren<Text>(true));
         }
 
         private void OnEnable() => Refresh();
@@ -202,7 +195,7 @@ namespace SecondCatch.UI
             background.pixelsPerUnitMultiplier = tradeImage.pixelsPerUnitMultiplier;
             var close = Instantiate(_close, _crewBody);
             close.name = "CloseCrew";
-            close.GetComponentInChildren<Text>().text = "Закрыть";
+            close.GetComponentInChildren<Text>(true).text = "Закрыть";
             ((RectTransform)close.transform).anchoredPosition = new Vector2(0f, -240f);
             close.onClick = new Button.ButtonClickedEvent();
             close.onClick.AddListener(Close);

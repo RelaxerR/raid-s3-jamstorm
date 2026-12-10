@@ -50,6 +50,23 @@ namespace SecondCatch.Tests
                     if (expected[i] == GameScenes.MENU)
                         Assert.IsTrue(Array.Exists(roots, root => root.TryGetComponent<UnityEngine.Camera>(out var camera)
                             && camera.isActiveAndEnabled), $"Для отрисовки IMGUI в Player нужна камера в {scene.name}");
+                    if (expected[i] == GameScenes.SEA || expected[i] == GameScenes.TUTORIAL)
+                    {
+                        var animators = FindInActiveScene<PlayerController>().GetComponentsInChildren<Animator>(true);
+                        Assert.AreEqual(1, animators.Length, scene.name);
+                        var animator = animators[0];
+                        Assert.That(animator.avatar, Is.Not.Null);
+                        Assert.IsTrue(animator.avatar.isValid && animator.avatar.isHuman, scene.name);
+                        Assert.IsFalse(animator.applyRootMotion, scene.name);
+                        Assert.That(animator.runtimeAnimatorController, Is.Not.Null);
+                        var clips = animator.runtimeAnimatorController.animationClips;
+                        Assert.AreEqual(4, clips.Length, scene.name);
+                        foreach (var clip in clips)
+                        {
+                            Assert.IsTrue(clip.humanMotion && clip.isLooping, clip.name);
+                            Assert.IsFalse(clip.name.StartsWith("__preview__", StringComparison.Ordinal), clip.name);
+                        }
+                    }
                     if (expected[i] == GameScenes.SEA)
                     {
                         var ocean = FindInActiveScene<OceanSystem>();
