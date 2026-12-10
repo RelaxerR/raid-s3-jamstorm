@@ -186,18 +186,34 @@ namespace SecondCatch.Application
         {
             SaveStatus status = TryLoad(out _);
             if (status == SaveStatus.Unreadable) return false;
+            string backup = SavePath + ".bak";
+            string archivedBackup = null;
             try
             {
-                // A new campaign must never offer another campaign's recovery point.
-                File.Delete(SavePath + ".bak");
+                // Detach the old campaign's recovery point without destroying its only good copy.
+                if (File.Exists(backup))
+                {
+                    archivedBackup = ArchivePath() + ".bak";
+                    File.Move(backup, archivedBackup);
+                }
                 if (status == SaveStatus.Corrupt || status == SaveStatus.Unsupported)
                     File.Move(SavePath, ArchivePath());
                 else if (status == SaveStatus.Ready) File.Delete(SavePath);
+                archivedBackup = null;
                 return true;
             }
             catch (DirectoryNotFoundException) { return status == SaveStatus.Missing; }
             catch (IOException) { return false; }
             catch (UnauthorizedAccessException) { return false; }
+            finally
+            {
+                if (archivedBackup != null && File.Exists(archivedBackup))
+                {
+                    try { File.Move(archivedBackup, backup); }
+                    catch (IOException) { /* The recovery bytes remain in archivedBackup. */ }
+                    catch (UnauthorizedAccessException) { /* The recovery bytes remain in archivedBackup. */ }
+                }
+            }
         }
 
         internal static Solo.SessionSave Deserialize(string json)

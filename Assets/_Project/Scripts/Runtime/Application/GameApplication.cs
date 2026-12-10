@@ -78,6 +78,7 @@ namespace SecondCatch.Application
                 _canRecover = LastContinueStatus == SaveStatus.Corrupt && SaveSystem.HasRecoveryCopy;
                 Error = LastContinueStatus switch
                 {
+                    SaveStatus.Corrupt when _canRecover => "Сохранение повреждено. Восстановите предыдущую запись или начните новую игру. Исходный файл будет сохранён.",
                     SaveStatus.Corrupt => "Сохранение повреждено. Можно начать новую игру. Исходный файл будет сохранён.",
                     SaveStatus.Unsupported => "Эта версия сохранения не поддерживается. Откройте его в совместимой версии игры или начните новую игру. Исходный файл будет сохранён.",
                     SaveStatus.Unreadable => "Не удалось прочитать сохранение. Проверьте доступ к файлу и повторите.",
@@ -96,7 +97,13 @@ namespace SecondCatch.Application
 
         public bool RecoverSavedGame()
         {
-            if (IsLoading || !SaveSystem.TryRecover()) return false;
+            if (IsLoading) return false;
+            if (!SaveSystem.TryRecover())
+            {
+                Error = "Не удалось восстановить предыдущую запись. Проверьте доступ к файлам и повторите.";
+                _canRecover = SaveSystem.HasRecoveryCopy;
+                return false;
+            }
             return ContinueSaved();
         }
 

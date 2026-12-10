@@ -39,6 +39,7 @@ namespace SecondCatch.Tests
             SaveSystem.BeginTestProfile();
             try
             {
+                File.WriteAllText(SaveSystem.SavePath + ".bak", "{\"coins\":21}");
                 File.WriteAllText(SaveSystem.SavePath, original);
                 Assert.AreEqual(expected, SaveSystem.TryLoad(out var load));
                 Assert.IsNull(load);
@@ -51,6 +52,10 @@ namespace SecondCatch.Tests
                 string[] copies = Directory.GetFiles(Path.GetDirectoryName(SaveSystem.SavePath), "*.original");
                 Assert.AreEqual(1, copies.Length);
                 Assert.AreEqual(original, File.ReadAllText(copies[0]));
+                string[] backups = Directory.GetFiles(Path.GetDirectoryName(SaveSystem.SavePath), "*.original.bak");
+                Assert.AreEqual(1, backups.Length);
+                Assert.AreEqual("{\"coins\":21}", File.ReadAllText(backups[0]));
+                Assert.IsFalse(SaveSystem.HasRecoveryCopy);
             }
             finally { SaveSystem.EndTestProfile(); }
         }
