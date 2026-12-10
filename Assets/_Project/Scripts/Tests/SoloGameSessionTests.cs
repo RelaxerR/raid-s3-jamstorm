@@ -82,6 +82,21 @@ namespace SecondCatch.Tests
         }
 
         [Test]
+        public void UnreadablePathCanReportAnErrorAndCannotBeReplacedByNewGame()
+        {
+            SaveSystem.BeginTestProfile();
+            try
+            {
+                Directory.CreateDirectory(SaveSystem.SavePath);
+                Assert.IsTrue(SaveSystem.HasSave);
+                Assert.AreEqual(SaveStatus.Unreadable, SaveSystem.TryLoad(out _));
+                Assert.IsFalse(SaveSystem.PrepareNewGame());
+                Assert.IsTrue(Directory.Exists(SaveSystem.SavePath));
+            }
+            finally { SaveSystem.EndTestProfile(); }
+        }
+
+        [Test]
         public void RestoreUsesPriorCommittedSaveAndKeepsDamagedOriginal()
         {
             SaveSystem.BeginTestProfile();

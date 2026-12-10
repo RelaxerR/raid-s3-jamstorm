@@ -65,7 +65,7 @@ namespace SecondCatch.Application
         internal static string SavePath => Path.Combine(
             _testProfileDirectory ?? UnityEngine.Application.persistentDataPath, "session.json");
         private static string TestTutorialFlagPath => Path.Combine(_testProfileDirectory, "tutorial.done");
-        public static bool HasSave => File.Exists(SavePath);
+        public static bool HasSave => TryLoad(out _) != SaveStatus.Missing;
 
         public static bool TutorialDone
         {
@@ -159,6 +159,7 @@ namespace SecondCatch.Application
             if (!(value is JArray crew)) return false;
             foreach (var entry in crew)
             {
+                if (entry.Type == JTokenType.Null) continue; // Older crew arrays can contain empty slots.
                 if (!(entry is JObject reservation)) return false;
                 foreach (var field in typeof(Solo.CrewReservation).GetFields())
                     if (reservation.TryGetValue(field.Name, out var token) && !ValidField(field.FieldType, token))
