@@ -114,6 +114,8 @@ namespace SecondCatch.Tests
 
             boat.SetSailRaised(true);
             yield return WaitUntil(() => boat.SailDeployment > 0.99f && boat.LongitudinalSpeed > 0.5f);
+            // Трим должен сойтись к рабочему углу до замера (курс спавна влияет на переходный процесс).
+            yield return new WaitForSeconds(2f);
             float initialThrust = boat.SailForwardThrust / boat.SailDeployment;
             Assert.Greater(initialThrust, 0f);
             Vector3 windDirection = boat.Wind.Direction;
@@ -159,6 +161,7 @@ namespace SecondCatch.Tests
             yield return new WaitForSeconds(6.5f);
             boat.SetSailRaised(true);
             yield return WaitUntil(() => boat.SailDeployment > 0.99f);
+            yield return new WaitForSeconds(2f);
             Assert.That(boat.SailForwardThrust / boat.SailDeployment, Is.EqualTo(initialThrust * 1.12f).Within(0.05f));
             var voyage = FindInActiveScene<HomeShallowsController>();
             for (int i = 0; i < session.Cargo.Capacity; i++) Assert.IsTrue(voyage.CollectFish());

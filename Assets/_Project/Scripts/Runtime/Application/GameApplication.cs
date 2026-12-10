@@ -28,7 +28,13 @@ namespace SecondCatch.Application
             DontDestroyOnLoad(gameObject);
             SecondCatch.UI.GameSettings.Load();
         }
-        private void Start() { if (Instance == this) OpenMenu(); }
+        private void Start() { if (Instance == this) StartCoroutine(BootFlow()); }
+        private IEnumerator BootFlow()
+        {
+            // Видео-логотип команды при включении билда (ГД 2026-12-09, #103).
+            yield return PromoVideos.Play("LogoNEW");
+            OpenMenu();
+        }
         private void OnDestroy() { if (Instance == this) Instance = null; }
         public bool OpenMenu() => Navigate(GameScenes.MENU, () =>
         {
@@ -36,11 +42,16 @@ namespace SecondCatch.Application
             else SaveSystem.Save(Session);
         });
 
-        public bool NewGame() => Navigate(GameScenes.SEA, () =>
+        public bool NewGame()
         {
-            SaveSystem.Delete();
-            Session = new SoloGameSession(_woodPrice);
-        });
+            if (IsLoading) return false;
+            StartCoroutine(VideoThen("InNewGame", () => Navigate(GameScenes.SEA, () =>
+            {
+                SaveSystem.Delete();
+                Session = new SoloGameSession(_woodPrice);
+            })));
+            return true;
+        }
 
         public bool ContinueGame() => Session != null && Navigate(GameScenes.SEA, null);
         public bool ContinueAny() => Session != null ? ContinueGame() : ContinueSaved();
@@ -56,12 +67,17 @@ namespace SecondCatch.Application
             });
         }
 
-        public bool StartTutorial() => !IsTutorial && Navigate(GameScenes.TUTORIAL, () =>
+        public bool StartTutorial()
         {
-            _campaignBeforeTutorial = Session;
-            Session = new SoloGameSession(_woodPrice);
-            IsTutorial = true;
-        });
+            if (IsTutorial || IsLoading) return false;
+            StartCoroutine(VideoThen("InTutorialStart", () => Navigate(GameScenes.TUTORIAL, () =>
+            {
+                _campaignBeforeTutorial = Session;
+                Session = new SoloGameSession(_woodPrice);
+                IsTutorial = true;
+            })));
+            return true;
+        }
 
         // Перезапуск обучения из паузы (ГД 2026-12-08): свежая сессия обучения, кампания сохраняется.
         public bool RestartTutorial()
@@ -78,12 +94,21 @@ namespace SecondCatch.Application
 
         public void EndTutorial()
         {
-            if (!IsTutorial) return;
-            Navigate(GameScenes.MENU, () =>
+            if (!IsTutorial || IsLoading) return;
+            StartCoroutine(VideoThen("InTutorialEnd", () => Navigate(GameScenes.MENU, () =>
             {
                 SaveSystem.TutorialDone = true;
                 RestoreCampaign();
-            });
+            })));
+        }
+
+        // Заставка перед переходом; IsLoading блокирует повторные клики и навигацию во время ролика.
+        private IEnumerator VideoThen(string clipName, Func<bool> action)
+        {
+            IsLoading = true;
+            yield return PromoVideos.Play(clipName);
+            IsLoading = false;
+            action();
         }
 
         private void RestoreCampaign()
@@ -112,6 +137,8 @@ namespace SecondCatch.Application
                 Debug.LogError(Error); return false;
             }
             IsLoading = true; Error = null;
+            // Музыка меню плавно замолкает при выходе в игру/обучение (ГД 2026-12-09).
+            if (SceneManager.GetActiveScene().name == GameScenes.MENU) MenuAudio.StopAfterFade(0.5f);
             StartCoroutine(Load(scene, commit)); return true;
         }
         private IEnumerator Load(string scene, Action commit)

@@ -86,8 +86,8 @@ namespace SecondCatch.Tests
 
             director.ActiveSpirit.transform.position = boat.transform.position + Vector3.up * 1.5f;
             float hp = boat.Health.Current;
-            yield return new WaitForSeconds(0.1f);
-            Assert.That(boat.Health.Current, Is.EqualTo(hp - 5f).Within(0.01f));
+            yield return WaitFor(() => boat.Health.Current < hp, "The spirit did not attack the hull");
+            Assert.That(boat.Health.Current, Is.EqualTo(hp - 15f).Within(0.01f));
             hp = boat.Health.Current;
             yield return new WaitForSeconds(0.5f);
             Assert.That(boat.Health.Current, Is.EqualTo(hp).Within(0.01f));
@@ -132,20 +132,23 @@ namespace SecondCatch.Tests
             spirit.transform.position = boat.transform.position + Vector3.up * 1.5f;
 
             int startingHp = session.Boat.MaxHp;
-            for (int hit = 1; hit <= 11; hit++)
+            for (int hit = 1; hit <= 3; hit++)
             {
-                int expectedHp = startingHp - 5 * hit;
+                int expectedHp = startingHp - 15 * hit;
                 yield return WaitFor(() => session.Boat.Hp <= expectedHp,
                     $"Spirit attack {hit} did not lower the hull to {expectedHp} HP");
                 Assert.That(session.Boat.Hp, Is.EqualTo(expectedHp));
-                if (hit == 5 || hit == 6)
+                if (hit >= 2)
                     Assert.That(session.Boat.GetZoneHp(BoatZone.Mast), Is.Zero);
             }
 
+            // Четвёртый удар топит лодку: сессия сразу респавнит её в 18 HP, гибель ловим по фазе.
             var voyage = SceneComponent<HomeShallowsController>();
             yield return WaitFor(() => voyage.IsDestroyed, "The spirit did not sink the boat");
             Assert.IsFalse(director.IsPursuing, "Sinking must end pursuit before confirmation");
-            Assert.IsTrue(spirit == null || !spirit.activeInHierarchy);
+            Assert.IsTrue(spirit != null && spirit.activeInHierarchy, "The spirit must swim away, not vanish instantly");
+            yield return new WaitForSecondsRealtime(5.5f);
+            Assert.IsTrue(spirit == null || !spirit.activeInHierarchy, "The spirit must disappear after the retreat");
             voyage.ConfirmReturnToPort();
             yield return WaitForPort();
             Assert.AreSame(session, App.Session);

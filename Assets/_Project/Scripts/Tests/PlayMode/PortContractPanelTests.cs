@@ -21,11 +21,11 @@ namespace SecondCatch.Tests
             var panel = SceneComponent<PortTradePanel>();
             var buildings = Object.FindObjectsByType<PortBuilding>();
             var contracts = buildings.Single(building => building.Service == PortService.Contracts);
-            var piers = buildings.Where(building => building.Service == PortService.Pier).ToArray();
-            Assert.AreEqual(4, piers.Length, "The marked pier and all three model decks must support departure");
-            var pier = piers.Single(building => building.GetComponent<Collider>() == null);
+            // Отплытие только кликом по подписи «В рейс» (ГД 2026-12-09).
+            var label = Object.FindAnyObjectByType<PortDepartureLabel>();
+            Assert.IsNotNull(label, "Подпись «В рейс» должна быть кликабельной");
             contracts.name = "Renamed contract building";
-            pier.name = "Renamed pier";
+            label.name = "Renamed departure label";
 
             using var input = new GameViewInputScope();
             var mouse = InputSystem.AddDevice<Mouse>();
@@ -36,7 +36,7 @@ namespace SecondCatch.Tests
                 Click(ButtonIn(panel, "CloseContract"));
                 Assert.IsFalse(panel.IsAnyServiceOpen);
                 yield return new WaitForSeconds(0.5f);
-                yield return ClickBuilding(pier, mouse);
+                yield return ClickDepartureLabel(mouse);
                 Assert.IsTrue(App.Session.AtSea);
             }
             finally { InputSystem.RemoveDevice(mouse); }
@@ -88,6 +88,23 @@ namespace SecondCatch.Tests
                 yield break;
             }
             Assert.Fail($"{building.Service} lacks a visible clickable collider");
+        }
+
+        private static IEnumerator ClickDepartureLabel(Mouse mouse)
+        {
+            Physics.SyncTransforms();
+            var camera = SceneComponent<UnityEngine.Camera>();
+            var label = Object.FindAnyObjectByType<PortDepartureLabel>();
+            var collider = label.GetComponent<Collider>();
+            Assert.IsNotNull(collider, "Departure label needs a collider");
+            Vector3 target = camera.WorldToScreenPoint(collider.bounds.center);
+            Assert.IsTrue(target.z > 0f && camera.pixelRect.Contains(target), "Departure label is off screen");
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = target });
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = target }.WithButton(MouseButton.Left));
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = target });
+            yield return null;
         }
 
         [UnityTest]

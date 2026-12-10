@@ -29,7 +29,9 @@ namespace SecondCatch.Solo
     {
         public const string AzureFish = "fish.greybox";
         public const string AmberFish = "fish.amber";
-        public const int SpeciesCount = 2;
+        // Третий вид (ГД 2026-12-09, #26): хищная зубатка с дальних маршрутных косяков.
+        public const string PredatorFish = "fish.predator";
+        public const int SpeciesCount = 3;
 
         // Старт с одной бочкой (ГД 2026-12-08): вторая и третья покупаются в верфи.
         public FishBarrel First { get; } = new();
@@ -57,13 +59,23 @@ namespace SecondCatch.Solo
         {
             AzureFish => 0,
             AmberFish => 1,
+            PredatorFish => 2,
             _ => -1
+        };
+
+        public static string SpeciesId(int index) => index switch
+        {
+            0 => AzureFish,
+            1 => AmberFish,
+            2 => PredatorFish,
+            _ => null
         };
 
         public static string SpeciesName(string fishId) => fishId switch
         {
             AzureFish => "Лазурная",
             AmberFish => "Янтарная",
+            PredatorFish => "Зубатка",
             _ => "пусто"
         };
 

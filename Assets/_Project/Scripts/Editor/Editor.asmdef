@@ -2,7 +2,8 @@
     "name": "Editor",
     "rootNamespace": "",
     "references": [
-        "Runtime"
+        "Runtime",
+        "OceanPro"
     ],
     "includePlatforms": [
         "Editor"
