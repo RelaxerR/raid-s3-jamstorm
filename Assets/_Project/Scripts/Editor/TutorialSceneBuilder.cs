@@ -133,8 +133,6 @@ namespace SecondCatch.EditorTools
             go.transform.position = new Vector3(position.x, y, position.z);
             go.transform.localScale = new Vector3(4f, 3f, 4f);
             go.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 90f), 0f);
-            var collider = go.GetComponent<BoxCollider>();
-            collider.isTrigger = true;
             go.GetComponent<MeshRenderer>().sharedMaterial = material;
             var damage = go.AddComponent<BoatDamageSource>();
             using var so = new SerializedObject(damage);

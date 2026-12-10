@@ -256,7 +256,7 @@ namespace SecondCatch.Boat
                 transform.position += allowed;
                 if (hit.collider.TryGetComponent<BoatDamageSource>(out var hazard) && hazard.isActiveAndEnabled)
                 {
-                    float closingSpeed = -Vector3.Dot(Velocity, hit.normal);
+                    float closingSpeed = ClosingSpeed(hit.normal);
                     hazard.HitHull(_coastHull, hit.point, closingSpeed, this);
                 }
                 _propulsionVelocity = Vector3.zero;
@@ -266,6 +266,14 @@ namespace SecondCatch.Boat
             }
             transform.position += displacement;
             return displacement;
+        }
+
+        // Boat speed is horizontal. The slope of a rock above the waterline must not reduce
+        // the measured closing speed of a head-on impact.
+        private float ClosingSpeed(Vector3 normal)
+        {
+            Vector3 horizontal = Vector3.ProjectOnPlane(normal, Vector3.up);
+            return horizontal.sqrMagnitude > 0.01f ? -Vector3.Dot(Velocity, horizontal.normalized) : 0f;
         }
 
         private Vector3 SeparateFromShore(Transform hull, Vector3 center, Vector3 halfSize)
@@ -282,6 +290,8 @@ namespace SecondCatch.Boat
                 Vector3 horizontal = Vector3.ProjectOnPlane(normal, Vector3.up);
                 // Buoyancy owns vertical clearance above submerged ground.
                 if (horizontal.sqrMagnitude < 0.25f) continue;
+                if (other.TryGetComponent<BoatDamageSource>(out var hazard) && hazard.isActiveAndEnabled)
+                    hazard.HitHull(_coastHull, center - horizontal.normalized * halfSize.z, ClosingSpeed(normal), this);
                 shift += horizontal * ((depth + CoastSkin) / horizontal.sqrMagnitude);
             }
             return shift;
@@ -320,9 +330,11 @@ namespace SecondCatch.Boat
             bool accelerating = !reversing && Mathf.Abs(targetSpeed) > Mathf.Abs(currentSpeed);
             float responseTime = accelerating ? _accelerationTime : _decelerationTime;
             float intermediateTarget = reversing ? 0f : targetSpeed;
+            // Apply drag before this frame's stroke so a sustained oar input can reach its
+            // authored 1.2 m/s impact threshold at every frame rate.
+            currentSpeed *= Mathf.Exp(-Mathf.Max(0f, _movementResistance) / MassRatio * dt);
             float speed = responseTime <= 0f ? intermediateTarget : Mathf.MoveTowards(currentSpeed,
                 intermediateTarget, Mathf.Max(0.01f, maximumSpeed) / (responseTime * MassRatio) * dt);
-            speed *= Mathf.Exp(-Mathf.Max(0f, _movementResistance) / MassRatio * dt);
             lateral *= Mathf.Exp(-Mathf.Max(0f, _lateralResistance) / MassRatio * dt);
             // Сохраняем рассчитанный разгон один раз. Дрейф не входит в обратную связь тяги.
             _propulsionVelocity = forward * speed + lateral;
