@@ -141,6 +141,58 @@ namespace SecondCatch.Tests
         }
 
         [UnityTest]
+        public IEnumerator BerthUsesTheHelmDiscoveredAfterTheZoneAwakens()
+        {
+            yield return StartNewGame();
+            var root = new GameObject("Late helm test");
+            root.SetActive(false);
+            try
+            {
+                GameObject Child(string name, Transform parent)
+                {
+                    var child = new GameObject(name);
+                    child.transform.SetParent(parent, false);
+                    return child;
+                }
+                var vessel = Child("Late boat", root.transform);
+                var boat = vessel.AddComponent<BoatController>();
+                var hull = vessel.AddComponent<BoxCollider>();
+                var helm = Child("Helm", vessel.transform).AddComponent<HelmStation>();
+                var paddle = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                paddle.transform.SetParent(helm.transform, false);
+                paddle.transform.localPosition = Vector3.back;
+                paddle.transform.localScale = new Vector3(0.1f, 0.1f, 2f);
+                const System.Reflection.BindingFlags fields = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                typeof(HelmStation).GetField("_rudderVisual", fields).SetValue(helm, paddle.transform);
+                typeof(StationInteraction).GetField("_boat", fields).SetValue(helm, boat);
+
+                var berth = Child("Late boat berth", root.transform);
+                berth.transform.SetAsFirstSibling();
+                var zone = berth.AddComponent<PortZone>();
+                typeof(PortZone).GetField("_hull", fields).SetValue(zone, hull);
+                typeof(PortZone).GetField("_voyage", fields).SetValue(zone, SceneComponent<HomeShallowsController>());
+                typeof(PortZone).GetField("_pierDeck", fields).SetValue(zone, berth.transform);
+                typeof(PortZone).GetField("_berthVisuals", fields).SetValue(zone, new[] { paddle.GetComponent<Renderer>() });
+                Assert.IsNull(boat.Helm, "The helm reference must be discovered during Awake.");
+                root.SetActive(true);
+                Assert.AreSame(helm, boat.Helm);
+                zone.SendMessage("OnTriggerEnter", hull);
+
+                Vector3 Clearance() => zone.KeepClearOfPier(vessel.transform, Vector3.zero, Quaternion.identity);
+                Vector3 before = Clearance();
+                Assert.Greater(before.z, 1f, "The paddle must determine the stern clearance.");
+                Quaternion initial = paddle.transform.rotation;
+                helm.SetActive(true);
+                helm.SetRowing(-1f);
+                helm.SendMessage("Advance", 1.25f);
+                Assert.That(helm.RudderAngle, Is.Zero);
+                Assert.Greater(Quaternion.Angle(initial, paddle.transform.rotation), 15f);
+                Assert.Less(Vector3.Distance(before, Clearance()), 0.0001f);
+            }
+            finally { Object.Destroy(root); }
+        }
+
+        [UnityTest]
         public IEnumerator ReversingAgainstThePierDoesNotSpillTheStationaryNetsCatch()
         {
             yield return StartNewGame();
