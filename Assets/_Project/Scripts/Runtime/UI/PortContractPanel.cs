@@ -12,7 +12,15 @@ namespace SecondCatch.UI
         [SerializeField] private Text _actionLabel;
         private HomePortController _port;
 
-        private void Awake() => _action.onClick.AddListener(UseContract);
+        private void Awake()
+        {
+            _action.onClick.AddListener(UseContract);
+            // Окно контрактов — в центр экрана и общий масштаб порта −33% (ГД 2026-12-10).
+            var rect = (RectTransform)transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.localScale = new Vector3(0.67f, 0.67f, 1f);
+        }
 
         internal void AddCloseButton(Button template, UnityEngine.Events.UnityAction closePanel)
         {

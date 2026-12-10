@@ -199,6 +199,7 @@ namespace SecondCatch.UI
             UiSprites.Apply(background, "panel_bg");
             background.type = Image.Type.Sliced;
             background.color = Color.white;
+            UnifyWindow(_crewBody);
             var close = Instantiate(_close, _crewBody);
             close.name = "CloseCrew";
             close.GetComponentInChildren<Text>(true).text = "Закрыть";
@@ -249,10 +250,14 @@ namespace SecondCatch.UI
             _crewContent.sizeDelta = new Vector2(700f, rowTop - spacing + padding);
         }
 
-        /// <summary>Единый размер и скин окон порта (ГД 2026-12-10): как верфь, 780×680, panel_bg.</summary>
+        /// <summary>Единый размер и скин окон порта (ГД 2026-12-10): как верфь, 780×680, panel_bg;
+        /// центр экрана и масштаб −33% (ГД: окна огромные, уменьшить на 30-35%).</summary>
         internal static void UnifyWindow(RectTransform body)
         {
             body.sizeDelta = new Vector2(780f, 680f);
+            body.anchorMin = body.anchorMax = new Vector2(0.5f, 0.5f);
+            body.anchoredPosition = Vector2.zero;
+            body.localScale = new Vector3(0.67f, 0.67f, 1f);
             var image = body.GetComponent<Image>();
             if (image == null) return;
             UiSprites.Apply(image, "panel_bg");

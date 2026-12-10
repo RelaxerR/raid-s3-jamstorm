@@ -42,6 +42,7 @@ namespace SecondCatch.UI
             UiSprites.Apply(rootImage, "panel_bg");
             rootImage.type = Image.Type.Sliced;
             rootImage.color = Color.white;
+            PortTradePanel.UnifyWindow(rootRect);
 
             var title = CreateText(rootRect, "Title", new Vector2(0f, 300f), new Vector2(720f, 48f));
             title.text = "Верфь"; title.color = new Color(0.3f, 0.2f, 0.1f); title.fontStyle = FontStyle.Bold;
