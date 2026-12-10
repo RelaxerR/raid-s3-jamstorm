@@ -105,18 +105,19 @@ namespace SecondCatch.Tests
             for (int i = 0; i < 6; i++) DeliverOne(session);
             Earn(session, 400);
             Assert.IsTrue(session.BuyHarpoon());
-            GameObject wall = null;
-            yield return DepartWithFomaNearFish(session, station =>
-            {
-                Vector3 target = station.FishTarget.position;
-                wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                wall.transform.SetPositionAndRotation(Vector3.Lerp(station.Muzzle, target, 0.5f),
-                    Quaternion.LookRotation(target - station.Muzzle));
-                wall.transform.localScale = new Vector3(7f, 8f, 1f);
-                Physics.SyncTransforms();
-            });
-
             var harpoon = SceneComponent<HarpoonStation>();
+            harpoon.enabled = false;
+            yield return DepartWithFomaNearFish(session);
+
+            Vector3 target = harpoon.FishTarget.position;
+            Vector3 path = target - harpoon.Muzzle;
+            GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.transform.SetPositionAndRotation(Vector3.Lerp(harpoon.Muzzle, target, 0.5f),
+                Quaternion.LookRotation(path));
+            wall.transform.localScale = new Vector3(7f, 8f, 1f);
+            Physics.SyncTransforms();
+            Assert.IsTrue(wall.GetComponent<Collider>().Raycast(new Ray(harpoon.Muzzle, path), out _, path.magnitude));
+            harpoon.enabled = true;
             var trace = harpoon.GetComponent<LineRenderer>();
             float until = Time.time + 1f;
             while (Time.time < until)
@@ -166,8 +167,7 @@ namespace SecondCatch.Tests
             Assert.That(crew.localPosition.z, Is.LessThan(-1f));
         }
 
-        private static IEnumerator DepartWithFomaNearFish(SoloGameSession session,
-            System.Action<HarpoonStation> beforeFirstShot = null)
+        private static IEnumerator DepartWithFomaNearFish(SoloGameSession session)
         {
             if (!session.IsHired("crew.foma"))
             {
@@ -186,7 +186,6 @@ namespace SecondCatch.Tests
             boat.Wind.SetWind(Vector3.forward, 0f, 1f);
             var harpoon = SceneComponent<HarpoonStation>();
             Assert.Less(Vector3.Distance(harpoon.Muzzle, target.transform.position), 20f);
-            beforeFirstShot?.Invoke(harpoon);
         }
 
         private static void DeliverOne(SoloGameSession session)
