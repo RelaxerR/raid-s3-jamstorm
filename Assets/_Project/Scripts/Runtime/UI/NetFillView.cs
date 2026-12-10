@@ -33,7 +33,10 @@ namespace SecondCatch.UI
             bgRect.SetParent(root, false);
             bgRect.anchorMin = Vector2.zero; bgRect.anchorMax = Vector2.one;
             bgRect.offsetMin = Vector2.zero; bgRect.offsetMax = Vector2.zero;
-            bg.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.55f);
+            var bgImage = bg.GetComponent<Image>();
+            bgImage.color = new Color(0f, 0f, 0f, 0.55f);
+            UiSprites.Apply(bgImage, "hud_net_status");
+            bgImage.type = Image.Type.Sliced;
 
             var fillGo = new GameObject("NetBarFill", typeof(RectTransform), typeof(Image));
             fillGo.layer = gameObject.layer;
@@ -42,6 +45,7 @@ namespace SecondCatch.UI
             fillRect.anchorMin = Vector2.zero; fillRect.anchorMax = Vector2.one;
             fillRect.offsetMin = new Vector2(3f, 3f); fillRect.offsetMax = new Vector2(-3f, -3f);
             _fill = fillGo.GetComponent<Image>();
+            UiSprites.Apply(_fill, "hud_net_status_fill");
             _fill.color = new Color(0.3f, 0.8f, 0.6f);
             _fill.type = Image.Type.Filled;
             _fill.fillMethod = Image.FillMethod.Horizontal;
@@ -94,6 +98,8 @@ namespace SecondCatch.UI
             _label.text = $"Сеть {count}/{capacity}" + loss;
             if (_net.Deployed && count > 0)
                 _label.text += spilling ? "\nУлов уходит! S на станции сети" : "\nПоднять улов: S на станции сети";
+            if (_net.LacksFlow)
+                _label.text += "\nМало хода: сеть не ловит — дайте лодке дрейфовать";
             if (_hover)
             {
                 _tooltip.SetActive(true);
@@ -101,7 +107,7 @@ namespace SecondCatch.UI
                     ? "На ходу рыба уходит.\nЗаймите станцию сети и нажмите S."
                     : _net.State switch
                     {
-                        NetState.Deployed => "Косяки попадают в сеть при касании.\nНа станции сети нажмите S для подъёма.",
+                        NetState.Deployed => "Косяки попадают в сеть при касании.\nСеть ловит на ходу: дрейфа достаточно.\nНа станции сети нажмите S для подъёма.",
                         NetState.Stowed => "На станции сети нажмите W, чтобы опустить сеть.",
                         _ => _net.Status
                     };

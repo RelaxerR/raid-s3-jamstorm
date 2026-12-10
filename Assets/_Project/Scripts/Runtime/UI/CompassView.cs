@@ -10,6 +10,12 @@ namespace SecondCatch.UI
         [SerializeField] private RectTransform _dial;
         [SerializeField] private RectTransform _windArrow;
         [SerializeField] private RectTransform _futureMarkers;
+
+        private void Awake()
+        {
+            UiSprites.Apply(_dial != null ? _dial.GetComponent<Image>() : null, "hud_compass", 96f);
+            UiSprites.Apply(_windArrow != null ? _windArrow.GetComponent<Image>() : null, "hud_wind_arrow", 48f);
+        }
         public RectTransform FutureMarkers => _futureMarkers;
         private static readonly string[] Directions = { "С", "СВ", "В", "ЮВ", "Ю", "ЮЗ", "З", "СЗ" };
         private static Sprite _arrowSprite;

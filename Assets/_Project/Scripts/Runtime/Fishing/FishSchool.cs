@@ -26,6 +26,8 @@ namespace SecondCatch.Fishing
 
         internal float RespawnSeconds => _respawnSeconds;
         public int SchoolId => _schoolId;
+        public string FishId => _fishId;
+        public int Portion => _portion;
 
         private Transform[] _fish;
         private Vector3[] _restPos;
@@ -48,8 +50,15 @@ namespace SecondCatch.Fishing
             for (int i = 0; i < _fish.Length; i++)
             {
                 _restPos[i] = _fish[i].localPosition;
-                _restRot[i] = _fish[i].localRotation;
+                // Rest-ротация маркеров всегда 0 (ГД 2026-12-09): углы анимации не запекаются в сцену при сохранении в Play.
+                _restRot[i] = Quaternion.identity;
+                _fish[i].localRotation = Quaternion.identity;
                 _restScale[i] = _fish[i].localScale;
+                if (_fishId == FishCargo.PredatorFish)
+                {
+                    _fish[i].localScale *= 1.25f;
+                    _restScale[i] = _fish[i].localScale;
+                }
             }
         }
 

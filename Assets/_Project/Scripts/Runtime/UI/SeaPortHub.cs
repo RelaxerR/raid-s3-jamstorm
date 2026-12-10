@@ -110,21 +110,29 @@ namespace SecondCatch.UI
 
         private void LateUpdate()
         {
+            // Только в порту: в рейсе billboard к палубной камере разворачивал вывеску «В рейс» на весь экран (#85).
+            if (GameApplication.Instance == null || !GameApplication.Instance.PortMode) return;
             foreach (var label in _labels) label.transform.rotation = _camera.transform.rotation;
         }
 
         private void HandleClick()
         {
             Ray ray = _camera.ScreenPointToRay(Mouse.current.position.ReadValue());
-            if (!Physics.Raycast(ray, out RaycastHit hit, 300f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            // Барьеры деков (VoyageCoast) не перехватывают клики: подпись «В рейс» стоит внутри их объёма.
+            int coast = LayerMask.NameToLayer("VoyageCoast");
+            int clickMask = coast >= 0 ? Physics.DefaultRaycastLayers & ~(1 << coast) : Physics.DefaultRaycastLayers;
+            if (!Physics.Raycast(ray, out RaycastHit hit, 300f, clickMask, QueryTriggerInteraction.Ignore))
                 return;
+            // Отплытие только по клику в подпись «В рейс» над главным пирсом (ГД 2026-12-09).
+            if (hit.collider.GetComponentInParent<PortDepartureLabel>() != null)
+            {
+                _port.Depart();
+                return;
+            }
             var building = hit.collider.GetComponentInParent<PortBuilding>();
             if (building == null) return;
             switch (building.Service)
             {
-                case PortService.Pier:
-                    _port.Depart();
-                    return;
                 case PortService.Trader: _trade.Open(); break;
                 case PortService.Shipyard: _shipyard.Open(); break;
                 case PortService.Crew: _trade.ShowCrew(); break;

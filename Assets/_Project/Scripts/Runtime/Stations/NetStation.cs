@@ -46,6 +46,8 @@ namespace SecondCatch.Stations
             && _voyage.Session?.CrewAt(SoloGameSession.NET_ID) != null;
         public bool IsSpilling => State == NetState.Deployed && Count > 0 && Boat != null
             && Boat.CurrentSpeed >= _spillSpeed && _movingWithFish >= _spillDelay;
+        // Сеть ловит только при течении через неё: на полном штиле хода нет — подсказка новичку вместо молчания.
+        public bool LacksFlow => State == NetState.Deployed && Boat != null && Boat.CurrentSpeed < _minimumCaptureSpeed;
         public Transform CameraAnchor => _netVisual;
         public override bool AllowsCameraOrbit => false;
         public string Status => $"Сеть: {StateLabel} · {Count}/{_capacity}";

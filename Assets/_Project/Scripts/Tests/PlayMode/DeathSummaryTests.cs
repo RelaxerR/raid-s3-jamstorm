@@ -107,7 +107,7 @@ namespace SecondCatch.Tests
             PlaceBoat(boat, boat.transform.position + Vector3.right * 15f);
             yield return WaitFor(() => zone.ReadyToDock && boat.CurrentSpeed > 0f, "Dock must be armed");
             boat.transform.rotation = Quaternion.Euler(0f, 145f, 0f);
-            PlaceBoat(boat, berth + Vector3.forward * 3f);
+            PlaceBoat(boat, berth + zone.SeaDirection * 1.5f);
             yield return WaitFor(() => zone.CanDock, "Return the moving boat to the berth");
             using var input = new GameViewInputScope();
             var keyboard = InputSystem.AddDevice<Keyboard>();

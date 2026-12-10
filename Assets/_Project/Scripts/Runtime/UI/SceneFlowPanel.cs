@@ -11,7 +11,7 @@ namespace SecondCatch.UI
             var sea = GetComponent<HomeShallowsController>();
             if (app != null && sea == null && GetComponent<HomePortController>() != null) return;
             GUILayout.BeginArea(sea != null && app != null
-                ? new Rect(12, Screen.height - 82, Mathf.Min(300f, Screen.width * 0.30f), 80)
+                ? new Rect(50, 50, 200, 40)
                 : new Rect(30, 120, 600, 600));
             if (app == null)
             {
@@ -22,10 +22,8 @@ namespace SecondCatch.UI
             GUI.enabled = !app.IsLoading;
             if (sea != null && app.Session != null)
             {
-                if (sea.Voyaging) GUILayout.Label(sea.DockArmed
-                    ? "Вернитесь между тумбами причала."
-                    : "Для возврата сначала выведите лодку целиком за тумбы.");
-                if (GUILayout.Button("Главное меню", GUILayout.Width(150))) app.OpenMenu();
+                // Подсказки возврата/швартовки живут в rotating-панели HUD под мини-картой (ГД 2026-12-09).
+                if (GUILayout.Button("Главное меню", GUILayout.Width(160))) app.OpenMenu();
             }
             GUI.enabled = true;
             GUILayout.EndArea();

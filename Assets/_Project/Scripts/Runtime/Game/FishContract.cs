@@ -11,9 +11,10 @@ namespace SecondCatch.Solo
     {
         public const int PremiumPercent = 20;
         public const int Target = 10;
-        public const int StageCount = 8;
+        public const int StageCount = 10;
 
         // Расширенная цепочка (ГД 2026-12-08): контракты порционно открывают функционал.
+        // Зубатка на высоких тирах финансирует финальные улучшения (ГД 2026-12-09, #26).
         private static readonly (string FishId, int Count, ContractKind Kind)[] Stages =
         {
             (FishCargo.AzureFish, 10, ContractKind.Species),
@@ -21,8 +22,10 @@ namespace SecondCatch.Solo
             (FishCargo.AzureFish, 25, ContractKind.Species),
             (FishCargo.AmberFish, 25, ContractKind.Species),
             (SoloGameSession.UNIQUE_FISH_ID, 1, ContractKind.Unique),
+            (FishCargo.PredatorFish, 15, ContractKind.Species),
             (FishCargo.AzureFish, 40, ContractKind.Species),
             (FishCargo.AmberFish, 40, ContractKind.Species),
+            (FishCargo.PredatorFish, 30, ContractKind.Species),
             (SoloGameSession.UNIQUE_FISH_ID, 1, ContractKind.Unique),
         };
 

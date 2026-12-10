@@ -25,7 +25,8 @@ namespace SecondCatch.Application
         private GameApplication _application;
         private SoloGameSession _session;
         public SoloGameSession Session => _session;
-        internal bool DockArmed => _portZone.ReadyToDock;
+        internal bool CanDock => _portZone != null && _portZone.CanDock;
+        internal System.Collections.Generic.IReadOnlyList<FishSchool> Schools => _schools ?? System.Array.Empty<FishSchool>();
         public BoatRepairController Repair => _repair;
         internal VoyageAudio Audio => _audio;
         public NetStation Net => _net;
@@ -117,7 +118,8 @@ namespace SecondCatch.Application
                 StartCoroutine(ApproachBerth());
             else
             {
-                PlaceBoat(_berth.position, _berth.rotation);
+                // При гибели лодку не доворачиваем (ГД 2026-12-09): курс/крен сохраняются.
+                PlaceBoat(_berth.position, recovering ? _boat.transform.rotation : _berth.rotation);
                 if (recovering) _player?.ReturnToBoatStart();
                 _port.SetPortVisible(true);
             }
@@ -127,17 +129,19 @@ namespace SecondCatch.Application
         private IEnumerator ApproachBerth()
         {
             var start = new Pose(_boat.transform.position, _boat.transform.rotation);
-            float distance = Vector3.Distance(start.position, _berth.position);
-            float turn = Quaternion.Angle(start.rotation, _berth.rotation);
+            // Кратчайшая траектория к ближайшей точке вдоль пирса, нос перпендикулярно деку (ГД 2026-12-09).
+            Pose berth = _portZone.GetBerthPose(start.position);
+            float distance = Vector3.Distance(start.position, berth.position);
+            float turn = Quaternion.Angle(start.rotation, berth.rotation);
             float duration = Mathf.Max(0.35f, distance / 3.5f, turn / 95f);
             for (float elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)
             {
                 float t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
-                PlaceBoat(Vector3.Lerp(start.position, _berth.position, t),
-                    Quaternion.Slerp(start.rotation, _berth.rotation, t));
+                PlaceBoat(Vector3.Lerp(start.position, berth.position, t),
+                    Quaternion.Slerp(start.rotation, berth.rotation, t));
                 yield return null;
             }
-            PlaceBoat(_berth.position, _berth.rotation);
+            PlaceBoat(berth.position, berth.rotation);
             Docking = false;
             _port.SetPortVisible(true);
         }

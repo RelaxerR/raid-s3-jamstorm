@@ -24,7 +24,7 @@ namespace SecondCatch.Solo
         public int HullLevel { get; internal set; }
         // Тиры (ГД 2026-12-08): Баркас/Шхуна расширяют вместимость уникальной рыбы, станции и охоту на духа.
         public int UniqueFishCapacity => 1 + ShipTier;
-        public int MaxBarrels => ShipTier >= 1 ? 3 : 1;
+        public int MaxBarrels => ShipTier >= 1 ? 3 : 2;
         public int MaxHarpoons => ShipTier >= 1 ? 2 : 1;
         public bool SpiritHuntUnlocked => ShipTier >= 2;
         public int Hp { get; private set; } = BaseHp;

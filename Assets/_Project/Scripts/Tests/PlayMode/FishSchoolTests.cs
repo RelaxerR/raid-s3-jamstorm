@@ -30,13 +30,15 @@ namespace SecondCatch.Tests
             var boat = SceneComponent<BoatController>();
             Vector3 departure = boat.transform.position;
             var portZone = SceneComponent<PortZone>();
-            // Подсказка швартовки перебивает станцию в причале — отходим, чтобы проверить сетевую подсказку.
-            PlaceBoat(boat, departure + Vector3.forward * 12f);
+            var school = Schools()[0];
+            // Подсказка швартовки перебивает станцию в причале — отходим к юго-западу от косяка:
+            // вне зоны швартовки и с подходом по ветру (парус тянет только на курсах к ветру).
+            Vector3 approach = school.transform.position + Vector3.left * 10f - Vector3.forward * 17f;
+            PlaceBoat(boat, new Vector3(approach.x, departure.y, approach.z));
             yield return WaitFor(() => portZone.ReadyToDock, "Boat must leave the berth");
             var player = SceneComponent<PlayerController>();
             var sail = SceneComponent<SailStation>();
             var net = SceneComponent<NetStation>();
-            var school = Schools()[0];
             var deck = SceneComponent<DeckCatch>();
             // This voyage checks wind and cargo; overboard loss has its own tests.
             SetDeckField(deck, "_lossChance", 0f);
@@ -576,6 +578,7 @@ namespace SecondCatch.Tests
             Assert.IsTrue(App.ReturnToPort());
             yield return WaitForPort();
             Assert.IsTrue(session.Sell());
+            session.CheatSetContracts(4);
             Assert.IsTrue(session.BuyExtraBarrel());
             Assert.IsTrue(App.Depart());
             Assert.AreEqual(100, session.CatchSchool(81, 100));
@@ -668,7 +671,7 @@ namespace SecondCatch.Tests
                     boat.transform.position = school.transform.position + Vector3.up;
                     Physics.SyncTransforms();
                     yield return WaitFor(() => App.Session.WasSchoolCollected(school.SchoolId), school.name);
-                    caught += 10;
+                    caught += school.Portion;
                     Assert.AreEqual(caught, net.Count + net.SpilledThisHaul, school.name);
                     TestContext.WriteLine($"School {school.SchoolId}: net {net.Count}, lost {net.SpilledThisHaul}");
                 }
@@ -681,7 +684,7 @@ namespace SecondCatch.Tests
                 if (drainCompletely)
                 {
                     Time.timeScale = 4f;
-                    yield return WaitFor(() => net.Count == 0 && label.text.Contains("ушло на ходу: 30"),
+                    yield return WaitFor(() => net.Count == 0 && label.text.Contains("ушло на ходу: 32"),
                         "The helm must explain an empty net even after the last fish has escaped");
                 }
                 player.ExitStation();

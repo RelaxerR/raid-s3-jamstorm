@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace SecondCatch.Spirit
 {
-    /// <summary>Создаёт одного духа на рейс с полностью заполненными бочками и ведёт его к лодке.</summary>
+    /// <summary>Создаёт одного духа на рейс при заполнении груза до 89–100% вместимости и ведёт его к лодке.</summary>
     public sealed class SeaSpiritDirector : MonoBehaviour
     {
         [SerializeField] private HomeShallowsController _voyage;
@@ -14,13 +14,14 @@ namespace SecondCatch.Spirit
         [SerializeField] private AudioClip _attackSound;
         [SerializeField, Min(1f)] private float _spawnDistance = 18f;
         [SerializeField, Min(0f)] private float _spawnHeight = 1.5f;
-        [SerializeField, Min(0f)] private float _pursuitSpeed = 4.5f;
-        [SerializeField, Min(0.1f)] private float _attackDistance = 2.5f;
-        [SerializeField, Min(0.1f)] private float _attackInterval = 2f;
-        [SerializeField, Min(1)] private int _attackDamage = 5;
+        [SerializeField, Min(0f)] private float _pursuitSpeed = 3.4f;
+        [SerializeField, Min(0.1f)] private float _attackDistance = 1.5f;
+        [SerializeField, Min(0.1f)] private float _attackInterval = 6f;
+        [SerializeField, Min(1)] private int _attackDamage = 15;
+        [SerializeField, Min(0f)] private float _retreatSeconds = 5f;
 
         public bool PursuitRequested { get; private set; }
-        public bool IsPursuing => _activeSpirit != null;
+        public bool IsPursuing => _activeSpirit != null && !_retreating;
         public int SpawnCount { get; private set; }
         public GameObject ActiveSpirit => _activeSpirit;
 
@@ -28,6 +29,10 @@ namespace SecondCatch.Spirit
         private AudioSource _spiritAudio;
         private float _nextAttackTime;
         private bool _spawnedThisVoyage;
+        private float _spawnThresholdRatio;
+        private bool _retreating;
+        private Vector3 _retreatDirection;
+        private float _retreatRemaining;
 
         private void Awake()
         {
@@ -37,12 +42,25 @@ namespace SecondCatch.Spirit
 
         private void OnEnable()
         {
-            if (_voyage != null) _voyage.VoyageEnded += EndVoyage;
+            if (_voyage != null) _voyage.VoyageEnded += OnVoyageEnded;
         }
 
         private void OnDisable()
         {
-            if (_voyage != null) _voyage.VoyageEnded -= EndVoyage;
+            if (_voyage != null) _voyage.VoyageEnded -= OnVoyageEnded;
+            EndVoyage();
+        }
+
+        // Гибель лодки тоже вызывает VoyageEnded: дух должен уплыть, а не исчезнуть мгновенно.
+        private void OnVoyageEnded()
+        {
+            SoloGameSession session = _voyage != null ? _voyage.Session : GameApplication.Instance?.Session;
+            if (session != null && session.Phase == VoyagePhase.AwaitingReturn && _activeSpirit != null)
+            {
+                PursuitRequested = false;
+                StartRetreat();
+                return;
+            }
             EndVoyage();
         }
 
@@ -51,23 +69,40 @@ namespace SecondCatch.Spirit
             PursuitRequested = false;
             ClearSpirit();
             _spawnedThisVoyage = false;
+            _retreating = false;
+            _spawnThresholdRatio = 0f;
         }
 
         private void Update()
         {
             var app = GameApplication.Instance;
             SoloGameSession session = _voyage != null ? _voyage.Session : app?.Session;
-            bool activeVoyage = app != null && !app.IsLoading && session != null && session.AtSea;
+            // Окно гибели (AwaitingReturn) держим активным: дух должен уплыть, а не исчезнуть мгновенно.
+            bool atSeaScene = session != null && (session.AtSea || session.Phase == VoyagePhase.AwaitingReturn);
+            bool activeVoyage = app != null && !app.IsLoading && atSeaScene;
             if (!activeVoyage)
             {
                 EndVoyage();
                 return;
             }
 
-            PursuitRequested = session.Cargo.IsFull;
+            if (_retreating)
+            {
+                AdvanceRetreat();
+                return;
+            }
+
+            // Порог появления духа случаен для каждого рейса (ГД 2026-12-09): 89–100% вместимости.
+            if (_spawnThresholdRatio <= 0f)
+                _spawnThresholdRatio = Random.Range(0.89f, 1f);
+
+            float capacity = session.Cargo.Capacity;
+            float fill = capacity > 0f ? session.Cargo.Count / capacity : 0f;
+            bool destroyed = _voyage != null && _voyage.IsDestroyed;
+            PursuitRequested = !destroyed && fill >= _spawnThresholdRatio;
             if (!PursuitRequested)
             {
-                ClearSpirit();
+                if (_activeSpirit != null) StartRetreat();
                 return;
             }
 
@@ -109,6 +144,32 @@ namespace SecondCatch.Spirit
                     _spiritAudio.PlayOneShot(_attackSound, 0.8f);
                 _boat.TakeDamage(Mathf.Max(1, _attackDamage));
                 _nextAttackTime = Time.time + Mathf.Max(0.1f, _attackInterval);
+            }
+        }
+
+        // Гибель лодки или сброшенный груз: дух уплывает в случайную сторону и исчезает через 5 с.
+        private void StartRetreat()
+        {
+            _retreating = true;
+            _retreatRemaining = Mathf.Max(0f, _retreatSeconds);
+            Vector2 dir = Random.insideUnitCircle.normalized;
+            if (dir.sqrMagnitude < 0.001f) dir = Vector2.right;
+            _retreatDirection = new Vector3(dir.x, 0f, dir.y);
+            if (_activeSpirit != null)
+                _activeSpirit.transform.rotation = Quaternion.LookRotation(_retreatDirection, Vector3.up);
+        }
+
+        private void AdvanceRetreat()
+        {
+            // Несжатое время: дух уплывает и под окном гибели, где игра на паузе.
+            float dt = Time.unscaledDeltaTime;
+            _retreatRemaining -= dt;
+            if (_activeSpirit != null)
+                _activeSpirit.transform.position += _retreatDirection * (Mathf.Max(0f, _pursuitSpeed) * dt);
+            if (_retreatRemaining <= 0f)
+            {
+                ClearSpirit();
+                _retreating = false;
             }
         }
 

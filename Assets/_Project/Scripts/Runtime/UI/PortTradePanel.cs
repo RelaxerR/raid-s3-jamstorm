@@ -41,6 +41,7 @@ namespace SecondCatch.UI
         public bool IsAnyServiceOpen => IsBodyOpen || IsContractOpen || IsCrewOpen;
         private Button _buyBarrel;
         private Button _buyHarpoonLine;
+        private Button _sellPredator;
         private Text _buyBarrelLabel;
         private Text _buyHarpoonLineLabel;
         private readonly System.Collections.Generic.List<(CrewMember member, Button button, Text label)> _crewRows = new();
@@ -60,11 +61,21 @@ namespace SecondCatch.UI
             _depart.onClick.AddListener(Depart);
             _menu.onClick.AddListener(OpenMenu);
             EnsureExtraPurchaseRow();
+            EnsurePredatorSellRow();
             // Лавка не дублирует верфь (ГД 2026-12-08): убираем покупки улучшений, оставляем продажу рыбы и древесину.
             _buyUpgrade.gameObject.SetActive(false);
             _buyBarrel.gameObject.SetActive(false);
             _buyHarpoonLine.gameObject.SetActive(false);
             if (_speedUpgrade != null) _speedUpgrade.gameObject.SetActive(false);
+            // При 1000×620 вторая строка ресурсов обрезалась vertical truncate (#87).
+            if (_wood != null)
+            {
+                _wood.resizeTextForBestFit = false;
+                _wood.fontSize = 14;
+                _wood.horizontalOverflow = HorizontalWrapMode.Wrap;
+                _wood.verticalOverflow = VerticalWrapMode.Overflow;
+                ((RectTransform)_wood.transform).sizeDelta = new Vector2(190f, 40f);
+            }
             Close();
         }
 
@@ -82,6 +93,37 @@ namespace SecondCatch.UI
             _buyHarpoonLine.onClick.AddListener(() => { _port?.BuyHarpoonLine(); Refresh(); });
         }
 
+        // Продажа зубатки: отдельная кнопка в ряду продажи (ГД 2026-12-09).
+        private void EnsurePredatorSellRow()
+        {
+            _sellPredator = Instantiate(_sellAmber, _sellAmber.transform.parent);
+            _sellPredator.name = "SellPredator";
+            _sellPredator.GetComponentInChildren<Text>(true).text = "Зубатка";
+            foreach (Transform child in _sellPredator.transform)
+            {
+                if (!child.TryGetComponent<Image>(out var icon)) continue;
+                icon.sprite = UiSprites.Get("icon_fish_predator");
+                icon.color = Color.white;
+                break;
+            }
+            _sellPredator.onClick = new Button.ButtonClickedEvent();
+            _sellPredator.onClick.AddListener(() => SellFish(FishCargo.PredatorFish));
+
+            var buttons = new[] { _sellFish, _sellAmber, _sellPredator, _sellUnique, _sellAll };
+            var body = (RectTransform)_tradeBody.transform;
+            const float margin = 10f;
+            const float gap = 4f;
+            float width = (body.rect.width - 2f * margin - (buttons.Length - 1) * gap) / buttons.Length;
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                var rect = (RectTransform)buttons[i].transform;
+                rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+                rect.anchoredPosition = new Vector2(body.rect.xMin + margin + width / 2f + i * (width + gap), 0f);
+                var label = buttons[i].GetComponentInChildren<Text>(true);
+                label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width - 8f);
+            }
+        }
+
         private (Button button, Text label) ClonePurchaseButton(string name, Vector2 position, float width)
         {
             var copy = Instantiate(_buyWood.gameObject, _buyWood.transform.parent);
@@ -91,7 +133,7 @@ namespace SecondCatch.UI
             rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);
             var button = copy.GetComponent<Button>();
             button.onClick = new Button.ButtonClickedEvent();
-            return (button, copy.GetComponentInChildren<Text>());
+            return (button, copy.GetComponentInChildren<Text>(true));
         }
 
         private void OnEnable() => Refresh();
@@ -131,7 +173,8 @@ namespace SecondCatch.UI
             if (hub != _hubMode) SetCrewLayout(hub);
             _hubMode = hub;
             _open.gameObject.SetActive(!hub);
-            _depart.gameObject.SetActive(!hub);
+            // Отплытие только кликом по подписи «В рейс» у пирса (ГД 2026-12-09); кнопка в панели скрыта.
+            _depart.gameObject.SetActive(false);
             _menu.gameObject.SetActive(!hub);
             if (hub)
             {
@@ -156,7 +199,7 @@ namespace SecondCatch.UI
             background.pixelsPerUnitMultiplier = tradeImage.pixelsPerUnitMultiplier;
             var close = Instantiate(_close, _crewBody);
             close.name = "CloseCrew";
-            close.GetComponentInChildren<Text>().text = "Закрыть";
+            close.GetComponentInChildren<Text>(true).text = "Закрыть";
             ((RectTransform)close.transform).anchoredPosition = new Vector2(0f, -240f);
             close.onClick = new Button.ButtonClickedEvent();
             close.onClick.AddListener(Close);
@@ -311,7 +354,8 @@ namespace SecondCatch.UI
         private static void SetAvailable(Button button, bool available)
         {
             button.interactable = available;
-            button.image.color = available ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
+            // Белая подсветка делала текст нечитаемым (ГД 2026-12-09): доступность — тёплый тон, не белый.
+            button.image.color = available ? new Color(0.55f, 0.4f, 0.22f, 1f) : new Color(0.3f, 0.26f, 0.2f, 0.7f);
         }
 
         private void Refresh()
@@ -331,6 +375,7 @@ namespace SecondCatch.UI
             SetAvailable(_sellFish, session?.CanSellFish(FishCargo.AzureFish) == true);
             SetAvailable(_sellAmber, session?.CanSellFish(FishCargo.AmberFish) == true);
             SetAvailable(_sellUnique, session?.CanSellFish(SoloGameSession.UNIQUE_FISH_ID) == true);
+            SetAvailable(_sellPredator, session?.CanSellFish(FishCargo.PredatorFish) == true);
             SetAvailable(_buyUpgrade, session?.CanBuySpeedUpgrade == true);
             SetAvailable(_buyWood, session?.CanBuyWood == true);
             SetAvailable(_buyBarrel, session?.CanBuyExtraBarrel == true);
@@ -340,7 +385,7 @@ namespace SecondCatch.UI
             string barrels = $"1: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.First)}";
             if (session.Cargo.HasSecondBarrel) barrels += $"     2: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.Second)}";
             if (session.Cargo.HasExtraBarrel) barrels += $"     3: {FutureGameplayIndicators.DescribeBarrel(session.Cargo.Extra)}";
-            _cargo.text = $"Улов {session.Cargo.Count}/{session.Cargo.Capacity} · лазурная {SoloGameSession.AZURE_FISH_PRICE} · янтарная {SoloGameSession.AMBER_FISH_PRICE} монет\n"
+            _cargo.text = $"Улов {session.Cargo.Count}/{session.Cargo.Capacity} · лазурная {SoloGameSession.AZURE_FISH_PRICE} · янтарная {SoloGameSession.AMBER_FISH_PRICE} · зубатка {SoloGameSession.PREDATOR_FISH_PRICE} монет\n"
                 + barrels + "\n"
                 + $"Багряная рыба {session.UniqueFishCount}/{session.UniqueFishCapacity} · {SoloGameSession.UNIQUE_FISH_PRICE} монет + плавник";
             _coins.text = $"Монеты: {session.Coins}";
@@ -354,9 +399,9 @@ namespace SecondCatch.UI
             _buyBarrelLabel.text = session.Cargo.HasExtraBarrel
                 ? "Бочка куплена"
                 : $"Купить бочку · {SoloGameSession.EXTRA_BARREL_PRICE} монет";
-            _buyHarpoonLineLabel.text = session.HarpoonLineUpgraded
-                ? "Леска удлинена"
-                : $"Леска +5 м · {SoloGameSession.HARPOON_LINE_FIN_COST} плавник";
+            _buyHarpoonLineLabel.text = session.LineLevel >= 3
+                ? "Леска · максимум"
+                : $"Леска: сопротивление {session.LineLevel}/3 · {SoloGameSession.LineUpgradePrices[session.LineLevel]} плавник";
             foreach (var row in _crewRows)
             {
                 bool can = session.CanHireCrew(row.member.Id)
@@ -364,9 +409,9 @@ namespace SecondCatch.UI
                 row.button.interactable = can;
                 row.button.image.color = can ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
                 string status = !session.IsUnlocked(row.member)
-                    ? $"нужен контракт {row.member.UnlockContracts}"
+                    ? $"Нужен контракт {row.member.UnlockContracts}"
                     : row.member.StationId == SoloGameSession.HARPOON_ID && !session.HarpoonOwned
-                        ? "нужен гарпун"
+                        ? "Нужен гарпун"
                         : !session.IsHired(row.member.Id)
                             ? $"нанять · {row.member.Price} монет"
                             : session.CrewAt(row.member.StationId) == row.member.Id

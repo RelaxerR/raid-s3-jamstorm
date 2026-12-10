@@ -14,6 +14,7 @@ namespace SecondCatch.Fishing
         [SerializeField] private HomeShallowsController _voyage;
         [SerializeField] private CargoFish _fishPrefab;
         [SerializeField] private Material _amberMaterial;
+        [SerializeField] private Material _predatorMaterial;
         [SerializeField] private AudioClip _insertSound;
         [SerializeField] private int _barrelIndex;
         [SerializeField] private GameObject _purchasedModel;
@@ -103,6 +104,12 @@ namespace SecondCatch.Fishing
             fish.transform.localScale *= 0.65f;
             if (Barrel?.FishId == FishCargo.AmberFish && _amberMaterial != null)
                 fish.GetComponentInChildren<Renderer>().sharedMaterial = _amberMaterial;
+            else if (Barrel?.FishId == FishCargo.PredatorFish)
+            {
+                if (_predatorMaterial != null)
+                    fish.GetComponentInChildren<Renderer>().sharedMaterial = _predatorMaterial;
+                fish.transform.localScale *= 1.25f;
+            }
             fish.TryStow(transform, position, rotation, animateDrop);
             _visuals.Add(fish);
             return fish;

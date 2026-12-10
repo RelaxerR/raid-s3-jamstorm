@@ -50,6 +50,23 @@ namespace SecondCatch.Tests
                     if (expected[i] == GameScenes.MENU)
                         Assert.IsTrue(Array.Exists(roots, root => root.TryGetComponent<UnityEngine.Camera>(out var camera)
                             && camera.isActiveAndEnabled), $"Для отрисовки IMGUI в Player нужна камера в {scene.name}");
+                    if (expected[i] == GameScenes.SEA || expected[i] == GameScenes.TUTORIAL)
+                    {
+                        var animators = FindInActiveScene<PlayerController>().GetComponentsInChildren<Animator>(true);
+                        Assert.AreEqual(1, animators.Length, scene.name);
+                        var animator = animators[0];
+                        Assert.That(animator.avatar, Is.Not.Null);
+                        Assert.IsTrue(animator.avatar.isValid && animator.avatar.isHuman, scene.name);
+                        Assert.IsFalse(animator.applyRootMotion, scene.name);
+                        Assert.That(animator.runtimeAnimatorController, Is.Not.Null);
+                        var clips = animator.runtimeAnimatorController.animationClips;
+                        Assert.AreEqual(4, clips.Length, scene.name);
+                        foreach (var clip in clips)
+                        {
+                            Assert.IsTrue(clip.humanMotion && clip.isLooping, clip.name);
+                            Assert.IsFalse(clip.name.StartsWith("__preview__", StringComparison.Ordinal), clip.name);
+                        }
+                    }
                     if (expected[i] == GameScenes.SEA)
                     {
                         var ocean = FindInActiveScene<OceanSystem>();
@@ -114,6 +131,8 @@ namespace SecondCatch.Tests
 
             boat.SetSailRaised(true);
             yield return WaitUntil(() => boat.SailDeployment > 0.99f && boat.LongitudinalSpeed > 0.5f);
+            // Трим должен сойтись к рабочему углу до замера (курс спавна влияет на переходный процесс).
+            yield return new WaitForSeconds(2f);
             float initialThrust = boat.SailForwardThrust / boat.SailDeployment;
             Assert.Greater(initialThrust, 0f);
             Vector3 windDirection = boat.Wind.Direction;
@@ -159,6 +178,7 @@ namespace SecondCatch.Tests
             yield return new WaitForSeconds(6.5f);
             boat.SetSailRaised(true);
             yield return WaitUntil(() => boat.SailDeployment > 0.99f);
+            yield return new WaitForSeconds(2f);
             Assert.That(boat.SailForwardThrust / boat.SailDeployment, Is.EqualTo(initialThrust * 1.12f).Within(0.05f));
             var voyage = FindInActiveScene<HomeShallowsController>();
             for (int i = 0; i < session.Cargo.Capacity; i++) Assert.IsTrue(voyage.CollectFish());

@@ -32,7 +32,7 @@ namespace SecondCatch.Stations
         public bool CrewSteering => !Active && _session?.AtSea == true && _session.HelmsmanAssigned;
         public string ExitHint => _session?.AtSea != true ? "Esc / E — выйти"
             : _session.HelmsmanAssigned ? "Esc / E — выйти · Иван сохранит угол руля и продолжит грести"
-            : "Esc / E — выйти · волна уведёт лодку с курса";
+            : "Esc / E — выйти";
         public float Steering => RudderAngle / Mathf.Max(1f, _maxRudderAngle);
         public float CourseCorrection => Steering;
         public bool RowingAvailable => Boat != null && Boat.RowingAvailable;

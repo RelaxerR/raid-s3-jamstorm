@@ -21,12 +21,19 @@ namespace SecondCatch.Fishing
         internal bool IsResolved { get; private set; }
         private bool IsAvailable => !IsResolved && isActiveAndEnabled;
 
-        internal void Configure(LooseFish fish, Material amberMaterial, IReadOnlyList<CargoHold> barrels)
+        internal void Configure(LooseFish fish, Material amberMaterial, Material predatorMaterial, IReadOnlyList<CargoHold> barrels)
         {
             Catch = fish;
             _fishId = fish.FishId;
+            Renderer renderer = GetComponentInChildren<Renderer>();
             if (_fishId == FishCargo.AmberFish && amberMaterial != null)
-                GetComponentInChildren<Renderer>().sharedMaterial = amberMaterial;
+                renderer.sharedMaterial = amberMaterial;
+            else if (_fishId == FishCargo.PredatorFish)
+            {
+                if (predatorMaterial != null)
+                    renderer.sharedMaterial = predatorMaterial;
+                transform.localScale *= 1.25f;
+            }
             _barrels = barrels;
         }
 
