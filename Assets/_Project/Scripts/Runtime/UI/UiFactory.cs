@@ -11,6 +11,13 @@ namespace SecondCatch.UI
     {
         public static Font DefaultFont => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
+        /// <summary>Шрифт из Resources (например Templegarten в UI/Fonts/Resources); fallback — встроенный.</summary>
+        public static Font GetFont(string name)
+        {
+            var font = Resources.Load<Font>(name);
+            return font != null ? font : DefaultFont;
+        }
+
         /// <summary>Сцены меню и Boot не содержат EventSystem, без него uGUI-клики не обрабатываются.</summary>
         public static EventSystem EnsureEventSystem()
         {
@@ -66,14 +73,14 @@ namespace SecondCatch.UI
             return image;
         }
 
-        public static Text CreateText(Transform parent, string name, string text, int fontSize, TextAnchor anchor, Color color)
+        public static Text CreateText(Transform parent, string name, string text, int fontSize, TextAnchor anchor, Color color, Font font = null)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Text));
             go.layer = parent.gameObject.layer;
             var rect = (RectTransform)go.transform;
             rect.SetParent(parent, false);
             var label = go.GetComponent<Text>();
-            label.font = DefaultFont; label.fontSize = fontSize;
+            label.font = font != null ? font : DefaultFont; label.fontSize = fontSize;
             label.alignment = anchor; label.color = color;
             label.text = text; label.raycastTarget = false;
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -81,7 +88,7 @@ namespace SecondCatch.UI
             return label;
         }
 
-        public static Button CreateButton(Transform parent, string name, string label, Vector2 anchoredPos, Vector2 size, UnityAction onClick, int fontSize = 28)
+        public static Button CreateButton(Transform parent, string name, string label, Vector2 anchoredPos, Vector2 size, UnityAction onClick, int fontSize = 28, Font font = null)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             go.layer = parent.gameObject.layer;
@@ -112,7 +119,7 @@ namespace SecondCatch.UI
             colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.6f);
             button.colors = colors;
             if (onClick != null) button.onClick.AddListener(onClick);
-            var text = CreateText(rect, "Label", label, fontSize, TextAnchor.MiddleCenter, Color.white);
+            var text = CreateText(rect, "Label", label, fontSize, TextAnchor.MiddleCenter, Color.white, font);
             Stretch(text.rectTransform);
             text.rectTransform.offsetMin = new Vector2(12f, 0f);
             text.rectTransform.offsetMax = new Vector2(-12f, 0f);
@@ -169,7 +176,7 @@ namespace SecondCatch.UI
             return slider;
         }
 
-        public static Toggle CreateToggle(Transform parent, string name, string label, Vector2 anchoredPos, bool value, UnityAction<bool> onChange)
+        public static Toggle CreateToggle(Transform parent, string name, string label, Vector2 anchoredPos, bool value, UnityAction<bool> onChange, Font font = null, int fontSize = 22)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Toggle));
             go.layer = parent.gameObject.layer;
@@ -195,7 +202,7 @@ namespace SecondCatch.UI
             checkRect.offsetMin = new Vector2(4f, 4f); checkRect.offsetMax = new Vector2(-4f, -4f);
             check.GetComponent<Image>().color = new Color(0.75f, 0.6f, 0.3f, 1f);
 
-            var text = CreateText(rect, "Label", label, 22, TextAnchor.MiddleLeft, Color.white);
+            var text = CreateText(rect, "Label", label, fontSize, TextAnchor.MiddleLeft, Color.white, font);
             var textRect = text.rectTransform;
             textRect.anchorMin = textRect.anchorMax = new Vector2(0f, 0.5f);
             textRect.anchoredPosition = new Vector2(44f, 0f);

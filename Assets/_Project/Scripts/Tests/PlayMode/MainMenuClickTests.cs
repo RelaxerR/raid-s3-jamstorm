@@ -50,7 +50,7 @@ namespace SecondCatch.Tests
             var back = MenuButton(menu, "Back");
             var text = scroll.content.GetComponentInChildren<Text>();
             StringAssert.StartsWith("Разработчики\n\nJamstorm", text.text);
-            StringAssert.EndsWith("Raid3 · 2026", text.text);
+            StringAssert.EndsWith("Raid3 · 2 0 2 6", text.text);
             Assert.That(text.rectTransform.rect.height, Is.GreaterThanOrEqualTo(text.preferredHeight - 1f));
             Assert.That(scroll.content.rect.width, Is.EqualTo(scroll.viewport.rect.width).Within(1f));
 

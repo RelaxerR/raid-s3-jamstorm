@@ -117,8 +117,8 @@ namespace SecondCatch.UI
             }
         }
 
-        /// <summary>Зацикленный немой фон (музыка саунддизайнера играет отдельно): меню и титры.</summary>
-        public static GameObject AttachBackgroundLoop(string clipName, RectTransform parent)
+        /// <summary>Зацикленный фон меню/титров; withAudio — озвученный ролик (ГД 2026-12-10), иначе немой под отдельную музыку.</summary>
+        public static GameObject AttachBackgroundLoop(string clipName, RectTransform parent, bool withAudio = false)
         {
             if (SkipAll || parent == null) return null;
             var clip = Resources.Load<VideoClip>(clipName);
@@ -130,13 +130,25 @@ namespace SecondCatch.UI
             raw.texture = rt;
             raw.gameObject.AddComponent<RenderTextureCleanup>().Texture = rt;
             var player = raw.gameObject.AddComponent<VideoPlayer>();
-            player.audioOutputMode = VideoAudioOutputMode.None;
-            player.controlledAudioTrackCount = 0;
             player.clip = clip;
             player.renderMode = VideoRenderMode.RenderTexture;
             player.targetTexture = rt;
             player.isLooping = true;
             player.playOnAwake = true;
+            if (withAudio)
+            {
+                // Озвученный фон меню (ГД 2026-12-10): звук ролика через AudioSource.
+                player.audioOutputMode = VideoAudioOutputMode.AudioSource;
+                var audio = raw.gameObject.AddComponent<AudioSource>();
+                audio.volume = 1f;
+                audio.playOnAwake = false;
+                player.SetTargetAudioSource(0, audio);
+            }
+            else
+            {
+                player.audioOutputMode = VideoAudioOutputMode.None;
+                player.controlledAudioTrackCount = 0;
+            }
             player.Play();
             Backgrounds.Add(raw.gameObject);
             return raw.gameObject;
