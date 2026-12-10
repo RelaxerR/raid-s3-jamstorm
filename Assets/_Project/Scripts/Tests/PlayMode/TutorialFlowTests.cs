@@ -54,6 +54,7 @@ namespace SecondCatch.Tests
             Click(ButtonNamed(tutorial, "Next"));
             yield return PassBuoys(tutorial, boat);
             Assert.AreEqual(TutorialController.Step.Sailor, tutorial.CurrentStep);
+            Assert.IsTrue(tutorial.CurrentTarget.Find("RescueArrow").gameObject.activeInHierarchy);
             Click(ButtonNamed(tutorial, "Next"));
 
             using (var input = new GameViewInputScope())
@@ -69,6 +70,7 @@ namespace SecondCatch.Tests
                 }
                 finally { InputSystem.RemoveDevice(keyboard); }
             }
+            Assert.IsFalse(GameObject.Find("SailorPOI").transform.Find("RescueArrow").gameObject.activeSelf);
             Assert.IsTrue(tutorial.SailorSaved, "Моряк должен присоединиться к команде");
             Assert.AreEqual("crew.anna", session.CrewAt(SoloGameSession.SAIL_ID));
             Transform crewModel = boat.transform.Find("crew.anna");
@@ -211,6 +213,10 @@ namespace SecondCatch.Tests
             {
                 var target = tutorial.CurrentTarget;
                 Assert.NotNull(target, $"Missing buoy {i} for {tutorial.CurrentStep}");
+                var visible = tutorial.GetComponentsInChildren<Transform>()
+                    .Where(marker => marker.name == "TutorialBuoy").ToArray();
+                CollectionAssert.AreEqual(new[] { target }, visible);
+                Assert.AreEqual(i, tutorial.CurrentBuoy, "Each checkpoint requires a distinct approach.");
                 PlaceBoat(boat, target.position + Vector3.up * 3f);
                 yield return null;
                 yield return null;
@@ -286,6 +292,10 @@ namespace SecondCatch.Tests
             {
                 Transform target = tutorial.CurrentTarget;
                 Assert.NotNull(target, $"Нет цели чекпоинта {i}");
+                var visible = tutorial.GetComponentsInChildren<Transform>()
+                    .Where(marker => marker.name == "TutorialBuoy").ToArray();
+                CollectionAssert.AreEqual(new[] { target }, visible);
+                Assert.AreEqual(i, tutorial.CurrentBuoy, "Each checkpoint requires a distinct approach.");
                 PlaceBoat(boat, target.position + Vector3.up * 3f);
                 yield return null;
                 yield return null;

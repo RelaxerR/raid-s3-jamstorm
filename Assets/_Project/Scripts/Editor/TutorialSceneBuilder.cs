@@ -36,11 +36,9 @@ namespace SecondCatch.EditorTools
 
             Vector3 spawn = boat.transform.position;
             Vector3 school = schools[0].transform.position;
-            Vector3 route = school - spawn;
-            route.y = 0f;
-            float length = Mathf.Max(60f, route.magnitude);
-            Vector3 dir = route.sqrMagnitude > 0.01f ? route.normalized : boat.transform.forward;
+            Vector3 dir = Vector3.ProjectOnPlane(boat.transform.forward, Vector3.up).normalized;
             Vector3 side = Vector3.Cross(Vector3.up, dir);
+            Vector3 Point(float forward, float lateral = 0f) => spawn + dir * forward + side * lateral;
             float y = spawn.y;
 
             Material grey = MakeMaterial("TutorialGrey", new Color(0.45f, 0.47f, 0.5f));
@@ -48,20 +46,10 @@ namespace SecondCatch.EditorTools
             Material wood = MakeMaterial("TutorialWood", new Color(0.55f, 0.4f, 0.25f));
 
             var root = new GameObject("Tutorial");
-            var rowing = new[] { spawn + dir * 10f, spawn + dir * 18f, spawn + dir * 26f };
-            var sail = new[]
-            {
-                spawn + dir * (length * 0.35f) + side * 6f,
-                spawn + dir * (length * 0.5f) - side * 6f,
-                spawn + dir * (length * 0.65f) + side * 6f,
-            };
-            var snake = new[]
-            {
-                spawn + dir * (length * 0.72f) - side * 4f,
-                spawn + dir * (length * 0.8f) + side * 4f,
-                spawn + dir * (length * 0.88f) - side * 4f,
-            };
-            Vector3 sailorSpot = spawn + dir * (length * 0.94f) + side * 9f;
+            var rowing = new[] { Point(10f), Point(20f), Point(30f) };
+            var sail = new[] { Point(40f, 2f), Point(50f, 4f), Point(60f, 6f) };
+            var snake = new[] { Point(70f, 3f), Point(80f, 7f), Point(90f, 3f) };
+            Vector3 sailorSpot = Point(100f, 6f);
 
             var rowingBuoys = rowing.Select(point => Buoy(root.transform, point, y, buoy)).ToArray();
             var sailBuoys = sail.Select(point => Buoy(root.transform, point, y, buoy)).ToArray();
@@ -69,14 +57,14 @@ namespace SecondCatch.EditorTools
 
             foreach (Vector3 point in sail)
             {
-                Reef(root.transform, point + side * 9f, y, grey);
-                Reef(root.transform, point - side * 9f, y, grey);
+                Reef(root.transform, point + side * 11f, y, grey);
+                Reef(root.transform, point - side * 11f, y, grey);
             }
             foreach (Vector3 point in snake)
             {
-                Reef(root.transform, point + side * 9f + dir * 2f, y, grey);
-                Reef(root.transform, point - side * 9f - dir * 2f, y, grey);
-                Reef(root.transform, point + dir * 6f, y, grey);
+                Reef(root.transform, point + side * 11f + dir * 2f, y, grey);
+                Reef(root.transform, point - side * 11f - dir * 2f, y, grey);
+                Reef(root.transform, point + side * 14f + dir * 5f, y, grey);
             }
 
             Transform sailor = Sailor(root.transform, sailorSpot, y, wood);
@@ -93,6 +81,7 @@ namespace SecondCatch.EditorTools
             SetArray(so, "_sail", sailBuoys);
             SetArray(so, "_snake", snakeBuoys);
             so.FindProperty("_sailor").objectReferenceValue = sailor;
+            so.FindProperty("_sailorVisual").objectReferenceValue = sailor.Find("Sailor").gameObject;
             so.FindProperty("_fishing").objectReferenceValue = fishing;
             so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -128,7 +117,7 @@ namespace SecondCatch.EditorTools
             go.name = "TutorialBuoy";
             go.transform.SetParent(parent);
             go.transform.position = new Vector3(position.x, y + 1f, position.z);
-            go.transform.localScale = new Vector3(1.2f, 2.5f, 1.2f);
+            go.transform.localScale = new Vector3(0.75f, 1.1f, 0.75f);
             Object.DestroyImmediate(go.GetComponent<Collider>());
             go.GetComponent<MeshRenderer>().sharedMaterial = material;
             return go.transform;
