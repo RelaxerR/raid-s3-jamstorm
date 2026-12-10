@@ -8690,6 +8690,8 @@ MonoBehaviour:
   _camera: {fileID: 1193594397}
   _launcher: {fileID: 570327414}
   _target: {fileID: 2820040012}
+  _patrolBody: {fileID: 2820040111}
+  _fishModels: {fileID: 11400000, guid: 07fffdb31665482aaed3801f6e453adf, type: 2}
   _carcass: {fileID: 2820040020}
   _ocean: {fileID: 2500000001}
   _lineMaterial: {fileID: 2100000, guid: dd78c0ee65d4d4dadbb3a89828f03115, type: 2}
@@ -8875,7 +8877,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2820040110}
-  m_Mesh: {fileID: 6549514534883764945, guid: 81ef8b877ee064248af6ebe0f0230670, type: 3}
+  m_Mesh: {fileID: -877030275985082269, guid: 81ef8b877ee064248af6ebe0f0230670, type: 3}
 --- !u!1 &2820040220
 GameObject:
   m_ObjectHideFlags: 0
@@ -8902,7 +8904,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2820040220}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.5, y: -0.5, z: 0.5, w: 0.5}
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: -0.04475222, y: -0.004468274, z: 0.051881865}
   m_LocalScale: {x: 1.0142072, y: 1.0142072, z: 1.0142072}
   m_ConstrainProportionsScale: 0
@@ -8965,7 +8967,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2820040220}
-  m_Mesh: {fileID: 6549514534883764945, guid: 81ef8b877ee064248af6ebe0f0230670, type: 3}
+  m_Mesh: {fileID: -877030275985082269, guid: 81ef8b877ee064248af6ebe0f0230670, type: 3}
 --- !u!1 &3000100020
 GameObject:
   m_ObjectHideFlags: 0

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using NUnit.Framework;
 using SecondCatch.Application;
+using SecondCatch.Solo;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -39,6 +40,14 @@ namespace SecondCatch.Tests
             Assert.That(ocean.volume, Is.EqualTo(0.018f).Within(0.0001f));
             AssertCreakSource(voyage.transform.Find("Port Creak"), -1);
             AssertCreakSource(voyage.transform.Find("Starboard Creak"), 1);
+
+            var pursuitMusic = FindLoop(voyage, "mus_spirit_theme_02");
+            Assert.AreSame(seaMusic.outputAudioMixerGroup, pursuitMusic.outputAudioMixerGroup);
+            Assert.IsFalse(pursuitMusic.isPlaying);
+            while (App.Session.Cargo.Count < App.Session.Cargo.Capacity)
+                Assert.IsTrue(App.Session.CatchFish(FishCargo.AzureFish));
+            yield return WaitFor(() => pursuitMusic.isPlaying && !seaMusic.isPlaying,
+                "The approaching spirit must replace the sea theme");
         }
 
         private static void AssertCreakSource(Transform emitter, int side)

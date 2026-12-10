@@ -15,6 +15,8 @@ namespace SecondCatch.Stations
         [SerializeField] private UnityEngine.Camera _camera;
         [SerializeField] private Transform _launcher;
         [SerializeField] private Collider _target;
+        [SerializeField] private Transform _patrolBody;
+        [SerializeField] private SchoolFishModels _fishModels;
         private Collider _patrolFish;
         private RaycastHit[] _fishHits = new RaycastHit[32];
         [SerializeField] private GameObject _carcass;
@@ -102,6 +104,7 @@ namespace SecondCatch.Stations
 
             _patrolCenter = _target.transform.position;
             _patrolFish = _target;
+            if (_patrolBody != null) _fishModels?.AttachSwimmer(_patrolBody, 0);
             _lineProperties = new MaterialPropertyBlock();
             _line = gameObject.AddComponent<LineRenderer>();
             _line.sharedMaterial = _lineMaterial;
