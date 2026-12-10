@@ -271,6 +271,10 @@ namespace SecondCatch.Stations
                     * Quaternion.Euler(Mathf.Sin(swim) * 4f, Mathf.Sin(swim) * 10f, Mathf.Cos(swim * 0.8f) * 5f);
         }
 
+        public bool IsLargeFish(Collider contact) => contact != null
+            && (contact == _patrolFish || System.Array.IndexOf(_crimsonGrounds, contact) >= 0
+                || contact.GetComponentInParent<LeviathanSwimmer>() != null);
+
         private bool TryAim(Vector2 pointer, out Collider fish, out Vector3 aimPoint)
         {
             fish = null;
@@ -295,9 +299,7 @@ namespace SecondCatch.Stations
             for (int i = 0; i < count; i++)
             {
                 var h = _fishHits[i];
-                bool isFish = h.collider == _patrolFish || System.Array.IndexOf(_crimsonGrounds, h.collider) >= 0
-                    || h.collider.GetComponentInParent<LeviathanSwimmer>() != null;
-                if (!isFish || !h.collider.gameObject.activeSelf) continue;
+                if (!IsLargeFish(h.collider) || !h.collider.gameObject.activeSelf) continue;
                 if (h.distance < best) { best = h.distance; impact = h; found = true; }
             }
             if (!found) return false;

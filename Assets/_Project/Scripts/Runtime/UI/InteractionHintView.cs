@@ -27,10 +27,11 @@ namespace SecondCatch.UI
             return "Парус не тянет вперёд. Измените курс у руля";
         }
 
-        public void Render(PlayerController player, DeckCatch deckCatch = null, HarpoonStation stationFeedback = null)
+        public void Render(PlayerController player, DeckCatch deckCatch = null, HarpoonStation stationFeedback = null, NetStation netFeedback = null)
         {
             if (_label == null) return;
-            _label.text = GetHint(player, deckCatch, stationFeedback);
+            string hint = GetHint(player, deckCatch, stationFeedback);
+            _label.text = netFeedback?.LargeFishHint is string fishHint ? fishHint + "\n" + hint : hint;
             if (transform is RectTransform panel)
                 panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _label.preferredHeight + 16f);
         }

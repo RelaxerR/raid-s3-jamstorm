@@ -261,6 +261,13 @@ namespace SecondCatch.Player
             if (station != null) station.Release(this);
         }
 
+        internal void FacePortRailAt(Vector3 worldPosition)
+        {
+            transform.localPosition = _boat.transform.InverseTransformPoint(worldPosition);
+            ConstrainToDeck();
+            transform.localRotation = Quaternion.LookRotation(Vector3.left, Vector3.up);
+        }
+
         /// <summary>Освобождает станцию и возвращает игрока к исходной позиции палубы.</summary>
         public void ReturnToBoatStart()
         {
