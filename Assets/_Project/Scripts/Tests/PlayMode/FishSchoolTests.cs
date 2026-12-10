@@ -31,10 +31,12 @@ namespace SecondCatch.Tests
             Vector3 departure = boat.transform.position;
             var portZone = SceneComponent<PortZone>();
             var school = Schools()[0];
-            // Подсказка швартовки перебивает станцию в причале — отходим к юго-западу от косяка:
-            // вне зоны швартовки и с подходом по ветру (парус тянет только на курсах к ветру).
-            Vector3 approach = school.transform.position + Vector3.left * 10f - Vector3.forward * 17f;
-            PlaceBoat(boat, new Vector3(approach.x, departure.y, approach.z));
+            // Take the clear stretch of water north of the school and use a fixed wind.
+            // This test drives the sail and pickup; wind transitions are exercised later in the same voyage.
+            Vector3 approach = school.transform.position + Vector3.forward * 10f;
+            approach.y = departure.y;
+            SceneComponent<WaveController>().enabled = false;
+            PlaceBoat(boat, approach);
             yield return WaitFor(() => portZone.ReadyToDock, "Boat must leave the berth");
             var player = SceneComponent<PlayerController>();
             var sail = SceneComponent<SailStation>();
@@ -82,6 +84,9 @@ namespace SecondCatch.Tests
                 Assert.IsTrue(sail.TryEnter(player));
                 // целимся в первый косяк, чтобы тест не зависел от его позиции на уровне.
                 Vector3 toSchool = Vector3.ProjectOnPlane(school.transform.position - boat.transform.position, Vector3.up);
+                boat.Wind.SetWind(toSchool, 5f, 1f);
+                yield return WaitFor(() => Vector3.Dot(boat.Wind.Direction, toSchool.normalized) > 0.999f,
+                    "Wind did not settle along the test approach");
                 boat.transform.rotation = Quaternion.LookRotation(toSchool, Vector3.up);
                 boat.SetSailRaised(true);
                 player.ExitStation();
@@ -160,7 +165,7 @@ namespace SecondCatch.Tests
                 Assert.NotNull(fishId);
                 fishId.SetValue(incompatible, "fish.other");
                 yield return Click(mouse, camera.WorldToScreenPoint(incompatible.transform.position));
-                yield return WaitFor(() => Hint().Contains("Этот вид рыбы"), "HUD did not explain the incompatible fish");
+                yield return WaitFor(() => Hint().Contains("В бочке другой вид"), "HUD did not explain the incompatible fish");
                 Assert.AreEqual("sfx_ui_error", feedbackAudio.clip.name);
                 Assert.IsTrue(incompatible.GetComponent<Collider>().enabled);
                 Assert.AreSame(deck.transform, incompatible.transform.parent);
@@ -274,8 +279,9 @@ namespace SecondCatch.Tests
         private static Vector2Int DeckPoint(FishOnDeck fish)
         {
             Vector3 position = fish.transform.localPosition;
-            return new Vector2Int(Mathf.RoundToInt((position.x + 0.065f) / (1.05f / 4) + 1.5f),
-                Mathf.RoundToInt((position.z - 0.4f) / (1.44f / 5) + 2f));
+            Rect area = DeckCatch.LandingArea;
+            return new Vector2Int(Mathf.FloorToInt((position.x - area.xMin) / area.width * 4),
+                Mathf.FloorToInt((position.z - area.yMin) / area.height * 5));
         }
 
         [UnityTest]

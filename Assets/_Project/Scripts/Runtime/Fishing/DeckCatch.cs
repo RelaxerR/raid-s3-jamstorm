@@ -31,6 +31,8 @@ namespace SecondCatch.Fishing
         [SerializeField, Range(0f, 0.3f)] private float _lossChance = 0.3f;
 
         private const float EscapeDeadline = 20f;
+        // Leave room at the sides for the fish and its lateral flop.
+        internal static readonly Rect LandingArea = new(-0.455f, -0.21f, 0.78f, 1.22f);
         private readonly List<FishOnDeck> _fish = new();
         private readonly HashSet<LooseFish> _visible = new();
         private readonly HashSet<int> _occupied = new();
@@ -119,9 +121,7 @@ namespace SecondCatch.Fishing
             // that arrives before the first has been gathered.
             int columns = Mathf.Max(4, Mathf.CeilToInt(Mathf.Sqrt(session.DeckFishCount * 0.8f)));
             int rows = Mathf.Max(5, Mathf.CeilToInt((float)session.DeckFishCount / columns));
-            // This patch sits amidships, leaving room for the model and its lateral flop.
-            const float width = 0.78f, length = 1.22f;
-            const float centerX = -0.065f, centerZ = 0.4f;
+
             for (int i = _fish.Count - 1; i >= 0; i--)
             {
                 FishOnDeck fish = _fish[i];
@@ -129,8 +129,8 @@ namespace SecondCatch.Fishing
                 {
                     _visible.Add(fish.Catch);
                     Vector3 pos = fish.transform.localPosition;
-                    int x = Mathf.Clamp(Mathf.FloorToInt(((pos.x - centerX) / width + 0.5f) * columns), 0, columns - 1);
-                    int z = Mathf.Clamp(Mathf.FloorToInt(((pos.z - centerZ) / length + 0.5f) * rows), 0, rows - 1);
+                    int x = Mathf.Clamp(Mathf.FloorToInt((pos.x - LandingArea.xMin) / LandingArea.width * columns), 0, columns - 1);
+                    int z = Mathf.Clamp(Mathf.FloorToInt((pos.z - LandingArea.yMin) / LandingArea.height * rows), 0, rows - 1);
                     _occupied.Add(z * columns + x);
                     continue;
                 }
@@ -154,8 +154,8 @@ namespace SecondCatch.Fishing
                 int last = _freePoints.Count - 1;
                 _freePoints[choice] = _freePoints[last];
                 _freePoints.RemoveAt(last);
-                float x = centerX + ((cell % columns + Random.Range(0.42f, 0.58f)) / columns - 0.5f) * width;
-                float z = centerZ + ((cell / columns + Random.Range(0.44f, 0.56f)) / rows - 0.5f) * length;
+                float x = LandingArea.xMin + (cell % columns + Random.Range(0.42f, 0.58f)) / columns * LandingArea.width;
+                float z = LandingArea.yMin + (cell / columns + Random.Range(0.44f, 0.56f)) / rows * LandingArea.height;
                 FishOnDeck fish = Instantiate(_fishPrefab, transform);
                 float riseAtBow = Mathf.InverseLerp(0.65f, 1.05f, z) * 0.14f;
                 fish.transform.SetLocalPositionAndRotation(new Vector3(x, riseAtBow, z),
