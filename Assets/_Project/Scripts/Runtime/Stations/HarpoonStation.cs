@@ -38,6 +38,8 @@ namespace SecondCatch.Stations
         private HarpoonLine _fight;
         private float _openingDistanceLeft;
         private Vector3 _openingDirection;
+        private SkinnedMeshRenderer _bow;
+        private int _drawShape;
         private LineRenderer _line;
         private LineRenderer _shotHead;
         private Color _normalLineColor;
@@ -105,6 +107,9 @@ namespace SecondCatch.Stations
             _patrolCenter = _target.transform.position;
             _patrolFish = _target;
             if (_patrolBody != null) _fishModels?.AttachSwimmer(_patrolBody, 0);
+            _bow = _launcher.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            _drawShape = _bow != null ? _bow.sharedMesh.GetBlendShapeIndex("Key 1") : -1;
+            if (_drawShape >= 0) _bow.SetBlendShapeWeight(_drawShape, 100f);
             _lineProperties = new MaterialPropertyBlock();
             _line = gameObject.AddComponent<LineRenderer>();
             _line.sharedMaterial = _lineMaterial;
@@ -160,6 +165,11 @@ namespace SecondCatch.Stations
             // Гарпун виден только после покупки в верфи (ГД 2026-12-08).
             bool owned = session?.HarpoonOwned == true;
             if (_launcher != null && _launcher.gameObject.activeSelf != owned) _launcher.gameObject.SetActive(owned);
+            if (owned && _drawShape >= 0)
+            {
+                float draw = _bow.GetBlendShapeWeight(_drawShape);
+                if (draw < 100f) _bow.SetBlendShapeWeight(_drawShape, Mathf.MoveTowards(draw, 100f, 100f * Time.deltaTime / ShotCooldown));
+            }
             _carcass.SetActive(session?.UniqueFishCount > 0);
             _target.gameObject.SetActive(voyaging
                 && (RecentLoss == null || Time.time >= _feedbackUntil));
@@ -313,8 +323,7 @@ namespace SecondCatch.Stations
                 && Vector3.Distance(muzzle, aimPoint) <= LineLength
                 && !TryHitObstacle(new Ray(muzzle, aimPoint - muzzle), Vector3.Distance(muzzle, aimPoint), out _);
             if (!shot || Time.time < _nextShot) return;
-            _nextShot = Time.time + ShotCooldown;
-            _traceUntil = Time.time + TraceSeconds;
+            BeginShot();
             _voyage.Audio?.Play(_shotSound, 0.5f);
             _shotOrigin = muzzle;
             _shotEnd = Vector3.MoveTowards(muzzle, aimPoint, LineLength);
@@ -467,8 +476,7 @@ namespace SecondCatch.Stations
             Vector3 shot = fish - muzzle;
             if (shot.sqrMagnitude > LineLength * LineLength
                 || TryHitObstacle(new Ray(muzzle, shot), shot.magnitude, out _)) return;
-            _nextShot = Time.time + ShotCooldown;
-            _traceUntil = Time.time + TraceSeconds;
+            BeginShot();
             _voyage.Audio?.Play(_shotSound, 0.5f);
             _shotOrigin = muzzle;
             _shotEnd = fish;
@@ -492,6 +500,13 @@ namespace SecondCatch.Stations
         {
             _feedback = feedback;
             _feedbackUntil = Time.time + 2.5f;
+        }
+
+        private void BeginShot()
+        {
+            _nextShot = Time.time + ShotCooldown;
+            _traceUntil = Time.time + TraceSeconds;
+            if (_drawShape >= 0) _bow.SetBlendShapeWeight(_drawShape, 0f);
         }
 
         private void RenderLine()

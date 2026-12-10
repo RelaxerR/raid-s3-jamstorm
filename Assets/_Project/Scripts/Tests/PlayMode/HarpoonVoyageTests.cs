@@ -21,6 +21,41 @@ namespace SecondCatch.Tests
     public sealed class HarpoonVoyageTests : VoyageTestFixture
     {
         [UnityTest]
+        public IEnumerator PurchasedStationShowsTheDeliveredRigAndRedrawsAfterAFiredShot()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            yield return WaitForScene(GameScenes.SEA);
+            var station = SceneComponent<HarpoonStation>();
+            var mount = station.CameraAnchor;
+            Assert.IsFalse(mount.gameObject.activeSelf);
+            App.Session.CheatUnlockHarpoon();
+            yield return WaitFor(() => mount.gameObject.activeSelf, "The purchased station did not appear");
+            Assert.AreEqual(4, mount.GetComponentsInChildren<Renderer>().Length);
+            Assert.IsEmpty(mount.GetComponentsInChildren<Collider>());
+            var bow = mount.GetComponentInChildren<SkinnedMeshRenderer>();
+            int draw = bow.sharedMesh.GetBlendShapeIndex("Key 1");
+            Assert.That(draw, Is.GreaterThanOrEqualTo(0));
+            Assert.AreEqual(100f, bow.GetBlendShapeWeight(draw));
+            using var input = new GameViewInputScope();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                yield return EnterHarpoon(SceneComponent<PlayerController>(), station, keyboard);
+                InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+                yield return WaitFor(() => bow.GetBlendShapeWeight(draw) < 50f, "The fired shot did not release the bowstring");
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                yield return WaitFor(() => bow.GetBlendShapeWeight(draw) == 100f, "The bowstring did not draw again");
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+                InputSystem.RemoveDevice(keyboard);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator RunInputChangesOutcomeAndLeavingTheStationImmediatelyLosesTheFish()
         {
             yield return StartNewGame();
