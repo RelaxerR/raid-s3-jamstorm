@@ -56,22 +56,22 @@ namespace SecondCatch.UI
             if (_net != null)
             {
                 bool down = _net.Deployed || _net.State == NetState.Lowering;
-                _netIcon.color = _net.CrewActive ? new Color(0.2f, 0.75f, 0.55f, 0.9f)
-                    : down ? new Color(0.2f, 0.6f, 0.9f, 0.9f) : new Color(0.2f, 0.2f, 0.2f, 0.8f);
+                _netIcon.color = _net.CrewActive ? new Color(0.4f, 0.95f, 0.7f, 1f)
+                    : down ? new Color(0.5f, 0.8f, 1f, 1f) : new Color(0.85f, 0.85f, 0.85f, 0.9f);
                 _netLabel.text = _net.CrewActive ? $"Сеть {_net.Count} ✓" : $"Сеть {_net.Count}";
             }
             if (_barrel != null)
             {
                 bool avail = _barrel.Available;
                 _barrelButton.interactable = avail;
-                _barrelIcon.color = _barrel.Active ? new Color(0.85f, 0.6f, 0.2f, 0.9f)
-                    : avail ? new Color(0.3f, 0.3f, 0.3f, 0.8f) : new Color(0.15f, 0.15f, 0.15f, 0.5f);
+                _barrelIcon.color = _barrel.Active ? new Color(1f, 0.8f, 0.4f, 1f)
+                    : avail ? new Color(0.85f, 0.85f, 0.85f, 0.9f) : new Color(0.5f, 0.5f, 0.5f, 0.6f);
                 _barrelLabel.text = _barrel.Active ? "Бочка ✓" : "Бочка";
             }
             if (_sail != null)
             {
                 float d = _sail.Deployment;
-                _sailIcon.color = new Color(0.3f + 0.5f * d, 0.3f + 0.4f * d, 0.3f, 0.85f);
+                _sailIcon.color = new Color(0.7f + 0.3f * d, 0.7f + 0.2f * d, 0.6f, 0.95f);
                 _sailLabel.text = _sail.CrewActive ? $"Парус {(int)_sail.Position} ✓" : $"Парус {(int)_sail.Position}";
             }
         }
@@ -85,7 +85,9 @@ namespace SecondCatch.UI
             rect.anchoredPosition = new Vector2(x, 0f);
             rect.sizeDelta = new Vector2(64f, 64f);
             icon = go.GetComponent<Image>();
-            icon.color = new Color(0.2f, 0.2f, 0.2f, 0.8f);
+            UiSprites.Apply(icon, name == "NetSlot" ? "icon_station_net"
+                : name == "BarrelSlot" ? "icon_barrel" : "icon_station_sail", 40f);
+            icon.color = new Color(0.85f, 0.85f, 0.85f, 0.9f);
 
             var keyText = new GameObject("Key", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             keyText.gameObject.layer = gameObject.layer;

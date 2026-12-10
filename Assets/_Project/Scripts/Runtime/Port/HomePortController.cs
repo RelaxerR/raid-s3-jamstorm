@@ -10,6 +10,28 @@ namespace SecondCatch.Application
         [SerializeField] private AudioSource _tradeAudio;
         [SerializeField] private AudioClip _sellSound;
         [SerializeField] private AudioClip _purchaseSound;
+        [SerializeField] private AudioClip _musicPort;
+        [SerializeField] private UnityEngine.Audio.AudioMixerGroup _musicGroup;
+        private AudioSource _musicSource;
+
+        private void Awake()
+        {
+            _musicSource = gameObject.AddComponent<AudioSource>();
+            _musicSource.clip = _musicPort;
+            _musicSource.loop = true;
+            _musicSource.playOnAwake = false;
+            _musicSource.volume = 0f;
+            if (_musicGroup != null) _musicSource.outputAudioMixerGroup = _musicGroup;
+        }
+
+        private void Update()
+        {
+            if (_musicSource == null) return;
+            bool port = GameApplication.Instance != null && GameApplication.Instance.PortMode;
+            _musicSource.volume = Mathf.MoveTowards(_musicSource.volume, port ? 0.22f : 0f, Time.unscaledDeltaTime * 0.2f);
+            if (_musicSource.volume > 0f && !_musicSource.isPlaying && _musicSource.clip != null) _musicSource.Play();
+            if (_musicSource.volume <= 0f && _musicSource.isPlaying) _musicSource.Stop();
+        }
 
         public SoloGameSession Session
         {

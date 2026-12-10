@@ -122,11 +122,18 @@ namespace SecondCatch.Application
         {
             Session.AbandonVoyageCargo();
             Session.Dock();
+            SaveSystem.Save(Session);
         });
 
         internal void BindVoyage(HomeShallowsController voyage) => _voyage = voyage;
         public bool Depart() => !IsLoading && _voyage != null && _voyage.TryDepart();
-        public bool ReturnToPort() => !IsLoading && _voyage != null && _voyage.TryDock();
+        // Сохранение при входе в порт (#27): прогресс переживает закрытие Player между рейсами.
+        public bool ReturnToPort()
+        {
+            if (IsLoading || _voyage == null || !_voyage.TryDock()) return false;
+            if (!IsTutorial) SaveSystem.Save(Session);
+            return true;
+        }
 
         private bool Navigate(string scene, Action commit)
         {

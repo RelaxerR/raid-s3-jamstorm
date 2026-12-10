@@ -132,7 +132,7 @@ namespace SecondCatch.Tests
         }
 
         [Test]
-        public void OldActiveFinalOrderMigratesToNewFinal()
+        public void OldActiveFinalOrderMigratesToNewFinalAndUnlocksBarkas()
         {
             // v0.3.2: семь сдач, активный финальный заказ на багряный трофей (старая стадия 7).
             var old = new SessionSave
@@ -150,11 +150,13 @@ namespace SecondCatch.Tests
             Assert.IsTrue(session.DeliverContract(), "Перенесённый финал сдаётся один раз");
             Assert.AreEqual(10, session.ContractsDelivered);
             Assert.AreEqual(FishContractState.Closed, session.Contract.State);
+            Assert.IsTrue(session.TierUnlocked(1), "Перенесённый финал открывает Баркас");
 
             var reloaded = new SoloGameSession();
             reloaded.ApplySave(SaveSystem.Deserialize(UnityEngine.JsonUtility.ToJson(session.ToSave())));
             Assert.AreEqual(FishContractState.Closed, reloaded.Contract.State);
             Assert.AreEqual(10, reloaded.ContractsDelivered);
+            Assert.IsTrue(reloaded.TierUnlocked(1));
         }
 
         [Test]
@@ -169,6 +171,7 @@ namespace SecondCatch.Tests
             session.ApplySave(old);
             Assert.AreEqual(9, session.Contract.Stage);
             Assert.AreEqual(FishContractState.Closed, session.Contract.State);
+            Assert.IsTrue(session.TierUnlocked(1), "Перенесённый финал открывает Баркас");
             Assert.AreEqual(10, session.ContractsDelivered, "Завершённая старая цепочка засчитывает всю новую");
             Assert.IsFalse(session.CanAcceptContract);
 
@@ -176,6 +179,7 @@ namespace SecondCatch.Tests
             reloaded.ApplySave(SaveSystem.Deserialize(UnityEngine.JsonUtility.ToJson(session.ToSave())));
             Assert.AreEqual(FishContractState.Closed, reloaded.Contract.State);
             Assert.AreEqual(10, reloaded.ContractsDelivered);
+            Assert.IsTrue(reloaded.TierUnlocked(1));
             Assert.IsFalse(reloaded.CanAcceptContract);
         }
 

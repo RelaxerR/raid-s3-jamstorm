@@ -318,7 +318,7 @@ namespace SecondCatch.Tests
                     Assert.IsTrue(carcass.activeSelf);
                     yield return new WaitForSeconds(2.6f);
                     StringAssert.Contains("Туша 1/1", CargoLabel().text);
-                    StringAssert.Contains("Трюм заполнен", hint.text);
+                    StringAssert.Contains("Место занято", hint.text);
                     StringAssert.Contains("выстрел", hint.text);
                     StringAssert.Contains("Esc / E — выйти", hint.text);
                     Assert.IsTrue(App.Session.TryStowUniqueFish(replace: true));
@@ -664,6 +664,6 @@ namespace SecondCatch.Tests
         }
 
         private static bool TensionIsVisible() => SceneComponent<GameplayHud>()
-            .GetComponentsInChildren<Text>().Any(label => label.text.StartsWith("Натяжение троса:"));
+            .GetComponentsInChildren<Text>().Any(label => label.text.StartsWith("Натяжение лески:"));
     }
 }

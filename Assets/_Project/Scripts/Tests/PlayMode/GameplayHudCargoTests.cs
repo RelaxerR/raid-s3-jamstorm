@@ -5,6 +5,7 @@ using SecondCatch.Boat;
 using SecondCatch.Fishing;
 using SecondCatch.Player;
 using SecondCatch.Solo;
+using SecondCatch.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
@@ -57,7 +58,9 @@ namespace SecondCatch.Tests
             Text cargo = CargoLabel();
             Text wood = GameObject.Find("WoodIndicator").GetComponentInChildren<Text>();
             Assert.AreEqual("Улов · Бочка 1 100/100 · Лазурная\nБочка 2 100/100 · Янтарная\nТуша 1/1\nКонтракт: Лазурная ×10 — примите в порту", cargo.text);
-            Assert.AreEqual("Древесина: 1 · Чешуя: 0", wood.text);
+            Assert.AreEqual("Древесина: 1", wood.text);
+            Text scales = GameObject.Find("ScalesPlate").GetComponent<Text>();
+            Assert.AreEqual("Чешуя: 0", scales.text);
 
             Canvas.ForceUpdateCanvases();
             Assert.That(cargo.preferredHeight, Is.LessThanOrEqualTo(cargo.rectTransform.rect.height));
@@ -72,6 +75,35 @@ namespace SecondCatch.Tests
             yield return WaitFor(() => wood.rectTransform.rect.height > originalHeight,
                 "The resource row did not grow after its width changed");
             Assert.LessOrEqual(wood.preferredHeight, wood.rectTransform.rect.height);
+        }
+
+        [UnityTest]
+        public IEnumerator VoyageHudShowsCompletedContractsAndCurrentDockingCommand()
+        {
+            yield return StartNewGame();
+            App.Session.ApplySave(new SessionSave
+            {
+                saveVersion = 1,
+                contractsDelivered = FishContract.StageCount,
+                contractStage = FishContract.StageCount - 1,
+                contractState = (int)FishContractState.Closed,
+            });
+            Assert.IsTrue(App.Depart());
+
+            var hud = SceneComponent<GameplayHud>().transform.Find("VoyageHudPanels");
+            var contract = hud.Find("Contract").GetComponent<Text>();
+            var hints = hud.Find("Hints").GetComponent<Text>();
+            var boat = SceneComponent<BoatController>();
+            var zone = SceneComponent<PortZone>();
+            Vector3 berth = boat.transform.position;
+
+            yield return WaitFor(() => zone.CanDock && hints.text == "Удержание E — пришвартоваться",
+                "Expected the docking command without first leaving the berth");
+            StringAssert.StartsWith("Все контракты выполнены", contract.text);
+
+            PlaceBoat(boat, berth + zone.SeaDirection * 12f);
+            yield return WaitFor(() => !zone.CanDock && hints.text == "Подойдите к главному пирсу со стороны моря",
+                "Expected the current approach hint after leaving the berth");
         }
 
         [UnityTest]

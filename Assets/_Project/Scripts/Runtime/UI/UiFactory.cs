@@ -52,6 +52,17 @@ namespace SecondCatch.UI
             rect.sizeDelta = size;
             var image = go.GetComponent<Image>();
             image.color = color;
+            // Светлые панели получают новый скин ГД; тёмные шейды остаются плоскими.
+            if (color.r + color.g + color.b > 0.2f)
+            {
+                var skin = UiSprites.Get("panel_bg");
+                if (skin != null)
+                {
+                    image.sprite = skin;
+                    image.type = Image.Type.Sliced;
+                    image.color = Color.white;
+                }
+            }
             return image;
         }
 
@@ -80,12 +91,25 @@ namespace SecondCatch.UI
             rect.anchoredPosition = anchoredPos;
             rect.sizeDelta = size;
             var image = go.GetComponent<Image>();
-            image.color = new Color(0.12f, 0.12f, 0.14f, 0.85f);
+            image.color = Color.white;
             var button = go.GetComponent<Button>();
+            var normal = UiSprites.Get("panel_button_normal");
+            if (normal != null)
+            {
+                image.sprite = normal;
+                button.transition = Selectable.Transition.SpriteSwap;
+                var sprites = button.spriteState;
+                sprites.highlightedSprite = UiSprites.Get("panel_button_hover");
+                sprites.pressedSprite = UiSprites.Get("panel_button_pressed");
+                sprites.disabledSprite = normal;
+                button.spriteState = sprites;
+            }
+            else
+            {
+                image.color = new Color(0.12f, 0.12f, 0.14f, 0.85f);
+            }
             var colors = button.colors;
-            colors.highlightedColor = new Color(0.35f, 0.3f, 0.18f, 0.95f);
-            colors.pressedColor = new Color(0.5f, 0.42f, 0.25f, 1f);
-            colors.disabledColor = new Color(0.1f, 0.1f, 0.1f, 0.4f);
+            colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.6f);
             button.colors = colors;
             if (onClick != null) button.onClick.AddListener(onClick);
             var text = CreateText(rect, "Label", label, fontSize, TextAnchor.MiddleCenter, Color.white);

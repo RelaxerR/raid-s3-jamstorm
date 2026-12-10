@@ -14,9 +14,8 @@ namespace SecondCatch.UI
         public static bool SkipAll = UnityEngine.Application.isBatchMode;
 
         private static readonly List<GameObject> Backgrounds = new();
-        private const float SkipHoldSeconds = 1.5f;
 
-        /// <summary>Полноэкранная заставка со звуком ролика; удержание Space 1,5 с пропускает ролик.</summary>
+        /// <summary>Полноэкранная заставка со звуком ролика; нажатие Space пропускает ролик.</summary>
         public static IEnumerator Play(string clipName)
         {
             if (SkipAll) yield break;
@@ -46,7 +45,7 @@ namespace SecondCatch.UI
             fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             fitter.aspectRatio = clip.width / (float)Mathf.Max(1, clip.height);
 
-            // Подсказка пропуска в нижнем центральном углу + индикатор удержания.
+            // Подсказка пропуска в нижнем центральном углу.
             var hint = new GameObject("SkipHint", typeof(RectTransform)).AddComponent<Text>();
             hint.transform.SetParent(go.transform, false);
             var hintRect = hint.rectTransform;
@@ -58,24 +57,7 @@ namespace SecondCatch.UI
             hint.fontSize = 22;
             hint.alignment = TextAnchor.MiddleCenter;
             hint.color = Color.white;
-            hint.text = "Удерживайте Space 1,5 с — пропустить ролик";
-            var bar = new GameObject("SkipBar", typeof(RectTransform)).AddComponent<Image>();
-            bar.transform.SetParent(go.transform, false);
-            var barRect = bar.rectTransform;
-            barRect.anchorMin = barRect.anchorMax = new Vector2(0.5f, 0f);
-            barRect.pivot = new Vector2(0.5f, 0f);
-            barRect.anchoredPosition = new Vector2(0f, 26f);
-            barRect.sizeDelta = new Vector2(300f, 6f);
-            bar.color = new Color(1f, 1f, 1f, 0.25f);
-            var fill = new GameObject("SkipFill", typeof(RectTransform)).AddComponent<Image>();
-            fill.transform.SetParent(bar.transform, false);
-            var fillRect = fill.rectTransform;
-            fillRect.anchorMin = new Vector2(0f, 0f);
-            fillRect.anchorMax = new Vector2(0f, 1f);
-            fillRect.pivot = new Vector2(0f, 0.5f);
-            fillRect.anchoredPosition = Vector2.zero;
-            fillRect.sizeDelta = new Vector2(0f, 0f);
-            fill.color = Color.white;
+            hint.text = "Space — пропустить";
 
             var player = go.AddComponent<VideoPlayer>();
             player.playOnAwake = false;
@@ -103,15 +85,10 @@ namespace SecondCatch.UI
                 MenuAudio.StopAfterFade();
                 player.Prepare();
                 double deadline = Time.realtimeSinceStartupAsDouble + 10.0;
-                double? holdStarted = null;
                 while (!finished && !failed)
                 {
                     double now = Time.realtimeSinceStartupAsDouble;
-                    if (Keyboard.current?.spaceKey.isPressed == true) holdStarted ??= now;
-                    else holdStarted = null;
-                    float held = (float)(now - (holdStarted ?? now));
-                    fillRect.sizeDelta = new Vector2(300f * Mathf.Clamp01(held / SkipHoldSeconds), 0f);
-                    if (held >= SkipHoldSeconds) break;
+                    if (Keyboard.current?.spaceKey.wasPressedThisFrame == true) break;
 
                     if (!playing && player.isPrepared && !MenuAudio.IsPlaying)
                     {

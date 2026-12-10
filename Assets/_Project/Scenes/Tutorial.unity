@@ -167,8 +167,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7f4da84dea9d45e98932fd5641a69488, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _boat: {fileID: 2100000001}
   _hull: {fileID: 352167184}
   _repair: {fileID: 2500000023}
@@ -186,8 +186,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c8578958fcdc432a9365483275047e3e, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &1102
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -198,7 +198,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cafe3892140e4ab98313ea64b6d98548, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: SecondCatch.Spirit::SeaSpiritDirector
   _voyage: {fileID: 1100}
   _boat: {fileID: 2100000001}
@@ -210,6 +210,7 @@ MonoBehaviour:
   _attackDistance: 1.5
   _attackInterval: 6
   _attackDamage: 15
+  _retreatSeconds: 5
 --- !u!114 &1103
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -220,7 +221,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 97eec319a330fb349b1bc62a8a667afc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.UI.SeaPortHub
   _boat: {fileID: 2100000001}
   _boatCamera: {fileID: 2100000003}
@@ -236,11 +237,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c3350e0821d740d9b075977f985ff952, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Application.HomePortController
   _tradeAudio: {fileID: 0}
   _sellSound: {fileID: 0}
   _purchaseSound: {fileID: 0}
+  _musicPort: {fileID: 8300000, guid: 01e81baa668ab9545a06a9bbb6b7d09c, type: 3}
+  _musicGroup: {fileID: -1413524046376438169, guid: 92fa3c2fef6394f7fa54a4f7f5995576, type: 2}
 --- !u!82 &1105
 AudioSource:
   m_ObjectHideFlags: 0
@@ -415,13 +418,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
   _rockDamage: 25
   _debrisDamage: 5
   _cooldown: 1
+  _minimumReefImpactSpeed: 1.2
 --- !u!23 &40884981
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -545,13 +549,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
   _rockDamage: 25
   _debrisDamage: 5
   _cooldown: 1
+  _minimumReefImpactSpeed: 1.2
 --- !u!23 &52295172
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -770,7 +775,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.UI.InputSystemUIInputModule
   m_SendPointerHoverToParent: 1
   m_MoveRepeatDelay: 0.5
@@ -801,7 +806,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
   m_FirstSelected: {fileID: 0}
   m_sendNavigationEvents: 1
@@ -866,13 +871,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
   _rockDamage: 25
   _debrisDamage: 5
   _cooldown: 1
+  _minimumReefImpactSpeed: 1.2
 --- !u!23 &118223485
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1567,13 +1573,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
   _rockDamage: 25
   _debrisDamage: 5
   _cooldown: 1
+  _minimumReefImpactSpeed: 1.2
 --- !u!23 &306457555
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1697,13 +1704,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
   _rockDamage: 25
   _debrisDamage: 5
   _cooldown: 1
+  _minimumReefImpactSpeed: 1.2
 --- !u!23 &319393689
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1825,7 +1833,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 33719739967d45e2b5595529b14950f2, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Stations.NetStation
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 339207598}
@@ -2207,13 +2215,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
   _rockDamage: 25
   _debrisDamage: 5
   _cooldown: 1
+  _minimumReefImpactSpeed: 1.2
 --- !u!23 &487655798
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2337,13 +2346,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
   _rockDamage: 25
   _debrisDamage: 5
   _cooldown: 1
+  _minimumReefImpactSpeed: 1.2
 --- !u!23 &547368079
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2467,13 +2477,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
   _rockDamage: 25
   _debrisDamage: 5
   _cooldown: 1
+  _minimumReefImpactSpeed: 1.2
 --- !u!23 &570092001
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2830,13 +2841,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
   _rockDamage: 25
   _debrisDamage: 5
   _cooldown: 1
+  _minimumReefImpactSpeed: 1.2
 --- !u!23 &759306840
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3164,13 +3176,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
   _rockDamage: 25
   _debrisDamage: 5
   _cooldown: 1
+  _minimumReefImpactSpeed: 1.2
 --- !u!23 &803806413
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3737,7 +3750,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
   m_RenderShadows: 1
   m_RequiresDepthTextureOption: 2
@@ -3926,7 +3939,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4563504348896586807, guid: 3e657fc0c5e01b44b9276130ea7334f9, type: 3}
       propertyPath: _port
-      value:
+      value: 
       objectReference: {fileID: 1104}
     - target: {fileID: 4934795175236610602, guid: 3e657fc0c5e01b44b9276130ea7334f9, type: 3}
       propertyPath: m_Name
@@ -4298,6 +4311,14 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: -0.16667187
       objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 76585152f728e43e7920dd59c76231ef, type: 3}
+      propertyPath: m_Controller
+      value:
+      objectReference: {fileID: 9100000, guid: 3aff9714dac185e4cbb2d6c2148c6a1c, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 76585152f728e43e7920dd59c76231ef, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4351,11 +4372,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 907994a44cfef5b4497b93987d8ef677, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.CargoHold
   _voyage: {fileID: 1100}
   _fishPrefab: {fileID: 8343508557334242772, guid: c89e6fa88cff2034b8d56daddb855f9f, type: 3}
   _amberMaterial: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
+  _predatorMaterial: {fileID: 0}
   _insertSound: {fileID: 8300000, guid: e39c61be41fd24b58b0b40a95c8a86bb, type: 3}
   _barrelIndex: 0
   _purchasedModel: {fileID: 0}
@@ -4406,13 +4428,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
   _rockDamage: 25
   _debrisDamage: 5
   _cooldown: 1
+  _minimumReefImpactSpeed: 1.2
 --- !u!23 &1526770933
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -4599,7 +4622,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -4996,15 +5019,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _net
-      value:
+      value: 
       objectReference: {fileID: 339207599}
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _voyage
-      value:
+      value: 
       objectReference: {fileID: 1100}
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _markerMaterial
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 3ee1c1b7792ab4a55a1baee2adfcb902, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects:
@@ -5410,13 +5433,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
   _rockDamage: 25
   _debrisDamage: 5
   _cooldown: 1
+  _minimumReefImpactSpeed: 1.2
 --- !u!23 &1901087025
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -5540,13 +5564,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
   _rockDamage: 25
   _debrisDamage: 5
   _cooldown: 1
+  _minimumReefImpactSpeed: 1.2
 --- !u!23 &1904749950
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -5905,13 +5930,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
   _rockDamage: 25
   _debrisDamage: 5
   _cooldown: 1
+  _minimumReefImpactSpeed: 1.2
 --- !u!23 &1960952463
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -6179,13 +6205,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ae80de6e6f044a4905de1468f6ff7b3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Boat.BoatDamageSource
   _type: 0
   _reefDamage: 15
   _rockDamage: 25
   _debrisDamage: 5
   _cooldown: 1
+  _minimumReefImpactSpeed: 1.2
 --- !u!23 &2027983555
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -6323,7 +6350,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 63b9a4d11362b524f9594da837aa19e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Application.TutorialController
   _voyage: {fileID: 1100}
   _boat: {fileID: 2100000001}
@@ -6395,8 +6422,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c635c9db5083488281f554738f9ef322, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _wind: {fileID: 2300000002}
   _waves: {fileID: 2500000002}
   _coastHull: {fileID: 352167184}
@@ -6443,8 +6470,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9c61fe261edb47b5996d24f46b546fe8, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _boat: {fileID: 2100000001}
   _movementReference: {fileID: 1193594398}
   _walkSpeed: 1.5
@@ -6498,8 +6525,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fe07d7d7c3744ada1e37e969294499b, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _boat: {fileID: 254610246}
   _player: {fileID: 2100000002}
   _defaultAzimuth: 34
@@ -6534,8 +6561,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 16247f4b65df4420a70e647406e98143, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 1592356771}
   _interactionRadius: 0.55
@@ -6563,8 +6590,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ace3cd9e18124a84853e82c0788bc2d3, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 231343964}
   _interactionRadius: 0.9
@@ -7037,31 +7064,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1004, guid: be15f63793d644fe8669ffaba2218c19, type: 3}
       propertyPath: _boat
-      value:
+      value: 
       objectReference: {fileID: 2100000001}
     - target: {fileID: 1004, guid: be15f63793d644fe8669ffaba2218c19, type: 3}
       propertyPath: _player
-      value:
+      value: 
       objectReference: {fileID: 2100000002}
     - target: {fileID: 1004, guid: be15f63793d644fe8669ffaba2218c19, type: 3}
       propertyPath: _voyage
-      value:
+      value: 
       objectReference: {fileID: 1100}
     - target: {fileID: 1004, guid: be15f63793d644fe8669ffaba2218c19, type: 3}
       propertyPath: _harpoon
-      value:
+      value: 
       objectReference: {fileID: 2820040001}
     - target: {fileID: 1004, guid: be15f63793d644fe8669ffaba2218c19, type: 3}
       propertyPath: _deckCatch
-      value:
+      value: 
       objectReference: {fileID: 2400000005}
     - target: {fileID: 1004, guid: be15f63793d644fe8669ffaba2218c19, type: 3}
       propertyPath: _mapCenter
-      value:
+      value: 
       objectReference: {fileID: 2700000001}
     - target: {fileID: 1004, guid: be15f63793d644fe8669ffaba2218c19, type: 3}
       propertyPath: _repairCamera
-      value:
+      value: 
       objectReference: {fileID: 1193594397}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7115,8 +7142,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e9dfc62d85484ecfb4a9a804cb746dc1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _direction: {x: 0, y: 0, z: 1}
   _strength: 1
   _minSpeed: 1.8
@@ -7262,13 +7289,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 40b495d8943d48e39a099517420c020e, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.DeckCatch
   _voyage: {fileID: 1100}
   _player: {fileID: 2100000002}
   _camera: {fileID: 1193594397}
   _fishPrefab: {fileID: 8343508557334242772, guid: 6f211defa59b4825293828a36d33ea6a, type: 3}
   _amberMaterial: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
+  _predatorMaterial: {fileID: 0}
   _feedbackAudio: {fileID: 2400000006}
   _pickupSound: {fileID: 8300000, guid: 19a553a78c118433780e508aadea73b1, type: 3}
   _fullSound: {fileID: 8300000, guid: 62ba4b159fe734e6d8ef8f2f9fa39040, type: 3}
@@ -7479,8 +7507,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b541a5e618547d7418556a886ff420ce, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   surfaceShader: {fileID: 4800000, guid: e87108908326e0148b130aa8abf501e2, type: 3}
   surfaceMaterial: {fileID: 2100000, guid: 38e0741d81274064085557b871be6e0d, type: 2}
   oceanSize: 400
@@ -7532,8 +7560,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f312e606b966434686e88494c4668a39, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _islandCenter: {fileID: 2700000001}
   _ocean: {fileID: 2500000001}
   _calmRadius: 12
@@ -7580,8 +7608,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 44f8fc6270cb40dea01f3fece90a2d8d, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _waves: {fileID: 2500000002}
   _frontLeft: {fileID: 2500000011}
   _frontRight: {fileID: 2500000013}
@@ -7727,8 +7755,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c8391d6da9c04ecf98d9bcbed2133298, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _maximum: 60
   _current: 60
   _damageFeedbackDuration: 1.2
@@ -7769,8 +7797,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 68bed92cfdc74f78ba66c004b53ae264, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _voyage: {fileID: 1100}
   _player: {fileID: 2100000002}
   _repairVisual: {fileID: 1613413066}
@@ -7807,7 +7835,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e4fee6095a9e40a1bde65bed7bd48612, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Application.VoyageAudio
   _voyage: {fileID: 1100}
   _boat: {fileID: 2100000001}
@@ -7867,6 +7895,8 @@ MonoBehaviour:
   _reefHit: {fileID: 8300000, guid: 0aa121ca0ccc94c0d80807298f68b778, type: 3}
   _rockHit: {fileID: 8300000, guid: 272886f17279f40f481afa95629ed21a, type: 3}
   _debrisHit: {fileID: 8300000, guid: 5fbf2fa4e1f2d48a59e242f8fbac2bf5, type: 3}
+  _musicSea: {fileID: 8300000, guid: 9a70deecf09237545a93d6e1888c8ce3, type: 3}
+  _musicGroup: {fileID: -1413524046376438169, guid: 92fa3c2fef6394f7fa54a4f7f5995576, type: 2}
 --- !u!82 &2500000025
 AudioSource:
   m_ObjectHideFlags: 0
@@ -8232,8 +8262,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6a2cabd217a844929944336033e69762, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _wind: {fileID: 2300000002}
   _flagVisual: {fileID: 2600000001}
   _localDirectionAxis: {x: 0, y: 0, z: 1}
@@ -8458,11 +8488,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b60e389a7910413499271f27ca9db712, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _voyage: {fileID: 1100}
   _hull: {fileID: 352167184}
   _markerMaterial: {fileID: 2100000, guid: 4b5bbf3ab6234aa5b0ab62fbfa40cccf, type: 2}
+  _pierDeck: {fileID: 0}
 --- !u!1 &2810030010
 GameObject:
   m_ObjectHideFlags: 0
@@ -8506,11 +8537,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 907994a44cfef5b4497b93987d8ef677, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.CargoHold
   _voyage: {fileID: 1100}
   _fishPrefab: {fileID: 8343508557334242772, guid: c89e6fa88cff2034b8d56daddb855f9f, type: 3}
   _amberMaterial: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
+  _predatorMaterial: {fileID: 0}
   _insertSound: {fileID: 8300000, guid: e39c61be41fd24b58b0b40a95c8a86bb, type: 3}
   _barrelIndex: 1
   _purchasedModel: {fileID: 0}
@@ -8616,7 +8648,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 64caab53865048e899ca1305e3f30eac, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Stations.HarpoonStation
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 570327414}
@@ -8639,6 +8671,60 @@ MonoBehaviour:
   _shotSound: {fileID: 8300000, guid: dabfb414f3b114f259a5dd8b6f162753, type: 3}
   _hitSound: {fileID: 8300000, guid: a4374b6def7a04de8a39db9f45543231, type: 3}
   _tensionSound: {fileID: 8300000, guid: 859f7491ba1da4433be85ddb6b6a55dc, type: 3}
+--- !u!1 &2820040010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2820040011}
+  - component: {fileID: 2820040012}
+  m_Layer: 0
+  m_Name: CrimsonFish
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2820040011
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2820040010}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.8, y: 1.33, z: -0.7}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2820040111}
+  m_Father: {fileID: 1977473558}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &2820040012
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2820040010}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.74, y: 0.66, z: 1.92}
+  m_Center: {x: 0, y: 0, z: -0.16}
 --- !u!1 &2820040020
 GameObject:
   m_ObjectHideFlags: 0
@@ -8671,6 +8757,96 @@ Transform:
   - {fileID: 2820040221}
   m_Father: {fileID: 254610246}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2820040110
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2820040111}
+  - component: {fileID: 2820040113}
+  - component: {fileID: 2820040112}
+  m_Layer: 0
+  m_Name: Body
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2820040111
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2820040110}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0.028217444, y: -0.051609416, z: 0.0898315}
+  m_LocalScale: {x: 1.16961, y: 1.16961, z: 1.16961}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2820040011}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &2820040112
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2820040110}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9e70f631fa75d4cb3a63a769fbbc7e71, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &2820040113
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2820040110}
+  m_Mesh: {fileID: 6549514534883764945, guid: 81ef8b877ee064248af6ebe0f0230670, type: 3}
 --- !u!1 &2820040220
 GameObject:
   m_ObjectHideFlags: 0
@@ -8804,11 +8980,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 907994a44cfef5b4497b93987d8ef677, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.CargoHold
   _voyage: {fileID: 1100}
   _fishPrefab: {fileID: 8343508557334242772, guid: c89e6fa88cff2034b8d56daddb855f9f, type: 3}
   _amberMaterial: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
+  _predatorMaterial: {fileID: 0}
   _insertSound: {fileID: 8300000, guid: e39c61be41fd24b58b0b40a95c8a86bb, type: 3}
   _barrelIndex: 2
   _purchasedModel: {fileID: 3000100023}
@@ -8937,150 +9114,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 570327414}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2820040010
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2820040011}
-  - component: {fileID: 2820040012}
-  m_Layer: 0
-  m_Name: CrimsonFish
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2820040011
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2820040010}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.8, y: 1.33, z: -0.7}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 2820040111}
-  m_Father: {fileID: 1977473558}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &2820040012
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2820040010}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.74, y: 0.66, z: 1.92}
-  m_Center: {x: 0, y: 0, z: -0.16}
---- !u!1 &2820040110
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2820040111}
-  - component: {fileID: 2820040113}
-  - component: {fileID: 2820040112}
-  m_Layer: 0
-  m_Name: Body
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2820040111
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2820040110}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0.028217444, y: -0.051609416, z: 0.0898315}
-  m_LocalScale: {x: 1.16961, y: 1.16961, z: 1.16961}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2820040011}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &2820040112
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2820040110}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 9e70f631fa75d4cb3a63a769fbbc7e71, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &2820040113
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2820040110}
-  m_Mesh: {fileID: 6549514534883764945, guid: 81ef8b877ee064248af6ebe0f0230670, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

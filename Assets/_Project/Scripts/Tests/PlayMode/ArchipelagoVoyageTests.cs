@@ -16,6 +16,23 @@ namespace SecondCatch.Tests
     public sealed class ArchipelagoVoyageTests : VoyageTestFixture
     {
         [UnityTest]
+        public IEnumerator EnteringHelmStopsTheFishermansLocomotion()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            yield return WaitForScene(GameScenes.SEA);
+            var player = SceneComponent<PlayerController>();
+            var helm = SceneComponent<BoatController>().Helm;
+            PlacePlayer(player, helm);
+            var animator = player.GetComponentInChildren<Animator>();
+            animator.SetFloat("Speed", 1f);
+            animator.SetFloat("Strafe", -1f);
+            Assert.IsTrue(helm.TryEnter(player));
+            Assert.AreEqual(0f, animator.GetFloat("Speed"));
+            Assert.AreEqual(0f, animator.GetFloat("Strafe"));
+        }
+
+        [UnityTest]
         public IEnumerator ForwardAndReverseRowingCanLeaveThePierPassage()
         {
             yield return StartNewGame();
@@ -81,7 +98,7 @@ namespace SecondCatch.Tests
             Assert.NotNull(map);
             var coast = map.GetComponentsInChildren<MeshCollider>();
             Assert.IsTrue(coast.Any(c => c.name == "TERR_main" && c.gameObject.layer == LayerMask.NameToLayer("VoyageCoast")));
-            Assert.AreEqual(10, Schools().Count(s => s.SchoolId >= 101));
+            Assert.AreEqual(12, Schools().Count(s => s.SchoolId >= 101));
             Assert.AreEqual(Schools().Length, Schools().Select(s => s.SchoolId).Distinct().Count());
             Assert.NotNull(SceneComponent<DayNightCycle>());
             var sky = RenderSettings.skybox;

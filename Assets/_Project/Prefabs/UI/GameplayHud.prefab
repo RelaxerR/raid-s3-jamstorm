@@ -58,6 +58,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
@@ -99,7 +100,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _boat: {fileID: 0}
+  _voyage: {fileID: 0}
   _player: {fileID: 0}
+  _deckCatch: {fileID: 0}
+  _harpoon: {fileID: 0}
+  _crosshair: {fileID: 82053}
   _mapCenter: {fileID: 0}
   _boatStatus: {fileID: 1024}
   _interactionHint: {fileID: 1144}
@@ -110,12 +115,11 @@ MonoBehaviour:
   _repairView: {fileID: 1804}
   _repairCamera: {fileID: 0}
   _cardBackground: {fileID: 21300000, guid: de9d71786bb84cb5a6a50060c24b403d, type: 3}
-  _catchIcon: {fileID: 21300000, guid: 44c899a62e2f49b995e114d3853274c3, type: 3}
   _slot: {fileID: 21300000, guid: adc5f5feb63b4619925383798348de97, type: 3}
+  _catchIcon: {fileID: 21300000, guid: 5e28c4a0f8dd498d8cccee7a762b2b5a, type: 3}
   _normalButton: {fileID: 21300000, guid: ba546f7eeacb455b95c12d7f52341294, type: 3}
   _hoverButton: {fileID: 21300000, guid: f0e4a9f52ca640fa9f1ebde53be4dd01, type: 3}
   _pressedButton: {fileID: 21300000, guid: 4519cf49dbfb4556bfd9f55d87861ca5, type: 3}
-  _crosshair: {fileID: 82053}
 --- !u!1 &1020
 GameObject:
   m_ObjectHideFlags: 0
@@ -289,7 +293,12 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "ЛОДКА   HP 100/100\nСкорость: 0.0 ед/с\nПарус: опущен · 0°\nЭффективность угла: 100%\nВетер → 000° · 3.0 · сила 1.0\nДвижение: Стоянка\nРуль: прямо"
+  m_Text: "\u041B\u041E\u0414\u041A\u0410   HP 100/100\n\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C:
+    0.0 \u0435\u0434/\u0441\n\u041F\u0430\u0440\u0443\u0441: \u043E\u043F\u0443\u0449\u0435\u043D
+    \xB7 0\xB0\n\u042D\u0444\u0444\u0435\u043A\u0442\u0438\u0432\u043D\u043E\u0441\u0442\u044C
+    \u0443\u0433\u043B\u0430: 100%\n\u0412\u0435\u0442\u0435\u0440 \u2192 000\xB0
+    \xB7 3.0 \xB7 \u0441\u0438\u043B\u0430 1.0\n\u0414\u0432\u0438\u0436\u0435\u043D\u0438\u0435:
+    \u0421\u0442\u043E\u044F\u043D\u043A\u0430\n\u0420\u0443\u043B\u044C: \u043F\u0440\u044F\u043C\u043E"
 --- !u!1 &1060
 GameObject:
   m_ObjectHideFlags: 0
@@ -615,7 +624,8 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Режим: Ходьба · На палубе"
+  m_Text: "\u0420\u0435\u0436\u0438\u043C: \u0425\u043E\u0434\u044C\u0431\u0430 \xB7
+    \u041D\u0430 \u043F\u0430\u043B\u0443\u0431\u0435"
 --- !u!1 &1140
 GameObject:
   m_ObjectHideFlags: 0
@@ -784,7 +794,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "WASD — перемещение"
+  m_Text: "WASD \u2014 \u043F\u0435\u0440\u0435\u043C\u0435\u0449\u0435\u043D\u0438\u0435"
 --- !u!1 &1180
 GameObject:
   m_ObjectHideFlags: 0
@@ -878,9 +888,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _heading: {fileID: 1203}
-  _futureMarkers: {fileID: 1221}
   _dial: {fileID: 82031}
   _windArrow: {fileID: 82041}
+  _futureMarkers: {fileID: 1221}
 --- !u!1 &1200
 GameObject:
   m_ObjectHideFlags: 0
@@ -959,7 +969,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "КУРС  С  000°"
+  m_Text: "\u041A\u0423\u0420\u0421  \u0421  000\xB0"
 --- !u!1 &1220
 GameObject:
   m_ObjectHideFlags: 0
@@ -1170,7 +1180,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "СХЕМА · Север сверху"
+  m_Text: "\u0421\u0425\u0415\u041C\u0410 \xB7 \u0421\u0435\u0432\u0435\u0440 \u0441\u0432\u0435\u0440\u0445\u0443"
 --- !u!1 &1280
 GameObject:
   m_ObjectHideFlags: 0
@@ -1404,7 +1414,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Центр / остров"
+  m_Text: "\u0426\u0435\u043D\u0442\u0440 / \u043E\u0441\u0442\u0440\u043E\u0432"
 --- !u!1 &1340
 GameObject:
   m_ObjectHideFlags: 0
@@ -1483,7 +1493,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "С"
+  m_Text: "\u0421"
 --- !u!1 &1360
 GameObject:
   m_ObjectHideFlags: 0
@@ -1741,7 +1751,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "▲"
+  m_Text: "\u25B2"
 --- !u!1 &1480
 GameObject:
   m_ObjectHideFlags: 0
@@ -1820,7 +1830,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Мини-карта · прототип"
+  m_Text: "\u041C\u0438\u043D\u0438-\u043A\u0430\u0440\u0442\u0430 \xB7 \u043F\u0440\u043E\u0442\u043E\u0442\u0438\u043F"
 --- !u!1 &1500
 GameObject:
   m_ObjectHideFlags: 0
@@ -1877,13 +1887,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _cargo: {fileID: 1543}
+  _cargoFill: {fileID: 82023}
   _wood: {fileID: 1783}
   _tension: {fileID: 1583}
   _reeling: {fileID: 1623}
   _lowHitPoints: {fileID: 1663}
   _fishReceived: {fileID: 1703}
   _spiritAppeared: {fileID: 1743}
-  _cargoFill: {fileID: 82023}
 --- !u!1 &1520
 GameObject:
   m_ObjectHideFlags: 0
@@ -2040,7 +2050,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Улов 0/100"
+  m_Text: "\u0423\u043B\u043E\u0432 0/100"
 --- !u!1 &1560
 GameObject:
   m_ObjectHideFlags: 0
@@ -2195,7 +2205,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Натяжение: — (placeholder)"
+  m_Text: "\u041D\u0430\u0442\u044F\u0436\u0435\u043D\u0438\u0435: \u2014 (placeholder)"
 --- !u!1 &1600
 GameObject:
   m_ObjectHideFlags: 0
@@ -2350,7 +2360,8 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Вываживание: — (placeholder)"
+  m_Text: "\u0412\u044B\u0432\u0430\u0436\u0438\u0432\u0430\u043D\u0438\u0435: \u2014
+    (placeholder)"
 --- !u!1 &1640
 GameObject:
   m_ObjectHideFlags: 0
@@ -2505,7 +2516,8 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Низкая прочность лодки"
+  m_Text: "\u041D\u0438\u0437\u043A\u0430\u044F \u043F\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u044C
+    \u043B\u043E\u0434\u043A\u0438"
 --- !u!1 &1680
 GameObject:
   m_ObjectHideFlags: 0
@@ -2660,7 +2672,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Получена рыба"
+  m_Text: "\u041F\u043E\u043B\u0443\u0447\u0435\u043D\u0430 \u0440\u044B\u0431\u0430"
 --- !u!1 &1720
 GameObject:
   m_ObjectHideFlags: 0
@@ -2815,49 +2827,8 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Появился морской дух"
---- !u!1 &9000
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 9001}
-  m_Layer: 5
-  m_Name: SafeArea
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &9001
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9000}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1021}
-  - {fileID: 1101}
-  - {fileID: 1141}
-  - {fileID: 1181}
-  - {fileID: 1241}
-  - {fileID: 1501}
-  - {fileID: 1801}
-  m_Father: {fileID: 1001}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.05, y: 0.05}
-  m_AnchorMax: {x: 0.95, y: 0.95}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_Text: "\u041F\u043E\u044F\u0432\u0438\u043B\u0441\u044F \u043C\u043E\u0440\u0441\u043A\u043E\u0439
+    \u0434\u0443\u0445"
 --- !u!1 &1760
 GameObject:
   m_ObjectHideFlags: 0
@@ -2914,8 +2885,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
@@ -2989,8 +2960,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.14, g: 0.09, b: 0.05, a: 1}
   m_RaycastTarget: 0
@@ -3012,7 +2983,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Древесина: 0"
+  m_Text: "\u0414\u0440\u0435\u0432\u0435\u0441\u0438\u043D\u0430: 0"
 --- !u!1 &1800
 GameObject:
   m_ObjectHideFlags: 0
@@ -3072,8 +3043,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.07, g: 0.1, b: 0.13, a: 0.92}
   m_RaycastTarget: 0
@@ -3102,8 +3073,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa593a5ac398420d9067e4c515a86654, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _label: {fileID: 1813}
   _track: {fileID: 1821}
   _fill: {fileID: 1831}
@@ -3162,8 +3133,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.94, g: 0.96, b: 0.97, a: 1}
   m_RaycastTarget: 0
@@ -3185,7 +3156,8 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Удерживайте E для ремонта"
+  m_Text: "\u0423\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0439\u0442\u0435 E \u0434\u043B\u044F
+    \u0440\u0435\u043C\u043E\u043D\u0442\u0430"
 --- !u!1 &1820
 GameObject:
   m_ObjectHideFlags: 0
@@ -3242,8 +3214,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
@@ -3317,8 +3289,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
@@ -3337,6 +3309,48 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &9000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9001}
+  m_Layer: 5
+  m_Name: SafeArea
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &9001
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9000}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1021}
+  - {fileID: 1101}
+  - {fileID: 1141}
+  - {fileID: 1181}
+  - {fileID: 1241}
+  - {fileID: 1501}
+  - {fileID: 1801}
+  m_Father: {fileID: 1001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.05, y: 0.05}
+  m_AnchorMax: {x: 0.95, y: 0.95}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &81001
 GameObject:
   m_ObjectHideFlags: 0
@@ -3392,8 +3406,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
@@ -3467,8 +3481,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
@@ -3542,8 +3556,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
@@ -3617,8 +3631,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
@@ -3692,8 +3706,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
@@ -3767,8 +3781,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
@@ -3842,8 +3856,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
@@ -3917,8 +3931,8 @@ MonoBehaviour:
   m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0

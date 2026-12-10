@@ -110,6 +110,8 @@ namespace SecondCatch.UI
 
         private void LateUpdate()
         {
+            // Только в порту: в рейсе billboard к палубной камере разворачивал вывеску «В рейс» на весь экран (#85).
+            if (GameApplication.Instance == null || !GameApplication.Instance.PortMode) return;
             foreach (var label in _labels) label.transform.rotation = _camera.transform.rotation;
         }
 

@@ -25,6 +25,7 @@ namespace SecondCatch.Tests
             session.CatchSchool(1, 50);
             session.Dock();
             session.Sell();
+            session.CheatSetContracts(2);
             Assert.IsTrue(session.HireHelmsman());
             Assert.IsTrue(session.AssignHelmsman());
             session.Depart();

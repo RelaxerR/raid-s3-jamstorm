@@ -67,6 +67,15 @@ namespace SecondCatch.UI
             _buyBarrel.gameObject.SetActive(false);
             _buyHarpoonLine.gameObject.SetActive(false);
             if (_speedUpgrade != null) _speedUpgrade.gameObject.SetActive(false);
+            // При 1000×620 вторая строка ресурсов обрезалась vertical truncate (#87).
+            if (_wood != null)
+            {
+                _wood.resizeTextForBestFit = false;
+                _wood.fontSize = 14;
+                _wood.horizontalOverflow = HorizontalWrapMode.Wrap;
+                _wood.verticalOverflow = VerticalWrapMode.Overflow;
+                ((RectTransform)_wood.transform).sizeDelta = new Vector2(190f, 40f);
+            }
             Close();
         }
 
@@ -89,11 +98,14 @@ namespace SecondCatch.UI
         {
             _sellPredator = Instantiate(_sellAmber, _sellAmber.transform.parent);
             _sellPredator.name = "SellPredator";
-            var predatorLabel = _sellPredator.GetComponentInChildren<Text>(true);
-            predatorLabel.text = "Зубатка";
-            predatorLabel.rectTransform.anchoredPosition = Vector2.zero;
+            _sellPredator.GetComponentInChildren<Text>(true).text = "Зубатка";
             foreach (Transform child in _sellPredator.transform)
-                if (child.TryGetComponent<Image>(out _)) child.gameObject.SetActive(false);
+            {
+                if (!child.TryGetComponent<Image>(out var icon)) continue;
+                icon.sprite = UiSprites.Get("icon_fish_predator");
+                icon.color = Color.white;
+                break;
+            }
             _sellPredator.onClick = new Button.ButtonClickedEvent();
             _sellPredator.onClick.AddListener(() => SellFish(FishCargo.PredatorFish));
 
@@ -342,7 +354,8 @@ namespace SecondCatch.UI
         private static void SetAvailable(Button button, bool available)
         {
             button.interactable = available;
-            button.image.color = available ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
+            // Белая подсветка делала текст нечитаемым (ГД 2026-12-09): доступность — тёплый тон, не белый.
+            button.image.color = available ? new Color(0.55f, 0.4f, 0.22f, 1f) : new Color(0.3f, 0.26f, 0.2f, 0.7f);
         }
 
         private void Refresh()
@@ -386,9 +399,9 @@ namespace SecondCatch.UI
             _buyBarrelLabel.text = session.Cargo.HasExtraBarrel
                 ? "Бочка куплена"
                 : $"Купить бочку · {SoloGameSession.EXTRA_BARREL_PRICE} монет";
-            _buyHarpoonLineLabel.text = session.HarpoonLineUpgraded
-                ? "Леска удлинена"
-                : $"Леска +5 м · {SoloGameSession.HARPOON_LINE_FIN_COST} плавник";
+            _buyHarpoonLineLabel.text = session.LineLevel >= 3
+                ? "Леска · максимум"
+                : $"Леска: сопротивление {session.LineLevel}/3 · {SoloGameSession.LineUpgradePrices[session.LineLevel]} плавник";
             foreach (var row in _crewRows)
             {
                 bool can = session.CanHireCrew(row.member.Id)
@@ -396,9 +409,9 @@ namespace SecondCatch.UI
                 row.button.interactable = can;
                 row.button.image.color = can ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
                 string status = !session.IsUnlocked(row.member)
-                    ? $"нужен контракт {row.member.UnlockContracts}"
+                    ? $"Нужен контракт {row.member.UnlockContracts}"
                     : row.member.StationId == SoloGameSession.HARPOON_ID && !session.HarpoonOwned
-                        ? "нужен гарпун"
+                        ? "Нужен гарпун"
                         : !session.IsHired(row.member.Id)
                             ? $"нанять · {row.member.Price} монет"
                             : session.CrewAt(row.member.StationId) == row.member.Id

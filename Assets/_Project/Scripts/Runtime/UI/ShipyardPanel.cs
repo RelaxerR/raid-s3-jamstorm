@@ -55,6 +55,8 @@ namespace SecondCatch.UI
                 rect.anchoredPosition = new Vector2((i - 1) * 250f, 130f);
                 rect.sizeDelta = new Vector2(230f, 115f);
                 _tierIcons[i] = icon.GetComponent<Image>();
+                UiSprites.Apply(_tierIcons[i], "boat_tier_" + (i + 1));
+                _tierIcons[i].preserveAspect = true;
                 _tierButtons[i] = icon.GetComponent<Button>();
                 _tierButtons[i].onClick.AddListener(() => { _port?.BuyShipTier(); Refresh(); });
                 var name = CreateText(rect, "Name", 20, new Vector2(0f, 20f), new Vector2(220f, 30f));
@@ -128,7 +130,10 @@ namespace SecondCatch.UI
                 _tierButtons[i].interactable = next && session.CanBuyShipTier;
                 _tierIcons[i].color = owned ? new Color(0.35f, 0.5f, 0.35f, 0.95f)
                     : next ? new Color(0.5f, 0.4f, 0.22f, 0.95f) : new Color(0.2f, 0.2f, 0.22f, 0.8f);
-                _tierPrices[i].text = i == 0 ? "есть" : owned ? "куплено" : TierPrice(i, "\n");
+                _tierPrices[i].text = i == 0 ? "Есть" : owned ? "Куплено"
+                    : session.TierUnlocked(i) ? TierPrice(i, "\n")
+                    : i == 1 ? $"После контракта {FishContract.StageCount}\n{TierPrice(i, "\n")}"
+                    : "Шхуна · RoadMap";
             }
             Set(_speed, _speedLabel, session.CanBuySpeedUpgrade,
                 session.Boat.SpeedLevel < BoatState.MaxSpeedLevel
@@ -159,7 +164,8 @@ namespace SecondCatch.UI
         private static void Set(Button button, Text label, bool available, string text)
         {
             button.interactable = available;
-            button.image.color = available ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
+            // Белая подсветка делала белый текст нечитаемым (ГД 2026-12-09).
+            button.image.color = available ? new Color(0.62f, 0.46f, 0.26f, 1f) : new Color(0.3f, 0.26f, 0.2f, 0.7f);
             label.text = text;
         }
 

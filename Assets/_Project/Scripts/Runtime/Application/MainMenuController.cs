@@ -59,10 +59,31 @@ namespace SecondCatch.Application
                 + "Ольга Лунева — 2D-ассеты и UI\n"
                 + "Антон Кармацкий — звук и музыка\n"
                 + "Марина Лебоутова — геймдизайн, промо-материалы\n\n"
-                + "Raid3 · 2026", 22, TextAnchor.MiddleCenter, Color.white);
-            UiFactory.Stretch(text.rectTransform);
-            text.rectTransform.offsetMin = new Vector2(60f, 80f);
-            text.rectTransform.offsetMax = new Vector2(-60f, -80f);
+                + "Raid3 · 2026", 22, TextAnchor.UpperLeft, Color.white);
+            // Текст слева, блок в правом верхнем углу с отступами 50 px (ГД 2026-12-10).
+            var textRect = text.rectTransform;
+            textRect.anchorMin = textRect.anchorMax = new Vector2(1f, 1f);
+            textRect.pivot = new Vector2(1f, 1f);
+            textRect.anchoredPosition = new Vector2(-50f, -50f);
+            textRect.sizeDelta = new Vector2(760f, 640f);
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // Логотипы myindie под блоком текста; логотип Raid ГД передаст отдельно.
+            var dino = new GameObject("LogoMyindieDino", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            dino.transform.SetParent(cr, false);
+            var dinoRect = (RectTransform)dino.transform;
+            dinoRect.anchorMin = dinoRect.anchorMax = new Vector2(1f, 1f);
+            dinoRect.pivot = new Vector2(1f, 1f);
+            dinoRect.anchoredPosition = new Vector2(-158f, -702f);
+            dinoRect.sizeDelta = new Vector2(96f, 96f);
+            dino.GetComponent<UnityEngine.UI.Image>().sprite = UiSprites.Get("logo_myindie_dino");
+            var mark = new GameObject("LogoMyindieMark", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            mark.transform.SetParent(cr, false);
+            var markRect = (RectTransform)mark.transform;
+            markRect.anchorMin = markRect.anchorMax = new Vector2(1f, 1f);
+            markRect.pivot = new Vector2(1f, 1f);
+            markRect.anchoredPosition = new Vector2(-50f, -702f);
+            markRect.sizeDelta = new Vector2(96f, 96f);
+            mark.GetComponent<UnityEngine.UI.Image>().sprite = UiSprites.Get("logo_myindie_light");
             var back = UiFactory.CreateButton(cr, "Back", "← В меню", Vector2.zero, new Vector2(220f, 52f), CloseCredits);
             var backRect = (RectTransform)back.transform;
             backRect.anchorMin = backRect.anchorMax = new Vector2(0f, 1f);

@@ -578,6 +578,7 @@ namespace SecondCatch.Tests
             Assert.IsTrue(App.ReturnToPort());
             yield return WaitForPort();
             Assert.IsTrue(session.Sell());
+            session.CheatSetContracts(4);
             Assert.IsTrue(session.BuyExtraBarrel());
             Assert.IsTrue(App.Depart());
             Assert.AreEqual(100, session.CatchSchool(81, 100));
@@ -670,7 +671,7 @@ namespace SecondCatch.Tests
                     boat.transform.position = school.transform.position + Vector3.up;
                     Physics.SyncTransforms();
                     yield return WaitFor(() => App.Session.WasSchoolCollected(school.SchoolId), school.name);
-                    caught += 10;
+                    caught += school.Portion;
                     Assert.AreEqual(caught, net.Count + net.SpilledThisHaul, school.name);
                     TestContext.WriteLine($"School {school.SchoolId}: net {net.Count}, lost {net.SpilledThisHaul}");
                 }
@@ -683,7 +684,7 @@ namespace SecondCatch.Tests
                 if (drainCompletely)
                 {
                     Time.timeScale = 4f;
-                    yield return WaitFor(() => net.Count == 0 && label.text.Contains("ушло на ходу: 30"),
+                    yield return WaitFor(() => net.Count == 0 && label.text.Contains("ушло на ходу: 32"),
                         "The helm must explain an empty net even after the last fish has escaped");
                 }
                 player.ExitStation();
