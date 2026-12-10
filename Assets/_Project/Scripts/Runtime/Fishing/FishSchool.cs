@@ -70,7 +70,7 @@ namespace SecondCatch.Fishing
             _restScale = new Vector3[_fish.Length];
             for (int i = 0; i < _fish.Length; i++)
             {
-                _models?.AttachSwimmer(_fish[i], i);
+                _models?.AttachSchoolFish(_fish[i], i, _fishId);
                 _restPos[i] = _fish[i].localPosition;
                 // Rest-ротация маркеров всегда 0 (ГД 2026-12-09): углы анимации не запекаются в сцену при сохранении в Play.
                 _restRot[i] = Quaternion.identity;

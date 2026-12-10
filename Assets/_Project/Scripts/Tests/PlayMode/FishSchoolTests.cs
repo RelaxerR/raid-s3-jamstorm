@@ -22,6 +22,33 @@ namespace SecondCatch.Tests
     public sealed class FishSchoolTests : VoyageTestFixture
     {
         [UnityTest]
+        public IEnumerator SchoolModelsIdentifyTheSpeciesThatCanBeCaught()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            yield return WaitForScene(GameScenes.SEA);
+            var schools = Schools();
+            foreach (var (species, expected) in new[]
+            {
+                (FishCargo.AzureFish, new[] { "Herring", "Mackerel", "Sea_Bass" }),
+                (FishCargo.AmberFish, new[] { "Red_Snapper", "Sea_Bream", "Grouper" }),
+                (FishCargo.PredatorFish, new[] { "Chert" })
+            })
+            {
+                var school = schools.First(s => s.FishId == species && s.gameObject.activeInHierarchy);
+                var swimmers = school.GetComponentsInChildren<Animation>();
+                Assert.That(swimmers, Has.Length.EqualTo(school.transform.childCount));
+                var skins = swimmers.Select(swimmer => swimmer.GetComponentInChildren<SkinnedMeshRenderer>()).ToArray();
+                CollectionAssert.AreEquivalent(expected, skins.Select(skin => skin.sharedMesh.name).Distinct());
+                Assert.IsTrue(swimmers.All(swimmer => swimmer.IsPlaying("Swim")));
+                Assert.IsTrue(skins.All(skin => skin.bounds.size.magnitude is > 0.2f and < 4f));
+                Assert.IsTrue(skins.All(skin => skin.sharedMaterial.mainTexture != null));
+                if (species == FishCargo.PredatorFish)
+                    Assert.AreEqual("Chert_Texture", skins[0].sharedMaterial.mainTexture.name);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator VoyageAppliesTheSameLayoutToSchoolTriggersAndCrimsonGrounds()
         {
             yield return StartNewGame();
