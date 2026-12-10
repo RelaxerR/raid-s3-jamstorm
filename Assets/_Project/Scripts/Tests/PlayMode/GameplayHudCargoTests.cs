@@ -107,6 +107,32 @@ namespace SecondCatch.Tests
         }
 
         [UnityTest]
+        public IEnumerator MapDrawsTheMovingBoatAboveSchoolsAndSizesTheCurrentHint()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            yield return WaitForScene(GameScenes.SEA);
+            var marker = (RectTransform)GameObject.Find("BoatMarker").transform;
+            var arrow = marker.Find("Arrow").GetComponent<Image>();
+            Assert.IsTrue(arrow.isActiveAndEnabled && arrow.sprite != null);
+            var dots = marker.parent.Find("SchoolMarkers");
+            Assert.Less(dots.GetSiblingIndex(), marker.GetSiblingIndex());
+            var boat = SceneComponent<BoatController>();
+            Vector2 start = marker.anchoredPosition;
+            boat.transform.rotation = Quaternion.Euler(0, 90, 0);
+            PlaceBoat(boat, boat.transform.position + Vector3.right * 10f);
+            yield return WaitFor(() => marker.anchoredPosition.x > start.x, "Map did not track the boat");
+            Assert.Less(Mathf.Abs(Mathf.DeltaAngle(marker.localEulerAngles.z, -boat.transform.eulerAngles.y)), 1f);
+
+            var panel = SceneComponent<InteractionHintView>();
+            var label = panel.GetComponentInChildren<Text>();
+            panel.Render(null);
+            Assert.AreEqual(label.preferredHeight + 16f, ((RectTransform)panel.transform).rect.height, 0.1f);
+            panel.Render(SceneComponent<PlayerController>());
+            Assert.AreEqual(label.preferredHeight + 16f, ((RectTransform)panel.transform).rect.height, 0.1f);
+        }
+
+        [UnityTest]
         public IEnumerator HoldingENearBarrelReleasesOnlyThatBarrel()
         {
             yield return StartNewGame();

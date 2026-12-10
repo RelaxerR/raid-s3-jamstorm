@@ -265,6 +265,43 @@ namespace SecondCatch.Tests
         }
 
         [UnityTest]
+        public IEnumerator ShipyardPurchasesAffectTheBoatAfterLoadingTheSavedGame()
+        {
+            yield return StartNewGame();
+            var session = App.Session;
+            session.CheatSetContracts(4);
+            int speedPrice = SoloGameSession.SpeedUpgradePrices[0];
+            int hullPrice = SoloGameSession.HullUpgradePrices[0];
+            session.CheatCoins(speedPrice + hullPrice + SoloGameSession.SECOND_BARREL_PRICE);
+            var yard = SceneComponent<ShipyardPanel>();
+            yard.Open();
+            yield return null;
+            Click(ShipyardButton(yard, "Speed"));
+            Assert.AreEqual(hullPrice + SoloGameSession.SECOND_BARREL_PRICE, session.Coins);
+            Click(ShipyardButton(yard, "Hull"));
+            Assert.AreEqual(SoloGameSession.SECOND_BARREL_PRICE, session.Coins);
+            Click(ShipyardButton(yard, "Barrel"));
+            Assert.AreEqual(0, session.Coins);
+            Assert.IsFalse(ShipyardButton(yard, "Speed").interactable);
+            Assert.IsFalse(session.BuySpeedUpgrade());
+            Assert.AreEqual(0, session.Coins);
+            yard.Close();
+
+            Assert.IsTrue(App.OpenMenu());
+            yield return WaitForScene(GameScenes.MENU);
+            Assert.IsTrue(App.ContinueSaved());
+            yield return WaitForPort();
+            Assert.AreNotSame(session, App.Session);
+            Assert.IsTrue(App.Depart());
+            yield return WaitForScene(GameScenes.SEA);
+            var boat = SceneComponent<BoatController>();
+            Assert.AreEqual(BoatState.BaseHp + BoatState.HullHpPerLevel, boat.MaxHitPoints);
+            Assert.AreEqual(200, App.Session.Cargo.Capacity);
+            Assert.AreEqual(BoatState.SpeedStepMultiplier, boat.PropulsionMultiplier, 0.0001f);
+            Assert.AreEqual(1.4f / 1.2f, boat.RowingUpgradeScale, 0.0001f);
+        }
+
+        [UnityTest]
         public IEnumerator PortBuysExtraBarrelAndHarpoonLineWithCoinsAndFins()
         {
             yield return StartNewGame();

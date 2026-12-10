@@ -97,6 +97,8 @@ namespace SecondCatch.UI
                 root.layer = gameObject.layer;
                 _schoolRoot = (RectTransform)root.transform;
                 _schoolRoot.SetParent(_mapArea, false);
+                if (_boatMarker != null && _boatMarker.parent == _mapArea)
+                    _schoolRoot.SetSiblingIndex(_boatMarker.GetSiblingIndex());
                 _schoolRoot.anchorMin = Vector2.zero;
                 _schoolRoot.anchorMax = Vector2.one;
                 _schoolRoot.offsetMin = Vector2.zero;
