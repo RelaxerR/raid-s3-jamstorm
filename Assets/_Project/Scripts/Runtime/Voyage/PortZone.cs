@@ -16,6 +16,7 @@ namespace SecondCatch.Application
         [SerializeField] private Transform _pierDeck;
         [SerializeField] private Renderer[] _berthVisuals;
         private BoxCollider _zone;
+        private SecondCatch.Stations.HelmStation _helm;
         private readonly Transform[] _endMarkers = new Transform[2];
         private Vector3 _seaDir = Vector3.forward;
         private bool _dockPress;
@@ -33,6 +34,7 @@ namespace SecondCatch.Application
         private void Awake()
         {
             _zone = GetComponent<BoxCollider>();
+            _helm = _hull != null ? _hull.GetComponentInParent<BoatController>()?.Helm : null;
             FitToPier();
             CreateMarker();
         }
@@ -54,11 +56,11 @@ namespace SecondCatch.Application
             foreach (var part in _berthVisuals)
             {
                 Bounds local = part.localBounds;
-                var t = part.transform;
-                Vector3 center = position + turn * (t.TransformPoint(local.center) - boat.position) - edge;
-                Vector3 x = turn * t.TransformVector(Vector3.right * local.extents.x);
-                Vector3 y = turn * t.TransformVector(Vector3.up * local.extents.y);
-                Vector3 z = turn * t.TransformVector(Vector3.forward * local.extents.z);
+                Matrix4x4 geometry = _helm != null ? _helm.BerthGeometry(part.transform) : part.localToWorldMatrix;
+                Vector3 center = position + turn * (geometry.MultiplyPoint3x4(local.center) - boat.position) - edge;
+                Vector3 x = turn * geometry.MultiplyVector(Vector3.right * local.extents.x);
+                Vector3 y = turn * geometry.MultiplyVector(Vector3.up * local.extents.y);
+                Vector3 z = turn * geometry.MultiplyVector(Vector3.forward * local.extents.z);
                 float Reach(Vector3 axis) => Mathf.Abs(Vector3.Dot(axis, x)) + Mathf.Abs(Vector3.Dot(axis, y))
                     + Mathf.Abs(Vector3.Dot(axis, z));
                 if (Mathf.Abs(Vector3.Dot(center, along)) < _zone.size.x * 0.5f + Reach(along))
