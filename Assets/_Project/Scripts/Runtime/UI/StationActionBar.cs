@@ -25,10 +25,10 @@ namespace SecondCatch.UI
             root.anchorMin = root.anchorMax = new Vector2(0.5f, 0f);
             root.pivot = new Vector2(0.5f, 0f);
             root.anchoredPosition = new Vector2(0f, 70f);
-            root.sizeDelta = new Vector2(220f, 64f);
-            _netButton = MakeSlot(root, "NetSlot", -72f, "1", out _netIcon, out _netLabel);
+            root.sizeDelta = new Vector2(330f, 64f);
+            _netButton = MakeSlot(root, "NetSlot", -108f, "1", out _netIcon, out _netLabel);
             _barrelButton = MakeSlot(root, "BarrelSlot", 0f, "2", out _barrelIcon, out _barrelLabel);
-            _sailButton = MakeSlot(root, "SailSlot", 72f, "↕", out _sailIcon, out _sailLabel);
+            _sailButton = MakeSlot(root, "SailSlot", 108f, "↕", out _sailIcon, out _sailLabel);
             _netButton.onClick.AddListener(() => _net?.RemoteToggle());
             _barrelButton.onClick.AddListener(() => _barrel?.Toggle());
             _sailButton.onClick.AddListener(CycleSail);
@@ -36,6 +36,7 @@ namespace SecondCatch.UI
 
         private void Update()
         {
+            if (PauseMenu.IsPaused || SettingsPanel.IsOpen) return;
             if (GameplayInput.NetPressed) _net?.RemoteToggle();
             if (GameplayInput.BarrelPressed) _barrel?.Toggle();
             Refresh();
@@ -86,7 +87,7 @@ namespace SecondCatch.UI
             rect.sizeDelta = new Vector2(64f, 64f);
             icon = go.GetComponent<Image>();
             UiSprites.Apply(icon, name == "NetSlot" ? "icon_station_net"
-                : name == "BarrelSlot" ? "icon_barrel" : "icon_station_sail", 40f);
+                : name == "BarrelSlot" ? "icon_barrel" : "icon_station_sail");
             icon.color = new Color(0.85f, 0.85f, 0.85f, 0.9f);
 
             var keyText = new GameObject("Key", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
@@ -94,9 +95,9 @@ namespace SecondCatch.UI
             keyText.rectTransform.SetParent(rect, false);
             keyText.rectTransform.anchorMin = keyText.rectTransform.anchorMax = new Vector2(0.5f, 1f);
             keyText.rectTransform.pivot = new Vector2(0.5f, 1f);
-            keyText.rectTransform.anchoredPosition = new Vector2(0f, -3f);
-            keyText.rectTransform.sizeDelta = new Vector2(60f, 20f);
-            keyText.font = _font; keyText.fontSize = 16; keyText.alignment = TextAnchor.UpperCenter;
+            keyText.rectTransform.anchoredPosition = new Vector2(0f, 25f);
+            keyText.rectTransform.sizeDelta = new Vector2(64f, 26f);
+            keyText.font = _font; keyText.fontSize = 24; keyText.alignment = TextAnchor.UpperCenter;
             keyText.color = Color.white; keyText.raycastTarget = false; keyText.text = key;
 
             label = new GameObject("Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
@@ -105,8 +106,8 @@ namespace SecondCatch.UI
             label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0.5f, 0f);
             label.rectTransform.pivot = new Vector2(0.5f, 1f);
             label.rectTransform.anchoredPosition = new Vector2(0f, -3f);
-            label.rectTransform.sizeDelta = new Vector2(90f, 18f);
-            label.font = _font; label.fontSize = 13; label.alignment = TextAnchor.UpperCenter;
+            label.rectTransform.sizeDelta = new Vector2(110f, 32f);
+            label.font = _font; label.fontSize = 24; label.alignment = TextAnchor.UpperCenter;
             label.color = Color.white; label.raycastTarget = false;
             return go.GetComponent<Button>();
         }

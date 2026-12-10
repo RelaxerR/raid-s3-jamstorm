@@ -93,6 +93,11 @@ namespace SecondCatch.Tests
             yield return WaitFor(() => session.InPort, "Обучение не вернуло лодку в порт");
             yield return null;
             Assert.AreEqual(TutorialController.Step.Done, tutorial.CurrentStep);
+            var finalText = tutorial.GetComponentsInChildren<Text>().Single(label => label.text.StartsWith("Обучение пройдено"));
+            Canvas.ForceUpdateCanvases();
+            Assert.AreEqual(HorizontalWrapMode.Wrap, finalText.horizontalOverflow);
+            Assert.GreaterOrEqual(finalText.rectTransform.rect.height + 1f, finalText.preferredHeight);
+            Assert.IsTrue(tutorial.transform.GetComponentsInChildren<Image>().Any(icon => icon.name == "LessonIcon" && icon.sprite != null));
             Click(ButtonNamed(tutorial, "Next"));
             yield return WaitForScene(GameScenes.MENU);
             Assert.IsTrue(SaveSystem.TutorialDone);

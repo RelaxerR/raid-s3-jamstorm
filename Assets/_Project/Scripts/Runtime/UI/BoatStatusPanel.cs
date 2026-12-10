@@ -1,5 +1,7 @@
 using SecondCatch.Boat;
 using SecondCatch.Stations;
+using SecondCatch.Solo;
+using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -20,6 +22,11 @@ namespace SecondCatch.UI
         private Text _hpText;
         private Text _header;
         private bool _collapsed;
+        private SoloGameSession _timerSession;
+        private float _nextTimerUpdate;
+        private long _timerRevision;
+        private string _crewTimers = "";
+        private readonly StringBuilder _timerText = new();
 
         private void Awake() => EnsureInit();
 
@@ -45,14 +52,22 @@ namespace SecondCatch.UI
             var toggle = gameObject.AddComponent<Button>();
             toggle.transition = Selectable.Transition.None;
             toggle.onClick.AddListener(() => _collapsed = !_collapsed);
-            _header = CreateChildText("Header", 18, new Vector2(8f, -8f), new Vector2(-8f, -32f));
+            _header = CreateChildText("Header", 28, Vector2.zero, Vector2.zero);
+            _header.rectTransform.anchorMin = new Vector2(0f, 1f);
+            _header.rectTransform.offsetMin = new Vector2(18f, -46f);
+            _header.rectTransform.offsetMax = new Vector2(-18f, -4f);
             _header.alignment = TextAnchor.UpperLeft;
             _header.fontStyle = FontStyle.Bold;
-            _header.color = Color.white;
+            _header.color = UiSprites.PanelInk;
             if (_status != null)
             {
-                _status.rectTransform.offsetMin = new Vector2(8f, 8f);
-                _status.rectTransform.offsetMax = new Vector2(-8f, -36f);
+                UiFactory.Stretch(_status.rectTransform);
+                _status.rectTransform.offsetMin = new Vector2(18f, 14f);
+                _status.rectTransform.offsetMax = new Vector2(-18f, -46f);
+                _status.alignment = TextAnchor.UpperLeft;
+                _status.color = UiSprites.PanelInk;
+                _status.horizontalOverflow = HorizontalWrapMode.Wrap;
+                _status.verticalOverflow = VerticalWrapMode.Overflow;
             }
         }
 
@@ -104,7 +119,7 @@ namespace SecondCatch.UI
             return text;
         }
 
-        public void Render(BoatController boat)
+        public void Render(BoatController boat, SoloGameSession session = null)
         {
             EnsureInit();
             BoatHealth health = boat != null ? boat.Health : null;
@@ -123,13 +138,13 @@ namespace SecondCatch.UI
             _status.gameObject.SetActive(!_collapsed);
             if (_collapsed)
             {
-                _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 36f);
+                _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 52f);
                 return;
             }
             if (boat == null)
             {
                 _status.text = "Лодка недоступна";
-                _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _status.preferredHeight + 44f);
+                _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Ceil(_status.preferredHeight) + 62f);
                 return;
             }
             bool sail = boat.SailSpeedContribution > 0f;
@@ -156,11 +171,32 @@ namespace SecondCatch.UI
             string movement = boat.IsRespawning ? "Лодка возвращается в порт"
                 : boat.Wind != null && boat.Wind.IsInOuterCalm ? "К острову на вёслах · W у руля" : $"Движение {source}";
             string helmsman = boat.HelmActive ? "игрок" : boat.Helm != null && boat.Helm.CrewSteering ? "Иван" : "свободен";
+            UpdateCrewTimers(session);
             _status.text = $"Скорость {boat.LongitudinalSpeed:+0.0;-0.0;0.0} · ход {boat.CurrentSpeed:0.0} ед/с{damage}\n" +
                 $"Парус {sailPosition} · {boat.SailAngle:+0;-0;0}°\n" +
                 $"Эффективность вперёд {boat.SailEfficiency:0%}\n{wind}\n" +
-                $"{movement}\n{boat.RowingAvailabilityText}\nРуль · {helmsman} · {steering} {boat.RudderAngle:+0;-0;0}°";
-            _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _status.preferredHeight + 44f);
+                $"{movement}\n{boat.RowingAvailabilityText}\nРуль · {helmsman} · {steering} {boat.RudderAngle:+0;-0;0}°{_crewTimers}";
+            _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Ceil(_status.preferredHeight) + 62f);
+        }
+        private void UpdateCrewTimers(SoloGameSession session)
+        {
+            long revision = session?.Revision ?? -1;
+            if (ReferenceEquals(_timerSession, session) && _timerRevision == revision
+                && Time.unscaledTime < _nextTimerUpdate) return;
+            _timerSession = session;
+            _timerRevision = revision;
+            _nextTimerUpdate = Time.unscaledTime + 1f;
+            _timerText.Clear();
+            if (session != null)
+            {
+                foreach (var member in CrewRoster.All)
+                {
+                    if (!session.TryGetCrewHireStatus(member.Id, out int seconds, out bool untilDock)) continue;
+                    string remaining = untilDock ? "до конца рейса" : $"{seconds / 60}:{seconds % 60:00}";
+                    _timerText.Append('\n').Append(member.Name).Append(" · ").Append(remaining);
+                }
+            }
+            _crewTimers = _timerText.ToString();
         }
     }
 }

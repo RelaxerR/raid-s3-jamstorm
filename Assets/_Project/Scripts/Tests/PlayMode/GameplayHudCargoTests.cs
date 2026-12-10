@@ -18,6 +18,37 @@ namespace SecondCatch.Tests
     public sealed class GameplayHudCargoTests : VoyageTestFixture
     {
         [UnityTest]
+        public IEnumerator BoatStatusShowsCrewTimersAndSurvivesCollapse()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            yield return WaitForScene(GameScenes.SEA);
+            var panel = SceneComponent<BoatStatusPanel>();
+            var status = panel.transform.Find("StatusText").GetComponent<Text>();
+            long now = 1_700_000_000;
+            var session = new SoloGameSession(() => now);
+            session.CheatSetContracts(2);
+            session.CheatCoins(400);
+            Assert.IsTrue(session.HireHelmsman());
+            now += 600;
+            Assert.IsTrue(session.HireCrew("crew.anna"));
+            Assert.IsTrue(session.Depart());
+            now += SoloGameSession.CrewHireSeconds - 600;
+            panel.Render(SceneComponent<BoatController>(), session);
+            Canvas.ForceUpdateCanvases();
+            Assert.Greater(status.rectTransform.rect.width, 0f);
+            Assert.GreaterOrEqual(status.rectTransform.rect.height + 1f, status.preferredHeight);
+            StringAssert.Contains("Иван · до конца рейса", status.text);
+            StringAssert.Contains("Анна · 10:00", status.text);
+            Click(panel.GetComponent<Button>());
+            panel.Render(SceneComponent<BoatController>(), session);
+            Assert.IsFalse(status.gameObject.activeSelf);
+            Click(panel.GetComponent<Button>());
+            panel.Render(SceneComponent<BoatController>(), session);
+            Assert.IsTrue(status.gameObject.activeSelf);
+        }
+
+        [UnityTest]
         public IEnumerator HudShowsInitialCapacityAndRefreshesAfterCollection()
         {
             yield return StartNewGame();

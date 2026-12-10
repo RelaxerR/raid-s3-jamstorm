@@ -14,6 +14,9 @@ namespace SecondCatch.UI
         [SerializeField] private Sprite _harpoon;
         [SerializeField] private Sprite _net;
 
+        [SerializeField] private Sprite _sail;
+        [SerializeField] private Sprite _walking;
+
         public void Render(PlayerControlMode mode, bool available)
         {
             if (_icon != null)
@@ -23,6 +26,8 @@ namespace SecondCatch.UI
                     PlayerControlMode.Helm => _helm,
                     PlayerControlMode.Harpoon => _harpoon,
                     PlayerControlMode.Net => _net,
+                    PlayerControlMode.Sail => _sail,
+                    PlayerControlMode.Walking => _walking,
                     _ => null
                 };
                 _icon.sprite = sprite;

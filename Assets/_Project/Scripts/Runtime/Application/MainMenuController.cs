@@ -112,14 +112,24 @@ namespace SecondCatch.Application
                 + "Марина Лебоутова — геймдизайн, промо-материалы\n\n"
                 + "Raid3 · 2 0 2 6", 30, TextAnchor.UpperRight, Color.white, font);
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.lineSpacing = 1.12f;
+            var shadow = text.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.95f);
+            shadow.effectDistance = new Vector2(2f, -2f);
 
+            // The official RAID 3 banner includes the MyIndie wordmark and dinosaur.
             var logos = new GameObject("CreditsLogos", typeof(RectTransform), typeof(LayoutElement));
             logos.transform.SetParent(content, false);
-            logos.GetComponent<LayoutElement>().preferredHeight = 96f;
-            AddCreditsLogo(logos.transform, "logo_myindie_dino", -108f);
-            AddCreditsLogo(logos.transform, "logo_myindie_light", 0f);
-            // Логотип Raid3 появится в ряду автоматически, когда ГД положит logo_raid3.png в UI/Resources.
-            if (UiSprites.Get("logo_raid3") != null) AddCreditsLogo(logos.transform, "logo_raid3", -216f);
+            logos.GetComponent<LayoutElement>().preferredHeight = 162f;
+            var banner = new GameObject("Raid3Banner", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            banner.rectTransform.SetParent(logos.transform, false);
+            banner.rectTransform.anchorMin = banner.rectTransform.anchorMax = Vector2.one;
+            banner.rectTransform.pivot = Vector2.one;
+            banner.rectTransform.anchoredPosition = Vector2.zero;
+            banner.rectTransform.sizeDelta = new Vector2(480f, 160f);
+            banner.sprite = UiSprites.Get("logo_raid3");
+            banner.preserveAspect = true;
+            banner.raycastTarget = false;
 
             _creditScroll = viewport.gameObject.AddComponent<ScrollRect>();
             _creditScroll.viewport = viewport;
@@ -127,20 +137,33 @@ namespace SecondCatch.Application
             _creditScroll.horizontal = false;
             _creditScroll.movementType = ScrollRect.MovementType.Clamped;
             _creditScroll.scrollSensitivity = 36f;
-        }
 
-        private static void AddCreditsLogo(Transform parent, string sprite, float x)
-        {
-            var logo = new GameObject(sprite, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            logo.transform.SetParent(parent, false);
-            var rect = logo.rectTransform;
-            rect.anchorMin = rect.anchorMax = Vector2.one;
-            rect.pivot = Vector2.one;
-            rect.anchoredPosition = new Vector2(x, 0f);
-            rect.sizeDelta = new Vector2(96f, 96f);
-            logo.sprite = UiSprites.Get(sprite);
-            logo.preserveAspect = true;
-            logo.raycastTarget = false;
+            // Reserve the right margin for the artist's separate track and thumb.
+            var track = UiFactory.CreatePanel(viewport, "Scrollbar", Vector2.zero, Vector2.zero, Color.clear);
+            var trackRect = track.rectTransform;
+            trackRect.anchorMin = new Vector2(1f, 0f);
+            trackRect.anchorMax = Vector2.one;
+            trackRect.offsetMin = new Vector2(-26f, 0f);
+            trackRect.offsetMax = Vector2.zero;
+            track.sprite = UiSprites.Get("panel_scrollbar");
+            track.color = Color.white;
+            var slide = new GameObject("SlideArea", typeof(RectTransform)).GetComponent<RectTransform>();
+            slide.SetParent(trackRect, false);
+            UiFactory.Stretch(slide);
+            slide.anchorMin = new Vector2(0f, 0.15f);
+            slide.anchorMax = new Vector2(1f, 0.85f);
+            var handle = UiFactory.CreatePanel(slide, "Handle", Vector2.zero, Vector2.zero, Color.clear);
+            UiFactory.Stretch(handle.rectTransform);
+            var thumb = UiFactory.CreatePanel(handle.transform, "Thumb", Vector2.zero, new Vector2(26f, 208f), Color.clear);
+            thumb.sprite = UiSprites.Get("panel_scrollbar_slider");
+            thumb.color = Color.white;
+            thumb.raycastTarget = false;
+            var scrollbar = track.gameObject.AddComponent<Scrollbar>();
+            scrollbar.handleRect = handle.rectTransform;
+            scrollbar.direction = Scrollbar.Direction.BottomToTop;
+            scrollbar.targetGraphic = thumb;
+            _creditScroll.verticalScrollbar = scrollbar;
+            _creditScroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
         }
 
         private void OpenCredits()

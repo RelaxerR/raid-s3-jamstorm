@@ -14,7 +14,13 @@ namespace SecondCatch.UI
         private void Awake()
         {
             UiSprites.Apply(_dial != null ? _dial.GetComponent<Image>() : null, "hud_compass", 96f);
-            UiSprites.Apply(_windArrow != null ? _windArrow.GetComponent<Image>() : null, "hud_wind_arrow", 48f);
+            if (_windArrow != null && _windArrow.TryGetComponent<Image>(out var arrow))
+            {
+                UiSprites.Apply(arrow, "hud_wind_arrow", 54f);
+                arrow.preserveAspect = true;
+                arrow.color = Color.white;
+                if (arrow.sprite == null) arrow.sprite = ArrowSprite();
+            }
         }
         public RectTransform FutureMarkers => _futureMarkers;
         private static readonly string[] Directions = { "С", "СВ", "В", "ЮВ", "Ю", "ЮЗ", "З", "СЗ" };
@@ -50,8 +56,6 @@ namespace SecondCatch.UI
             if (_dial != null) _dial.localRotation = Quaternion.Euler(0f, 0f, heading);
             if (_windArrow != null && hasWind)
             {
-                var windImage = _windArrow.GetComponent<Image>();
-                if (windImage != null) windImage.sprite = ArrowSprite();
                 float windHeading = Mathf.Atan2(wind.x, wind.z) * Mathf.Rad2Deg;
                 _windArrow.localRotation = Quaternion.Euler(0f, 0f, heading - windHeading);
             }

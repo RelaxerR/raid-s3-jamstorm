@@ -543,9 +543,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _label: {fileID: 1123}
   _icon: {fileID: 81004}
-  _helm: {fileID: 21300000, guid: c608306b95754510a670a3e089040a2f, type: 3}
-  _harpoon: {fileID: 21300000, guid: a30509533a204ee9a680b1fb1dcf690b, type: 3}
-  _net: {fileID: 21300000, guid: b76cf31795684ef09f3293e03b10ef06, type: 3}
+  _helm: {fileID: 21300000, guid: e1eb2faa33ba3ae4e9500537baf66ecd, type: 3}
+  _harpoon: {fileID: 21300000, guid: edea7586b51a36b4abaff7a1d9450670, type: 3}
+  _net: {fileID: 21300000, guid: cdebec69530aa5d4eafef71783e6013f, type: 3}
+  _sail: {fileID: 21300000, guid: de1641eb71277f740a4f72eac62923ad, type: 3}
+  _walking: {fileID: 21300000, guid: 83980a3fe07f17a44ae53bae0fbe46b3, type: 3}
 --- !u!1 &1120
 GameObject:
   m_ObjectHideFlags: 0
