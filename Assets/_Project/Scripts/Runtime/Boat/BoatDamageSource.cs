@@ -35,13 +35,15 @@ namespace SecondCatch.Boat
             var boat = other.GetComponentInParent<BoatController>();
             if (IsReef && boat != null && boat.SweepsLayer(gameObject.layer))
             {
-                if (!boat.IsCoastHull(other)) return;
+                // A query hull can raise a trigger event against a solid mesh. Its sweep is
+                // authoritative there (ClosestPoint is unsupported on a non-convex MeshCollider).
+                if (!_obstacle.isTrigger || !boat.IsCoastHull(other)) return;
                 Vector3 center = other.bounds.center;
                 Vector3 point = _obstacle.ClosestPoint(center);
                 Vector3 inward = Vector3.ProjectOnPlane(point - center, Vector3.up);
                 if (inward.sqrMagnitude < 0.000001f)
                     inward = Vector3.ProjectOnPlane(_obstacle.bounds.center - center, Vector3.up);
-                HitHull(other, point, Vector3.Dot(boat.Velocity, inward.normalized), boat);
+                HitHull(other, point, boat.ClosingSpeed(-inward), boat);
                 return;
             }
             TryDamage(other);
@@ -50,9 +52,9 @@ namespace SecondCatch.Boat
         private void OnCollisionEnter(Collision collision) => DamageOnContact(collision);
         private void OnCollisionStay(Collision collision) => DamageOnContact(collision);
 
-        internal void HitHull(Collider hull, Vector3 contact, float closingSpeed, BoatController boat)
+        internal void HitHull(Collider hull, Vector3? contact, float closingSpeed, BoatController boat)
         {
-            if (IsReef && (!boat.BeginReefContact(this) || closingSpeed < _minimumReefImpactSpeed)) return;
+            if (IsReef && (closingSpeed + 0.0001f < _minimumReefImpactSpeed || !boat.BeginReefContact(this))) return;
             ApplyDamage(hull, contact, !IsReef);
         }
 
@@ -80,7 +82,9 @@ namespace SecondCatch.Boat
             }
             if (health.UsesVoyageState)
             {
-                Vector3 source = contact ?? (_obstacle != null ? _obstacle.ClosestPoint(other.bounds.center) : transform.position);
+                Vector3 source = contact ?? (_obstacle is MeshCollider { convex: false }
+                    ? other.bounds.ClosestPoint(_obstacle.bounds.center)
+                    : _obstacle != null ? _obstacle.ClosestPoint(other.bounds.center) : transform.position);
                 health.TakeDamage(Damage, source, _type);
             }
             else

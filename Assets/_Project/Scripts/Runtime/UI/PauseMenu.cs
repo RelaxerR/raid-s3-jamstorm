@@ -67,7 +67,7 @@ namespace SecondCatch.UI
         private void Update()
         {
             if (!GameplayInput.CancelPressed) return;
-            if (SettingsPanel.IsOpen) { SettingsPanel.Hide(); return; }
+            if (SettingsPanel.IsOpen) return; // Settings handles Escape, including a pending rebind.
             if (GameApplication.Instance?.CanPause != true
                 || UnityEngine.Object.FindAnyObjectByType<TutorialController>()?.IsModalOpen == true) return;
             if (_confirm.activeSelf) { _confirm.SetActive(false); return; }

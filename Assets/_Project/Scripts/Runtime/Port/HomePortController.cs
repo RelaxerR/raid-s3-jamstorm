@@ -43,18 +43,25 @@ namespace SecondCatch.Application
         }
 
         public bool AcceptContract() => ConfirmTrade(Session?.AcceptContract() == true);
-        public bool DeliverContract() => ConfirmTrade(Session?.DeliverContract() == true, _sellSound);
+        public bool DeliverContract()
+        {
+            var session = Session;
+            if (session?.DeliverContract() != true) return false;
+            if (session.Contract.State != FishContractState.Closed) return ConfirmTrade(true, _sellSound);
+            GameApplication.Instance.PlayVictoryMusic();
+            return ConfirmTrade(true);
+        }
         public void Depart() => GameApplication.Instance?.Depart();
         public void OpenMenu() => GameApplication.Instance?.OpenMenu();
         public bool Sell() => ConfirmTrade(Session?.Sell() == true, _sellSound);
         public bool SellFish(string fishId) => ConfirmTrade(Session?.SellFish(fishId) == true, _sellSound);
-        public bool BuyUpgrade() => ConfirmTrade(Session?.BuySpeedUpgrade() == true, _purchaseSound);
-        public bool BuyHullUpgrade() => ConfirmTrade(Session?.BuyHullUpgrade() == true, _purchaseSound);
-        public bool BuyBarrel() => ConfirmTrade(Session?.BuyExtraBarrel() == true, _purchaseSound);
-        public bool BuyShipTier() => ConfirmTrade(Session?.BuyShipTier() == true, _purchaseSound);
-        public bool BuyHarpoonLine() => ConfirmTrade(Session?.BuyHarpoonLineUpgrade() == true, _purchaseSound);
-        public bool BuyHarpoon() => ConfirmTrade(Session?.BuyHarpoon() == true, _purchaseSound);
-        public bool BuySecondBarrel() => ConfirmTrade(Session?.BuySecondBarrel() == true, _purchaseSound);
+        public bool BuyUpgrade() => ConfirmUpgrade(Session?.BuySpeedUpgrade() == true);
+        public bool BuyHullUpgrade() => ConfirmUpgrade(Session?.BuyHullUpgrade() == true);
+        public bool BuyBarrel() => ConfirmUpgrade(Session?.BuyExtraBarrel() == true);
+        public bool BuyShipTier() => ConfirmUpgrade(Session?.BuyShipTier() == true);
+        public bool BuyHarpoonLine() => ConfirmUpgrade(Session?.BuyHarpoonLineUpgrade() == true);
+        public bool BuyHarpoon() => ConfirmUpgrade(Session?.BuyHarpoon() == true);
+        public bool BuySecondBarrel() => ConfirmUpgrade(Session?.BuySecondBarrel() == true);
         public void SelectHelmsman()
         {
             if (Session?.HasHelmsman == true) AssignHelmsman();
@@ -80,6 +87,13 @@ namespace SecondCatch.Application
         public bool HireCrew(string crewId) => ConfirmTrade(Session?.HireCrew(crewId) == true, _purchaseSound);
         public bool AssignCrew(string crewId, string stationId) => ConfirmTrade(Session?.AssignCrew(crewId, stationId) == true);
         public bool BuyWood() => ConfirmTrade(Session?.BuyWood() == true, _purchaseSound);
+
+        private bool ConfirmUpgrade(bool completed)
+        {
+            if (!ConfirmTrade(completed)) return false;
+            GameApplication.Instance.PlayUpgradeMusic();
+            return true;
+        }
 
         private bool ConfirmTrade(bool completed, AudioClip sound = null)
         {

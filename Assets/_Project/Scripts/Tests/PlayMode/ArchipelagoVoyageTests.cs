@@ -17,6 +17,47 @@ namespace SecondCatch.Tests
     public sealed class ArchipelagoVoyageTests : VoyageTestFixture
     {
         [UnityTest]
+        public IEnumerator StarterBoatStrikesTheLowTriangleAgainstTheCurrent()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            var boat = SceneComponent<BoatController>();
+            var player = SceneComponent<PlayerController>();
+            var reef = GameObject.Find("REEF_03_r0").GetComponent<MeshCollider>();
+            var target = reef.bounds.center;
+            Vector3 start = target - Vector3.forward * 11f;
+            start.y = boat.transform.position.y;
+            PlaceBoat(boat, start);
+            boat.transform.rotation = Quaternion.identity;
+            PlacePlayer(player, boat.Helm);
+            Assert.IsTrue(boat.Helm.TryEnter(player));
+            int hits = 0;
+            boat.Health.ObstacleHit += type => { if (type == BoatObstacleType.Reef) hits++; };
+            float before = boat.HitPoints;
+            using var input = new GameViewInputScope();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            Time.timeScale = 2f;
+            try
+            {
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W));
+                yield return WaitFor(() => hits > 0, $"Starter hull passed the triangular reef at {target}");
+                Assert.Less(boat.HitPoints, before);
+                Assert.Less(boat.transform.position.z, target.z);
+                yield return new WaitForSeconds(2.2f);
+                Vector3 stopped = boat.transform.position;
+                Assert.Less(stopped.z, target.z, "The bow crossed the visible rock.");
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.S));
+                yield return WaitFor(() => boat.transform.position.z < stopped.z - 0.8f, "Reverse away from rock");
+                Assert.AreEqual(1, hits, "Sustained contact and release caused a second impact.");
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                InputSystem.RemoveDevice(keyboard);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator EnteringHelmStopsTheFishermansLocomotion()
         {
             yield return StartNewGame();
@@ -97,6 +138,58 @@ namespace SecondCatch.Tests
                 Time.timeScale = 1f;
                 InputSystem.RemoveDevice(keyboard);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator BerthUsesTheHelmDiscoveredAfterTheZoneAwakens()
+        {
+            yield return StartNewGame();
+            var root = new GameObject("Late helm test");
+            root.SetActive(false);
+            try
+            {
+                GameObject Child(string name, Transform parent)
+                {
+                    var child = new GameObject(name);
+                    child.transform.SetParent(parent, false);
+                    return child;
+                }
+                var vessel = Child("Late boat", root.transform);
+                var boat = vessel.AddComponent<BoatController>();
+                var hull = vessel.AddComponent<BoxCollider>();
+                var helm = Child("Helm", vessel.transform).AddComponent<HelmStation>();
+                var paddle = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                paddle.transform.SetParent(helm.transform, false);
+                paddle.transform.localPosition = Vector3.back;
+                paddle.transform.localScale = new Vector3(0.1f, 0.1f, 2f);
+                const System.Reflection.BindingFlags fields = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                typeof(HelmStation).GetField("_rudderVisual", fields).SetValue(helm, paddle.transform);
+                typeof(StationInteraction).GetField("_boat", fields).SetValue(helm, boat);
+
+                var berth = Child("Late boat berth", root.transform);
+                berth.transform.SetAsFirstSibling();
+                var zone = berth.AddComponent<PortZone>();
+                typeof(PortZone).GetField("_hull", fields).SetValue(zone, hull);
+                typeof(PortZone).GetField("_voyage", fields).SetValue(zone, SceneComponent<HomeShallowsController>());
+                typeof(PortZone).GetField("_pierDeck", fields).SetValue(zone, berth.transform);
+                typeof(PortZone).GetField("_berthVisuals", fields).SetValue(zone, new[] { paddle.GetComponent<Renderer>() });
+                Assert.IsNull(boat.Helm, "The helm reference must be discovered during Awake.");
+                root.SetActive(true);
+                Assert.AreSame(helm, boat.Helm);
+                zone.SendMessage("OnTriggerEnter", hull);
+
+                Vector3 Clearance() => zone.KeepClearOfPier(vessel.transform, Vector3.zero, Quaternion.identity);
+                Vector3 before = Clearance();
+                Assert.Greater(before.z, 1f, "The paddle must determine the stern clearance.");
+                Quaternion initial = paddle.transform.rotation;
+                helm.SetActive(true);
+                helm.SetRowing(-1f);
+                helm.SendMessage("Advance", 1.25f);
+                Assert.That(helm.RudderAngle, Is.Zero);
+                Assert.Greater(Quaternion.Angle(initial, paddle.transform.rotation), 15f);
+                Assert.Less(Vector3.Distance(before, Clearance()), 0.0001f);
+            }
+            finally { Object.Destroy(root); }
         }
 
         [UnityTest]

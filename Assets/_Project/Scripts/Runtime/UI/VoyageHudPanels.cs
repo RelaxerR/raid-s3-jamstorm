@@ -3,6 +3,7 @@ using SecondCatch.Boat;
 using SecondCatch.Fishing;
 using SecondCatch.Solo;
 using SecondCatch.Stations;
+using SecondCatch.Input;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -48,7 +49,7 @@ namespace SecondCatch.UI
             rect.offsetMin = new Vector2(18f, bottom == 0f ? 16f : 2f);
             rect.offsetMax = new Vector2(-18f, top == 1f ? -16f : -2f);
             var text = go.GetComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.font = UiFactory.DefaultFont;
             text.fontSize = size;
             text.color = new Color(0.14f, 0.09f, 0.05f);
             text.raycastTarget = false;
@@ -82,7 +83,7 @@ namespace SecondCatch.UI
                     : "Подойдите к главному пирсу со стороны моря");
                 if (net != null && net.Deployed && net.LacksFlow)
                     _pool.Add("Мало хода: сеть не ловит — дайте лодке дрейфовать");
-                if (net != null && net.IsSpilling) _pool.Add("Улов уходит! S на станции сети");
+                if (net != null && net.IsSpilling) _pool.Add($"Улов уходит! {StationBindings.GetLabel(StationAction.RaiseNet)} на станции сети");
                 if (boat != null && boat.Wind != null && boat.Wind.IsInOuterCalm)
                     _pool.Add("К острову на вёслах · W у руля");
                 if (deck != null && deck.Count > 0) _pool.Add("Клик по рыбе — в бочку");

@@ -16,6 +16,12 @@ namespace SecondCatch.Fishing
         [SerializeField] private string _fishId = FishCargo.AzureFish;
         [SerializeField] private Material _markerMaterial;
         [SerializeField] private SchoolFishModels _models;
+        [Tooltip("Optional grounds can be empty for this voyage. Leave the starter and contract routes guaranteed.")]
+        [SerializeField] private bool _optionalGround;
+        [Tooltip("Additional authored positions in world X/Z, at the same waterline as the school.")]
+        [SerializeField] private Vector2[] _alternateSpots = System.Array.Empty<Vector2>();
+        private Vector3? _authoredCenter;
+        private bool _presentThisVoyage = true;
         private bool _takenOnPass;
 
         [Tooltip("Unique positive ID among the schools in HomeShallows.")]
@@ -64,7 +70,7 @@ namespace SecondCatch.Fishing
             _restScale = new Vector3[_fish.Length];
             for (int i = 0; i < _fish.Length; i++)
             {
-                _models?.AttachSwimmer(_fish[i], i);
+                _models?.AttachSchoolFish(_fish[i], i, _fishId);
                 _restPos[i] = _fish[i].localPosition;
                 // Rest-ротация маркеров всегда 0 (ГД 2026-12-09): углы анимации не запекаются в сцену при сохранении в Play.
                 _restRot[i] = Quaternion.identity;
@@ -113,10 +119,24 @@ namespace SecondCatch.Fishing
 
         private void OnTriggerEnter(Collider other) => TryCollect(other);
 
+        internal void StartVoyage(SoloGameSession session)
+        {
+            Vector3 center = _authoredCenter ??= transform.position;
+            _presentThisVoyage = !_optionalGround || session.FishingSpotRoll(_schoolId) % 100 < session.OptionalSchoolPercent;
+            int slot = (int)(session.FishingSpotRoll(_schoolId + 10000) % (uint)(_alternateSpots.Length + 1));
+            if (slot != 0)
+            {
+                Vector2 spot = _alternateSpots[slot - 1];
+                center = new Vector3(spot.x, center.y, spot.y);
+            }
+            transform.position = center;
+            RefreshAvailability();
+        }
+
         public void RefreshAvailability()
         {
             bool collected = _voyage != null && _voyage.WasSchoolCollected(_schoolId);
-            gameObject.SetActive(!collected);
+            gameObject.SetActive(_presentThisVoyage && !collected);
             _takenOnPass = false;
             if (!collected) RestoreVisual();
         }

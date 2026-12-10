@@ -46,7 +46,7 @@ namespace SecondCatch.UI
         private Text _buyHarpoonLineLabel;
         private readonly System.Collections.Generic.List<(CrewMember member, Button button, Text label)> _crewRows = new();
         private RectTransform _crewContent;
-        private const float CrewRowHeight = 60f;
+        private const float CrewRowHeight = 80f;
 
         private void Awake()
         {
@@ -61,32 +61,20 @@ namespace SecondCatch.UI
             _depart.onClick.AddListener(Depart);
             _menu.onClick.AddListener(OpenMenu);
             EnsureExtraPurchaseRow();
+            UnifyWindow((RectTransform)_tradeBody.transform);
             EnsurePredatorSellRow();
             // Лавка не дублирует верфь (ГД 2026-12-08): убираем покупки улучшений, оставляем продажу рыбы и древесину.
             _buyUpgrade.gameObject.SetActive(false);
             _buyBarrel.gameObject.SetActive(false);
             _buyHarpoonLine.gameObject.SetActive(false);
             if (_speedUpgrade != null) _speedUpgrade.gameObject.SetActive(false);
-            // При 1000×620 вторая строка ресурсов обрезалась vertical truncate (#87).
-            if (_wood != null)
-            {
-                _wood.resizeTextForBestFit = false;
-                _wood.fontSize = 14;
-                _wood.horizontalOverflow = HorizontalWrapMode.Wrap;
-                _wood.verticalOverflow = VerticalWrapMode.Overflow;
-                ((RectTransform)_wood.transform).sizeDelta = new Vector2(190f, 40f);
-            }
+            ArrangeShop();
             Close();
         }
 
         // Ряд покупок бочки и лески достраивается из шаблона BuyWood, чтобы не пересобирать префаб вручную.
         private void EnsureExtraPurchaseRow()
         {
-            var body = (RectTransform)_tradeBody.transform;
-            body.sizeDelta += new Vector2(0f, 45f);
-            body.anchoredPosition -= new Vector2(0f, 22.5f);
-            ((RectTransform)_close.transform).anchoredPosition -= new Vector2(0f, 45f);
-
             (_buyBarrel, _buyBarrelLabel) = ClonePurchaseButton("BuyBarrel", new Vector2(-118f, -167f), 232f);
             (_buyHarpoonLine, _buyHarpoonLineLabel) = ClonePurchaseButton("BuyHarpoonLine", new Vector2(118f, -167f), 224f);
             _buyBarrel.onClick.AddListener(() => { _port?.BuyBarrel(); Refresh(); });
@@ -109,19 +97,60 @@ namespace SecondCatch.UI
             _sellPredator.onClick = new Button.ButtonClickedEvent();
             _sellPredator.onClick.AddListener(() => SellFish(FishCargo.PredatorFish));
 
+        }
+
+        internal static void SetBox(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        internal static void SetLabel(Text label, int fontSize)
+        {
+            label.font = UiFactory.DefaultFont;
+            label.fontSize = fontSize;
+            label.resizeTextForBestFit = false;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+        }
+
+        internal static void PlaceButton(Button button, float x, float y, float width, float height, int fontSize)
+        {
+            SetBox((RectTransform)button.transform, x, y, width, height);
+            var label = button.GetComponentInChildren<Text>(true);
+            SetBox(label.rectTransform, 0f, 0f, width - 20f, height - 4f);
+            SetLabel(label, fontSize);
+        }
+
+        private void ArrangeShop()
+        {
+            SetLabel(_cargo, 24);
+            SetBox(_cargo.rectTransform, 20f, 150f, 610f, 152f);
+            SetLabel(_coins, 25);
+            SetBox(_coins.rectTransform, -218f, 32f, 208f, 60f);
+            _coins.alignment = TextAnchor.MiddleCenter;
+            SetLabel(_wood, 23);
+            SetBox(_wood.rectTransform, 118f, 32f, 434f, 72f);
+            _wood.alignment = TextAnchor.MiddleCenter;
+
             var buttons = new[] { _sellFish, _sellAmber, _sellPredator, _sellUnique, _sellAll };
-            var body = (RectTransform)_tradeBody.transform;
-            const float margin = 10f;
-            const float gap = 4f;
-            float width = (body.rect.width - 2f * margin - (buttons.Length - 1) * gap) / buttons.Length;
             for (int i = 0; i < buttons.Length; i++)
             {
-                var rect = (RectTransform)buttons[i].transform;
-                rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
-                rect.anchoredPosition = new Vector2(body.rect.xMin + margin + width / 2f + i * (width + gap), 0f);
-                var label = buttons[i].GetComponentInChildren<Text>(true);
-                label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width - 8f);
+                var button = buttons[i];
+                PlaceButton(button, (i - 2) * 143f, -65f, 139f, 80f, 21);
+                var label = button.GetComponentInChildren<Text>(true);
+                SetBox(label.rectTransform, 0f, -18f, 135f, 34f);
+                foreach (Transform child in button.transform)
+                    if (child.TryGetComponent<Image>(out var icon))
+                        SetBox(icon.rectTransform, 0f, 16f, 32f, 32f);
             }
+            PlaceButton(_buyWood, 0f, -157f, 410f, 54f, 26);
+            PlaceButton(_crew.GetComponent<Button>(), 156f, -221f, 300f, 44f, 20);
+            SetBox(_crewDescription.rectTransform, -155f, -221f, 300f, 66f);
+            SetLabel(_crewDescription, 19);
+            PlaceButton(_close, 0f, -286f, 285f, 52f, 26);
+            _close.GetComponentInChildren<Text>(true).text = "Закрыть";
         }
 
         private (Button button, Text label) ClonePurchaseButton(string name, Vector2 position, float width)
@@ -191,28 +220,28 @@ namespace SecondCatch.UI
             panel.SetActive(false);
             _crewBody = (RectTransform)panel.transform;
             _crewBody.SetParent(transform, false);
-            _crewBody.sizeDelta = new Vector2(448f, 520f);
+            _crewBody.sizeDelta = new Vector2(780f, 680f);
             var background = panel.GetComponent<Image>();
-            var tradeImage = _tradeBody.GetComponent<Image>();
-            background.sprite = tradeImage.sprite;
-            background.type = tradeImage.type;
-            background.pixelsPerUnitMultiplier = tradeImage.pixelsPerUnitMultiplier;
+            UiSprites.Apply(background, "panel_bg");
+            background.type = Image.Type.Sliced;
+            background.color = Color.white;
+            UnifyWindow(_crewBody);
             var close = Instantiate(_close, _crewBody);
             close.name = "CloseCrew";
             close.GetComponentInChildren<Text>(true).text = "Закрыть";
-            ((RectTransform)close.transform).anchoredPosition = new Vector2(0f, -240f);
+            PlaceButton(close, 0f, -286f, 285f, 52f, 26);
             close.onClick = new Button.ButtonClickedEvent();
             close.onClick.AddListener(Close);
             _crewCoins = Instantiate(_coins, _crewBody);
-            _crewCoins.rectTransform.anchoredPosition = new Vector2(53f, 166f);
+            SetBox(_crewCoins.rectTransform, 0f, 263f, 240f, 54f);
 
             // Скролл списка найма (ГД 2026-12-08): строки не перекрывают кнопку закрытия.
             var scrollGo = new GameObject("CrewScroll", typeof(RectTransform), typeof(ScrollRect), typeof(Image));
             scrollGo.layer = gameObject.layer;
             var scrollRect = (RectTransform)scrollGo.transform;
             scrollRect.SetParent(_crewBody, false);
-            scrollRect.anchoredPosition = new Vector2(0f, -56f);
-            scrollRect.sizeDelta = new Vector2(420f, 300f);
+            scrollRect.anchoredPosition = new Vector2(0f, -60f);
+            scrollRect.sizeDelta = new Vector2(690f, 370f);
             scrollGo.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.01f);
             var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
             viewport.layer = gameObject.layer;
@@ -244,7 +273,22 @@ namespace SecondCatch.UI
                 _crewRows.Add((member, row.button, row.label));
                 rowTop += CrewRowHeight + spacing;
             }
-            _crewContent.sizeDelta = new Vector2(420f, rowTop - spacing + padding);
+            _crewContent.sizeDelta = new Vector2(672f, rowTop - spacing + padding);
+        }
+
+        /// <summary>Единый размер и скин окон порта (ГД 2026-12-10): как верфь, 780×680, panel_bg;
+        /// центр экрана и масштаб −33% (ГД: окна огромные, уменьшить на 30-35%).</summary>
+        internal static void UnifyWindow(RectTransform body)
+        {
+            body.sizeDelta = new Vector2(780f, 680f);
+            body.anchorMin = body.anchorMax = new Vector2(0.5f, 0.5f);
+            body.anchoredPosition = Vector2.zero;
+            body.localScale = new Vector3(0.67f, 0.67f, 1f);
+            var image = body.GetComponent<Image>();
+            if (image == null) return;
+            UiSprites.Apply(image, "panel_bg");
+            image.type = Image.Type.Sliced;
+            image.color = Color.white;
         }
 
         private (Button button, Text label) CreateCrewRow(CrewMember member, float rowTop)
@@ -255,8 +299,8 @@ namespace SecondCatch.UI
             rect.SetParent(_crewContent, false);
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1f);
             rect.anchoredPosition = new Vector2(0f, -rowTop);
-            rect.sizeDelta = new Vector2(400f, CrewRowHeight);
-            go.GetComponent<Image>().color = new Color(0.5f, 0.36f, 0.2f);
+            rect.sizeDelta = new Vector2(672f, CrewRowHeight);
+            UiSprites.Apply(go.GetComponent<Image>(), "panel_button_normal");
             var button = go.GetComponent<Button>();
             var label = new GameObject("Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             label.gameObject.layer = gameObject.layer;
@@ -265,8 +309,8 @@ namespace SecondCatch.UI
             label.rectTransform.anchorMax = Vector2.one;
             label.rectTransform.offsetMin = new Vector2(8f, 0f);
             label.rectTransform.offsetMax = new Vector2(-8f, 0f);
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.fontSize = 16;
+            label.font = UiFactory.DefaultFont;
+            label.fontSize = 24;
             label.alignment = TextAnchor.MiddleCenter;
             label.color = Color.white;
             label.raycastTarget = false;
@@ -280,18 +324,14 @@ namespace SecondCatch.UI
             var parent = hub ? _crewBody : (RectTransform)_tradeBody.transform;
             var action = (RectTransform)_crew.transform;
             action.SetParent(parent, false);
-            action.anchoredPosition = hub ? new Vector2(0f, 126f) : new Vector2(118f, -122f);
+            PlaceButton(_crew.GetComponent<Button>(), hub ? 0f : 156f, hub ? 147f : -221f, hub ? 490f : 300f, 46f, hub ? 23 : 20);
             var description = _crewDescription.rectTransform;
             description.SetParent(parent, false);
-            description.anchoredPosition = hub ? new Vector2(54f, 217f) : new Vector2(-118f, -122f);
-            description.sizeDelta = hub ? new Vector2(278f, 64f) : new Vector2(234f, 42f);
+            SetBox(description, hub ? 45f : -155f, hub ? 206f : -221f, hub ? 530f : 300f, 64f);
+            SetLabel(_crewDescription, hub ? 24 : 19);
+            if (hub) SetBox((RectTransform)_crewPortrait.transform, -305f, 0f, 64f, 64f);
             _crewPortrait.SetActive(hub);
 
-            // Use the freed shop row for the barrel and line, keeping the standalone layout intact.
-            float shift = hub ? 45f : -45f;
-            foreach (var button in new[] { _buyBarrel, _buyHarpoonLine, _close })
-                ((RectTransform)button.transform).anchoredPosition += Vector2.up * shift;
-            ((RectTransform)_tradeBody.transform).sizeDelta -= Vector2.up * shift;
             _crewBody.gameObject.SetActive(false);
         }
 
@@ -407,7 +447,7 @@ namespace SecondCatch.UI
                 bool can = session.CanHireCrew(row.member.Id)
                     || session.CanAssignCrew(row.member.Id, row.member.StationId);
                 row.button.interactable = can;
-                row.button.image.color = can ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
+                row.button.image.color = can ? Color.white : new Color(0.65f, 0.65f, 0.65f, 1f);
                 string status = !session.IsUnlocked(row.member)
                     ? $"Нужен контракт {row.member.UnlockContracts}"
                     : row.member.StationId == SoloGameSession.HARPOON_ID && !session.HarpoonOwned

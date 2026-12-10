@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -9,7 +10,30 @@ namespace SecondCatch.UI
     /// <summary>Минимальная фабрика uGUI для код-интерфейсов (меню, пауза, настройки).</summary>
     public static class UiFactory
     {
-        public static Font DefaultFont => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        /// <summary>Единый шрифт UI — Templegarten ГД (2026-12-10); fallback — встроенный.</summary>
+        public static Font DefaultFont => GetFont("Templegarten");
+
+        private static readonly Dictionary<string, Font> Fonts = new();
+        private static Font _builtinFont;
+
+        /// <summary>Шрифт из Resources (например Templegarten в UI/Fonts/Resources); fallback — встроенный.</summary>
+        public static Font GetFont(string name)
+        {
+            if (!string.IsNullOrEmpty(name))
+            {
+                if (Fonts.TryGetValue(name, out var font)) return font;
+                font = Resources.Load<Font>(name);
+                if (font != null)
+                {
+                    Fonts[name] = font;
+                    return font;
+                }
+            }
+            if (_builtinFont == null)
+                _builtinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (!string.IsNullOrEmpty(name)) Fonts[name] = _builtinFont;
+            return _builtinFont;
+        }
 
         /// <summary>Сцены меню и Boot не содержат EventSystem, без него uGUI-клики не обрабатываются.</summary>
         public static EventSystem EnsureEventSystem()
@@ -66,14 +90,16 @@ namespace SecondCatch.UI
             return image;
         }
 
-        public static Text CreateText(Transform parent, string name, string text, int fontSize, TextAnchor anchor, Color color)
+        public static Text CreateText(Transform parent, string name, string text, int fontSize, TextAnchor anchor, Color color, Font font = null)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Text));
             go.layer = parent.gameObject.layer;
             var rect = (RectTransform)go.transform;
             rect.SetParent(parent, false);
             var label = go.GetComponent<Text>();
-            label.font = DefaultFont; label.fontSize = fontSize;
+            label.font = font != null ? font : DefaultFont;
+            // Единая шкала ГД 2026-12-10: заголовки 40, обычный текст 30.
+            label.fontSize = IsHeader(name) ? 40 : 30;
             label.alignment = anchor; label.color = color;
             label.text = text; label.raycastTarget = false;
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -81,7 +107,10 @@ namespace SecondCatch.UI
             return label;
         }
 
-        public static Button CreateButton(Transform parent, string name, string label, Vector2 anchoredPos, Vector2 size, UnityAction onClick, int fontSize = 28)
+        /// <summary>Заголовок окна/панели — 40 px, остальной текст — 30 px (ГД 2026-12-10).</summary>
+        public static bool IsHeader(string name) => name.Contains("Title") || name.Contains("Header");
+
+        public static Button CreateButton(Transform parent, string name, string label, Vector2 anchoredPos, Vector2 size, UnityAction onClick, int fontSize = 28, Font font = null)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             go.layer = parent.gameObject.layer;
@@ -112,7 +141,7 @@ namespace SecondCatch.UI
             colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.6f);
             button.colors = colors;
             if (onClick != null) button.onClick.AddListener(onClick);
-            var text = CreateText(rect, "Label", label, fontSize, TextAnchor.MiddleCenter, Color.white);
+            var text = CreateText(rect, "Label", label, fontSize, TextAnchor.MiddleCenter, Color.white, font);
             Stretch(text.rectTransform);
             text.rectTransform.offsetMin = new Vector2(12f, 0f);
             text.rectTransform.offsetMax = new Vector2(-12f, 0f);
@@ -169,7 +198,7 @@ namespace SecondCatch.UI
             return slider;
         }
 
-        public static Toggle CreateToggle(Transform parent, string name, string label, Vector2 anchoredPos, bool value, UnityAction<bool> onChange)
+        public static Toggle CreateToggle(Transform parent, string name, string label, Vector2 anchoredPos, bool value, UnityAction<bool> onChange, Font font = null, int fontSize = 22)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Toggle));
             go.layer = parent.gameObject.layer;
@@ -195,9 +224,11 @@ namespace SecondCatch.UI
             checkRect.offsetMin = new Vector2(4f, 4f); checkRect.offsetMax = new Vector2(-4f, -4f);
             check.GetComponent<Image>().color = new Color(0.75f, 0.6f, 0.3f, 1f);
 
-            var text = CreateText(rect, "Label", label, 22, TextAnchor.MiddleLeft, Color.white);
+            var text = CreateText(rect, "Label", label, fontSize, TextAnchor.MiddleLeft, Color.white, font);
             var textRect = text.rectTransform;
             textRect.anchorMin = textRect.anchorMax = new Vector2(0f, 0.5f);
+            // Подпись справа от чекбокса заглушения (ГД 2026-12-10): левый край подписи за чекбоксом.
+            textRect.pivot = new Vector2(0f, 0.5f);
             textRect.anchoredPosition = new Vector2(44f, 0f);
             textRect.sizeDelta = new Vector2(260f, 36f);
 

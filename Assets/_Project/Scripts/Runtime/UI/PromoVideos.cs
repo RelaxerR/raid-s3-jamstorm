@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.Video;
@@ -15,14 +17,28 @@ namespace SecondCatch.UI
 
         private static readonly List<GameObject> Backgrounds = new();
 
+        public static string ClipPath(string clipName) =>
+            Path.Combine(UnityEngine.Application.streamingAssetsPath, "Promo", clipName + ".mp4");
+
+        // StreamingAssets keeps the original H.264 files when Linux builds a desktop player.
+        private static void SetVideoFile(VideoPlayer player, string path)
+        {
+            player.source = VideoSource.Url;
+            player.url = path;
+        }
+
         /// <summary>Полноэкранная заставка со звуком ролика; нажатие Space пропускает ролик.</summary>
         public static IEnumerator Play(string clipName)
         {
             if (SkipAll) yield break;
             // Видео меню не должно звучать под заставкой (ГД 2026-12-09).
             StopAllBackgrounds();
-            var clip = Resources.Load<VideoClip>(clipName);
-            if (clip == null) { Debug.LogWarning("Promo clip missing: " + clipName); yield break; }
+            string path = ClipPath(clipName);
+            if (!File.Exists(path))
+            {
+                Debug.LogWarning("Promo clip missing: " + path);
+                yield break;
+            }
 
             var go = new GameObject("PromoVideo_" + clipName);
             Object.DontDestroyOnLoad(go);
@@ -36,14 +52,13 @@ namespace SecondCatch.UI
             UiFactory.Stretch(black.rectTransform);
             black.color = Color.black;
 
-            var rt = new RenderTexture(Mathf.Max(2, (int)clip.width), Mathf.Max(2, (int)clip.height), 0);
+            RenderTexture rt = null;
             var raw = new GameObject("Video", typeof(RectTransform)).AddComponent<RawImage>();
             raw.transform.SetParent(go.transform, false);
             UiFactory.Stretch(raw.rectTransform);
-            raw.texture = rt;
+            raw.enabled = false;
             var fitter = raw.gameObject.AddComponent<AspectRatioFitter>();
             fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-            fitter.aspectRatio = clip.width / (float)Mathf.Max(1, clip.height);
 
             // Подсказка пропуска в нижнем центральном углу.
             var hint = new GameObject("SkipHint", typeof(RectTransform)).AddComponent<Text>();
@@ -61,10 +76,10 @@ namespace SecondCatch.UI
 
             var player = go.AddComponent<VideoPlayer>();
             player.playOnAwake = false;
-            player.clip = clip;
+            SetVideoFile(player, path);
             player.renderMode = VideoRenderMode.RenderTexture;
-            player.targetTexture = rt;
             player.audioOutputMode = VideoAudioOutputMode.AudioSource;
+            player.controlledAudioTrackCount = 1;
             var audio = go.AddComponent<AudioSource>();
             player.SetTargetAudioSource(0, audio);
             bool playing = false;
@@ -93,7 +108,14 @@ namespace SecondCatch.UI
                     if (!playing && player.isPrepared && !MenuAudio.IsPlaying)
                     {
                         playing = true;
-                        deadline = now + clip.length + 5.0;
+                        int width = Mathf.Max(2, (int)player.width);
+                        int height = Mathf.Max(2, (int)player.height);
+                        rt = new RenderTexture(width, height, 0);
+                        player.targetTexture = rt;
+                        raw.texture = rt;
+                        raw.enabled = true;
+                        fitter.aspectRatio = (float)width / height;
+                        deadline = now + player.length + 5.0;
                         player.Play();
                     }
                     if (now >= deadline)
@@ -112,31 +134,59 @@ namespace SecondCatch.UI
                 player.targetTexture = null;
                 raw.texture = null;
                 Object.Destroy(go);
-                rt.Release();
-                Object.Destroy(rt);
+                if (rt != null)
+                {
+                    rt.Release();
+                    Object.Destroy(rt);
+                }
             }
         }
 
-        /// <summary>Зацикленный немой фон (музыка саунддизайнера играет отдельно): меню и титры.</summary>
-        public static GameObject AttachBackgroundLoop(string clipName, RectTransform parent)
+        /// <summary>Зацикленный фон меню/титров; withAudio — озвученный ролик (ГД 2026-12-10), иначе немой под отдельную музыку.</summary>
+        public static GameObject AttachBackgroundLoop(
+            string clipName, RectTransform parent, bool withAudio = false, AudioMixerGroup audioGroup = null)
         {
             if (SkipAll || parent == null) return null;
-            var clip = Resources.Load<VideoClip>(clipName);
-            if (clip == null) return null;
-            var rt = new RenderTexture(Mathf.Max(2, (int)clip.width), Mathf.Max(2, (int)clip.height), 0);
+            string path = ClipPath(clipName);
+            if (!File.Exists(path))
+            {
+                Debug.LogWarning("Promo clip missing: " + path);
+                return null;
+            }
             var raw = new GameObject("PromoBackground_" + clipName, typeof(RectTransform)).AddComponent<RawImage>();
             raw.transform.SetParent(parent, false);
             UiFactory.Stretch(raw.rectTransform);
-            raw.texture = rt;
-            raw.gameObject.AddComponent<RenderTextureCleanup>().Texture = rt;
+            raw.enabled = false;
             var player = raw.gameObject.AddComponent<VideoPlayer>();
-            player.audioOutputMode = VideoAudioOutputMode.None;
-            player.controlledAudioTrackCount = 0;
-            player.clip = clip;
-            player.renderMode = VideoRenderMode.RenderTexture;
-            player.targetTexture = rt;
+            SetVideoFile(player, path);
+            player.renderMode = VideoRenderMode.APIOnly;
+            player.sendFrameReadyEvents = true;
+            player.prepareCompleted += video => video.sendFrameReadyEvents = true;
+            player.frameReady += (video, _) =>
+            {
+                if (video.texture == null) return;
+                raw.texture = video.texture;
+                raw.enabled = true;
+                video.sendFrameReadyEvents = false;
+            };
+            player.errorReceived += (_, reason) => Debug.LogWarning("Promo background failed: " + reason);
             player.isLooping = true;
             player.playOnAwake = true;
+            if (withAudio)
+            {
+                player.audioOutputMode = VideoAudioOutputMode.AudioSource;
+                player.controlledAudioTrackCount = 1;
+                var audio = raw.gameObject.AddComponent<AudioSource>();
+                audio.playOnAwake = false;
+                audio.outputAudioMixerGroup = audioGroup;
+                player.EnableAudioTrack(0, true);
+                player.SetTargetAudioSource(0, audio);
+            }
+            else
+            {
+                player.audioOutputMode = VideoAudioOutputMode.None;
+                player.controlledAudioTrackCount = 0;
+            }
             player.Play();
             Backgrounds.Add(raw.gameObject);
             return raw.gameObject;
@@ -150,18 +200,6 @@ namespace SecondCatch.UI
                 if (Backgrounds[i] == null) Backgrounds.RemoveAt(i);
                 else Backgrounds[i].SetActive(false);
             }
-        }
-    }
-
-    /// <summary>Освобождает RenderTexture фона при уничтожении canvas.</summary>
-    public sealed class RenderTextureCleanup : MonoBehaviour
-    {
-        public RenderTexture Texture;
-        private void OnDestroy()
-        {
-            if (Texture == null) return;
-            Texture.Release();
-            Destroy(Texture);
         }
     }
 }

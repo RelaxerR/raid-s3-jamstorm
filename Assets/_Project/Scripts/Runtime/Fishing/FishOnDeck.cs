@@ -11,6 +11,9 @@ namespace SecondCatch.Fishing
     public sealed class FishOnDeck : MonoBehaviour
     {
         [SerializeField] private string _fishId = FishCargo.AzureFish;
+        [SerializeField] private Transform _codModel;
+        [SerializeField] private GameObject _amberModel;
+        [SerializeField] private GameObject _predatorModel;
         private Vector3 _restPosition;
         private Quaternion _restRotation;
         private float _phase;
@@ -25,16 +28,37 @@ namespace SecondCatch.Fishing
         {
             Catch = fish;
             _fishId = fish.FishId;
-            Renderer renderer = GetComponentInChildren<Renderer>();
-            if (_fishId == FishCargo.AmberFish && amberMaterial != null)
-                renderer.sharedMaterial = amberMaterial;
+            if (_fishId == FishCargo.AmberFish)
+                UseDeckModel(_amberModel, amberMaterial);
             else if (_fishId == FishCargo.PredatorFish)
             {
-                if (predatorMaterial != null)
-                    renderer.sharedMaterial = predatorMaterial;
+                // This model has its own UV atlas and material. Keep the artist's texture.
+                var skin = UseDeckModel(_predatorModel, null);
+                if (skin != null && predatorMaterial != null)
+                {
+                    var tint = new MaterialPropertyBlock();
+                    tint.SetColor("_BaseColor", predatorMaterial.color);
+                    skin.SetPropertyBlock(tint);
+                }
                 transform.localScale *= 1.25f;
             }
             _barrels = barrels;
+        }
+
+        private SkinnedMeshRenderer UseDeckModel(GameObject model, Material material)
+        {
+            if (model == null || _codModel == null) return null;
+            _codModel.gameObject.SetActive(false);
+            var visual = Instantiate(model, _codModel.parent, false);
+            visual.transform.SetLocalPositionAndRotation(_codModel.localPosition, _codModel.localRotation);
+            visual.transform.localScale = _codModel.localScale;
+            var skin = visual.GetComponentInChildren<SkinnedMeshRenderer>();
+            SchoolFishModels.ConfigureRigBounds(skin, visual.transform);
+            if (material != null) skin.sharedMaterial = material;
+            var animation = visual.GetComponent<Animation>();
+            animation.Play("OutWater");
+            animation.Sample();
+            return skin;
         }
 
         private void Start()

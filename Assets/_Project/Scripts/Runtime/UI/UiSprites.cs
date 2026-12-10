@@ -9,6 +9,8 @@ namespace SecondCatch.UI
     {
         private static readonly Dictionary<string, Sprite> Cache = new();
 
+        public static Color PanelInk => new Color(0.14f, 0.09f, 0.05f);
+
         public static Sprite Get(string name)
         {
             if (Cache.TryGetValue(name, out Sprite sprite)) return sprite;

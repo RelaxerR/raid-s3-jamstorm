@@ -14,13 +14,13 @@ namespace SecondCatch.Application
         public enum Step { Rowing, Sail, Snake, Sailor, Fishing, Return, Done }
 
         private const string IntroText = "Обучение · Вёсла\nW/S — гребля, A/D — поворот.\nПройдите буи А, Б, В.";
-        private const string SailText = "Парус и рифы\nКнопка ↕ внизу экрана меняет положение паруса.\nУ станции паруса (E): W/S или колесо мыши.\nПКМ + мышь — обзор камеры.\nВетер толкает лодку, волны дрейфуют к острову.\nПройдите буи А, Б, В между рифами. Пробоины чинятся древесиной на станции ремонта.";
+        private static string SailText => $"Парус и рифы\nКнопка ↕ внизу экрана меняет положение паруса.\nУ станции паруса (E): {StationBindings.GetLabel(StationAction.RaiseSail)} — поднять, {StationBindings.GetLabel(StationAction.LowerSail)} — опустить, или колесо мыши.\nПКМ + мышь — обзор камеры.\nВетер толкает лодку, волны дрейфуют к острову.\nПройдите буи А, Б, В между рифами. Пробоины чинятся древесиной на станции ремонта.";
         private const string SnakeText = "Узкий фарватер\nМежду рифами несколько путей. Держите ход и не задевайте камни.\nГибель вернёт на старт чекпоинта.";
         private const string SailorText = "Моряк на досках\nПодплывите к доскам и нажмите E.";
         private const string SailorDoneText = "Анна спасена и встала к парусу.\nКолесо вверх — поднять парус, вниз — опустить.";
-        private const string FishingText = "Промысел\nУ сети нажмите E. W опускает сеть, S поднимает.\nПройдите через косяк с опущенной сетью.\nПоднимите сеть и выйдите со станции.\nЛКМ по рыбе на палубе — в бочку. В каждой бочке один вид.";
+        private static string FishingText => $"Промысел\nУ сети нажмите E. {StationBindings.GetLabel(StationAction.LowerNet)} опускает сеть, {StationBindings.GetLabel(StationAction.RaiseNet)} поднимает.\nПройдите через косяк с опущенной сетью.\nПоднимите сеть и выйдите со станции.\nЛКМ по рыбе на палубе — в бочку. В каждой бочке один вид.";
         private const string ReturnText = "Возвращение\nВернитесь в порт и пришвартуйтесь.";
-        private const string DoneText = "Обучение пройдено!\nВ порту примите контракт мастера: контракты открывают найм экипажа и улучшения.\nКнопка «Обучение» в меню погаснет.";
+        private const string DoneText = "Обучение пройдено!\nВ порту примите контракт мастера: контракты открывают найм экипажа и улучшения.";
         private const string DeathText = "Лодка погибла на рифах.\nРеспавн на старте чекпоинта.";
         private const string RescuedSailorId = "crew.anna";
 
@@ -32,7 +32,7 @@ namespace SecondCatch.Application
         [SerializeField] private Transform _sailor;
         [SerializeField] private GameObject _sailorVisual;
         [SerializeField] private Transform _fishing;
-        [SerializeField, Min(1f)] private float _buoyRadius = 7f;
+        [SerializeField, Min(1f)] private float _buoyRadius = 3.6f;
         [SerializeField, Min(1f)] private float _sailorRadius = 6f;
 
         private Step _step;
@@ -40,6 +40,7 @@ namespace SecondCatch.Application
         private Pose _checkpoint;
         private GameObject _window;
         private Text _windowText;
+        private Image _lessonIcon;
         private UnityAction _windowClose;
         private GameObject _death;
         private bool _sailorSaved;
@@ -61,6 +62,8 @@ namespace SecondCatch.Application
 
         private Transform Target(Transform[] buoys) => buoys != null && _buoy < buoys.Length ? buoys[_buoy] : null;
 
+        private Transform _rescueArrow;
+
         private void Start()
         {
             if (_voyage == null || _boat == null)
@@ -72,10 +75,14 @@ namespace SecondCatch.Application
             // В обучении гибель ведёт на чекпоинт, а не в порт: штатное окно итога не нужно.
             var summary = UnityEngine.Object.FindFirstObjectByType<DeathSummaryView>();
             if (summary != null) Destroy(summary);
+            GameApplication.Instance?.PlayTutorialMusic();
             _voyage.Destroyed += OnDeath;
             BuildWindows();
             _voyage.TryDepart();
             _checkpoint = BoatPose();
+            var marker = _rowing[0].GetComponent<Renderer>().sharedMaterial;
+            _rescueArrow = BuildRescueArrow(marker);
+            UpdateMarkers();
             Show(IntroText, null);
         }
 
@@ -95,7 +102,8 @@ namespace SecondCatch.Application
             var session = _voyage.Session;
             if (session == null) return;
 
-            HighlightTarget();
+            if (_rescueArrow.gameObject.activeSelf)
+                _rescueArrow.localPosition = Vector3.up * (3f + 0.25f * Mathf.Sin(Time.time * 3f));
             switch (_step)
             {
                 case Step.Rowing:
@@ -133,10 +141,15 @@ namespace SecondCatch.Application
             if (buoys == null || _buoy >= buoys.Length || buoys[_buoy] == null) return;
             if (!Near(buoys[_buoy], _buoyRadius)) return;
             _buoy++;
-            if (_buoy < buoys.Length) return;
+            if (_buoy < buoys.Length)
+            {
+                UpdateMarkers();
+                return;
+            }
             _buoy = 0;
             _step = next;
             _checkpoint = BoatPose();
+            UpdateMarkers();
             Show(nextText, null);
         }
 
@@ -146,6 +159,7 @@ namespace SecondCatch.Application
             if (_sailorSaved && _sailorVisual != null) _sailorVisual.SetActive(false);
             _checkpoint = BoatPose();
             _step = Step.Fishing;
+            UpdateMarkers();
             Show(SailorDoneText + "\n\n" + FishingText, null);
         }
 
@@ -167,30 +181,59 @@ namespace SecondCatch.Application
         private Pose BoatPose() => new Pose(_boat.transform.position, _boat.transform.rotation);
 
         private bool Near(Transform target, float radius) => target != null
-            && Vector3.Distance(_boat.transform.position, target.position) <= radius;
+            && Vector3.ProjectOnPlane(_boat.transform.position - target.position, Vector3.up).sqrMagnitude <= radius * radius;
 
-        // Подсветка маршрута (ГД 2026-12-08): текущий буй пульсирует, сохраняя базовый масштаб.
-        private Transform _highlighted;
-        private Vector3 _highlightBaseScale = Vector3.one;
-        private void HighlightTarget()
+        private void UpdateMarkers()
         {
             var target = CurrentTarget;
-            if (_highlighted != null && _highlighted != target) _highlighted.localScale = _highlightBaseScale;
-            if (target != _highlighted)
+            SetVisibleBuoy(_rowing, target);
+            SetVisibleBuoy(_sail, target);
+            SetVisibleBuoy(_snake, target);
+            _rescueArrow.gameObject.SetActive(_step == Step.Sailor);
+        }
+
+        private static void SetVisibleBuoy(Transform[] group, Transform target)
+        {
+            foreach (var buoy in group) buoy.gameObject.SetActive(buoy == target);
+        }
+
+        private Transform BuildRescueArrow(Material material)
+        {
+            var arrow = new GameObject("RescueArrow").transform;
+            arrow.SetParent(_sailor, false);
+            arrow.localPosition = Vector3.up * 3f;
+            // Four fins make the downward arrow readable from any approach.
+            for (int i = 0; i < 4; i++)
             {
-                _highlighted = target;
-                if (target != null) _highlightBaseScale = target.localScale;
+                Quaternion azimuth = Quaternion.Euler(0f, i * 90f, 0f);
+                var fin = new GameObject("Fin").AddComponent<LineRenderer>();
+                fin.transform.SetParent(arrow, false);
+                fin.useWorldSpace = false;
+                fin.sharedMaterial = material;
+                fin.startWidth = fin.endWidth = 0.22f;
+                fin.positionCount = 3;
+                fin.SetPositions(new[] { Vector3.up * 2.2f, Vector3.zero, azimuth * new Vector3(0.8f, 0.9f, 0f) });
             }
-            if (target == null) return;
-            float pulse = 1f + 0.22f * Mathf.Sin(Time.unscaledTime * 5f);
-            target.localScale = _highlightBaseScale * pulse;
+            return arrow;
         }
 
         private void Show(string text, UnityAction close)
         {
-            _windowText.text = text;
-            _windowClose = close;
             _window.SetActive(true);
+            _windowText.text = text;
+            _lessonIcon.sprite = UiSprites.Get(_step switch
+            {
+                Step.Sail => "tut_icon_wind",
+                Step.Sailor => "tut_icon_crew",
+                Step.Fishing => "tut_icon_cargo",
+                Step.Done => "tut_icon_sell",
+                _ => "tut_icon_port"
+            });
+            _lessonIcon.enabled = _lessonIcon.sprite != null;
+            float height = Mathf.Ceil(_windowText.preferredHeight);
+            var rect = (RectTransform)_window.transform;
+            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height + 188f);
+            _windowClose = close;
             Time.timeScale = 0f;
         }
 
@@ -210,21 +253,33 @@ namespace SecondCatch.Application
             var root = (RectTransform)canvas.transform;
             UiFactory.Stretch(root);
 
-            var window = UiFactory.CreatePanel(root, "TutorialWindow", Vector2.zero, new Vector2(640f, 320f),
+            var window = UiFactory.CreatePanel(root, "TutorialWindow", Vector2.zero, new Vector2(890f, 320f),
                 new Color(0.07f, 0.08f, 0.1f, 0.97f));
             _window = window.gameObject;
             var wr = window.rectTransform;
-            _windowText = UiFactory.CreateText(wr, "Text", "", 24, TextAnchor.MiddleCenter, Color.white);
-            _windowText.rectTransform.anchoredPosition = new Vector2(0f, 30f);
-            _windowText.rectTransform.sizeDelta = new Vector2(600f, 220f);
-            UiFactory.CreateButton(wr, "Next", "Далее", new Vector2(0f, -120f), new Vector2(220f, 50f), HideWindow, 24);
+            _lessonIcon = new GameObject("LessonIcon", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            _lessonIcon.transform.SetParent(wr, false);
+            _lessonIcon.rectTransform.anchorMin = _lessonIcon.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            _lessonIcon.rectTransform.anchoredPosition = new Vector2(0f, -46f);
+            _lessonIcon.rectTransform.sizeDelta = new Vector2(62f, 62f);
+            _lessonIcon.preserveAspect = true;
+            _lessonIcon.raycastTarget = false;
+            _windowText = UiFactory.CreateText(wr, "Text", "", 30, TextAnchor.MiddleCenter, UiSprites.PanelInk);
+            _windowText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            UiFactory.Stretch(_windowText.rectTransform);
+            _windowText.rectTransform.offsetMin = new Vector2(45f, 88f);
+            _windowText.rectTransform.offsetMax = new Vector2(-45f, -88f);
+            var next = UiFactory.CreateButton(wr, "Next", "Далее", Vector2.zero, new Vector2(220f, 50f), HideWindow, 24);
+            var nextRect = (RectTransform)next.transform;
+            nextRect.anchorMin = nextRect.anchorMax = new Vector2(0.5f, 0f);
+            nextRect.anchoredPosition = new Vector2(0f, 47f);
             _window.SetActive(false);
 
             var death = UiFactory.CreatePanel(root, "TutorialDeath", Vector2.zero, new Vector2(560f, 240f),
                 new Color(0.12f, 0.07f, 0.06f, 0.97f));
             _death = death.gameObject;
             var dr = death.rectTransform;
-            var deathText = UiFactory.CreateText(dr, "Text", DeathText, 24, TextAnchor.MiddleCenter, Color.white);
+            var deathText = UiFactory.CreateText(dr, "Text", DeathText, 24, TextAnchor.MiddleCenter, UiSprites.PanelInk);
             deathText.rectTransform.anchoredPosition = new Vector2(0f, 35f);
             deathText.rectTransform.sizeDelta = new Vector2(520f, 120f);
             UiFactory.CreateButton(dr, "Respawn", "Продолжить с чекпоинта", new Vector2(0f, -75f), new Vector2(360f, 50f),

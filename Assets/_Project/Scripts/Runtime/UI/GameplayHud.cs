@@ -67,7 +67,7 @@ namespace SecondCatch.UI
                 scaler.matchWidthOrHeight = 0.5f;
             }
             // Встроенный шрифт Unity поддерживает русский текст без внешних ассетов.
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = UiFactory.DefaultFont;
             foreach (Text label in GetComponentsInChildren<Text>(true))
                 label.font = font;
             UiSprites.Apply(_crosshair, "hud_harpoon_crosshair", 64f);
@@ -110,7 +110,7 @@ namespace SecondCatch.UI
                 status.anchorMin = status.anchorMax = new Vector2(0f, 1f);
                 status.pivot = new Vector2(0f, 1f);
                 status.anchoredPosition = new Vector2(50f, -102f);
-                status.sizeDelta = new Vector2(340f, status.sizeDelta.y);
+                status.sizeDelta = new Vector2(500f, status.sizeDelta.y);
                 _boatStatus.RelocateHP((RectTransform)transform);
             }
             if (_controlMode != null)
@@ -147,7 +147,7 @@ namespace SecondCatch.UI
                 if (net != null)
                 {
                     if (GetComponent<GraphicRaycaster>() == null) gameObject.AddComponent<GraphicRaycaster>();
-                    Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                    Font font = UiFactory.DefaultFont;
                     var go = new GameObject("NetFillView", typeof(RectTransform));
                     go.layer = gameObject.layer;
                     go.transform.SetParent(transform, false);
@@ -167,7 +167,7 @@ namespace SecondCatch.UI
                 if (net != null)
                 {
                     if (GetComponent<GraphicRaycaster>() == null) gameObject.AddComponent<GraphicRaycaster>();
-                    Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                    Font font = UiFactory.DefaultFont;
                     var barrelGo = new GameObject("BarrelAutomation");
                     _barrelAutomation = barrelGo.AddComponent<BarrelAutomation>();
                     _barrelAutomation.Init(_voyage, _deckCatch);
@@ -195,9 +195,9 @@ namespace SecondCatch.UI
 
             bool boatAvailable = _boat != null && _boat.isActiveAndEnabled;
             bool playerAvailable = boatAvailable && !_boat.IsRespawning && _player != null && _player.isActiveAndEnabled;
-            if (_boatStatus != null) _boatStatus.Render(boatAvailable ? _boat : null);
+            if (_boatStatus != null) _boatStatus.Render(boatAvailable ? _boat : null, session);
             if (_controlMode != null) _controlMode.Render(playerAvailable ? _player.ControlMode : PlayerControlMode.Walking, playerAvailable);
-            if (_interactionHint != null) _interactionHint.Render(playerAvailable ? _player : null, _deckCatch, _harpoon);
+            if (_interactionHint != null) _interactionHint.Render(playerAvailable ? _player : null, _deckCatch, _harpoon, _voyage != null ? _voyage.Net : null);
             if (_catchCard != null)
             {
                 bool showCard = playerAvailable && _harpoon.CardOpen;

@@ -62,7 +62,11 @@ jobs:
           buildsPath: build
 
       - name: Archive and verify Windows player
-        run: bash tools/package_windows_player.sh "$PROJECT_NAME"
+        run: |
+          for clip in Assets/StreamingAssets/Promo/*.mp4; do
+            test -s "build/StandaloneWindows64/${PROJECT_NAME}_Data/StreamingAssets/Promo/${clip##*/}"
+          done
+          bash tools/package_windows_player.sh "$PROJECT_NAME"
 
       - name: Upload Windows archive
         uses: actions/upload-artifact@v7
@@ -137,6 +141,9 @@ jobs:
         run: |
           archive="$PWD/${PROJECT_NAME}-macOS-Universal.zip"
           bundle="${PROJECT_NAME}.app"
+          for clip in Assets/StreamingAssets/Promo/*.mp4; do
+            test -s "build/StandaloneOSX/$bundle/Contents/Resources/Data/StreamingAssets/Promo/${clip##*/}"
+          done
           cd build/StandaloneOSX
           executable=$(python3 -c 'import plistlib, sys; print(plistlib.load(open(sys.argv[1], "rb"))["CFBundleExecutable"])' "$bundle/Contents/Info.plist")
           test -x "$bundle/Contents/MacOS/$executable"
