@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 [assembly: InternalsVisibleTo("PlayModeTests")]
 [assembly: InternalsVisibleTo("Tests")]
@@ -19,6 +21,8 @@ namespace SecondCatch.Solo
     [Serializable]
     public sealed class SessionSave
     {
+        public const int CurrentVersion = 3;
+
         // v1 added the ten-stage contract chain. v2 stored port reservations. v3 stores paid crew with absolute UTC expiry.
         public int saveVersion;
         public CrewReservation[] portCrew;
@@ -35,6 +39,8 @@ namespace SecondCatch.Solo
 
 namespace SecondCatch.Application
 {
+    public enum SaveStatus { Missing, Ready, Corrupt, Unsupported, Unreadable }
+
     /// <summary>Персистентность сессии (Продолжить между запусками) и флаг обучения.</summary>
     public static class SaveSystem
     {
@@ -85,18 +91,113 @@ namespace SecondCatch.Application
             try
             {
                 string path = SavePath;
+                SaveStatus status = TryLoad(out _);
+                if (status != SaveStatus.Missing && status != SaveStatus.Ready) return;
                 string pending = path + ".tmp";
                 File.WriteAllText(pending, JsonUtility.ToJson(session.ToSave()));
-                if (File.Exists(path)) File.Replace(pending, path, null);
+                if (status == SaveStatus.Ready) File.Replace(pending, path, path + ".bak");
                 else File.Move(pending, path);
             }
             catch (Exception e) { Debug.LogException(e); }
         }
 
-        public static Solo.SessionSave Load()
+        public static Solo.SessionSave Load() => TryLoad(out var save) == SaveStatus.Ready ? save : null;
+        public static SaveStatus TryLoad(out Solo.SessionSave save) => Read(SavePath, out save);
+        public static bool HasRecoveryCopy => Read(SavePath + ".bak", out _) == SaveStatus.Ready;
+
+        private static SaveStatus Read(string path, out Solo.SessionSave save)
         {
-            try { return HasSave ? Deserialize(File.ReadAllText(SavePath)) : null; }
-            catch (Exception e) { Debug.LogException(e); return null; }
+            save = null;
+            try
+            {
+                string json = File.ReadAllText(path);
+                JObject fields = JObject.Parse(json, new JsonLoadSettings
+                    { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
+                JToken version = fields["saveVersion"];
+                if (version != null)
+                {
+                    if (version.Type != JTokenType.Integer) return SaveStatus.Corrupt;
+                    if ((decimal)version < 0 || (decimal)version > Solo.SessionSave.CurrentVersion)
+                        return SaveStatus.Unsupported;
+                }
+
+                // Version zero did not have a header. Require at least one actual campaign field.
+                bool recognized = false;
+                foreach (var field in typeof(Solo.SessionSave).GetFields(System.Reflection.BindingFlags.Public |
+                    System.Reflection.BindingFlags.Instance))
+                {
+                    if (!fields.TryGetValue(field.Name, out var value) || field.Name == "saveVersion") continue;
+                    recognized = true;
+                    if (!ValidField(field.FieldType, value)) return SaveStatus.Corrupt;
+                }
+                if (!recognized) return SaveStatus.Corrupt;
+                save = Deserialize(json);
+                return save != null ? SaveStatus.Ready : SaveStatus.Corrupt;
+            }
+            catch (FileNotFoundException) { return SaveStatus.Missing; }
+            catch (DirectoryNotFoundException) { return SaveStatus.Missing; }
+            catch (IOException) { return SaveStatus.Unreadable; }
+            catch (UnauthorizedAccessException) { return SaveStatus.Unreadable; }
+            catch (JsonException) { return SaveStatus.Corrupt; }
+            catch (ArgumentException) { return SaveStatus.Corrupt; }
+            catch (OverflowException) { return SaveStatus.Corrupt; }
+        }
+
+        private static bool ValidField(Type type, JToken value)
+        {
+            if (type == typeof(string)) return value.Type == JTokenType.String || value.Type == JTokenType.Null;
+            if (type == typeof(bool)) return value.Type == JTokenType.Boolean;
+            if (type == typeof(int) || type == typeof(long))
+            {
+                if (value.Type != JTokenType.Integer) return false;
+                decimal number = (decimal)value;
+                return type == typeof(int) ? number >= int.MinValue && number <= int.MaxValue
+                    : number >= long.MinValue && number <= long.MaxValue;
+            }
+            if (value.Type == JTokenType.Null) return true;
+            if (!(value is JArray crew)) return false;
+            foreach (var entry in crew)
+            {
+                if (!(entry is JObject reservation)) return false;
+                foreach (var field in typeof(Solo.CrewReservation).GetFields())
+                    if (reservation.TryGetValue(field.Name, out var token) && !ValidField(field.FieldType, token))
+                        return false;
+            }
+            return true;
+        }
+
+        // Move the damaged bytes aside atomically; keep a different archive on every attempt.
+        private static string ArchivePath() => SavePath + "." + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")
+            + "-" + Guid.NewGuid().ToString("N") + ".original";
+
+        public static bool TryRecover()
+        {
+            if (TryLoad(out _) != SaveStatus.Corrupt || !HasRecoveryCopy) return false;
+            try
+            {
+                File.Replace(SavePath + ".bak", SavePath, ArchivePath());
+                return true;
+            }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+        }
+
+        internal static bool PrepareNewGame()
+        {
+            SaveStatus status = TryLoad(out _);
+            if (status == SaveStatus.Unreadable) return false;
+            try
+            {
+                // A new campaign must never offer another campaign's recovery point.
+                File.Delete(SavePath + ".bak");
+                if (status == SaveStatus.Corrupt || status == SaveStatus.Unsupported)
+                    File.Move(SavePath, ArchivePath());
+                else if (status == SaveStatus.Ready) File.Delete(SavePath);
+                return true;
+            }
+            catch (DirectoryNotFoundException) { return status == SaveStatus.Missing; }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
         }
 
         internal static Solo.SessionSave Deserialize(string json)
@@ -111,10 +212,5 @@ namespace SecondCatch.Application
             return save;
         }
 
-        public static void Delete()
-        {
-            try { if (HasSave) File.Delete(SavePath); }
-            catch (Exception e) { Debug.LogException(e); }
-        }
     }
 }

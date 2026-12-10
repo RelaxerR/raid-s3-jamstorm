@@ -572,7 +572,7 @@ namespace SecondCatch.Solo
 
         public SessionSave ToSave() => new SessionSave
         {
-            saveVersion = 3,
+            saveVersion = SessionSave.CurrentVersion,
             portCrew = SavePortCrew(),
             coins = Coins, wood = Wood, speedLevel = Boat.SpeedLevel, hullLevel = Boat.HullLevel,
             shipTier = Boat.ShipTier, uniqueFish = UniqueFishCount, crimsonFins = CrimsonFins, scales = Scales,

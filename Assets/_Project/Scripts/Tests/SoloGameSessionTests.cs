@@ -29,6 +29,56 @@ namespace SecondCatch.Tests
             finally { SaveSystem.EndTestProfile(); }
         }
 
+        [TestCase("{", SaveStatus.Corrupt)]
+        [TestCase("{}", SaveStatus.Corrupt)]
+        [TestCase("{\"unknown\":true}", SaveStatus.Corrupt)]
+        [TestCase("{\"coins\":\"oops\"}", SaveStatus.Corrupt)]
+        [TestCase("{\"saveVersion\":4,\"coins\":13}", SaveStatus.Unsupported)]
+        public void InvalidCampaignSurvivesContinueAndAutosaveUntilExplicitNewGame(string original, SaveStatus expected)
+        {
+            SaveSystem.BeginTestProfile();
+            try
+            {
+                File.WriteAllText(SaveSystem.SavePath, original);
+                Assert.AreEqual(expected, SaveSystem.TryLoad(out var load));
+                Assert.IsNull(load);
+                SaveSystem.Save(new SoloGameSession());
+                Assert.AreEqual(original, File.ReadAllText(SaveSystem.SavePath));
+                Assert.IsTrue(SaveSystem.PrepareNewGame());
+                SaveSystem.Save(new SoloGameSession());
+                Assert.AreEqual(SaveStatus.Ready, SaveSystem.TryLoad(out var fresh));
+                Assert.AreEqual(0, fresh.coins);
+                string[] copies = Directory.GetFiles(Path.GetDirectoryName(SaveSystem.SavePath), "*.original");
+                Assert.AreEqual(1, copies.Length);
+                Assert.AreEqual(original, File.ReadAllText(copies[0]));
+            }
+            finally { SaveSystem.EndTestProfile(); }
+        }
+
+        [Test]
+        public void RestoreUsesPriorCommittedSaveAndKeepsDamagedOriginal()
+        {
+            SaveSystem.BeginTestProfile();
+            try
+            {
+                var session = new SoloGameSession();
+                session.CheatCoins(21);
+                SaveSystem.Save(session);
+                session.CheatCoins(13);
+                SaveSystem.Save(session);
+                session.CheatCoins(7);
+                SaveSystem.Save(session);
+                File.WriteAllText(SaveSystem.SavePath, "{");
+                Assert.IsTrue(SaveSystem.HasRecoveryCopy);
+                Assert.IsTrue(SaveSystem.TryRecover());
+                Assert.AreEqual(34, SaveSystem.Load().coins);
+                Assert.IsFalse(SaveSystem.TryRecover());
+                var archived = Directory.GetFiles(Path.GetDirectoryName(SaveSystem.SavePath), "*.original");
+                Assert.AreEqual("{", File.ReadAllText(archived[0]));
+            }
+            finally { SaveSystem.EndTestProfile(); }
+        }
+
         [TestCase("{\"lineUpgraded\":false}", false, 0)]
         [TestCase("{\"lineUpgraded\":true}", true, 1)]
         [TestCase("{\"lineUpgraded\":true,\"harpoonOwned\":false}", false, 1)]
