@@ -1526,6 +1526,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 4203500100}
   - component: {fileID: 254610246}
   - component: {fileID: 2100000001}
   - component: {fileID: 2500000003}
@@ -6350,6 +6351,23 @@ Transform:
   - {fileID: 1977473558}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4203500100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 254610245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5925308fc4849309b9f0a62405b0ef6, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _wood: {fileID: 2100000, guid: 2f0db03fd2c0c474e94ee4268e9086e2, type: 2}
+  _shaftMesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  _bladeMesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+  _waterQuad: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+  _foam: {fileID: 2100000, guid: b9b30d77e51a4ae29b858bc307edf7df, type: 2}
 --- !u!114 &2100000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
