@@ -8,6 +8,27 @@ namespace SecondCatch.Tests
     public sealed class SoloGameSessionTests
     {
         [Test]
+        public void FishingLayoutIsStableThroughSaveAndChangesOnTheNextDeparture()
+        {
+            var session = new SoloGameSession();
+            Assert.IsTrue(session.Depart());
+            int first = session.VoyageLayoutSeed;
+            uint firstRoll = session.FishingSpotRoll(11);
+            var restored = new SoloGameSession();
+            restored.ApplySave(session.ToSave());
+            Assert.AreEqual(firstRoll, restored.FishingSpotRoll(11));
+            Assert.IsTrue(restored.Depart());
+            Assert.AreNotEqual(first, restored.VoyageLayoutSeed);
+            Assert.AreNotEqual(firstRoll, restored.FishingSpotRoll(11));
+            int initialSchoolRate = restored.OptionalSchoolPercent;
+            int initialCrimsonRate = restored.OptionalCrimsonPercent;
+            restored.CheatAddSecondBarrel();
+            restored.CheatUnlockHarpoon();
+            Assert.Greater(restored.OptionalSchoolPercent, initialSchoolRate);
+            Assert.Greater(restored.OptionalCrimsonPercent, initialCrimsonRate);
+        }
+
+        [Test]
         public void InterruptedPortWriteKeepsTheLastCommittedSnapshotAndAllowsTheNextSave()
         {
             SaveSystem.BeginTestProfile();
@@ -25,6 +46,76 @@ namespace SecondCatch.Tests
                 Assert.AreEqual(1, committed.wood);
                 Assert.AreEqual(15, committed.coins);
                 Assert.IsFalse(File.Exists(pending));
+            }
+            finally { SaveSystem.EndTestProfile(); }
+        }
+
+        [TestCase("{", SaveStatus.Corrupt)]
+        [TestCase("{}", SaveStatus.Corrupt)]
+        [TestCase("{\"unknown\":true}", SaveStatus.Corrupt)]
+        [TestCase("{\"coins\":\"oops\"}", SaveStatus.Corrupt)]
+        [TestCase("{\"saveVersion\":4,\"coins\":13}", SaveStatus.Unsupported)]
+        public void InvalidCampaignSurvivesContinueAndAutosaveUntilExplicitNewGame(string original, SaveStatus expected)
+        {
+            SaveSystem.BeginTestProfile();
+            try
+            {
+                File.WriteAllText(SaveSystem.SavePath + ".bak", "{\"coins\":21}");
+                File.WriteAllText(SaveSystem.SavePath, original);
+                Assert.AreEqual(expected, SaveSystem.TryLoad(out var load));
+                Assert.IsNull(load);
+                SaveSystem.Save(new SoloGameSession());
+                Assert.AreEqual(original, File.ReadAllText(SaveSystem.SavePath));
+                Assert.IsTrue(SaveSystem.PrepareNewGame());
+                SaveSystem.Save(new SoloGameSession());
+                Assert.AreEqual(SaveStatus.Ready, SaveSystem.TryLoad(out var fresh));
+                Assert.AreEqual(0, fresh.coins);
+                string[] copies = Directory.GetFiles(Path.GetDirectoryName(SaveSystem.SavePath), "*.original");
+                Assert.AreEqual(1, copies.Length);
+                Assert.AreEqual(original, File.ReadAllText(copies[0]));
+                string[] backups = Directory.GetFiles(Path.GetDirectoryName(SaveSystem.SavePath), "*.original.bak");
+                Assert.AreEqual(1, backups.Length);
+                Assert.AreEqual("{\"coins\":21}", File.ReadAllText(backups[0]));
+                Assert.IsFalse(SaveSystem.HasRecoveryCopy);
+            }
+            finally { SaveSystem.EndTestProfile(); }
+        }
+
+        [Test]
+        public void UnreadablePathCanReportAnErrorAndCannotBeReplacedByNewGame()
+        {
+            SaveSystem.BeginTestProfile();
+            try
+            {
+                Directory.CreateDirectory(SaveSystem.SavePath);
+                Assert.IsTrue(SaveSystem.HasSave);
+                Assert.AreEqual(SaveStatus.Unreadable, SaveSystem.TryLoad(out _));
+                Assert.IsFalse(SaveSystem.PrepareNewGame());
+                Assert.IsTrue(Directory.Exists(SaveSystem.SavePath));
+            }
+            finally { SaveSystem.EndTestProfile(); }
+        }
+
+        [Test]
+        public void RestoreUsesPriorCommittedSaveAndKeepsDamagedOriginal()
+        {
+            SaveSystem.BeginTestProfile();
+            try
+            {
+                var session = new SoloGameSession();
+                session.CheatCoins(21);
+                SaveSystem.Save(session);
+                session.CheatCoins(13);
+                SaveSystem.Save(session);
+                session.CheatCoins(7);
+                SaveSystem.Save(session);
+                File.WriteAllText(SaveSystem.SavePath, "{");
+                Assert.IsTrue(SaveSystem.HasRecoveryCopy);
+                Assert.IsTrue(SaveSystem.TryRecover());
+                Assert.AreEqual(34, SaveSystem.Load().coins);
+                Assert.IsFalse(SaveSystem.TryRecover());
+                var archived = Directory.GetFiles(Path.GetDirectoryName(SaveSystem.SavePath), "*.original");
+                Assert.AreEqual("{", File.ReadAllText(archived[0]));
             }
             finally { SaveSystem.EndTestProfile(); }
         }

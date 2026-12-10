@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
+using SecondCatch.Input;
 using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.Player;
@@ -119,8 +120,8 @@ namespace SecondCatch.Tests
             Assert.AreSame(net, player.ActiveStation);
             yield return AssertInterrupted(repair, track, visual, boat, 49);
             yield return Keys();
-            yield return Keys(Key.W);
-            yield return WaitFor(() => net.State == NetState.Deployed, "W did not lower the net");
+            yield return Keys(StationBindings.GetKey(StationAction.LowerNet));
+            yield return WaitFor(() => net.State == NetState.Deployed, "Bound key did not lower the net");
             Assert.AreSame(net, player.ActiveStation);
             yield return Keys();
             yield return Keys(Key.E);

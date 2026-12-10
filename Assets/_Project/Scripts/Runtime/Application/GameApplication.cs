@@ -21,12 +21,14 @@ namespace SecondCatch.Application
         private SoloGameSession _campaignBeforeTutorial;
         private bool IsTutorial { get; set; }
         public string Error { get; private set; }
+        public SaveStatus LastContinueStatus { get; private set; }
         private void Awake()
         {
             if (Instance != null) { Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
             SecondCatch.UI.GameSettings.Load();
+            DisplaySettings.Load();
         }
         private void Start() { if (Instance == this) StartCoroutine(BootFlow()); }
         private void Update()
@@ -51,11 +53,17 @@ namespace SecondCatch.Application
         public bool NewGame()
         {
             if (IsLoading) return false;
-            StartCoroutine(VideoThen("InNewGame", () => Navigate(GameScenes.SEA, () =>
+            StartCoroutine(VideoThen("InNewGame", () =>
             {
-                SaveSystem.Delete();
-                Session = new SoloGameSession(_woodPrice);
-            })));
+                if (!UnityEngine.Application.CanStreamedLevelBeLoaded(GameScenes.Path(GameScenes.SEA)))
+                    return Navigate(GameScenes.SEA, null);
+                if (!SaveSystem.PrepareNewGame())
+                {
+                    Error = "Не удалось подготовить сохранение. Проверьте доступ к файлу и повторите.";
+                    return false;
+                }
+                return Navigate(GameScenes.SEA, () => Session = new SoloGameSession(_woodPrice));
+            }));
             return true;
         }
 
@@ -64,8 +72,21 @@ namespace SecondCatch.Application
         public bool ContinueSaved()
         {
             if (IsLoading) return false;
-            var save = SaveSystem.Load();
-            if (save == null) return false;
+            LastContinueStatus = SaveSystem.TryLoad(out var save);
+            if (LastContinueStatus != SaveStatus.Ready)
+            {
+                _continueError = true;
+                _canRecover = LastContinueStatus == SaveStatus.Corrupt && SaveSystem.HasRecoveryCopy;
+                Error = LastContinueStatus switch
+                {
+                    SaveStatus.Corrupt when _canRecover => "Сохранение повреждено. Восстановите предыдущую запись или начните новую игру. Исходный файл будет сохранён.",
+                    SaveStatus.Corrupt => "Сохранение повреждено. Можно начать новую игру. Исходный файл будет сохранён.",
+                    SaveStatus.Unsupported => "Эта версия сохранения не поддерживается. Откройте его в совместимой версии игры или начните новую игру. Исходный файл будет сохранён.",
+                    SaveStatus.Unreadable => "Не удалось прочитать сохранение. Проверьте доступ к файлу и повторите.",
+                    _ => "Сохранение не найдено."
+                };
+                return false;
+            }
             return Navigate(GameScenes.SEA, () =>
             {
                 Session = new SoloGameSession(_woodPrice);
@@ -73,6 +94,18 @@ namespace SecondCatch.Application
                 // Persist the one-time v2 grace period before another restart can reset its start.
                 if (save.saveVersion == 2 && save.portCrew?.Length > 0) SaveSystem.Save(Session);
             });
+        }
+
+        public bool RecoverSavedGame()
+        {
+            if (IsLoading) return false;
+            if (!SaveSystem.TryRecover())
+            {
+                Error = "Не удалось восстановить предыдущую запись. Проверьте доступ к файлам и повторите.";
+                _canRecover = SaveSystem.HasRecoveryCopy;
+                return false;
+            }
+            return ContinueSaved();
         }
 
         public bool StartTutorial()
@@ -151,6 +184,7 @@ namespace SecondCatch.Application
         private bool Navigate(string scene, Action commit)
         {
             if (IsLoading) return false;
+            _continueError = _canRecover = false;
             if (!UnityEngine.Application.CanStreamedLevelBeLoaded(GameScenes.Path(scene)))
             {
                 Error = "Scene unavailable: " + scene;
@@ -174,12 +208,17 @@ namespace SecondCatch.Application
             yield return operation;
             IsLoading = false;
         }
+        private bool _canRecover;
+        private bool _continueError;
         private void OnGUI()
         {
             if (IsLoading) GUI.Label(new Rect(20, 10, 600, 30), "Loading...");
             if (Error == null) return;
             GUI.Label(new Rect(20, 40, 900, 30), Error);
-            if (GUI.Button(new Rect(20, 80, 200, 35), "Retry menu")) OpenMenu();
+            if (_canRecover && GUI.Button(new Rect(20, 80, 320, 35), "Восстановить предыдущую запись"))
+                RecoverSavedGame();
+            else if (!_continueError && GUI.Button(new Rect(20, 80, 200, 35), "В меню"))
+                OpenMenu();
         }
     }
 }

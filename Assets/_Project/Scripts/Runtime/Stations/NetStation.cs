@@ -1,5 +1,6 @@
 using SecondCatch.Application;
 using SecondCatch.Player;
+using SecondCatch.Input;
 using SecondCatch.Solo;
 using UnityEngine;
 
@@ -29,6 +30,14 @@ namespace SecondCatch.Stations
         private const float CrewHaulDelay = 2.5f;
         private Vector3 _stowedPosition;
         private SkinnedMeshRenderer[] _netSkins;
+        private Bounds[] _deployedRails;
+        private HarpoonStation _harpoon;
+        private Collider[] _contacts = new Collider[16];
+        private float _nextContactCheck;
+        private float _hintUntil;
+        public event System.Action LargeFishNeedsHarpoon;
+        public string LargeFishHint => Time.time < _hintUntil
+            ? "Крупная рыба не помещается в сеть. Купите гарпун в верфи." : null;
         private float _deployment;
         private float _raiseStartedAt;
         private float _movingWithFish;
@@ -55,8 +64,8 @@ namespace SecondCatch.Stations
         public string Status => $"Сеть: {StateLabel} · {Count}/{_capacity}";
         public string ActionHint => State switch
         {
-            NetState.Stowed => "W — опустить · ПКМ — обзор",
-            NetState.Deployed => "S — поднять · ПКМ — обзор",
+            NetState.Stowed => $"{StationBindings.GetLabel(StationAction.LowerNet)} — опустить · ПКМ — обзор",
+            NetState.Deployed => $"{StationBindings.GetLabel(StationAction.RaiseNet)} — поднять · ПКМ — обзор",
             _ => "Дождитесь завершения"
         };
         private string StateLabel => State switch
@@ -76,11 +85,26 @@ namespace SecondCatch.Stations
                 // The artist exported the pair together, relative to the centre of BoatV1.
                 Vector3 netOriginInHull = new(-19.2f, 0f, 46f);
                 _netSkins = new SkinnedMeshRenderer[_railNets.Length];
+                _deployedRails = new Bounds[_railNets.Length];
+                _harpoon = Boat.GetComponentInChildren<HarpoonStation>(true);
                 for (int i = 0; i < _railNets.Length; i++)
                 {
                     var rail = Instantiate(_railNets[i], _hullModel, false);
                     rail.transform.localPosition += netOriginInHull;
                     _netSkins[i] = rail.GetComponent<SkinnedMeshRenderer>();
+                    // The zero blend shape is the deployed net. Measure its authored volume once in boat space.
+                    var skin = _netSkins[i];
+                    skin.SetBlendShapeWeight(0, 0f);
+                    var mesh = new Mesh();
+                    skin.BakeMesh(mesh);
+                    var vertices = mesh.vertices;
+                    for (int v = 0; v < vertices.Length; v++)
+                    {
+                        Vector3 point = Boat.transform.InverseTransformPoint(skin.transform.TransformPoint(vertices[v]));
+                        if (v == 0) _deployedRails[i] = new Bounds(point, Vector3.zero);
+                        else _deployedRails[i].Encapsulate(point);
+                    }
+                    Destroy(mesh);
                 }
                 UpdateVisual();
             }
@@ -90,6 +114,8 @@ namespace SecondCatch.Stations
             _deployment = 1f;
             UpdateVisual();
         }
+
+        protected override void OnEntered() => Operator.FacePortRailAt(InteractionPosition);
 
         public override bool TryInteract() => false;
 
@@ -152,7 +178,32 @@ namespace SecondCatch.Stations
         {
             if (_voyage == null || !_voyage.Voyaging) return;
             Advance(Time.deltaTime);
+            if (Deployed && _deployedRails != null && _harpoon != null && !_voyage.Session.HarpoonOwned
+                && Time.time >= _nextContactCheck) CheckLargeFishContact();
             if (CrewActive) AutoNet();
+        }
+
+        private void CheckLargeFishContact()
+        {
+            _nextContactCheck = Time.time + 0.2f;
+            foreach (var rail in _deployedRails)
+            {
+                Transform boat = Boat.transform;
+                Vector3 center = boat.TransformPoint(rail.center);
+                Vector3 extents = Vector3.Scale(rail.extents, boat.lossyScale);
+                int count;
+                while ((count = Physics.OverlapBoxNonAlloc(center, extents, _contacts, boat.rotation,
+                           Physics.AllLayers, QueryTriggerInteraction.Collide)) == _contacts.Length)
+                    System.Array.Resize(ref _contacts, _contacts.Length * 2);
+                for (int i = 0; i < count; i++)
+                {
+                    if (!_harpoon.IsLargeFish(_contacts[i])) continue;
+                    _hintUntil = Time.time + 4f;
+                    _nextContactCheck = Time.time + 10f;
+                    LargeFishNeedsHarpoon?.Invoke();
+                    return;
+                }
+            }
         }
 
         /// <summary>Нанятый сетевик держит сеть в воде и поднимает улов, когда косяк пройден или сеть полна.</summary>
@@ -231,6 +282,7 @@ namespace SecondCatch.Stations
             State = NetState.Stowed;
             _deployment = 0f;
             SpilledThisHaul = 0;
+            _hintUntil = _nextContactCheck = 0f;
             ResetSpill();
             UpdateVisual();
         }

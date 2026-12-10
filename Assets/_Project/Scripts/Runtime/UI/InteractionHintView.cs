@@ -1,6 +1,7 @@
 using SecondCatch.Boat;
 using SecondCatch.Fishing;
 using SecondCatch.Player;
+using SecondCatch.Input;
 using SecondCatch.Stations;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,16 +21,17 @@ namespace SecondCatch.UI
             if (wind != null && wind.IsInOuterCalm) return "Внешний штиль. У руля гребите к острову";
             if (wind == null || wind.SailInfluence <= 0f || wind.Speed * wind.Strength <= 0f)
                 return "Нет ветра. Перейдите к рулю для гребли";
-            if (!boat.SailRaised) return "Парус сложен. Поднимите: W или колесо мыши";
+            if (!boat.SailRaised) return $"Парус сложен. Поднимите: {StationBindings.GetLabel(StationAction.RaiseSail)} или колесо вверх";
             if (wind.SailExposure < 1f) return "После внешнего штиля тяга постепенно возвращается";
             if (boat.SailCatchesWind) return "Ветер наполняет парус";
             return "Парус не тянет вперёд. Измените курс у руля";
         }
 
-        public void Render(PlayerController player, DeckCatch deckCatch = null, HarpoonStation stationFeedback = null)
+        public void Render(PlayerController player, DeckCatch deckCatch = null, HarpoonStation stationFeedback = null, NetStation netFeedback = null)
         {
             if (_label == null) return;
-            _label.text = GetHint(player, deckCatch, stationFeedback);
+            string hint = GetHint(player, deckCatch, stationFeedback);
+            _label.text = netFeedback?.LargeFishHint is string fishHint ? fishHint + "\n" + hint : hint;
             if (transform is RectTransform panel)
                 panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _label.preferredHeight + 16f);
         }
@@ -70,7 +72,7 @@ namespace SecondCatch.UI
                         + "\n" + player.Boat.Helm.ExitHint + "\n" + sailControl + " · ПКМ — обзор · V — вернуть камеру";
                 case PlayerControlMode.Sail:
                     return lossHint + SailHint(player.Boat)
-                        + "\nW/S или колесо — поднять / сложить · авто-трим · Esc / E — выйти" + CameraHint;
+                        + $"\n{StationBindings.GetLabel(StationAction.RaiseSail)}/{StationBindings.GetLabel(StationAction.LowerSail)} или колесо — поднять / сложить · авто-трим · Esc / E — выйти" + CameraHint;
             }
             StationInteraction station = player.GetAvailableStation();
             string action = station == null ? "" : station is HelmStation ? "\nE — управлять рулём"

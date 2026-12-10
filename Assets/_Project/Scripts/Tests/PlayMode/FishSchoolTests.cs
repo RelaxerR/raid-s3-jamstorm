@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using SecondCatch.Input;
 using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.Fishing;
@@ -20,6 +21,33 @@ namespace SecondCatch.Tests
 {
     public sealed class FishSchoolTests : VoyageTestFixture
     {
+        [UnityTest]
+        public IEnumerator VoyageAppliesTheSameLayoutToSchoolTriggersAndCrimsonGrounds()
+        {
+            yield return StartNewGame();
+            var session = App.Session;
+            session.ApplySave(new SessionSave { voyageLayoutSeed = 41 });
+            Assert.IsTrue(App.Depart());
+            yield return null;
+            yield return null;
+            var schools = Schools();
+            foreach (var school in schools.Where(s => s.SchoolId >= 9 && s.SchoolId <= 15))
+            {
+                bool expected = session.FishingSpotRoll(school.SchoolId) % 100 < session.OptionalSchoolPercent;
+                Assert.AreEqual(expected, school.gameObject.activeInHierarchy, school.name);
+                Vector3 position = school.transform.position;
+                school.StartVoyage(session);
+                Assert.AreEqual(position, school.transform.position, school.name);
+                Assert.AreEqual(expected, school.gameObject.activeInHierarchy, school.name);
+            }
+            foreach (int id in new[] { 1, 8, 101, 102 })
+                Assert.IsTrue(schools.Single(s => s.SchoolId == id).gameObject.activeInHierarchy);
+            for (int i = 0; i < 11; i++)
+                Assert.AreEqual(session.FishingSpotRoll(20000 + i) % 100 < session.OptionalCrimsonPercent,
+                    GameObject.Find($"CrimsonFish ({i + 1})") != null);
+            Assert.IsNotNull(GameObject.Find("CrimsonFish"));
+        }
+
         [UnityTest]
         public IEnumerator BootVoyageUsesNetAndMouseOnTheMovingBoatAndReturnsToPort()
         {
@@ -71,7 +99,7 @@ namespace SecondCatch.Tests
                 StringAssert.Contains("0/100", Hint());
                 Assert.IsTrue(net.AllowsCameraOrbit, "The net camera should preserve access to orbit.");
 
-                yield return Press(keyboard, Key.W);
+                yield return Press(keyboard, StationBindings.GetKey(StationAction.LowerNet));
                 Assert.AreSame(net, player.ActiveStation);
                 Assert.AreEqual(NetState.Lowering, net.State);
                 yield return WaitFor(() => net.State == NetState.Deployed, "Net did not lower");
@@ -105,9 +133,9 @@ namespace SecondCatch.Tests
                 Assert.AreEqual(10, net.Count);
                 Assert.AreEqual(0, session.Cargo.Count);
                 Assert.AreEqual(0, session.DeckFishCount);
-                yield return Press(keyboard, Key.S);
+                yield return Press(keyboard, StationBindings.GetKey(StationAction.RaiseNet));
                 Assert.AreEqual(NetState.Raising, net.State);
-                yield return Press(keyboard, Key.S);
+                yield return Press(keyboard, StationBindings.GetKey(StationAction.RaiseNet));
                 Assert.AreEqual(NetState.Raising, net.State);
                 yield return Press(keyboard, Key.E);
                 Assert.AreEqual(PlayerControlMode.Walking, player.ControlMode);
@@ -682,8 +710,8 @@ namespace SecondCatch.Tests
                 // Ручное управление у станции: хоткей 1 с руля доступен только нанятому сетевику (ГД 2026-12-08).
                 PlacePlayer(player, net);
                 Assert.IsTrue(net.TryEnter(player));
-                yield return Press(keyboard, Key.W);
-                yield return WaitFor(() => net.Deployed, "W did not lower the net from the station");
+                yield return Press(keyboard, StationBindings.GetKey(StationAction.LowerNet));
+                yield return WaitFor(() => net.Deployed, "Bound key did not lower the net from the station");
                 player.ExitStation();
                 PlacePlayer(player, boat.Helm);
                 Assert.IsTrue(boat.Helm.TryEnter(player));
@@ -704,7 +732,7 @@ namespace SecondCatch.Tests
                 boat.SetSailRaised(true);
                 yield return WaitFor(() => net.SpilledThisHaul > 0 && label.text.Contains("Улов уходит!"), "Spill at helm");
                 Assert.AreSame(boat.Helm, player.ActiveStation);
-                StringAssert.Contains("S на станции сети", label.text);
+                StringAssert.Contains($"{StationBindings.GetLabel(StationAction.RaiseNet)} на станции сети", label.text);
                 if (drainCompletely)
                 {
                     Time.timeScale = 4f;

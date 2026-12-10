@@ -1,4 +1,5 @@
 using SecondCatch.Stations;
+using SecondCatch.Input;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -97,18 +98,21 @@ namespace SecondCatch.UI
             string loss = _net.SpilledThisHaul > 0 ? $" · ушло на ходу: {_net.SpilledThisHaul}" : "";
             _label.text = $"Сеть {count}/{capacity}" + loss;
             if (_net.Deployed && count > 0)
-                _label.text += spilling ? "\nУлов уходит! S на станции сети" : "\nПоднять улов: S на станции сети";
+            {
+                string raise = StationBindings.GetLabel(StationAction.RaiseNet);
+                _label.text += spilling ? $"\nУлов уходит! {raise} на станции сети" : $"\nПоднять улов: {raise} на станции сети";
+            }
             if (_net.LacksFlow)
                 _label.text += "\nМало хода: сеть не ловит — дайте лодке дрейфовать";
             if (_hover)
             {
                 _tooltip.SetActive(true);
                 _tooltipText.text = spilling
-                    ? "На ходу рыба уходит.\nЗаймите станцию сети и нажмите S."
+                    ? $"На ходу рыба уходит.\nЗаймите станцию сети и нажмите {StationBindings.GetLabel(StationAction.RaiseNet)}."
                     : _net.State switch
                     {
-                        NetState.Deployed => "Косяки попадают в сеть при касании.\nСеть ловит на ходу: дрейфа достаточно.\nНа станции сети нажмите S для подъёма.",
-                        NetState.Stowed => "На станции сети нажмите W, чтобы опустить сеть.",
+                        NetState.Deployed => $"Косяки попадают в сеть при касании.\nСеть ловит на ходу: дрейфа достаточно.\nНа станции сети нажмите {StationBindings.GetLabel(StationAction.RaiseNet)} для подъёма.",
+                        NetState.Stowed => $"На станции сети нажмите {StationBindings.GetLabel(StationAction.LowerNet)}, чтобы опустить сеть.",
                         _ => _net.Status
                     };
             }

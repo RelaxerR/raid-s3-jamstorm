@@ -3,6 +3,7 @@ using SecondCatch.Boat;
 using SecondCatch.Fishing;
 using SecondCatch.Solo;
 using SecondCatch.Stations;
+using SecondCatch.Input;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -82,7 +83,7 @@ namespace SecondCatch.UI
                     : "Подойдите к главному пирсу со стороны моря");
                 if (net != null && net.Deployed && net.LacksFlow)
                     _pool.Add("Мало хода: сеть не ловит — дайте лодке дрейфовать");
-                if (net != null && net.IsSpilling) _pool.Add("Улов уходит! S на станции сети");
+                if (net != null && net.IsSpilling) _pool.Add($"Улов уходит! {StationBindings.GetLabel(StationAction.RaiseNet)} на станции сети");
                 if (boat != null && boat.Wind != null && boat.Wind.IsInOuterCalm)
                     _pool.Add("К острову на вёслах · W у руля");
                 if (deck != null && deck.Count > 0) _pool.Add("Клик по рыбе — в бочку");

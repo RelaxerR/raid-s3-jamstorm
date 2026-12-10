@@ -32,7 +32,13 @@ namespace SecondCatch.Tests
             var station = SceneComponent<NetStation>();
             var player = SceneComponent<PlayerController>();
             PlacePlayer(player, station);
+            player.transform.position -= boat.transform.forward * 0.18f;
             Assert.IsTrue(station.TryEnter(player));
+            Vector3 aligned = boat.transform.InverseTransformPoint(player.transform.position);
+            Vector3 point = boat.transform.InverseTransformPoint(station.InteractionPosition);
+            Assert.AreEqual(point.x, aligned.x, 0.02f);
+            Assert.AreEqual(point.z, aligned.z, 0.02f);
+            Assert.Greater(Vector3.Dot(player.transform.forward, -boat.transform.right), 0.99f);
             station.HandleInput(Vector2.up);
             yield return WaitFor(() => nets.All(net => net.GetBlendShapeWeight(0) is > 0f and < 100f),
                 "Both nets must pass through a partially unfolded pose");
@@ -53,6 +59,46 @@ namespace SecondCatch.Tests
             Vector3 nose = skin.bones[0].position - skin.bones[skin.bones.Length - 1].position;
             Assert.That(nose.magnitude, Is.InRange(0.45f, 1.8f), "Patrol fish must retain its authored head-to-tail length in metres");
             Assert.Greater(Vector3.Dot(nose.normalized, course), 0.8f);
+        }
+
+        [UnityTest]
+        public IEnumerator LargeFishTouchingTheDeployedMeshShowsOneHintAndRemainsInTheSea()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            var station = SceneComponent<NetStation>();
+            var player = SceneComponent<PlayerController>();
+            PlacePlayer(player, station);
+            Assert.IsTrue(station.TryEnter(player));
+            var rail = player.Boat.GetComponentsInChildren<SkinnedMeshRenderer>()
+                .First(skin => skin.sharedMaterial.name == "Grid");
+            var fish = new GameObject("LargeFishContactTest");
+            fish.transform.SetParent(player.Boat.transform);
+            fish.AddComponent<BoxCollider>().isTrigger = true;
+            fish.AddComponent<LeviathanSwimmer>().enabled = false;
+            int notifications = 0;
+            station.LargeFishNeedsHarpoon += () => notifications++;
+            try
+            {
+                fish.transform.position = rail.bounds.center;
+                yield return new WaitForSeconds(0.3f);
+                Assert.IsNull(station.LargeFishHint);
+                yield return SetNetState(station, NetState.Deployed);
+                // Follow a vertex on the actual deployed render mesh, independent of its imported bounds.
+                var mesh = new Mesh();
+                rail.BakeMesh(mesh);
+                fish.transform.position = rail.transform.TransformPoint(mesh.vertices[0]);
+                Object.Destroy(mesh);
+                Physics.SyncTransforms();
+                yield return WaitFor(() => station.LargeFishHint != null, "No contact warning at the deployed net");
+                yield return new WaitForSeconds(1f);
+                Assert.AreEqual(1, notifications);
+                StringAssert.Contains("гарпун", station.LargeFishHint);
+                Assert.IsTrue(fish.activeSelf);
+                Assert.AreEqual(0, station.Count);
+                Assert.IsFalse(App.Session.UniqueFishCaughtThisVoyage);
+            }
+            finally { Object.Destroy(fish); }
         }
     }
 }

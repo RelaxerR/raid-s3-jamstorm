@@ -37,7 +37,7 @@ namespace SecondCatch.Application
             var bg = UiFactory.CreatePanel(root, "Bg", Vector2.zero, Vector2.zero, new Color(0.04f, 0.06f, 0.08f, 1f));
             UiFactory.Stretch(bg.rectTransform);
             // Озвученный видеофон меню (ГД 2026-12-10); музыка саунддизайнера — через MenuAudio.
-            _menuVideo = PromoVideos.AttachBackgroundLoop("InMainMenu", root, true);
+            _menuVideo = PromoVideos.AttachBackgroundLoop("InMainMenu", root, true, _musicGroup);
             _menuControls = new GameObject("MenuControls", typeof(RectTransform)).GetComponent<RectTransform>();
             _menuControls.SetParent(root, false);
             UiFactory.Stretch(_menuControls);

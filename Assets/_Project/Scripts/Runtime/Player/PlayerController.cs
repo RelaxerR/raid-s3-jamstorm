@@ -84,7 +84,12 @@ namespace SecondCatch.Player
                 else if (stationPressed && !_activeStation.TryInteract())
                     ExitStation();
                 else
-                    _activeStation.HandleInput(GameplayInput.Movement);
+                    _activeStation.HandleInput(ControlMode switch
+                    {
+                        PlayerControlMode.Net => Vector2.up * StationBindings.Axis(StationAction.LowerNet, StationAction.RaiseNet),
+                        PlayerControlMode.Sail => Vector2.up * StationBindings.Axis(StationAction.RaiseSail, StationAction.LowerSail),
+                        _ => GameplayInput.Movement
+                    });
                 return;
             }
             if (stationPressed)
@@ -254,6 +259,13 @@ namespace SecondCatch.Player
             _activeStation = null;
             ControlMode = PlayerControlMode.Walking;
             if (station != null) station.Release(this);
+        }
+
+        internal void FacePortRailAt(Vector3 worldPosition)
+        {
+            transform.localPosition = _boat.transform.InverseTransformPoint(worldPosition);
+            ConstrainToDeck();
+            transform.localRotation = Quaternion.LookRotation(Vector3.left, Vector3.up);
         }
 
         /// <summary>Освобождает станцию и возвращает игрока к исходной позиции палубы.</summary>

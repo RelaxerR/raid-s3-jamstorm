@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
+using SecondCatch.Input;
 using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.Fishing;
@@ -54,6 +55,7 @@ namespace SecondCatch.Tests
             Click(ButtonNamed(tutorial, "Next"));
             yield return PassBuoys(tutorial, boat);
             Assert.AreEqual(TutorialController.Step.Sailor, tutorial.CurrentStep);
+            Assert.IsTrue(tutorial.CurrentTarget.Find("RescueArrow").gameObject.activeInHierarchy);
             Click(ButtonNamed(tutorial, "Next"));
 
             using (var input = new GameViewInputScope())
@@ -69,6 +71,7 @@ namespace SecondCatch.Tests
                 }
                 finally { InputSystem.RemoveDevice(keyboard); }
             }
+            Assert.IsFalse(GameObject.Find("SailorPOI").transform.Find("RescueArrow").gameObject.activeSelf);
             Assert.IsTrue(tutorial.SailorSaved, "Моряк должен присоединиться к команде");
             Assert.AreEqual("crew.anna", session.CrewAt(SoloGameSession.SAIL_ID));
             Transform crewModel = boat.transform.Find("crew.anna");
@@ -94,6 +97,54 @@ namespace SecondCatch.Tests
             yield return WaitForScene(GameScenes.MENU);
             Assert.IsTrue(SaveSystem.TutorialDone);
             Assert.IsNull(App.Session);
+        }
+
+        [UnityTest]
+        public IEnumerator StarterOarsStrikeASceneReefOnceAndBackOut()
+        {
+            yield return StartTutorial();
+            var tutorial = SceneComponent<TutorialController>();
+            Click(ButtonNamed(tutorial, "Next"));
+            var boat = SceneComponent<BoatController>();
+            var player = SceneComponent<PlayerController>();
+            var reef = tutorial.GetComponentsInChildren<BoatDamageSource>().First();
+            var rock = reef.GetComponent<BoxCollider>();
+            Assert.IsFalse(rock.isTrigger);
+            // Approach an actual flat face with the local drift, starting clear of its neighbors.
+            Vector3 heading = reef.transform.forward;
+            if (Vector3.Dot(heading, boat.Waves.DriftVelocityAt(reef.transform.position)) < 0f) heading = -heading;
+            Vector3 start = reef.transform.position - heading * 10f;
+            start.y = boat.transform.position.y;
+            PlaceBoat(boat, start);
+            boat.transform.rotation = Quaternion.LookRotation(heading);
+            PlacePlayer(player, boat.Helm);
+            Assert.IsTrue(boat.Helm.TryEnter(player));
+            float hp = boat.HitPoints;
+            int sounds = 0;
+            boat.Health.ObstacleHit += type => { if (type == BoatObstacleType.Reef) sounds++; };
+            using var input = new GameViewInputScope();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            Time.timeScale = 2f;
+            try
+            {
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W));
+                yield return WaitFor(() => sounds > 0, "Full rowing stroke did not hit the authored reef");
+                Assert.Less(boat.HitPoints, hp);
+                Assert.AreEqual(1, sounds);
+                hp = boat.HitPoints;
+                yield return new WaitForSeconds(2.2f);
+                Vector3 stopped = boat.transform.position;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.S));
+                yield return WaitFor(() => Vector3.Dot(boat.transform.position - stopped, heading) < -0.7f,
+                    "The starter boat could not reverse from the reef");
+                Assert.AreEqual(1, sounds);
+                Assert.AreEqual(hp, boat.HitPoints);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+                Time.timeScale = 1f;
+            }
         }
 
         [UnityTest]
@@ -171,8 +222,8 @@ namespace SecondCatch.Tests
                 Assert.AreSame(net, player.GetAvailableStation());
                 yield return Press(keyboard, Key.E);
                 Assert.AreSame(net, player.ActiveStation);
-                yield return Press(keyboard, Key.W);
-                yield return WaitFor(() => net.State == NetState.Deployed, "W did not lower the tutorial net");
+                yield return Press(keyboard, StationBindings.GetKey(StationAction.LowerNet));
+                yield return WaitFor(() => net.State == NetState.Deployed, "Bound key did not lower the tutorial net");
 
                 // Approach the marked school from open water under the sail raised after rescuing Anna.
                 Vector3 heading = Vector3.back;
@@ -181,9 +232,9 @@ namespace SecondCatch.Tests
                 PlaceBoat(boat, school.transform.position - heading * 5f + Vector3.up);
                 yield return WaitFor(() => net.Count > 0, "Passing the tutorial school did not fill the deployed net");
                 Assert.AreEqual(0, session.Cargo.Count);
-                yield return Press(keyboard, Key.S);
+                yield return Press(keyboard, StationBindings.GetKey(StationAction.RaiseNet));
                 yield return WaitFor(() => net.State == NetState.Stowed && deck.GetComponentInChildren<FishOnDeck>() != null,
-                    "S did not land the tutorial catch on deck");
+                    "Bound key did not land the tutorial catch on deck");
                 yield return Press(keyboard, Key.E);
                 Assert.AreEqual(PlayerControlMode.Walking, player.ControlMode);
                 Assert.AreEqual(TutorialController.Step.Fishing, tutorial.CurrentStep);
@@ -211,6 +262,10 @@ namespace SecondCatch.Tests
             {
                 var target = tutorial.CurrentTarget;
                 Assert.NotNull(target, $"Missing buoy {i} for {tutorial.CurrentStep}");
+                var visible = tutorial.GetComponentsInChildren<Transform>()
+                    .Where(marker => marker.name == "TutorialBuoy").ToArray();
+                CollectionAssert.AreEqual(new[] { target }, visible);
+                Assert.AreEqual(i, tutorial.CurrentBuoy, "Each checkpoint requires a distinct approach.");
                 PlaceBoat(boat, target.position + Vector3.up * 3f);
                 yield return null;
                 yield return null;
@@ -286,6 +341,10 @@ namespace SecondCatch.Tests
             {
                 Transform target = tutorial.CurrentTarget;
                 Assert.NotNull(target, $"Нет цели чекпоинта {i}");
+                var visible = tutorial.GetComponentsInChildren<Transform>()
+                    .Where(marker => marker.name == "TutorialBuoy").ToArray();
+                CollectionAssert.AreEqual(new[] { target }, visible);
+                Assert.AreEqual(i, tutorial.CurrentBuoy, "Each checkpoint requires a distinct approach.");
                 PlaceBoat(boat, target.position + Vector3.up * 3f);
                 yield return null;
                 yield return null;

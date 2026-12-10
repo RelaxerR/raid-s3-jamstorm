@@ -75,6 +75,37 @@ namespace SecondCatch.Tests
             Assert.AreEqual(70f, Boat.HitPoints);
         }
 
+        [Test]
+        public void FullStarterStrokeDamagesASlopingReefAndEmitsOneImpact()
+        {
+            var slope = ConfigureCoast(new Vector3(0f, 0f, 8f), new Vector3(12f, 5f, 0.2f));
+            slope.transform.rotation = Quaternion.Euler(30f, 0f, 0f);
+            slope.gameObject.AddComponent<BoatDamageSource>();
+            Set(Boat, "_rowingSpeed", 1.2f);
+            Set(Boat, "_movementResistance", 0.06f);
+            Physics.SyncTransforms();
+            Row(1f);
+            int impacts = 0;
+            Boat.Health.ObstacleHit += _ => impacts++;
+            for (int i = 0; i < 400; i++)
+            {
+                Call(Boat, "AdvanceMotion", 0.04f);
+                Physics.SyncTransforms();
+            }
+            Assert.AreEqual(85f, Boat.HitPoints);
+            Assert.AreEqual(1, impacts, "One contact drives both HP and audio.");
+            float stop = Boat.transform.position.z;
+            Row(-1f);
+            for (int i = 0; i < 180; i++)
+            {
+                Call(Helm, "Advance", 0.04f);
+                Call(Boat, "AdvanceMotion", 0.04f);
+                Physics.SyncTransforms();
+            }
+            Assert.Less(Boat.transform.position.z, stop - 0.5f);
+            Assert.AreEqual(1, impacts);
+        }
+
         private BoxCollider ConfigureCoast(Vector3 position, Vector3 size)
         {
             var hull = Create("Hull", Boat.transform).AddComponent<BoxCollider>();
