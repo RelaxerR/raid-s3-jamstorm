@@ -39,6 +39,9 @@ namespace SecondCatch.Application
         internal Vector3 KeepClearOfPier(Transform boat, Vector3 position, Quaternion rotation)
         {
             if (_pierDeck == null || (!_boatInZone && !_voyage.Docking)) return position;
+            // Under helm control only the stern-first approach needs the extra rudder clearance.
+            // Bow-first and side-on navigation keep the existing coast sweep.
+            if (!_voyage.Docking && Vector3.Dot(rotation * Vector3.forward, _seaDir) <= 0f) return position;
             Vector3 edge = transform.position - _seaDir * (_zone.size.z * 0.5f);
             if (Vector3.Dot(boat.position - edge, _seaDir) < 0f) return position;
 
