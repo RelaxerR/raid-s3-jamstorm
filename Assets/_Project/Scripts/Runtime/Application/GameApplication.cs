@@ -11,6 +11,13 @@ namespace SecondCatch.Application
     {
         [SerializeField, Min(1)] private int _woodPrice = SoloGameSession.DEFAULT_WOOD_PRICE;
 
+        [SerializeField] private UnityEngine.Audio.AudioMixerGroup _musicGroup;
+        [SerializeField] private AudioClip _tutorialSting;
+        [SerializeField] private AudioClip _upgradeSting;
+        [SerializeField] private AudioClip _gameOverSting;
+        [SerializeField] private AudioClip _victorySting;
+        private AudioSource _musicCue;
+
         public static GameApplication Instance { get; private set; }
         public SoloGameSession Session { get; private set; }
         public bool IsLoading { get; private set; }
@@ -27,9 +34,25 @@ namespace SecondCatch.Application
             if (Instance != null) { Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            _musicCue = gameObject.AddComponent<AudioSource>();
+            _musicCue.playOnAwake = false;
+            _musicCue.volume = 0.45f;
+            _musicCue.outputAudioMixerGroup = _musicGroup;
             SecondCatch.UI.GameSettings.Load();
             DisplaySettings.Load();
         }
+        internal void PlayTutorialMusic() => PlayCue(_tutorialSting);
+        internal void PlayUpgradeMusic() => PlayCue(_upgradeSting);
+        internal void PlayGameOverMusic() => PlayCue(_gameOverSting);
+        internal void PlayVictoryMusic() => PlayCue(_victorySting);
+
+        private void PlayCue(AudioClip clip)
+        {
+            if (clip == null) return;
+            _musicCue.clip = clip;
+            _musicCue.Play();
+        }
+
         private void Start() { if (Instance == this) StartCoroutine(BootFlow()); }
         private void Update()
         {
@@ -191,6 +214,7 @@ namespace SecondCatch.Application
                 Debug.LogError(Error); return false;
             }
             IsLoading = true; Error = null;
+            _musicCue.Stop();
             // Музыка меню плавно замолкает при выходе в игру/обучение (ГД 2026-12-09).
             if (SceneManager.GetActiveScene().name == GameScenes.MENU) MenuAudio.StopAfterFade(0.5f);
             StartCoroutine(Load(scene, commit)); return true;

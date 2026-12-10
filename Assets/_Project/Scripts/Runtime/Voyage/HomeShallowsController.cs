@@ -219,6 +219,7 @@ namespace SecondCatch.Application
             _player?.ExitStation();
             SetBoatPhase();
             VoyageEnded?.Invoke();
+            _application.PlayGameOverMusic();
             Destroyed?.Invoke();
             return before;
         }

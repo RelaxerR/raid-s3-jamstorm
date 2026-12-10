@@ -157,6 +157,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 154be0e0f7aa4a3b8ff3e2648d137c32, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  _musicGroup: {fileID: -1413524046376438169, guid: 92fa3c2fef6394f7fa54a4f7f5995576, type: 2}
+  _tutorialSting: {fileID: 8300000, guid: a4693c9b7255105468c18dd77e2de094, type: 3}
+  _upgradeSting: {fileID: 8300000, guid: cb272fd3067e41f42a61123e0bd0c961, type: 3}
+  _gameOverSting: {fileID: 8300000, guid: 8d681e350841d4d4eaeb03e22e57fb4f, type: 3}
+  _victorySting: {fileID: 8300000, guid: 41f2c23f96b66dd4bbf3b7315e365b10, type: 3}
 --- !u!1 &1200
 GameObject:
   m_ObjectHideFlags: 0

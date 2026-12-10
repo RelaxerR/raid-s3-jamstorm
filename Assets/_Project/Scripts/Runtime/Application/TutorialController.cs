@@ -74,6 +74,7 @@ namespace SecondCatch.Application
             // В обучении гибель ведёт на чекпоинт, а не в порт: штатное окно итога не нужно.
             var summary = UnityEngine.Object.FindFirstObjectByType<DeathSummaryView>();
             if (summary != null) Destroy(summary);
+            GameApplication.Instance?.PlayTutorialMusic();
             _voyage.Destroyed += OnDeath;
             BuildWindows();
             _voyage.TryDepart();

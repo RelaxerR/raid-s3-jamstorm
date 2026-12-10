@@ -50,6 +50,36 @@ namespace SecondCatch.Tests
                 "The approaching spirit must replace the sea theme");
         }
 
+        [UnityTest]
+        public IEnumerator MilestoneCuesPlayOnTheMusicChannelAfterSuccessfulActions()
+        {
+            yield return StartNewGame();
+            var port = SceneComponent<HomePortController>();
+            var cue = App.GetComponent<AudioSource>();
+            Assert.AreEqual("Music", cue.outputAudioMixerGroup.name);
+            Assert.IsFalse(cue.loop);
+            Assert.IsFalse(port.DeliverContract());
+            Assert.IsNull(cue.clip);
+
+            App.Session.CheatCoins(10000);
+            Assert.IsTrue(port.BuyUpgrade());
+            Assert.AreEqual("mus_upgrade_sting", cue.clip.name);
+            App.Session.Contract.Restore(FishContract.StageCount - 1, FishContractState.Active);
+            App.Session.CheatCompleteContract();
+            Assert.IsTrue(port.DeliverContract());
+            Assert.AreEqual("mus_victory_sting", cue.clip.name);
+            Assert.IsFalse(port.DeliverContract());
+
+            port.Depart();
+            yield return WaitForScene(GameScenes.SEA);
+            SceneComponent<SecondCatch.Boat.BoatHealth>().TakeDamage(1000f);
+            Assert.AreEqual("mus_game_over_sting", cue.clip.name);
+
+            Assert.IsTrue(App.StartTutorial());
+            yield return WaitForScene(GameScenes.TUTORIAL);
+            Assert.AreEqual("mus_tutorial_sting", cue.clip.name);
+        }
+
         private static void AssertCreakSource(Transform emitter, int side)
         {
             Assert.IsNotNull(emitter);
