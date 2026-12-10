@@ -120,7 +120,7 @@ namespace SecondCatch.Fishing
             int columns = Mathf.Max(4, Mathf.CeilToInt(Mathf.Sqrt(session.DeckFishCount * 0.8f)));
             int rows = Mathf.Max(5, Mathf.CeilToInt((float)session.DeckFishCount / columns));
             // This patch sits amidships, leaving room for the model and its lateral flop.
-            const float width = 1.05f, length = 1.44f;
+            const float width = 0.78f, length = 1.22f;
             const float centerX = -0.065f, centerZ = 0.4f;
             for (int i = _fish.Count - 1; i >= 0; i--)
             {
@@ -157,7 +157,9 @@ namespace SecondCatch.Fishing
                 float x = centerX + ((cell % columns + Random.Range(0.42f, 0.58f)) / columns - 0.5f) * width;
                 float z = centerZ + ((cell / columns + Random.Range(0.44f, 0.56f)) / rows - 0.5f) * length;
                 FishOnDeck fish = Instantiate(_fishPrefab, transform);
-                fish.transform.SetLocalPositionAndRotation(new Vector3(x, 0f, z), Quaternion.Euler(0f, Random.Range(-25f, 25f), 0f));
+                float riseAtBow = Mathf.InverseLerp(0.65f, 1.05f, z) * 0.14f;
+                fish.transform.SetLocalPositionAndRotation(new Vector3(x, riseAtBow, z),
+                    Quaternion.Euler(0f, Random.Range(-25f, 25f), 0f));
                 fish.Configure(landed, _amberMaterial, _predatorMaterial, _player.Barrels);
                 _fish.Add(fish);
             }
@@ -201,7 +203,7 @@ namespace SecondCatch.Fishing
             float worldDistance = float.PositiveInfinity;
             foreach (var hit in Physics.RaycastAll(ray, _camera.farClipPlane, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
-                if (!hit.transform.IsChildOf(_player.Boat.transform))
+                if (!hit.collider.transform.IsChildOf(_player.Boat.transform))
                     worldDistance = Mathf.Min(worldDistance, hit.distance);
                 else if (hit.distance < fishDistance && hit.collider.TryGetComponent(out FishOnDeck candidate)
                     && !candidate.IsResolved && candidate.transform.parent == transform)

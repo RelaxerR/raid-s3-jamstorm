@@ -105,12 +105,18 @@ namespace SecondCatch.Tests
             for (int i = 0; i < 6; i++) DeliverOne(session);
             Earn(session, 400);
             Assert.IsTrue(session.BuyHarpoon());
-            yield return DepartWithFomaNearFish(session);
+            GameObject wall = null;
+            yield return DepartWithFomaNearFish(session, station =>
+            {
+                Vector3 target = station.FishTarget.position;
+                wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                wall.transform.SetPositionAndRotation(Vector3.Lerp(station.Muzzle, target, 0.5f),
+                    Quaternion.LookRotation(target - station.Muzzle));
+                wall.transform.localScale = new Vector3(7f, 8f, 1f);
+                Physics.SyncTransforms();
+            });
 
             var harpoon = SceneComponent<HarpoonStation>();
-            GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            wall.transform.position = Vector3.Lerp(harpoon.Muzzle, harpoon.FishTarget.position, 0.5f);
-            wall.transform.localScale = new Vector3(5f, 8f, 1f);
             var trace = harpoon.GetComponent<LineRenderer>();
             float until = Time.time + 1f;
             while (Time.time < until)
@@ -160,7 +166,8 @@ namespace SecondCatch.Tests
             Assert.That(crew.localPosition.z, Is.LessThan(-1f));
         }
 
-        private static IEnumerator DepartWithFomaNearFish(SoloGameSession session)
+        private static IEnumerator DepartWithFomaNearFish(SoloGameSession session,
+            System.Action<HarpoonStation> beforeFirstShot = null)
         {
             if (!session.IsHired("crew.foma"))
             {
@@ -177,7 +184,9 @@ namespace SecondCatch.Tests
             position.y = boat.transform.position.y;
             PlaceBoat(boat, position);
             boat.Wind.SetWind(Vector3.forward, 0f, 1f);
-            Assert.Less(Vector3.Distance(SceneComponent<HarpoonStation>().Muzzle, target.transform.position), 20f);
+            var harpoon = SceneComponent<HarpoonStation>();
+            Assert.Less(Vector3.Distance(harpoon.Muzzle, target.transform.position), 20f);
+            beforeFirstShot?.Invoke(harpoon);
         }
 
         private static void DeliverOne(SoloGameSession session)

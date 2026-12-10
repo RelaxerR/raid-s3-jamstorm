@@ -194,9 +194,13 @@ namespace SecondCatch.Tests
             return deck.GetComponentsInChildren<FishOnDeck>().Where(candidate =>
             {
                 Vector3 point = camera.WorldToScreenPoint(candidate.transform.position);
-                return point.z > 0f && camera.pixelRect.Contains(point)
-                    && Physics.Raycast(camera.ScreenPointToRay(point), out var hit, 100f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                    && hit.collider.gameObject == candidate.gameObject;
+                if (point.z <= 0f || !camera.pixelRect.Contains(point)) return false;
+                var boat = deck.GetComponentInParent<BoatController>().transform;
+                var hit = Physics.RaycastAll(camera.ScreenPointToRay(point), 100f, Physics.DefaultRaycastLayers,
+                        QueryTriggerInteraction.Ignore)
+                    .Where(h => !h.collider.transform.IsChildOf(boat) || h.collider.GetComponent<FishOnDeck>() != null)
+                    .OrderBy(h => h.distance).FirstOrDefault();
+                return hit.collider != null && hit.collider.gameObject == candidate.gameObject;
             });
         }
 
