@@ -33,7 +33,15 @@ namespace SecondCatch.Solo
         internal IReadOnlyList<LooseFish> DeckFish => _deckFish;
         internal float VoyageSeconds { get; private set; }
 
-        public int NetFishCount => _netFish[0] + _netFish[1];
+        public int NetFishCount
+        {
+            get
+            {
+                int count = 0;
+                for (int species = 0; species < _netFish.Length; species++) count += _netFish[species];
+                return count;
+            }
+        }
         public int DeckFishCount => _deckFish.Count;
 
         public int DeckCount(string fishId)
@@ -288,9 +296,22 @@ namespace SecondCatch.Solo
             int lost = Math.Min(count, NetFishCount);
             if (!AtSea || lost <= 0) return;
             // Keep the same total spill and distribute it according to the catch in the net.
-            int azureLost = (int)(((long)lost * _netFish[0] + NetFishCount / 2) / NetFishCount);
-            _netFish[0] -= azureLost;
-            _netFish[1] -= lost - azureLost;
+            int total = NetFishCount;
+            int remaining = lost;
+            for (int species = 0; species < _netFish.Length; species++)
+            {
+                int share = (int)(((long)lost * _netFish[species] + total / 2) / total);
+                share = Math.Min(share, Math.Min(_netFish[species], remaining));
+                _netFish[species] -= share;
+                remaining -= share;
+            }
+            // Остаток от округления добираем с непустых ячеек, чтобы суммарная утечка была точной.
+            for (int species = 0; species < _netFish.Length && remaining > 0; species++)
+            {
+                int take = Math.Min(_netFish[species], remaining);
+                _netFish[species] -= take;
+                remaining -= take;
+            }
             Revision++;
         }
 
@@ -301,7 +322,7 @@ namespace SecondCatch.Solo
             if (!AtSea || NetFishCount == 0) return;
             for (int species = 0; species < _netFish.Length; species++)
             {
-                string fishId = species == 0 ? FishCargo.AzureFish : FishCargo.AmberFish;
+                string fishId = FishCargo.SpeciesId(species);
                 for (int i = 0; i < _netFish[species]; i++)
                     _deckFish.Add(new LooseFish(fishId, raisedAt));
                 _netFish[species] = 0;
@@ -498,6 +519,7 @@ namespace SecondCatch.Solo
 
         public SessionSave ToSave() => new SessionSave
         {
+            saveVersion = 1,
             coins = Coins, wood = Wood, speedLevel = Boat.SpeedLevel, hullLevel = Boat.HullLevel,
             shipTier = Boat.ShipTier, uniqueFish = UniqueFishCount, crimsonFins = CrimsonFins, scales = Scales,
             extraBarrel = Cargo.HasExtraBarrel, lineUpgraded = HarpoonLineUpgraded, lineLevel = LineLevel,
@@ -524,7 +546,11 @@ namespace SecondCatch.Solo
             if (s.b0 > 0 && s.b0id != null) Cargo.Add(s.b0id, s.b0, out _);
             if (s.b1 > 0 && s.b1id != null) Cargo.Add(s.b1id, s.b1, out _);
             if (s.bx > 0 && s.bxid != null) Cargo.Add(s.bxid, s.bx, out _);
-            Contract.Restore(s.contractStage, (FishContractState)s.contractState);
+            // Миграция цепочки v0.3.2 (8 стадий): зубатка вставлена на 5 и 8 — старый заказ сохраняет идентичность.
+            int stage = s.contractStage;
+            if (s.saveVersion < 1 && stage >= 5)
+                stage = stage switch { 5 => 6, 6 => 7, 7 => 9, _ => stage };
+            Contract.Restore(stage, (FishContractState)s.contractState);
             ContractsDelivered = s.contractsDelivered;
             // Миграция: старая завершённая цепочка (5 контрактов) — открываем следующий новый контракт, сохраняя сдачи.
             if (Contract.State == FishContractState.Closed && ContractsDelivered < FishContract.StageCount)

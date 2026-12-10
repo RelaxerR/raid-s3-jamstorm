@@ -11,6 +11,8 @@ namespace SecondCatch.Solo
     [Serializable]
     public sealed class SessionSave
     {
+        // 0 = легаси до цепочки из 10 стадий; 1 = цепочка с зубаткой на 5 и 8 (ГД 2026-12-09, #26).
+        public int saveVersion;
         public long coins;
         public int wood, netFish, speedLevel, hullLevel, shipTier, uniqueFish, crimsonFins;
         public bool extraBarrel, lineUpgraded, harpoonOwned, secondBarrel;

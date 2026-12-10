@@ -55,7 +55,8 @@ namespace SecondCatch.UI
             var pixels = new Color[n * n];
             for (int y = 0; y < n; y++)
             {
-                float half = (y + 0.5f) / n * (n * 0.5f);
+                // Вершина стрелки смотрит вверх (+Z): при нулевом повороте маркера лодка идёт вверх по карте (#86).
+                float half = (1f - (y + 0.5f) / n) * (n * 0.5f);
                 for (int x = 0; x < n; x++)
                     pixels[y * n + x] = Mathf.Abs(x - (n - 1) * 0.5f) <= half ? Color.white : Color.clear;
             }

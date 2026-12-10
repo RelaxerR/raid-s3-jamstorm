@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using SecondCatch.Boat;
 using UnityEditor;
@@ -9,10 +10,21 @@ namespace SecondCatch.EditorTools
     // Снимок для дневника разработки: открывает HomeShallows и рендерит кадр порта в PNG на рабочем столе.
     public static class DevDiaryCapture
     {
+        private const string ScenePath = "Assets/_Project/Scenes/HomeShallows.unity";
+
         [MenuItem("Second Catch/Capture Dev Diary Shot")]
         public static void Capture()
         {
-            EditorSceneManager.OpenScene("Assets/_Project/Scenes/HomeShallows.unity", OpenSceneMode.Single);
+            var previousScene = EditorSceneManager.GetActiveScene();
+            if (previousScene.isDirty)
+            {
+                Debug.LogWarning("Capture Dev Diary Shot: текущая сцена не сохранена — сохраните её перед снимком, чтобы не потерять правки.");
+                return;
+            }
+            bool switchBack = previousScene.IsValid() && !string.IsNullOrEmpty(previousScene.path)
+                && previousScene.path != ScenePath;
+            if (previousScene.path != ScenePath)
+                EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
             // OceanSystem строит сетку и материал в Awake, который в edit-mode не вызывается — без этого кадр остаётся без воды.
             foreach (var wave in Object.FindObjectsByType<WaveController>(FindObjectsSortMode.None))
@@ -43,39 +55,61 @@ namespace SecondCatch.EditorTools
             cam.transform.position = center + new Vector3(-6f, bounds.size.y * 0.5f + 13f, bounds.size.z * 0.5f + 18f);
             cam.transform.LookAt(center + Vector3.up * 1.5f);
 
-            // Подписи зданий — legacy TextMesh: читаемая сторона противоположна +Z, поэтому разворачиваем +Z от камеры кадра.
-            foreach (var comp in Object.FindObjectsByType<Component>(FindObjectsSortMode.None))
+            var labelRotations = new List<(Transform transform, Quaternion rotation)>();
+            var canvasStates = new List<(Canvas canvas, bool enabled)>();
+            RenderTexture previousActive = RenderTexture.active;
+            RenderTexture rt = null;
+            Texture2D tex = null;
+            try
             {
-                string tn = comp.GetType().Name;
-                if (tn == "TextMesh")
-                    comp.transform.rotation = Quaternion.LookRotation(comp.transform.position - cam.transform.position);
-                else if (tn == "TextMeshPro")
-                    comp.transform.rotation = Quaternion.LookRotation(cam.transform.position - comp.transform.position);
+                // Подписи зданий — legacy TextMesh: читаемая сторона противоположна +Z, поэтому разворачиваем +Z от камеры кадра.
+                foreach (var comp in Object.FindObjectsByType<Component>(FindObjectsSortMode.None))
+                {
+                    string tn = comp.GetType().Name;
+                    if (tn == "TextMesh")
+                    {
+                        labelRotations.Add((comp.transform, comp.transform.rotation));
+                        comp.transform.rotation = Quaternion.LookRotation(comp.transform.position - cam.transform.position);
+                    }
+                    else if (tn == "TextMeshPro")
+                    {
+                        labelRotations.Add((comp.transform, comp.transform.rotation));
+                        comp.transform.rotation = Quaternion.LookRotation(cam.transform.position - comp.transform.position);
+                    }
+                }
+                // Runtime-UI (панель порта, HUD) в пейзажный кадр не входит: иначе над лодкой висит зеркальная кнопка «В рейс».
+                foreach (var canvas in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                {
+                    canvasStates.Add((canvas, canvas.enabled));
+                    canvas.enabled = false;
+                }
+
+                const int w = 1920, h = 1080;
+                rt = new RenderTexture(w, h, 24);
+                cam.targetTexture = rt;
+                cam.Render();
+                RenderTexture.active = rt;
+                tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                tex.Apply();
+
+                string path = Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Desktop),
+                    "Второй_улов_кадр_v0.3.1.png");
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                Debug.Log("Diary shot saved: " + path);
             }
-            // Runtime-UI (панель порта, HUD) в пейзажный кадр не входит: иначе над лодкой висит зеркальная кнопка «В рейс».
-            foreach (var canvas in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
-                canvas.enabled = false;
-
-            const int w = 1920, h = 1080;
-            var rt = new RenderTexture(w, h, 24);
-            cam.targetTexture = rt;
-            cam.Render();
-            RenderTexture.active = rt;
-            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
-            tex.Apply();
-
-            string path = Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Desktop),
-                "Второй_улов_кадр_v0.3.1.png");
-            File.WriteAllBytes(path, tex.EncodeToPNG());
-
-            cam.targetTexture = null;
-            RenderTexture.active = null;
-            Object.DestroyImmediate(camGO);
-            rt.Release();
-            Object.DestroyImmediate(rt);
-            Object.DestroyImmediate(tex);
-            Debug.Log("Diary shot saved: " + path);
+            finally
+            {
+                // Сцена после снимка остаётся неотличимой от исходной, иначе правки попадут в ассет при следующем сохранении.
+                foreach (var (transform, rotation) in labelRotations) transform.rotation = rotation;
+                foreach (var (canvas, enabled) in canvasStates) canvas.enabled = enabled;
+                cam.targetTexture = null;
+                RenderTexture.active = previousActive;
+                Object.DestroyImmediate(camGO);
+                if (rt != null) { rt.Release(); Object.DestroyImmediate(rt); }
+                if (tex != null) Object.DestroyImmediate(tex);
+                if (switchBack) EditorSceneManager.OpenScene(previousScene.path, OpenSceneMode.Single);
+            }
         }
 
         private static Bounds RendererBounds(GameObject root)
