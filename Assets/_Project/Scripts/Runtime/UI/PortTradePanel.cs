@@ -67,6 +67,9 @@ namespace SecondCatch.UI
             _buyBarrel.gameObject.SetActive(false);
             _buyHarpoonLine.gameObject.SetActive(false);
             if (_speedUpgrade != null) _speedUpgrade.gameObject.SetActive(false);
+            // Единый размер окон порта и скин panel_bg (ГД 2026-12-10).
+            UnifyWindow((RectTransform)_tradeBody.transform);
+            ((RectTransform)_close.transform).anchoredPosition = new Vector2(0f, -300f);
             // При 1000×620 вторая строка ресурсов обрезалась vertical truncate (#87).
             if (_wood != null)
             {
@@ -191,28 +194,27 @@ namespace SecondCatch.UI
             panel.SetActive(false);
             _crewBody = (RectTransform)panel.transform;
             _crewBody.SetParent(transform, false);
-            _crewBody.sizeDelta = new Vector2(448f, 520f);
+            _crewBody.sizeDelta = new Vector2(780f, 680f);
             var background = panel.GetComponent<Image>();
-            var tradeImage = _tradeBody.GetComponent<Image>();
-            background.sprite = tradeImage.sprite;
-            background.type = tradeImage.type;
-            background.pixelsPerUnitMultiplier = tradeImage.pixelsPerUnitMultiplier;
+            UiSprites.Apply(background, "panel_bg");
+            background.type = Image.Type.Sliced;
+            background.color = Color.white;
             var close = Instantiate(_close, _crewBody);
             close.name = "CloseCrew";
             close.GetComponentInChildren<Text>(true).text = "Закрыть";
-            ((RectTransform)close.transform).anchoredPosition = new Vector2(0f, -240f);
+            ((RectTransform)close.transform).anchoredPosition = new Vector2(0f, -300f);
             close.onClick = new Button.ButtonClickedEvent();
             close.onClick.AddListener(Close);
             _crewCoins = Instantiate(_coins, _crewBody);
-            _crewCoins.rectTransform.anchoredPosition = new Vector2(53f, 166f);
+            _crewCoins.rectTransform.anchoredPosition = new Vector2(0f, 300f);
 
             // Скролл списка найма (ГД 2026-12-08): строки не перекрывают кнопку закрытия.
             var scrollGo = new GameObject("CrewScroll", typeof(RectTransform), typeof(ScrollRect), typeof(Image));
             scrollGo.layer = gameObject.layer;
             var scrollRect = (RectTransform)scrollGo.transform;
             scrollRect.SetParent(_crewBody, false);
-            scrollRect.anchoredPosition = new Vector2(0f, -56f);
-            scrollRect.sizeDelta = new Vector2(420f, 300f);
+            scrollRect.anchoredPosition = new Vector2(0f, -60f);
+            scrollRect.sizeDelta = new Vector2(700f, 420f);
             scrollGo.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.01f);
             var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
             viewport.layer = gameObject.layer;
@@ -244,7 +246,18 @@ namespace SecondCatch.UI
                 _crewRows.Add((member, row.button, row.label));
                 rowTop += CrewRowHeight + spacing;
             }
-            _crewContent.sizeDelta = new Vector2(420f, rowTop - spacing + padding);
+            _crewContent.sizeDelta = new Vector2(700f, rowTop - spacing + padding);
+        }
+
+        /// <summary>Единый размер и скин окон порта (ГД 2026-12-10): как верфь, 780×680, panel_bg.</summary>
+        internal static void UnifyWindow(RectTransform body)
+        {
+            body.sizeDelta = new Vector2(780f, 680f);
+            var image = body.GetComponent<Image>();
+            if (image == null) return;
+            UiSprites.Apply(image, "panel_bg");
+            image.type = Image.Type.Sliced;
+            image.color = Color.white;
         }
 
         private (Button button, Text label) CreateCrewRow(CrewMember member, float rowTop)
@@ -255,7 +268,7 @@ namespace SecondCatch.UI
             rect.SetParent(_crewContent, false);
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1f);
             rect.anchoredPosition = new Vector2(0f, -rowTop);
-            rect.sizeDelta = new Vector2(400f, CrewRowHeight);
+            rect.sizeDelta = new Vector2(700f, CrewRowHeight);
             go.GetComponent<Image>().color = new Color(0.5f, 0.36f, 0.2f);
             var button = go.GetComponent<Button>();
             var label = new GameObject("Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
@@ -265,8 +278,8 @@ namespace SecondCatch.UI
             label.rectTransform.anchorMax = Vector2.one;
             label.rectTransform.offsetMin = new Vector2(8f, 0f);
             label.rectTransform.offsetMax = new Vector2(-8f, 0f);
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.fontSize = 16;
+            label.font = UiFactory.DefaultFont;
+            label.fontSize = 30;
             label.alignment = TextAnchor.MiddleCenter;
             label.color = Color.white;
             label.raycastTarget = false;
@@ -280,18 +293,19 @@ namespace SecondCatch.UI
             var parent = hub ? _crewBody : (RectTransform)_tradeBody.transform;
             var action = (RectTransform)_crew.transform;
             action.SetParent(parent, false);
-            action.anchoredPosition = hub ? new Vector2(0f, 126f) : new Vector2(118f, -122f);
+            action.anchoredPosition = hub ? new Vector2(0f, 190f) : new Vector2(118f, -122f);
             var description = _crewDescription.rectTransform;
             description.SetParent(parent, false);
-            description.anchoredPosition = hub ? new Vector2(54f, 217f) : new Vector2(-118f, -122f);
-            description.sizeDelta = hub ? new Vector2(278f, 64f) : new Vector2(234f, 42f);
+            description.anchoredPosition = hub ? new Vector2(0f, 250f) : new Vector2(-118f, -122f);
+            description.sizeDelta = hub ? new Vector2(700f, 64f) : new Vector2(234f, 42f);
             _crewPortrait.SetActive(hub);
 
             // Use the freed shop row for the barrel and line, keeping the standalone layout intact.
             float shift = hub ? 45f : -45f;
-            foreach (var button in new[] { _buyBarrel, _buyHarpoonLine, _close })
+            foreach (var button in new[] { _buyBarrel, _buyHarpoonLine })
                 ((RectTransform)button.transform).anchoredPosition += Vector2.up * shift;
-            ((RectTransform)_tradeBody.transform).sizeDelta -= Vector2.up * shift;
+            UnifyWindow((RectTransform)_tradeBody.transform);
+            ((RectTransform)_close.transform).anchoredPosition = new Vector2(0f, -300f);
             _crewBody.gameObject.SetActive(false);
         }
 

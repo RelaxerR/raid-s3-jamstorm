@@ -67,7 +67,7 @@ namespace SecondCatch.UI
                 scaler.matchWidthOrHeight = 0.5f;
             }
             // Встроенный шрифт Unity поддерживает русский текст без внешних ассетов.
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = UiFactory.DefaultFont;
             foreach (Text label in GetComponentsInChildren<Text>(true))
                 label.font = font;
             UiSprites.Apply(_crosshair, "hud_harpoon_crosshair", 64f);
@@ -147,7 +147,7 @@ namespace SecondCatch.UI
                 if (net != null)
                 {
                     if (GetComponent<GraphicRaycaster>() == null) gameObject.AddComponent<GraphicRaycaster>();
-                    Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                    Font font = UiFactory.DefaultFont;
                     var go = new GameObject("NetFillView", typeof(RectTransform));
                     go.layer = gameObject.layer;
                     go.transform.SetParent(transform, false);
@@ -167,7 +167,7 @@ namespace SecondCatch.UI
                 if (net != null)
                 {
                     if (GetComponent<GraphicRaycaster>() == null) gameObject.AddComponent<GraphicRaycaster>();
-                    Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                    Font font = UiFactory.DefaultFont;
                     var barrelGo = new GameObject("BarrelAutomation");
                     _barrelAutomation = barrelGo.AddComponent<BarrelAutomation>();
                     _barrelAutomation.Init(_voyage, _deckCatch);

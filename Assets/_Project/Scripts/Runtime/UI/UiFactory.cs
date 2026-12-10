@@ -9,7 +9,8 @@ namespace SecondCatch.UI
     /// <summary>Минимальная фабрика uGUI для код-интерфейсов (меню, пауза, настройки).</summary>
     public static class UiFactory
     {
-        public static Font DefaultFont => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        /// <summary>Единый шрифт UI — Templegarten ГД (2026-12-10); fallback — встроенный.</summary>
+        public static Font DefaultFont => GetFont("Templegarten");
 
         /// <summary>Шрифт из Resources (например Templegarten в UI/Fonts/Resources); fallback — встроенный.</summary>
         public static Font GetFont(string name)
@@ -80,13 +81,18 @@ namespace SecondCatch.UI
             var rect = (RectTransform)go.transform;
             rect.SetParent(parent, false);
             var label = go.GetComponent<Text>();
-            label.font = font != null ? font : DefaultFont; label.fontSize = fontSize;
+            label.font = font != null ? font : DefaultFont;
+            // Единая шкала ГД 2026-12-10: заголовки 40, обычный текст 30.
+            label.fontSize = IsHeader(name) ? 40 : 30;
             label.alignment = anchor; label.color = color;
             label.text = text; label.raycastTarget = false;
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.verticalOverflow = VerticalWrapMode.Overflow;
             return label;
         }
+
+        /// <summary>Заголовок окна/панели — 40 px, остальной текст — 30 px (ГД 2026-12-10).</summary>
+        public static bool IsHeader(string name) => name.Contains("Title") || name.Contains("Header");
 
         public static Button CreateButton(Transform parent, string name, string label, Vector2 anchoredPos, Vector2 size, UnityAction onClick, int fontSize = 28, Font font = null)
         {
@@ -205,6 +211,8 @@ namespace SecondCatch.UI
             var text = CreateText(rect, "Label", label, fontSize, TextAnchor.MiddleLeft, Color.white, font);
             var textRect = text.rectTransform;
             textRect.anchorMin = textRect.anchorMax = new Vector2(0f, 0.5f);
+            // Подпись справа от чекбокса заглушения (ГД 2026-12-10): левый край подписи за чекбоксом.
+            textRect.pivot = new Vector2(0f, 0.5f);
             textRect.anchoredPosition = new Vector2(44f, 0f);
             textRect.sizeDelta = new Vector2(260f, 36f);
 

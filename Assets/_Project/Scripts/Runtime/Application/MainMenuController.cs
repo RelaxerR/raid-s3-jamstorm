@@ -71,8 +71,9 @@ namespace SecondCatch.Application
 
         private void BuildCredits(RectTransform root, Font font)
         {
+            // Подложка титров не нужна — текст читаем сам по себе (ГД 2026-12-10).
             var viewport = UiFactory.CreatePanel(root, "CreditsViewport", Vector2.zero, Vector2.zero,
-                new Color(0f, 0f, 0f, 0.72f)).rectTransform;
+                new Color(0f, 0f, 0f, 0f)).rectTransform;
             viewport.anchorMin = new Vector2(0.42f, 0f);
             viewport.anchorMax = Vector2.one;
             viewport.offsetMin = new Vector2(0f, 50f);

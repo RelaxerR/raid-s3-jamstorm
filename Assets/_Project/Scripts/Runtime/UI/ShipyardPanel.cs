@@ -6,12 +6,12 @@ using UnityEngine.UI;
 
 namespace SecondCatch.UI
 {
-    /// <summary>Верфь: тиры корабля (иконки 2:1, цена слева внизу, hover-попап) и все улучшения корабля.</summary>
+    /// <summary>Верфь: тиры корабля (белый фон, имя под иконкой, цена в нижнем углу), статус-иконки ресурсов и улучшения с иконками.</summary>
     public sealed class ShipyardPanel : MonoBehaviour
     {
         private HomePortController _port;
         private GameObject _root;
-        private Text _status;
+        private Text _coinsText, _finsText, _scalesText;
         private Text _popup;
         private Button _speed, _hull, _barrel, _harpoon, _line;
         private Text _speedLabel, _hullLabel, _barrelLabel, _harpoonLabel, _lineLabel;
@@ -35,15 +35,17 @@ namespace SecondCatch.UI
             var rootRect = (RectTransform)_root.transform;
             rootRect.SetParent(canvasRect, false);
             rootRect.anchorMin = rootRect.anchorMax = new Vector2(0.5f, 0.5f);
-            rootRect.sizeDelta = new Vector2(780f, 520f);
-            _root.GetComponent<Image>().color = new Color(0.14f, 0.1f, 0.07f, 0.97f);
+            // Единый размер окон порта и скин panel_bg (ГД 2026-12-10).
+            rootRect.sizeDelta = new Vector2(780f, 680f);
+            var rootImage = _root.GetComponent<Image>();
+            UiSprites.Apply(rootImage, "panel_bg");
+            rootImage.type = Image.Type.Sliced;
+            rootImage.color = Color.white;
 
-            var title = CreateText(rootRect, "Title", 28, new Vector2(0f, 238f), new Vector2(720f, 36f));
-            title.text = "Верфь"; title.color = new Color(1f, 0.85f, 0.5f); title.fontStyle = FontStyle.Bold;
-            _status = CreateText(rootRect, "Status", 18, new Vector2(0f, 203f), new Vector2(720f, 28f));
-            _status.color = new Color(0.95f, 0.92f, 0.85f);
+            var title = CreateText(rootRect, "Title", new Vector2(0f, 300f), new Vector2(720f, 48f));
+            title.text = "Верфь"; title.color = new Color(0.3f, 0.2f, 0.1f); title.fontStyle = FontStyle.Bold;
 
-            // Тиры корабля: иконки 512×256 (2:1), цена в левом нижнем углу, hover-попап.
+            // Тиры корабля: фон белый без прозрачности, имя под иконкой, цена в нижнем углу (ГД 2026-12-10).
             for (int i = 0; i < 3; i++)
             {
                 int tier = i;
@@ -52,42 +54,73 @@ namespace SecondCatch.UI
                 var rect = (RectTransform)icon.transform;
                 rect.SetParent(rootRect, false);
                 rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-                rect.anchoredPosition = new Vector2((i - 1) * 250f, 130f);
+                rect.anchoredPosition = new Vector2((i - 1) * 250f, 190f);
                 rect.sizeDelta = new Vector2(230f, 115f);
                 _tierIcons[i] = icon.GetComponent<Image>();
                 UiSprites.Apply(_tierIcons[i], "boat_tier_" + (i + 1));
                 _tierIcons[i].preserveAspect = true;
+                _tierIcons[i].color = Color.white;
                 _tierButtons[i] = icon.GetComponent<Button>();
                 _tierButtons[i].onClick.AddListener(() => { _port?.BuyShipTier(); Refresh(); });
-                var name = CreateText(rect, "Name", 20, new Vector2(0f, 20f), new Vector2(220f, 30f));
-                name.text = BoatState.TierNames[i]; name.color = Color.white; name.fontStyle = FontStyle.Bold;
-                _tierPrices[i] = CreateText(rect, "Price", 16, Vector2.zero, new Vector2(214f, 54f));
+                var name = CreateText(rect, "Name", new Vector2(0f, -72f), new Vector2(220f, 30f));
+                name.text = BoatState.TierNames[i]; name.color = new Color(0.16f, 0.12f, 0.08f); name.fontStyle = FontStyle.Bold;
+                _tierPrices[i] = CreateText(rect, "Price", Vector2.zero, new Vector2(214f, 70f));
                 _tierPrices[i].rectTransform.anchorMin = _tierPrices[i].rectTransform.anchorMax = new Vector2(0f, 0f);
                 _tierPrices[i].rectTransform.pivot = new Vector2(0f, 0f);
                 _tierPrices[i].rectTransform.anchoredPosition = new Vector2(8f, 6f);
-                _tierPrices[i].alignment = TextAnchor.MiddleLeft;
-                _tierPrices[i].color = new Color(1f, 0.9f, 0.6f);
+                _tierPrices[i].alignment = TextAnchor.LowerLeft;
+                _tierPrices[i].color = new Color(0.3f, 0.2f, 0.1f);
                 var hover = icon.AddComponent<ShipTierIcon>();
                 hover.Init(this, tier);
             }
-            _popup = CreateText(rootRect, "TierPopup", 17, new Vector2(0f, 26f), new Vector2(740f, 80f));
-            _popup.color = new Color(0.95f, 0.92f, 0.85f);
+
+            // Статус-ресурсы: иконки с числами между тирами и улучшениями, по центру (ГД 2026-12-10).
+            var statusRow = new GameObject("Status", typeof(RectTransform));
+            statusRow.layer = gameObject.layer;
+            var statusRect = (RectTransform)statusRow.transform;
+            statusRect.SetParent(rootRect, false);
+            statusRect.anchorMin = statusRect.anchorMax = new Vector2(0.5f, 0.5f);
+            statusRect.anchoredPosition = new Vector2(0f, 75f);
+            statusRect.sizeDelta = new Vector2(720f, 40f);
+            _coinsText = ResourceGroup(statusRect, -240f, "icon_resource_coin");
+            _finsText = ResourceGroup(statusRect, 0f, "icon_resource_fin");
+            _scalesText = ResourceGroup(statusRect, 240f, "icon_resource_scales");
+
+            _popup = CreateText(rootRect, "TierPopup", new Vector2(0f, 40f), new Vector2(740f, 110f));
+            _popup.color = Color.white;
+            var popupImage = _popup.gameObject.AddComponent<Image>();
+            popupImage.color = new Color(0f, 0f, 0f, 0.78f);
+            popupImage.raycastTarget = false;
             _popup.gameObject.SetActive(false);
 
-            (_speed, _speedLabel) = CreateButton(rootRect, "Speed", 0);
-            (_hull, _hullLabel) = CreateButton(rootRect, "Hull", 1);
-            (_barrel, _barrelLabel) = CreateButton(rootRect, "Barrel", 2);
-            (_harpoon, _harpoonLabel) = CreateButton(rootRect, "Harpoon", 3);
-            (_line, _lineLabel) = CreateButton(rootRect, "Line", 4);
+            (_speed, _speedLabel) = CreateUpgradeRow(rootRect, "Speed", 0, "icon_upgrade_speed");
+            (_hull, _hullLabel) = CreateUpgradeRow(rootRect, "Hull", 1, "icon_upgrade_hp");
+            (_barrel, _barrelLabel) = CreateUpgradeRow(rootRect, "Barrel", 2, "icon_upgrade_cargo");
+            (_harpoon, _harpoonLabel) = CreateUpgradeRow(rootRect, "Harpoon", 3, "icon_upgrade_cargo");
+            (_line, _lineLabel) = CreateUpgradeRow(rootRect, "Line", 4, "icon_station_sail");
             _speed.onClick.AddListener(() => { _port?.BuyUpgrade(); Refresh(); });
             _hull.onClick.AddListener(() => { _port?.BuyHullUpgrade(); Refresh(); });
             _barrel.onClick.AddListener(() => { if (_port?.Session?.Cargo.HasSecondBarrel == true) _port?.BuyBarrel(); else _port?.BuySecondBarrel(); Refresh(); });
             _harpoon.onClick.AddListener(() => { _port?.BuyHarpoon(); Refresh(); });
             _line.onClick.AddListener(() => { _port?.BuyHarpoonLine(); Refresh(); });
-            var close = CreateButton(rootRect, "CloseShipyard", 5);
-            close.Item2.text = "Закрыть";
-            close.Item1.onClick.AddListener(Close);
+            UiFactory.CreateButton(rootRect, "CloseShipyard", "Закрыть", new Vector2(0f, -322f), new Vector2(240f, 44f), Close, 30);
             _root.SetActive(false);
+        }
+
+        private Text ResourceGroup(RectTransform parent, float x, string sprite)
+        {
+            var icon = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+            icon.layer = gameObject.layer;
+            var iconRect = (RectTransform)icon.transform;
+            iconRect.SetParent(parent, false);
+            iconRect.anchorMin = iconRect.anchorMax = new Vector2(0.5f, 0.5f);
+            iconRect.anchoredPosition = new Vector2(x - 80f, 0f);
+            UiSprites.Apply(icon.GetComponent<Image>(), sprite, 32f);
+            var value = CreateText(parent, "Value", new Vector2(x - 56f, 0f), new Vector2(150f, 36f));
+            value.rectTransform.pivot = new Vector2(0f, 0.5f);
+            value.alignment = TextAnchor.MiddleLeft;
+            value.color = new Color(0.16f, 0.12f, 0.08f);
+            return value;
         }
 
         public void Open()
@@ -122,14 +155,15 @@ namespace SecondCatch.UI
             _renderedSession = session; _renderedRevision = revision;
             if (session == null) return;
 
-            _status.text = $"Монеты: {session.Coins} · Плавники: {session.CrimsonFins} · Чешуя: {session.Scales} · Корабль: {BoatState.TierNames[session.Boat.ShipTier]}";
+            _coinsText.text = session.Coins.ToString();
+            _finsText.text = session.CrimsonFins.ToString();
+            _scalesText.text = session.Scales.ToString();
             for (int i = 0; i < 3; i++)
             {
                 bool owned = session.Boat.ShipTier >= i;
                 bool next = session.Boat.ShipTier + 1 == i;
                 _tierButtons[i].interactable = next && session.CanBuyShipTier;
-                _tierIcons[i].color = owned ? new Color(0.35f, 0.5f, 0.35f, 0.95f)
-                    : next ? new Color(0.5f, 0.4f, 0.22f, 0.95f) : new Color(0.2f, 0.2f, 0.22f, 0.8f);
+                _tierIcons[i].color = Color.white;
                 _tierPrices[i].text = i == 0 ? "Есть" : owned ? "Куплено"
                     : session.TierUnlocked(i) ? TierPrice(i, "\n")
                     : i == 1 ? $"После контракта {FishContract.StageCount}\n{TierPrice(i, "\n")}"
@@ -137,24 +171,24 @@ namespace SecondCatch.UI
             }
             Set(_speed, _speedLabel, session.CanBuySpeedUpgrade,
                 session.Boat.SpeedLevel < BoatState.MaxSpeedLevel
-                    ? $"Скорость {session.Boat.SpeedLevel}/{BoatState.MaxSpeedLevel} · +12% · {SoloGameSession.SpeedUpgradePrices[session.Boat.SpeedLevel]} монет"
-                    : "Скорость · максимум");
+                    ? $"Улучшение проходимости волн {session.Boat.SpeedLevel}/{BoatState.MaxSpeedLevel}\n+12% · {SoloGameSession.SpeedUpgradePrices[session.Boat.SpeedLevel]} монет"
+                    : "Улучшение проходимости волн\nмаксимум");
             Set(_hull, _hullLabel, session.CanBuyHullUpgrade,
                 session.Boat.HullLevel < BoatState.MaxHullLevel
-                    ? $"Корпус {session.Boat.HullLevel}/{BoatState.MaxHullLevel} · +{BoatState.HullHpPerLevel} HP · {SoloGameSession.HullUpgradePrices[session.Boat.HullLevel]} монет"
-                    : "Корпус · максимум");
+                    ? $"Улучшение кормы {session.Boat.HullLevel}/{BoatState.MaxHullLevel}\n+{BoatState.HullHpPerLevel} HP · {SoloGameSession.HullUpgradePrices[session.Boat.HullLevel]} монет"
+                    : "Улучшение кормы\nмаксимум");
             bool barrelAvailable = session.Cargo.HasSecondBarrel ? session.CanBuyExtraBarrel : session.CanBuySecondBarrel;
-            string barrelText = !session.Cargo.HasSecondBarrel ? $"Вторая бочка · {SoloGameSession.SECOND_BARREL_PRICE} монет"
-                : session.Cargo.HasExtraBarrel ? "Третья бочка куплена" : $"Третья бочка · {SoloGameSession.EXTRA_BARREL_PRICE} монет";
+            string barrelText = !session.Cargo.HasSecondBarrel ? $"Дополнительная бочка\n{SoloGameSession.SECOND_BARREL_PRICE} монет"
+                : session.Cargo.HasExtraBarrel ? "Дополнительная бочка\nтретья куплена" : $"Дополнительная бочка\nтретья · {SoloGameSession.EXTRA_BARREL_PRICE} монет";
             Set(_barrel, _barrelLabel, barrelAvailable, barrelText);
             Set(_harpoon, _harpoonLabel, session.CanBuyHarpoon,
-                session.HarpoonOwned ? "Гарпун куплен"
-                : !session.HarpoonUnlocked ? "Гарпун · нужно 3 контракта"
-                : $"Гарпун · {SoloGameSession.HARPOON_PRICE} монет");
+                session.HarpoonOwned ? "Гарпун\nкуплен"
+                : !session.HarpoonUnlocked ? "Гарпун\nнужно 3 контракта"
+                : $"Гарпун\n{SoloGameSession.HARPOON_PRICE} монет");
             Set(_line, _lineLabel, session.CanBuyHarpoonLineUpgrade,
-                !session.HarpoonOwned ? "Леска · нужен гарпун"
-                : session.LineLevel >= 3 ? "Леска · максимум"
-                : $"Леска: сопротивление {session.LineLevel}/3 · {SoloGameSession.LineUpgradePrices[session.LineLevel]} плавник");
+                !session.HarpoonOwned ? "Улучшение тросса\nнужен гарпун"
+                : session.LineLevel >= 3 ? "Улучшение тросса\nмаксимум"
+                : $"Улучшение тросса {session.LineLevel}/3\n{SoloGameSession.LineUpgradePrices[session.LineLevel]} плавник");
         }
 
         private static string TierPrice(int tier, string afterCoins) =>
@@ -164,30 +198,39 @@ namespace SecondCatch.UI
         private static void Set(Button button, Text label, bool available, string text)
         {
             button.interactable = available;
-            // Белая подсветка делала белый текст нечитаемым (ГД 2026-12-09).
-            button.image.color = available ? new Color(0.62f, 0.46f, 0.26f, 1f) : new Color(0.3f, 0.26f, 0.2f, 0.7f);
+            button.image.color = available ? new Color(0.45f, 0.33f, 0.2f, 1f) : new Color(0.3f, 0.26f, 0.22f, 0.75f);
             label.text = text;
         }
 
-        private (Button, Text) CreateButton(RectTransform parent, string name, int row)
+        private (Button, Text) CreateUpgradeRow(RectTransform parent, string name, int row, string iconSprite)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             go.layer = parent.gameObject.layer;
             var rect = (RectTransform)go.transform;
             rect.SetParent(parent, false);
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            const float rowHeight = 36f;
+            const float rowHeight = 70f;
             const float gap = 4f;
-            const float firstRowTop = -20f;
+            const float firstRowTop = 45f;
             rect.anchoredPosition = new Vector2(0f, firstRowTop - rowHeight / 2f - row * (rowHeight + gap));
             rect.sizeDelta = new Vector2(700f, rowHeight);
-            go.GetComponent<Image>().color = new Color(0.5f, 0.36f, 0.2f);
-            var label = CreateText(rect, "Label", 19, Vector2.zero, rect.sizeDelta);
+            go.GetComponent<Image>().color = new Color(0.45f, 0.33f, 0.2f, 1f);
+            // Иконка улучшения слева от покупки (ГД 2026-12-10).
+            var icon = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+            icon.layer = parent.gameObject.layer;
+            var iconRect = (RectTransform)icon.transform;
+            iconRect.SetParent(rect, false);
+            iconRect.anchorMin = iconRect.anchorMax = new Vector2(0.5f, 0.5f);
+            iconRect.anchoredPosition = new Vector2(-320f, 0f);
+            UiSprites.Apply(icon.GetComponent<Image>(), iconSprite, 40f);
+            icon.GetComponent<Image>().raycastTarget = false;
+            var label = CreateText(rect, "Label", new Vector2(35f, 0f), new Vector2(610f, 70f));
+            label.alignment = TextAnchor.MiddleLeft;
             label.color = Color.white;
             return (go.GetComponent<Button>(), label);
         }
 
-        private Text CreateText(RectTransform parent, string name, int size, Vector2 position, Vector2 area)
+        private Text CreateText(RectTransform parent, string name, Vector2 position, Vector2 area)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Text));
             go.layer = parent.gameObject.layer;
@@ -197,8 +240,11 @@ namespace SecondCatch.UI
             rect.anchoredPosition = position;
             rect.sizeDelta = area;
             var text = go.GetComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.fontSize = size; text.alignment = TextAnchor.MiddleCenter; text.raycastTarget = false;
+            text.font = UiFactory.DefaultFont;
+            text.fontSize = UiFactory.IsHeader(name) ? 40 : 30;
+            text.alignment = TextAnchor.MiddleCenter; text.raycastTarget = false;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
             return text;
         }
     }

@@ -10,23 +10,14 @@ namespace SecondCatch.UI
             var app = GameApplication.Instance;
             var sea = GetComponent<HomeShallowsController>();
             if (app != null && sea == null && GetComponent<HomePortController>() != null) return;
-            GUILayout.BeginArea(sea != null && app != null
-                ? new Rect(50, 50, 200, 40)
-                : new Rect(30, 120, 600, 600));
             if (app == null)
             {
+                GUILayout.BeginArea(new Rect(30, 120, 600, 600));
                 GUILayout.Label("Start from Boot to initialize the application.");
                 if (GUILayout.Button("Open Boot")) UnityEngine.SceneManagement.SceneManager.LoadScene(GameScenes.Path(GameScenes.BOOT));
-                GUILayout.EndArea(); return;
+                GUILayout.EndArea();
             }
-            GUI.enabled = !app.IsLoading;
-            if (sea != null && app.Session != null)
-            {
-                // Подсказки возврата/швартовки живут в rotating-панели HUD под мини-картой (ГД 2026-12-09).
-                if (GUILayout.Button("Главное меню", GUILayout.Width(160))) app.OpenMenu();
-            }
-            GUI.enabled = true;
-            GUILayout.EndArea();
+            // Кнопка «Главное меню» на HUD убрана вместе с обработкой клика (ГД 2026-12-10).
         }
     }
 }
