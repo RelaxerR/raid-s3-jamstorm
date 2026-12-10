@@ -19459,6 +19459,7 @@ MonoBehaviour:
   - Id: 4
     LocalPoint: {x: 0, y: 0.97, z: 0}
     MarkSize: {x: 0.23, y: 0.23, z: 0.23}
+    MarkOffset: {x: -0.01, y: 0, z: 0.3}
   _markMesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
   _markMaterial: {fileID: 2100000, guid: 00316031302ce49a093dcd12af914ca9, type: 2}
   _radius: 0.9
