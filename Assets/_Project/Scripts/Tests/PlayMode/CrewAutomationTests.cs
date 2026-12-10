@@ -142,6 +142,7 @@ namespace SecondCatch.Tests
             yield return StartNewGame();
             var session = App.Session;
             DeliverOne(session);
+            DeliverOne(session);
             Earn(session, 100);
             Assert.IsTrue(session.HireHelmsman());
             Assert.IsTrue(session.AssignHelmsman());

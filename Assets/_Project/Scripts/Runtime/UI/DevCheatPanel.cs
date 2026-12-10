@@ -13,7 +13,8 @@ namespace SecondCatch.UI
 
         public static void Ensure()
         {
-            if (Object.FindFirstObjectByType<DevCheatPanel>() != null) return;
+            if ((!Debug.isDebugBuild && !Application.isEditor)
+                || Object.FindFirstObjectByType<DevCheatPanel>() != null) return;
             var go = new GameObject("DevCheatPanel");
             DontDestroyOnLoad(go);
             go.AddComponent<DevCheatPanel>().Build();

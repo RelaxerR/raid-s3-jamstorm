@@ -1535,6 +1535,7 @@ GameObject:
   - component: {fileID: 2500000024}
   - component: {fileID: 2500000025}
   - component: {fileID: 2500000026}
+  - component: {fileID: 2850010030}
   m_Layer: 0
   m_Name: Boat
   m_TagString: Untagged
@@ -6378,6 +6379,7 @@ MonoBehaviour:
   - {fileID: 199281604}
   - {fileID: 2135282561}
   _sailor: {fileID: 877882018}
+  _sailorVisual: {fileID: 848247385}
   _fishing: {fileID: 1977473558}
   _buoyRadius: 7
   _sailorRadius: 6
@@ -9134,6 +9136,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 570327414}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2850010030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 254610245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edab83b3a3554d45bce64c552cdcf696, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _voyage: {fileID: 1100}
+  _model: {fileID: 919132149155446097, guid: 069cbf52be51d4c65a28fe90983812a0, type: 3}
+  _animatorController: {fileID: 9100000, guid: 3aff9714dac185e4cbb2d6c2148c6a1c, type: 2}
+  _material: {fileID: 2100000, guid: 82cc1ee4b868425bb01e8d34f40812d3, type: 2}
+  _scale: 0.42
+  _posts:
+  - Station: sail.1
+    Position: {x: 0.29, y: -0.55, z: 0.48}
+    Yaw: 35
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

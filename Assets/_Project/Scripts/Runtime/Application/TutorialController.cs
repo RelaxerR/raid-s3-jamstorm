@@ -30,6 +30,7 @@ namespace SecondCatch.Application
         [SerializeField] private Transform[] _sail = new Transform[3];
         [SerializeField] private Transform[] _snake = new Transform[3];
         [SerializeField] private Transform _sailor;
+        [SerializeField] private GameObject _sailorVisual;
         [SerializeField] private Transform _fishing;
         [SerializeField, Min(1f)] private float _buoyRadius = 7f;
         [SerializeField, Min(1f)] private float _sailorRadius = 6f;
@@ -142,6 +143,7 @@ namespace SecondCatch.Application
         private void RescueSailor()
         {
             _sailorSaved = _voyage.Session.GrantCrew(RescuedSailorId, SoloGameSession.SAIL_ID);
+            if (_sailorSaved && _sailorVisual != null) _sailorVisual.SetActive(false);
             _checkpoint = BoatPose();
             _step = Step.Fishing;
             Show(SailorDoneText + "\n\n" + FishingText, null);

@@ -37,6 +37,7 @@ namespace SecondCatch.Boat
         public Vector3 TotalBoatVelocity => _propulsionVelocity + WaveDrift;
         public Vector3 Velocity => TotalBoatVelocity;
         public Vector3 WaveDrift => _waveVelocity;
+        [Tooltip("Forward sail thrust above this value takes over from rowing.")]
         [SerializeField, Min(0f)] private float _sailThrustEpsilon = 0.001f;
         public float SailThrustEpsilon => Mathf.Max(0f, _sailThrustEpsilon);
         public float SailForwardThrust => SailSpeedContribution;
