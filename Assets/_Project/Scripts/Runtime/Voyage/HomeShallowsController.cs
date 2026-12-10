@@ -148,6 +148,7 @@ namespace SecondCatch.Application
 
         private void PlaceBoat(Vector3 position, Quaternion rotation)
         {
+            if (Docking) position = _portZone.KeepClearOfPier(_boat.transform, position, rotation);
             _boat.transform.SetPositionAndRotation(position, rotation);
             if (_body == null) return;
             _body.position = position;

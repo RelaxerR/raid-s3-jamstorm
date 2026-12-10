@@ -15,6 +15,7 @@ namespace SecondCatch.Fishing
         [SerializeField] private NetStation _net;
         [SerializeField] private string _fishId = FishCargo.AzureFish;
         [SerializeField] private Material _markerMaterial;
+        [SerializeField] private SchoolFishModels _models;
         private bool _takenOnPass;
 
         [Tooltip("Unique positive ID among the schools in HomeShallows.")]
@@ -49,6 +50,7 @@ namespace SecondCatch.Fishing
             _restScale = new Vector3[_fish.Length];
             for (int i = 0; i < _fish.Length; i++)
             {
+                _models?.AttachSwimmer(_fish[i], i);
                 _restPos[i] = _fish[i].localPosition;
                 // Rest-ротация маркеров всегда 0 (ГД 2026-12-09): углы анимации не запекаются в сцену при сохранении в Play.
                 _restRot[i] = Quaternion.identity;

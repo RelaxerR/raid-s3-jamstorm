@@ -998,6 +998,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57b02be9685c41b0b865a27511c6e21c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FishSchool
+  _models: {fileID: 11400000, guid: 07fffdb31665482aaed3801f6e453adf, type: 2}
   _voyage: {fileID: 1100}
   _net: {fileID: 339207599}
   _fishId: fish.amber
@@ -2342,6 +2343,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57b02be9685c41b0b865a27511c6e21c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FishSchool
+  _models: {fileID: 11400000, guid: 07fffdb31665482aaed3801f6e453adf, type: 2}
   _voyage: {fileID: 1100}
   _net: {fileID: 339207599}
   _fishId: fish.amber
@@ -2978,6 +2980,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57b02be9685c41b0b865a27511c6e21c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FishSchool
+  _models: {fileID: 11400000, guid: 07fffdb31665482aaed3801f6e453adf, type: 2}
   _voyage: {fileID: 1100}
   _net: {fileID: 339207599}
   _fishId: fish.predator
@@ -3124,6 +3127,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57b02be9685c41b0b865a27511c6e21c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FishSchool
+  _models: {fileID: 11400000, guid: 07fffdb31665482aaed3801f6e453adf, type: 2}
   _voyage: {fileID: 1100}
   _net: {fileID: 339207599}
   _fishId: fish.predator
@@ -6837,6 +6841,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57b02be9685c41b0b865a27511c6e21c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FishSchool
+  _models: {fileID: 11400000, guid: 07fffdb31665482aaed3801f6e453adf, type: 2}
   _voyage: {fileID: 1100}
   _net: {fileID: 339207599}
   _fishId: fish.amber
@@ -8821,6 +8826,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57b02be9685c41b0b865a27511c6e21c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FishSchool
+  _models: {fileID: 11400000, guid: 07fffdb31665482aaed3801f6e453adf, type: 2}
   _voyage: {fileID: 1100}
   _net: {fileID: 339207599}
   _fishId: fish.predator
@@ -10540,6 +10546,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57b02be9685c41b0b865a27511c6e21c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FishSchool
+  _models: {fileID: 11400000, guid: 07fffdb31665482aaed3801f6e453adf, type: 2}
   _voyage: {fileID: 1100}
   _net: {fileID: 339207599}
   _fishId: fish.amber
@@ -10635,6 +10642,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57b02be9685c41b0b865a27511c6e21c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FishSchool
+  _models: {fileID: 11400000, guid: 07fffdb31665482aaed3801f6e453adf, type: 2}
   _voyage: {fileID: 1100}
   _net: {fileID: 339207599}
   _fishId: fish.predator
@@ -11287,6 +11295,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57b02be9685c41b0b865a27511c6e21c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FishSchool
+  _models: {fileID: 11400000, guid: 07fffdb31665482aaed3801f6e453adf, type: 2}
   _voyage: {fileID: 1100}
   _net: {fileID: 339207599}
   _fishId: fish.amber
@@ -16054,6 +16063,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57b02be9685c41b0b865a27511c6e21c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FishSchool
+  _models: {fileID: 11400000, guid: 07fffdb31665482aaed3801f6e453adf, type: 2}
   _voyage: {fileID: 1100}
   _net: {fileID: 339207599}
   _fishId: fish.amber

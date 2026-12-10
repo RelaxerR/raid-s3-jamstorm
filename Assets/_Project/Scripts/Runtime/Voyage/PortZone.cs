@@ -15,7 +15,6 @@ namespace SecondCatch.Application
         [SerializeField] private Material _markerMaterial;
         [SerializeField] private Transform _pierDeck;
         private BoxCollider _zone;
-        private BoxCollider _pierBarrier;
         private Vector3 _seaDir = Vector3.forward;
         private bool _dockPress;
         private bool _boatInZone;
@@ -36,23 +35,33 @@ namespace SecondCatch.Application
             CreateMarker();
         }
 
-        private void Start()
-        {
-            // PortBuilding creates the solid footprint in Awake.
-            if (_pierDeck != null) _pierBarrier = _pierDeck.GetComponent<BoxCollider>();
-        }
+        // BoatV1's lamp and rudder extend 0.40 m beyond the two ends of its contact box.
+        private const float HullOverhang = 0.42f;
 
-        internal Vector3 ClearPierOverlap(Vector3 displacement)
+        internal Vector3 KeepClearOfPier(Transform boat, Vector3 position, Quaternion rotation)
         {
-            if (!_boatInZone || _pierBarrier == null) return displacement;
-            Transform hull = _hull.transform;
-            // A pitched hull can start the next sweep inside the pier. PhysX sweeps can miss
-            // existing overlaps, so resolve the candidate pose before rowing farther in.
-            if (Physics.ComputePenetration(_hull, hull.position + displacement, hull.rotation,
-                _pierBarrier, _pierBarrier.transform.position, _pierBarrier.transform.rotation,
-                out Vector3 separation, out float depth))
-                displacement += Vector3.ProjectOnPlane(separation, Vector3.up) * depth;
-            return displacement;
+            if (_pierDeck == null || (!_boatInZone && !_voyage.Docking) || _hull is not BoxCollider hull)
+                return position;
+
+            Vector3 edge = transform.position - _seaDir * (_zone.size.z * 0.5f);
+            Vector3 currentCenter = hull.transform.TransformPoint(hull.center);
+            if (Vector3.Dot(currentCenter - edge, _seaDir) < 0f) return position;
+
+            Quaternion turn = rotation * Quaternion.Inverse(boat.rotation);
+            Vector3 center = position + turn * (currentCenter - boat.position);
+            Vector3 half = Vector3.Scale(hull.size, hull.transform.lossyScale) * 0.5f;
+            half.z += HullOverhang;
+            Vector3 right = turn * hull.transform.right * half.x;
+            Vector3 up = turn * hull.transform.up * half.y;
+            Vector3 forward = turn * hull.transform.forward * half.z;
+            float Reach(Vector3 axis) => Mathf.Abs(Vector3.Dot(axis, right))
+                + Mathf.Abs(Vector3.Dot(axis, up)) + Mathf.Abs(Vector3.Dot(axis, forward));
+
+            Vector3 offset = center - edge;
+            if (Mathf.Abs(Vector3.Dot(offset, transform.right)) >= _zone.size.x * 0.5f + Reach(transform.right))
+                return position;
+            float clearance = Vector3.Dot(offset, _seaDir) - Reach(_seaDir);
+            return clearance < 0f ? position - _seaDir * clearance : position;
         }
 
         // Зона растягивается вдоль дека со стороны моря; при сдвиге дека ГД зона следует за ним.

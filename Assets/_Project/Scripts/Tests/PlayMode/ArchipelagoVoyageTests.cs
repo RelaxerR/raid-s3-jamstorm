@@ -54,7 +54,9 @@ namespace SecondCatch.Tests
                     Assert.IsTrue(App.Depart());
                     Vector3 sea = zone.SeaDirection;
                     Vector3 aim = trigger.bounds.center + zone.transform.right * (trigger.size.x * 0.5f * end);
-                    boat.transform.rotation = Quaternion.LookRotation(sea);
+                    // The second approach also exercises rotation during the automatic berth.
+                    float angle = end < 0f ? 0f : 9f;
+                    boat.transform.rotation = Quaternion.LookRotation(sea) * Quaternion.Euler(0f, angle, 0f);
                     PlaceBoat(boat, aim + sea * 4f);
                     PlacePlayer(player, boat.Helm);
                     Assert.IsTrue(boat.Helm.TryEnter(player));
@@ -63,20 +65,31 @@ namespace SecondCatch.Tests
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                     yield return null;
                     Assert.IsTrue(zone.CanDock, $"Could not berth at end {end}, boat {boat.transform.position}, zone {trigger.bounds}, hp {boat.HitPoints}");
-                    void AssertClear()
+                    void AssertClear(bool record = false)
                     {
                         foreach (var part in new[] { hull, rudder })
                         {
                             Vector3 near = part.bounds.ClosestPoint(part.bounds.center - sea * 100f);
                             Vector3 edge = deck.bounds.ClosestPoint(deck.bounds.center + sea * 100f);
                             float clearance = Vector3.Dot(near - edge, sea);
-                            TestContext.WriteLine($"Pier end {end}, {part.name}, clearance {clearance:F2} m, port={App.PortMode}");
+                            if (record) TestContext.WriteLine($"Pier end {end}, {part.name}, clearance {clearance:F2} m, port={App.PortMode}");
                             Assert.GreaterOrEqual(clearance, -0.01f, $"{part.name} penetrated pier at {end}: {clearance:F2} m");
                         }
                     }
-                    AssertClear();
-                    yield return WaitForPort();
-                    AssertClear();
+                    AssertClear(true);
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+                    var voyage = SceneComponent<HomeShallowsController>();
+                    yield return WaitFor(() => voyage.Docking, "The docking animation did not start");
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                    float deadline = Time.realtimeSinceStartup + 5f;
+                    while (voyage.Docking)
+                    {
+                        AssertClear();
+                        Assert.Less(Time.realtimeSinceStartup, deadline);
+                        yield return null;
+                    }
+                    Assert.IsTrue(App.PortMode);
+                    AssertClear(true);
                 }
             }
             finally
@@ -110,6 +123,15 @@ namespace SecondCatch.Tests
                 foreach (int schoolId in new[] { 1, 101 })
                 {
                     var school = Schools().Single(s => s.SchoolId == schoolId);
+                    var swimmers = school.GetComponentsInChildren<Animation>();
+                    Assert.AreEqual(school.transform.childCount, swimmers.Length);
+                    foreach (var swimmer in swimmers)
+                    {
+                        Assert.IsTrue(swimmer.IsPlaying("Swim"));
+                        var skin = swimmer.GetComponentInChildren<SkinnedMeshRenderer>();
+                        Assert.NotNull(skin.sharedMaterial);
+                        Assert.That(skin.bounds.size.magnitude, Is.InRange(0.2f, 3f));
+                    }
                     float start = App.Session.VoyageSeconds;
                     Vector3 departure = boat.transform.position;
                     while (!App.Session.WasSchoolCollected(schoolId))

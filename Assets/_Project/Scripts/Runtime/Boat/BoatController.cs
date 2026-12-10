@@ -211,7 +211,8 @@ namespace SecondCatch.Boat
             _lastHullDirection = HullDirection;
             _longitudinalSpeed = Vector3.Dot(_propulsionVelocity, _lastHullDirection);
             Vector3 displacement = Velocity * dt;
-            if (Berth != null) displacement = Berth.ClearPierOverlap(displacement);
+            if (Berth != null)
+                displacement = Berth.KeepClearOfPier(transform, transform.position + displacement, transform.rotation) - transform.position;
             MoveHull(displacement);
         }
 

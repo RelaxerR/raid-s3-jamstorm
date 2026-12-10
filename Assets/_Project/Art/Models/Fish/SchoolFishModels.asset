@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3eb992dfe9f4bc398e62599240bb3b9, type: 3}
+  m_Name: SchoolFishModels
+  m_EditorClassIdentifier:
+  _models:
+  - {fileID: 919132149155446097, guid: 99660b8218da64db4918987dc427fe17, type: 3}
+  - {fileID: 919132149155446097, guid: ad37c87c4eb054664884f08436a01747, type: 3}
+  - {fileID: 919132149155446097, guid: 2017ecba4be464a91b5bac6e02b798f1, type: 3}
+  - {fileID: 919132149155446097, guid: e6cd1f879959e4d7999ad1e95f46567d, type: 3}
+  - {fileID: 919132149155446097, guid: 8b5a3a187b4ef478081a3f290efed1e4, type: 3}
+  - {fileID: 919132149155446097, guid: b8a0ecbfcc5dc427fa7090c9e7673250, type: 3}
