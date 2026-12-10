@@ -20,9 +20,6 @@ namespace SecondCatch.Camera
         [SerializeField, Min(0.1f)] private float _harpoonBackDistance = 2.4f;
         [SerializeField, Min(0.1f)] private float _harpoonHeight = 1.5f;
         [SerializeField, Min(0.1f)] private float _harpoonLookAhead = 7f;
-        [SerializeField, Min(0.1f)] private float _netBackDistance = 1.8f;
-        [SerializeField, Min(0.1f)] private float _netHeight = 1.2f;
-        [SerializeField, Min(0.1f)] private float _netLookAhead = 5f;
         [SerializeField, Min(0.1f)] private float _minimumDistance = 3f;
         [SerializeField, Min(0.1f)] private float _maximumDistance = 15f;
         [SerializeField, Min(0f)] private float _mouseSensitivity = 0.2f;
@@ -157,20 +154,6 @@ namespace SecondCatch.Camera
                 transform.position = Vector3.Lerp(transform.position, desiredPosition, harpoonFollow);
                 transform.rotation = Quaternion.Slerp(transform.rotation,
                     Quaternion.LookRotation(desiredFocus - transform.position, Vector3.up), harpoonFollow);
-                _focus = desiredFocus;
-                return;
-            }
-            if (station is NetStation netStation && netStation.CameraAnchor != null)
-            {
-                Vector3 anchor = netStation.CameraAnchor.position;
-                Vector3 outward = Vector3.ProjectOnPlane(anchor - _boat.position, Vector3.up);
-                outward = outward.sqrMagnitude > 0.0001f ? outward.normalized : _boat.right;
-                Vector3 desiredPosition = anchor - outward * _netBackDistance + Vector3.up * _netHeight;
-                Vector3 desiredFocus = anchor + outward * _netLookAhead + Vector3.up * 0.1f;
-                float netFollow = 1f - Mathf.Exp(-StationBlendSpeed * dt);
-                transform.position = Vector3.Lerp(transform.position, desiredPosition, netFollow);
-                transform.rotation = Quaternion.Slerp(transform.rotation,
-                    Quaternion.LookRotation(desiredFocus - transform.position, Vector3.up), netFollow);
                 _focus = desiredFocus;
                 return;
             }

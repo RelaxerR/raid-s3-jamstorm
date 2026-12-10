@@ -176,8 +176,6 @@ namespace SecondCatch.Application
             rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
             rect.pivot = new Vector2(0f, 0.5f);
             rect.anchoredPosition = new Vector2(80f, y);
-            var text = button.GetComponentInChildren<Text>();
-            if (text != null) text.alignment = TextAnchor.MiddleLeft;
             return button;
         }
 

@@ -36,7 +36,7 @@ namespace SecondCatch.Tests
 
             yield return PassBuoys(tutorial, boat);
             Assert.AreEqual(TutorialController.Step.Sail, tutorial.CurrentStep);
-            Assert.IsTrue(tutorial.GetComponentsInChildren<Text>().Any(label => label.text.Contains("↕")));
+            Assert.IsTrue(tutorial.GetComponentsInChildren<Text>().Any(label => label.text.Contains("ЛКМ по кнопке «Парус»")));
             Click(ButtonNamed(tutorial, "Next"));
             Assert.IsNull(session.CrewAt(SoloGameSession.SAIL_ID));
             Assert.AreEqual(SailPosition.Folded, boat.Sail.Position);

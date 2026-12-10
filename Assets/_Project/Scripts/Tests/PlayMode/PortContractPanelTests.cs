@@ -6,6 +6,7 @@ using SecondCatch.Boat;
 using SecondCatch.Solo;
 using SecondCatch.UI;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
@@ -116,6 +117,8 @@ namespace SecondCatch.Tests
             panel.ShowContract();
             yield return null;
             var action = ButtonIn(panel, "ContractAction");
+            var contractIcon = panel.GetComponentsInChildren<Image>().Single(image => image.name == "ContractFishIcon");
+            Assert.AreEqual("icon_fish_azure", contractIcon.sprite.name);
             Assert.IsTrue(HasText(panel, $"{session.Contract.Reward} монет"));
             Click(action);
             Assert.IsTrue(HasText(panel, $"0/{FishContract.Target}"));

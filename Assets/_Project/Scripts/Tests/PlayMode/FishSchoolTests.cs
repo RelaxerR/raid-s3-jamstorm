@@ -52,13 +52,25 @@ namespace SecondCatch.Tests
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {
+                var netSlot = SceneComponent<StationActionBar>().GetComponentsInChildren<Button>().Single(slot => slot.name == "NetSlot");
+                Assert.IsFalse(net.CrewActive);
+                Assert.AreEqual("", netSlot.transform.Find("Key").GetComponent<Text>().text);
+                Assert.IsFalse(netSlot.interactable);
+                yield return Press(keyboard, Key.Digit1);
+                Assert.AreEqual(NetState.Stowed, net.State);
                 PlacePlayer(player, net);
+                yield return null;
+                Assert.IsTrue(netSlot.interactable);
+                Assert.AreEqual("Занять сеть", netSlot.transform.Find("Label").GetComponent<Text>().text);
+                Click(netSlot);
+                Assert.AreSame(net, player.ActiveStation);
+                yield return Press(keyboard, Key.E);
                 Assert.AreSame(net, player.GetAvailableStation());
                 yield return Press(keyboard, Key.E);
                 Assert.AreSame(net, player.ActiveStation);
                 Assert.AreEqual(NetState.Stowed, net.State);
                 StringAssert.Contains("0/100", Hint());
-                StringAssert.DoesNotContain("ПКМ", Hint());
+                StringAssert.Contains("ПКМ", Hint());
 
                 yield return Press(keyboard, Key.W);
                 Assert.AreSame(net, player.ActiveStation);
@@ -113,8 +125,17 @@ namespace SecondCatch.Tests
                 Assert.AreSame(boat.transform, fish.transform.parent.parent);
                 Vector2 target = camera.WorldToScreenPoint(fish.transform.position);
                 Vector3 start = hold.transform.InverseTransformPoint(fish.transform.position);
+                // Boat fittings between the camera and the selected fish must not steal a pickup.
+                var fitting = new GameObject("SailFitting", typeof(BoxCollider));
+                fitting.transform.SetParent(boat.transform);
+                fitting.transform.position = Vector3.Lerp(camera.transform.position, fish.transform.position, 0.75f);
+                fitting.transform.localScale = Vector3.one * 0.4f;
+                Physics.SyncTransforms();
+                Assert.IsTrue(Physics.Raycast(camera.ScreenPointToRay(target), out var firstHit));
+                Assert.AreSame(fitting.transform, firstHit.collider.transform);
                 float clickedAt = Time.time;
                 yield return Click(mouse, target);
+                Object.Destroy(fitting);
                 Assert.AreEqual(1, session.Cargo.Count);
                 Assert.AreEqual(9, session.DeckFishCount);
                 Assert.AreSame(hold.transform, fish.transform.parent);

@@ -47,6 +47,8 @@ namespace SecondCatch.UI
         // Список позиций косяков переиспользуется каждый кадр, чтобы не выделять память в LateUpdate.
         private readonly System.Collections.Generic.List<Vector3> _schoolPositions = new();
 
+        private readonly System.Collections.Generic.List<bool> _contractSchools = new();
+
         /// <summary>Подключает prefab HUD к контроллерам другой сцены без поиска объектов.</summary>
         public void Bind(BoatController boat, PlayerController player, Transform mapCenter = null)
         {
@@ -175,7 +177,7 @@ namespace SecondCatch.UI
                     barGo.layer = gameObject.layer;
                     barGo.transform.SetParent(transform, false);
                     _actionBar = barGo.AddComponent<StationActionBar>();
-                    _actionBar.Build(net, _boat.Sail, _barrelAutomation, font);
+                    _actionBar.Build(net, _boat.Sail, _barrelAutomation, font, _player);
                     var barRect = (RectTransform)_actionBar.transform;
                     barRect.anchorMin = barRect.anchorMax = new Vector2(0.5f, 0f);
                     barRect.pivot = new Vector2(0.5f, 0f);
@@ -236,6 +238,9 @@ namespace SecondCatch.UI
                 var schools = _voyage.Schools;
                 var positions = _schoolPositions;
                 positions.Clear();
+                _contractSchools.Clear();
+                var contract = session?.Contract;
+                string targetFish = contract?.State == SecondCatch.Solo.FishContractState.Active ? contract.FishId : null;
                 int nearest = -1;
                 float best = float.MaxValue;
                 FishSchool nearestSchool = null;
@@ -246,6 +251,7 @@ namespace SecondCatch.UI
                         continue;
                     Vector3 pos = school.transform.position;
                     positions.Add(pos);
+                    _contractSchools.Add(targetFish != null && school.FishId == targetFish);
                     float distance = Vector3.ProjectOnPlane(pos - _boat.transform.position, Vector3.up).magnitude;
                     if (distance < best)
                     {
@@ -257,7 +263,7 @@ namespace SecondCatch.UI
                 string label = nearestSchool != null
                     ? $"{SecondCatch.Solo.FishCargo.SpeciesName(nearestSchool.FishId)} · {best:0} м"
                     : null;
-                _minimap.RenderSchools(positions, nearest, label);
+                _minimap.RenderSchools(positions, nearest, label, _contractSchools, UiSprites.FishIcon(targetFish));
             }
             if (_panels != null)
                 _panels.Render(session, _voyage, boatAvailable ? _boat : null,

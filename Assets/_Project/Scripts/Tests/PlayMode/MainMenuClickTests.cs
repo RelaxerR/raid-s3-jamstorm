@@ -26,6 +26,7 @@ namespace SecondCatch.Tests
             Assert.NotNull(system.GetComponent<InputSystemUIInputModule>());
 
             var menu = SceneComponent<MainMenuController>();
+            Assert.AreEqual(TextAnchor.MiddleCenter, MenuButton(menu, "NewGame").GetComponentInChildren<Text>().alignment);
             Click(MenuButton(menu, "Settings"));
             Assert.IsTrue(SettingsPanel.IsOpen, "Кнопка настроек открывает попап");
             SettingsPanel.Hide();

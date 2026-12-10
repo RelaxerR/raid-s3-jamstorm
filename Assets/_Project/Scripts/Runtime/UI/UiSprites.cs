@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SecondCatch.Solo;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,6 +16,30 @@ namespace SecondCatch.UI
             sprite = Resources.Load<Sprite>(name);
             Cache[name] = sprite;
             return sprite;
+        }
+
+        public static Sprite FishIcon(string fishId) => fishId switch
+        {
+            FishCargo.AzureFish => Get("icon_fish_azure"),
+            FishCargo.AmberFish => Get("icon_fish_amber"),
+            FishCargo.PredatorFish => Get("icon_fish_predator"),
+            SoloGameSession.UNIQUE_FISH_ID => Get("icon_fish_unique_01"),
+            _ => null
+        };
+
+        public static Image CreateFishIcon(RectTransform parent, Vector2 anchor, Vector2 position, float size)
+        {
+            var go = new GameObject("ContractFishIcon", typeof(RectTransform), typeof(Image));
+            go.layer = parent.gameObject.layer;
+            var icon = go.GetComponent<Image>();
+            var rect = icon.rectTransform;
+            rect.SetParent(parent, false);
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = new Vector2(size, size);
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            return icon;
         }
 
         public static void Apply(Image image, string name, float size = -1f)

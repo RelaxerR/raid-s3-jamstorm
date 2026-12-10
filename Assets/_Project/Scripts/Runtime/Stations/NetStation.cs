@@ -49,7 +49,6 @@ namespace SecondCatch.Stations
         // Сеть ловит только при течении через неё: на полном штиле хода нет — подсказка новичку вместо молчания.
         public bool LacksFlow => State == NetState.Deployed && Boat != null && Boat.CurrentSpeed < _minimumCaptureSpeed;
         public Transform CameraAnchor => _netVisual;
-        public override bool AllowsCameraOrbit => false;
         public string Status => $"Сеть: {StateLabel} · {Count}/{_capacity}";
         public string ActionHint => State switch
         {

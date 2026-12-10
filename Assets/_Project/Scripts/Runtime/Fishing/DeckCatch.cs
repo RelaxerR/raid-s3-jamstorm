@@ -5,6 +5,7 @@ using SecondCatch.Player;
 using SecondCatch.Solo;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.EventSystems;
 
 namespace SecondCatch.Fishing
 {
@@ -66,7 +67,8 @@ namespace SecondCatch.Fishing
                 _voyage.Audio?.PlayVariation(_flopSounds, 0.16f);
                 _nextFlop = Time.time + 2.4f;
             }
-            if (GameplayInput.TryGetPrimaryClick(out Vector2 position))
+            if (Time.timeScale > 0f && GameplayInput.TryGetPrimaryClick(out Vector2 position)
+                && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
                 TryPickFish(position);
             CheckForLoss(static () => Random.value);
         }
@@ -194,8 +196,21 @@ namespace SecondCatch.Fishing
             // Камера, палуба и рыба меняют Transform в этом же кадре.
             Physics.SyncTransforms();
             Ray ray = _camera.ScreenPointToRay(position);
-            if (!Physics.Raycast(ray, out RaycastHit hit, _camera.farClipPlane, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                || !hit.collider.TryGetComponent(out FishOnDeck fish) || fish.transform.parent != transform) return;
+            FishOnDeck fish = null;
+            float fishDistance = float.PositiveInfinity;
+            float worldDistance = float.PositiveInfinity;
+            foreach (var hit in Physics.RaycastAll(ray, _camera.farClipPlane, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                if (!hit.transform.IsChildOf(_player.Boat.transform))
+                    worldDistance = Mathf.Min(worldDistance, hit.distance);
+                else if (hit.distance < fishDistance && hit.collider.TryGetComponent(out FishOnDeck candidate)
+                    && !candidate.IsResolved && candidate.transform.parent == transform)
+                {
+                    fish = candidate;
+                    fishDistance = hit.distance;
+                }
+            }
+            if (fish == null || worldDistance < fishDistance) return;
 
             DeckFishStoreResult result = fish.TryStore(_voyage.Session);
             // Чешуя (ГД 2026-12-08): 30% шанс +1 при ручном клик-сборе рыбы.
@@ -204,7 +219,7 @@ namespace SecondCatch.Fishing
             _feedback = result switch
             {
                 DeckFishStoreResult.Full => "Бочка заполнена",
-                DeckFishStoreResult.Incompatible => "Этот вид рыбы не помещается в бочку",
+                DeckFishStoreResult.Incompatible => "Этот вид рыбы требует свободной бочки.\nОдна бочка — один вид. Продайте улов в порту.",
                 _ => null
             };
             _feedbackUntil = Time.time + 2.5f;
