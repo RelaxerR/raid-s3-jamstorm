@@ -210,7 +210,9 @@ namespace SecondCatch.Boat
             ApplyWaveField(dt);
             _lastHullDirection = HullDirection;
             _longitudinalSpeed = Vector3.Dot(_propulsionVelocity, _lastHullDirection);
-            MoveHull(Velocity * dt);
+            Vector3 displacement = Velocity * dt;
+            if (Berth != null) displacement = Berth.ClearPierOverlap(displacement);
+            MoveHull(displacement);
         }
 
         private Vector3 CoastHalfSize => Vector3.Scale(_coastHull.size, _coastHull.transform.lossyScale) * 0.5f;

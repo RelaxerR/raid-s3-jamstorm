@@ -4,6 +4,7 @@ using NUnit.Framework;
 using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.World;
+using SecondCatch.Stations;
 using SecondCatch.Player;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -30,6 +31,107 @@ namespace SecondCatch.Tests
             Assert.IsTrue(helm.TryEnter(player));
             Assert.AreEqual(0f, animator.GetFloat("Speed"));
             Assert.AreEqual(0f, animator.GetFloat("Strafe"));
+        }
+
+        [UnityTest]
+        public IEnumerator SternAndRudderClearBothEndsOfThePierDuringDocking()
+        {
+            yield return StartNewGame();
+            var boat = SceneComponent<BoatController>();
+            var player = SceneComponent<PlayerController>();
+            var zone = SceneComponent<PortZone>();
+            var deck = GameObject.Find("Пирс_главный_deck").GetComponentInChildren<Renderer>();
+            var hull = boat.GetComponentsInChildren<MeshRenderer>().Single(r => r.name == "BoatBase");
+            var rudder = boat.GetComponentsInChildren<MeshRenderer>().Single(r => r.name == "BoatPaddle");
+            var trigger = zone.GetComponent<BoxCollider>();
+            using var input = new GameViewInputScope();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            Time.timeScale = 3f;
+            try
+            {
+                foreach (float end in new[] { -0.8f, 0.8f })
+                {
+                    Assert.IsTrue(App.Depart());
+                    Vector3 sea = zone.SeaDirection;
+                    Vector3 aim = trigger.bounds.center + zone.transform.right * (trigger.size.x * 0.5f * end);
+                    boat.transform.rotation = Quaternion.LookRotation(sea);
+                    PlaceBoat(boat, aim + sea * 4f);
+                    PlacePlayer(player, boat.Helm);
+                    Assert.IsTrue(boat.Helm.TryEnter(player));
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.S));
+                    yield return new WaitForSeconds(20f);
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                    yield return null;
+                    Assert.IsTrue(zone.CanDock, $"Could not berth at end {end}, boat {boat.transform.position}, zone {trigger.bounds}, hp {boat.HitPoints}");
+                    void AssertClear()
+                    {
+                        foreach (var part in new[] { hull, rudder })
+                        {
+                            Vector3 near = part.bounds.ClosestPoint(part.bounds.center - sea * 100f);
+                            Vector3 edge = deck.bounds.ClosestPoint(deck.bounds.center + sea * 100f);
+                            float clearance = Vector3.Dot(near - edge, sea);
+                            TestContext.WriteLine($"Pier end {end}, {part.name}, clearance {clearance:F2} m, port={App.PortMode}");
+                            Assert.GreaterOrEqual(clearance, -0.01f, $"{part.name} penetrated pier at {end}: {clearance:F2} m");
+                        }
+                    }
+                    AssertClear();
+                    yield return WaitForPort();
+                    AssertClear();
+                }
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                InputSystem.RemoveDevice(keyboard);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator StarterBoatRowsFromPierThroughTwoAvailableSchools()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            yield return WaitForScene(GameScenes.SEA);
+            var boat = SceneComponent<BoatController>();
+            var player = SceneComponent<PlayerController>();
+            var net = SceneComponent<NetStation>();
+            Assert.AreEqual(0, App.Session.Boat.ShipTier);
+            PlacePlayer(player, net);
+            Assert.IsTrue(net.TryEnter(player));
+            yield return SetNetState(net, NetState.Deployed);
+            player.ExitStation();
+            PlacePlayer(player, boat.Helm);
+            Assert.IsTrue(boat.Helm.TryEnter(player));
+            using var input = new GameViewInputScope();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            Time.timeScale = 3f;
+            try
+            {
+                foreach (int schoolId in new[] { 1, 101 })
+                {
+                    var school = Schools().Single(s => s.SchoolId == schoolId);
+                    float start = App.Session.VoyageSeconds;
+                    Vector3 departure = boat.transform.position;
+                    while (!App.Session.WasSchoolCollected(schoolId))
+                    {
+                        Vector3 toSchool = Vector3.ProjectOnPlane(school.transform.position - boat.transform.position, Vector3.up);
+                        float angle = Vector3.SignedAngle(boat.HullDirection, toSchool, Vector3.up);
+                        var keys = angle > 6f ? new KeyboardState(Key.W, Key.D)
+                            : angle < -6f ? new KeyboardState(Key.W, Key.A) : new KeyboardState(Key.W);
+                        InputSystem.QueueStateEvent(keyboard, keys);
+                        Assert.Less(App.Session.VoyageSeconds - start, 65f,
+                            $"School {schoolId} at {school.transform.position}, boat at {boat.transform.position}, angle {angle}");
+                        yield return null;
+                    }
+                    TestContext.WriteLine($"School {schoolId} from {departure} to {boat.transform.position} in {App.Session.VoyageSeconds - start:F1} voyage seconds");
+                    Assert.Greater(net.Count, 0);
+                }
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                InputSystem.RemoveDevice(keyboard);
+            }
         }
 
         [UnityTest]

@@ -15,6 +15,7 @@ namespace SecondCatch.Application
         [SerializeField] private Material _markerMaterial;
         [SerializeField] private Transform _pierDeck;
         private BoxCollider _zone;
+        private BoxCollider _pierBarrier;
         private Vector3 _seaDir = Vector3.forward;
         private bool _dockPress;
         private bool _boatInZone;
@@ -33,6 +34,25 @@ namespace SecondCatch.Application
             _zone = GetComponent<BoxCollider>();
             FitToPier();
             CreateMarker();
+        }
+
+        private void Start()
+        {
+            // PortBuilding creates the solid footprint in Awake.
+            if (_pierDeck != null) _pierBarrier = _pierDeck.GetComponent<BoxCollider>();
+        }
+
+        internal Vector3 ClearPierOverlap(Vector3 displacement)
+        {
+            if (!_boatInZone || _pierBarrier == null) return displacement;
+            Transform hull = _hull.transform;
+            // A pitched hull can start the next sweep inside the pier. PhysX sweeps can miss
+            // existing overlaps, so resolve the candidate pose before rowing farther in.
+            if (Physics.ComputePenetration(_hull, hull.position + displacement, hull.rotation,
+                _pierBarrier, _pierBarrier.transform.position, _pierBarrier.transform.rotation,
+                out Vector3 separation, out float depth))
+                displacement += Vector3.ProjectOnPlane(separation, Vector3.up) * depth;
+            return displacement;
         }
 
         // Зона растягивается вдоль дека со стороны моря; при сдвиге дека ГД зона следует за ним.

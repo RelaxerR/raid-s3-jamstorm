@@ -302,6 +302,25 @@ namespace SecondCatch.Tests
         }
 
         [UnityTest]
+        public IEnumerator TraderResourceRowFitsZeroAndNonzeroFinBalances()
+        {
+            yield return StartNewGame();
+            var panel = SceneComponent<PortTradePanel>();
+            panel.Open();
+            var row = panel.GetComponentsInChildren<Text>().Single(t => t.name == "Wood");
+            foreach (int fins in new[] { 0, 123 })
+            {
+                App.Session.CheatFins(fins);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                StringAssert.Contains($"Плавники: {fins}", row.text);
+                Assert.LessOrEqual(row.preferredHeight, row.rectTransform.rect.height);
+                var text = row.cachedTextGenerator;
+                Assert.GreaterOrEqual(text.characterCountVisible, row.text.Length);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator PortBuysExtraBarrelAndHarpoonLineWithCoinsAndFins()
         {
             yield return StartNewGame();

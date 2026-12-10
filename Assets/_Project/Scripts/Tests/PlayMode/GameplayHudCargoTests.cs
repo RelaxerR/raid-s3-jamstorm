@@ -128,7 +128,16 @@ namespace SecondCatch.Tests
             var label = panel.GetComponentInChildren<Text>();
             panel.Render(null);
             Assert.AreEqual(label.preferredHeight + 16f, ((RectTransform)panel.transform).rect.height, 0.1f);
-            panel.Render(SceneComponent<PlayerController>());
+            var player = SceneComponent<PlayerController>();
+            PlacePlayer(player, boat.Helm);
+            Assert.IsTrue(boat.Helm.TryEnter(player));
+            panel.Render(player);
+            StringAssert.Contains("A/D — руль", label.text);
+            var panelRect = (RectTransform)panel.transform;
+            Assert.AreEqual(panelRect.rect.width - 16f, label.rectTransform.rect.width, 0.1f);
+            Assert.GreaterOrEqual(label.rectTransform.rect.height + 0.1f, label.preferredHeight);
+            var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(panelRect, label.rectTransform);
+            Assert.IsTrue(panelRect.rect.Contains(bounds.min) && panelRect.rect.Contains(bounds.max));
             Assert.AreEqual(label.preferredHeight + 16f, ((RectTransform)panel.transform).rect.height, 0.1f);
         }
 
