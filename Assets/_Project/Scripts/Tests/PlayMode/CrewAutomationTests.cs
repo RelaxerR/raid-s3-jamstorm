@@ -97,6 +97,68 @@ namespace SecondCatch.Tests
             Assert.IsFalse(harpoon.Secured);
         }
 
+        [UnityTest]
+        public IEnumerator HarpoonCrewWaitsForClearWaterAndStopsWhenTrophyStorageIsFull()
+        {
+            yield return StartNewGame();
+            var session = App.Session;
+            for (int i = 0; i < 6; i++) DeliverOne(session);
+            Earn(session, 400);
+            Assert.IsTrue(session.BuyHarpoon());
+            yield return DepartWithFomaNearFish(session);
+
+            var harpoon = SceneComponent<HarpoonStation>();
+            GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.transform.position = Vector3.Lerp(harpoon.Muzzle, harpoon.FishTarget.position, 0.5f);
+            wall.transform.localScale = new Vector3(5f, 8f, 1f);
+            var trace = harpoon.GetComponent<LineRenderer>();
+            float until = Time.time + 1f;
+            while (Time.time < until)
+            {
+                Assert.IsFalse(trace.enabled, "Foma must hold fire with a solid obstacle in the line of sight.");
+                yield return null;
+            }
+
+            Object.Destroy(wall);
+            yield return WaitFor(() => harpoon.TakingLine || harpoon.Fighting, "Foma did not fire once the way was clear.");
+            float deadline = Time.realtimeSinceStartup + 40f;
+            while (!session.UniqueFishFull)
+            {
+                Assert.Less(Time.realtimeSinceStartup, deadline, $"Foma did not load the trophy: {harpoon.Status}");
+                yield return null;
+            }
+
+            until = Time.time + 3f;
+            while (Time.time < until)
+            {
+                Assert.IsFalse(trace.enabled, "Foma must not fire again when the trophy slot is full.");
+                yield return null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator AssignedHelmsmanUsesTheDeliveredAnimatedCrewModel()
+        {
+            yield return StartNewGame();
+            var session = App.Session;
+            DeliverOne(session);
+            Earn(session, 100);
+            Assert.IsTrue(session.HireHelmsman());
+            Assert.IsTrue(session.AssignHelmsman());
+            Assert.IsTrue(App.Depart());
+            yield return WaitForScene(GameScenes.SEA);
+
+            var deck = SceneComponent<CrewOnDeck>();
+            yield return WaitFor(() => deck.transform.Find(SoloGameSession.HELMSMAN_ID) != null,
+                "The assigned helmsman is absent from the deck.");
+            var crew = deck.transform.Find(SoloGameSession.HELMSMAN_ID);
+            var animator = crew.GetComponentInChildren<Animator>();
+            Assert.IsTrue(animator.isHuman);
+            Assert.IsNotNull(animator.runtimeAnimatorController);
+            Assert.IsNotNull(crew.GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterial.mainTexture);
+            Assert.That(crew.localPosition.z, Is.LessThan(-1f));
+        }
+
         private static IEnumerator DepartWithFomaNearFish(SoloGameSession session)
         {
             if (!session.IsHired("crew.foma"))

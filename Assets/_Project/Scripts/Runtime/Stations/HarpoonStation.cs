@@ -456,10 +456,12 @@ namespace SecondCatch.Stations
 
         private void AutoShot()
         {
-            if (Time.time < _nextShot || !_target.gameObject.activeSelf) return;
+            if (_cast || WillReplace || Time.time < _nextShot || !_target.gameObject.activeSelf) return;
             Vector3 muzzle = Muzzle;
-            Vector3 fish = _target.transform.position;
-            if (Vector3.Distance(muzzle, fish) > LineLength) return;
+            Vector3 fish = _target.bounds.center;
+            Vector3 shot = fish - muzzle;
+            if (shot.sqrMagnitude > LineLength * LineLength
+                || TryHitObstacle(new Ray(muzzle, shot), shot.magnitude, out _)) return;
             _nextShot = Time.time + ShotCooldown;
             _traceUntil = Time.time + TraceSeconds;
             _voyage.Audio?.Play(_shotSound, 0.5f);
@@ -472,13 +474,12 @@ namespace SecondCatch.Stations
         private void AutoStow()
         {
             if (!Secured || !_voyage.Voyaging) return;
-            bool replacing = WillReplace;
-            if (!_voyage.Session.TryStowUniqueFish(replacing)) return;
+            if (!_voyage.Session.TryStowUniqueFish()) return;
             CardOpen = Secured = false;
             _nextShot = Time.time + ShotCooldown;
             _target.gameObject.SetActive(true);
             _carcass.SetActive(true);
-            SetFeedback(replacing ? "Туша заменена" : "Багряная рыба на палубе");
+            SetFeedback("Багряная рыба на палубе");
             LogTransition(_feedback);
         }
 

@@ -24,6 +24,7 @@ namespace SecondCatch.Player
             public float Z;
             public float Port;
             public float Starboard;
+            public float HeightOffset;
         }
 
         [Tooltip("Walkable limits in boat space, sampled from stern to bow with the character radius inset.")]
@@ -113,6 +114,9 @@ namespace SecondCatch.Player
             _sailWheelCooldown = 0.18f;
         }
 
+        private static readonly int WalkSpeed = Animator.StringToHash("Speed");
+        private static readonly int Strafe = Animator.StringToHash("Strafe");
+        private static readonly int MirrorStrafe = Animator.StringToHash("MirrorStrafe");
         private Animator _animator;
 
         private void Move(Vector2 input)
@@ -122,25 +126,34 @@ namespace SecondCatch.Player
             Vector3 right = Vector3.Cross(Vector3.up, forward);
             Vector3 direction = Vector3.ClampMagnitude(right * input.x + forward * input.y, 1f);
             float strafe = Mathf.Abs(input.x) > 0.1f && Mathf.Abs(input.y) < 0.1f ? input.x : 0f;
-            SetLocomotion(direction.magnitude, strafe);
+            if (direction.sqrMagnitude > 0.01f)
+            {
+                Vector3 facing = _boat.transform.InverseTransformDirection(strafe == 0f ? direction : forward);
+                facing.y = 0f;
+                if (facing.sqrMagnitude > 0.01f) transform.localRotation = Quaternion.LookRotation(facing);
+            }
             Vector3 before = transform.localPosition;
             transform.position += direction * (_walkSpeed * Mathf.Max(0f, MovementSpeedMultiplier) * Time.deltaTime);
             ConstrainToDeck();
             Vector3 localStep = transform.localPosition - before;
+            localStep.y = 0f;
             LocalWalkDirection = Vector3.ClampMagnitude(localStep / Mathf.Max(0.001f, _walkSpeed * Time.deltaTime), 1f);
+            SetLocomotion(LocalWalkDirection.magnitude, strafe);
         }
 
         private void SetLocomotion(float speed, float strafe)
         {
             if (_animator == null) _animator = GetComponentInChildren<Animator>();
             if (_animator == null || _animator.runtimeAnimatorController == null) return;
-            _animator.SetFloat("Speed", speed);
-            _animator.SetFloat("Strafe", strafe);
+            _animator.SetFloat(WalkSpeed, speed);
+            _animator.SetFloat(Strafe, strafe);
+            _animator.SetBool(MirrorStrafe, strafe < 0f);
         }
 
         private void ConstrainToDeck()
         {
             Vector3 position = transform.localPosition;
+            position.y = _deckHeight;
             if (_walkableSections != null && _walkableSections.Length >= 2)
             {
                 position.z = Mathf.Clamp(position.z, _walkableSections[0].Z, _walkableSections[_walkableSections.Length - 1].Z);
@@ -152,6 +165,7 @@ namespace SecondCatch.Player
                     float t = Mathf.InverseLerp(start.Z, end.Z, position.z);
                     position.x = Mathf.Clamp(position.x, Mathf.Lerp(start.Port, end.Port, t),
                         Mathf.Lerp(start.Starboard, end.Starboard, t));
+                    position.y += Mathf.Lerp(start.HeightOffset, end.HeightOffset, t);
                     break;
                 }
             }
@@ -162,7 +176,6 @@ namespace SecondCatch.Player
                 position.x = Mathf.Clamp(position.x, _deckCenter.x - width, _deckCenter.x + width);
                 position.z = Mathf.Clamp(position.z, _deckCenter.y - length, _deckCenter.y + length);
             }
-            position.y = _deckHeight;
             transform.localPosition = position;
         }
 
