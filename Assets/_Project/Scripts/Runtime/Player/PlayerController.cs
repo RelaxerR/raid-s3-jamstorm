@@ -62,6 +62,7 @@ namespace SecondCatch.Player
             ConstrainToDeck();
             _startPosition = transform.localPosition;
             _startRotation = transform.localRotation;
+            CacheArmRest();
         }
 
         private void Update()
@@ -118,6 +119,37 @@ namespace SecondCatch.Player
         private static readonly int Strafe = Animator.StringToHash("Strafe");
         private static readonly int MirrorStrafe = Animator.StringToHash("MirrorStrafe");
         private Animator _animator;
+
+        // Generic-клип ходьбы проигрывает мах рук без muscle-ограничений Humanoid-ретаргета —
+        // без гашения амплитуды руки входят в торс (ГД 2026-12-11). Масштаб крутится в Inspector.
+        [SerializeField, Range(0f, 1f)] private float _armSwingScale = 0.55f;
+        private Transform[] _armBones;
+        private Quaternion[] _armRest;
+
+        private void CacheArmRest()
+        {
+            var animator = GetComponentInChildren<Animator>(true);
+            if (animator == null) return;
+            var names = new[] { "shoulder.l", "shoulder.r", "arm_stretch.l", "arm_stretch.r", "forearm_stretch.l", "forearm_stretch.r" };
+            var bones = new System.Collections.Generic.List<Transform>();
+            var rests = new System.Collections.Generic.List<Quaternion>();
+            foreach (var t in animator.GetComponentsInChildren<Transform>(true))
+            {
+                if (System.Array.IndexOf(names, t.name) < 0) continue;
+                bones.Add(t);
+                rests.Add(t.localRotation);
+            }
+            _armBones = bones.ToArray();
+            _armRest = rests.ToArray();
+        }
+
+        private void LateUpdate()
+        {
+            if (_animator == null || _armBones == null || _armBones.Length == 0) return;
+            if (!_animator.GetCurrentAnimatorStateInfo(0).IsName("Walk")) return;
+            for (int i = 0; i < _armBones.Length; i++)
+                _armBones[i].localRotation = Quaternion.SlerpUnclamped(_armRest[i], _armBones[i].localRotation, _armSwingScale);
+        }
 
         private void Move(Vector2 input)
         {
