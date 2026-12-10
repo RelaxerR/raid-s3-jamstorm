@@ -40,10 +40,10 @@ Shader "SecondCatch/School Ripples"
                 float radius = length(p);
                 float edge = abs(radius - lerp(0.045, 0.20, age));
                 float width = max(fwidth(radius), 0.008);
-                half line = 1 - smoothstep(0.009, 0.009 + width, edge);
+                half intensity = 1 - smoothstep(0.009, 0.009 + width, edge);
                 // Short irregular glints keep the disturbance on the water from looking like a target.
                 half arc = smoothstep(-0.72, 0.12, sin(atan2(p.y, p.x) * 3 + age * 4));
-                return line * arc * smoothstep(0, 0.16, age) * (1 - smoothstep(0.65, 1, age));
+                return intensity * arc * smoothstep(0, 0.16, age) * (1 - smoothstep(0.65, 1, age));
             }
 
             half4 Frag(Varyings input) : SV_Target
