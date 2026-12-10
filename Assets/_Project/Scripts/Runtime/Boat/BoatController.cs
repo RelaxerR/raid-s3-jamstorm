@@ -80,6 +80,7 @@ namespace SecondCatch.Boat
         [SerializeField, Min(0f)] private float _lateralResistance = 2.5f;
         [FormerlySerializedAs("_waveDriftResistance")]
         [SerializeField, Min(0.01f)] private float _waveDriftResponse = 1f;
+        private float _currentSpeed;
         private float _longitudinalSpeed;
         private float _yawSpeed;
         public float Mass => Mathf.Max(1f, _mass);
@@ -87,7 +88,7 @@ namespace SecondCatch.Boat
         private float MassRatio => Mass / Mathf.Max(1f, _referenceMass);
 
         public WindController Wind => _wind != null && _wind.isActiveAndEnabled ? _wind : null;
-        public float CurrentSpeed => Velocity.magnitude;
+        public float CurrentSpeed => _currentSpeed;
         public float LongitudinalSpeed => _longitudinalSpeed;
         public bool IsSailing => SailSpeedContribution > 0f || Mathf.Abs(RowingSpeedContribution) > 0f;
         public SailPosition SailPosition => _sail != null ? _sail.Position : SecondCatch.Stations.SailPosition.Folded;
@@ -203,7 +204,11 @@ namespace SecondCatch.Boat
 
         private void AdvanceMotion(float dt)
         {
-            if (IsRespawning || dt <= 0f || (Berth != null && Berth.HoldingDock)) return;
+            if (IsRespawning || dt <= 0f || (Berth != null && Berth.HoldingDock))
+            {
+                _currentSpeed = 0f;
+                return;
+            }
             // Состояния хода и волн независимы; визуальная поверхность не владеет скоростью лодки.
             AdvancePropulsion(dt);
             AdvanceYaw(dt);
@@ -213,18 +218,19 @@ namespace SecondCatch.Boat
             Vector3 displacement = Velocity * dt;
             if (Berth != null)
                 displacement = Berth.KeepClearOfPier(transform, transform.position + displacement, transform.rotation) - transform.position;
-            MoveHull(displacement);
+            Vector3 moved = MoveHull(displacement);
+            _currentSpeed = IsRespawning ? 0f : moved.magnitude / dt;
         }
 
         private Vector3 CoastHalfSize => Vector3.Scale(_coastHull.size, _coastHull.transform.lossyScale) * 0.5f;
 
-        private void MoveHull(Vector3 displacement)
+        private Vector3 MoveHull(Vector3 displacement)
         {
             float distance = displacement.magnitude;
             if (_coastHull == null || distance < 0.00001f)
             {
                 transform.position += displacement;
-                return;
+                return displacement;
             }
 
             // Проверяем весь путь корпуса до перемещения, чтобы не перескочить через тонкий пирс.
@@ -236,7 +242,8 @@ namespace SecondCatch.Boat
             if (Physics.BoxCast(center, halfSize, direction, out RaycastHit hit,
                 hull.rotation, distance + CoastSkin, _coastLayers, QueryTriggerInteraction.Ignore))
             {
-                transform.position += direction * Mathf.Max(0f, hit.distance - CoastSkin);
+                Vector3 allowed = direction * Mathf.Max(0f, hit.distance - CoastSkin);
+                transform.position += allowed;
                 if (hit.collider.TryGetComponent<BoatDamageSource>(out var hazard) && hazard.isActiveAndEnabled)
                 {
                     float closingSpeed = -Vector3.Dot(Velocity, hit.normal);
@@ -245,9 +252,10 @@ namespace SecondCatch.Boat
                 _propulsionVelocity = Vector3.zero;
                 _waveVelocity = Vector3.zero;
                 _longitudinalSpeed = 0f;
-                return;
+                return allowed;
             }
             transform.position += displacement;
+            return displacement;
         }
 
         private void ReleaseSeparatedReefs(Vector3 center, Vector3 halfSize, Quaternion rotation)
@@ -290,7 +298,7 @@ namespace SecondCatch.Boat
         private void AdvanceYaw(float dt)
         {
             float steering = _helm != null ? _helm.CourseCorrection : 0f;
-            float authority = Mathf.Clamp01(CurrentSpeed / Mathf.Max(0.01f, _fullSteeringSpeed));
+            float authority = Mathf.Clamp01(Velocity.magnitude / Mathf.Max(0.01f, _fullSteeringSpeed));
             float reverseFactor = _longitudinalSpeed < 0f ? _reverseSteeringMultiplier : 1f;
             float inertia = Mathf.Max(0.01f, _turnInertiaMultiplier * MassRatio);
             float maximumYaw = Mathf.Max(0f, _turnSpeed) * TurnUpgradeScale / Mathf.Sqrt(inertia);
@@ -363,6 +371,7 @@ namespace SecondCatch.Boat
         public void ResetMotion()
         {
             if (_helm != null) _helm.ResetMotion();
+            _currentSpeed = 0f;
             _longitudinalSpeed = 0f;
             _yawSpeed = 0f;
             _waveVelocity = Vector3.zero;

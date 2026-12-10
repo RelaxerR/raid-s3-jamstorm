@@ -100,6 +100,56 @@ namespace SecondCatch.Tests
         }
 
         [UnityTest]
+        public IEnumerator ReversingAgainstThePierDoesNotSpillTheStationaryNetsCatch()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            var boat = SceneComponent<BoatController>();
+            var zone = SceneComponent<PortZone>();
+            var player = SceneComponent<PlayerController>();
+            var net = SceneComponent<NetStation>();
+            SceneComponent<WaveController>().enabled = false;
+            Vector3 sea = zone.SeaDirection;
+            Vector3 start = zone.GetComponent<BoxCollider>().bounds.center;
+            start.y = boat.transform.position.y;
+            boat.transform.rotation = Quaternion.LookRotation(sea);
+            PlaceBoat(boat, start + sea * 2f);
+
+            PlacePlayer(player, net);
+            Assert.IsTrue(net.TryEnter(player));
+            yield return SetNetState(net, NetState.Deployed);
+            player.ExitStation();
+            PlacePlayer(player, boat.Helm);
+            Assert.IsTrue(boat.Helm.TryEnter(player));
+
+            using var input = new GameViewInputScope();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            Time.timeScale = 3f;
+            try
+            {
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.S));
+                yield return new WaitForSeconds(12f);
+                Assert.IsTrue(zone.CanDock, "The stern must reach the main pier");
+                Assert.Greater(boat.ReverseRowingContribution, 0.2f, "Reverse rowing must still be active");
+                Vector3 stopped = boat.transform.position;
+                const int catchSize = 60;
+                Assert.AreEqual(catchSize, App.Session.TakeSchoolIntoNet(999, catchSize, net.Capacity));
+
+                yield return new WaitForSeconds(6f);
+                Assert.That(Vector3.ProjectOnPlane(boat.transform.position - stopped, Vector3.up).magnitude,
+                    Is.LessThan(0.02f));
+                Assert.AreEqual(catchSize, net.Count, "A stationary net must keep its catch");
+                Assert.That(boat.CurrentSpeed, Is.LessThan(0.05f));
+                Assert.That(net.SpilledThisHaul, Is.Zero);
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                InputSystem.RemoveDevice(keyboard);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator StarterBoatRowsFromPierThroughTwoAvailableSchools()
         {
             yield return StartNewGame();
