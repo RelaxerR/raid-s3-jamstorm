@@ -5,6 +5,7 @@ using SecondCatch.Boat;
 using SecondCatch.Fishing;
 using SecondCatch.Player;
 using SecondCatch.Solo;
+using SecondCatch.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
