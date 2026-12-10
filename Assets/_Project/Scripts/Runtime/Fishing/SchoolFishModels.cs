@@ -6,6 +6,17 @@ namespace SecondCatch.Fishing
     {
         [SerializeField] private GameObject[] _models;
 
+        [SerializeField] private Material _rippleMaterial;
+        [SerializeField] private Mesh _surfaceQuad;
+
+        internal void DrawRipples(Vector3 point, Vector3 normal, Vector3 footprint, MaterialPropertyBlock properties)
+        {
+            if (_rippleMaterial == null || _surfaceQuad == null) return;
+            var render = new RenderParams(_rippleMaterial) { matProps = properties };
+            var plane = Matrix4x4.TRS(point, Quaternion.FromToRotation(Vector3.back, normal), footprint);
+            Graphics.RenderMesh(render, _surfaceQuad, 0, plane);
+        }
+
         internal void AttachSwimmer(Transform marker, int index)
         {
             if (!marker.TryGetComponent(out MeshFilter mesh) || !marker.TryGetComponent(out MeshRenderer previous))

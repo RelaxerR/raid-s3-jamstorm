@@ -29,6 +29,7 @@ namespace SecondCatch.Application
         internal System.Collections.Generic.IReadOnlyList<FishSchool> Schools => _schools ?? System.Array.Empty<FishSchool>();
         public BoatRepairController Repair => _repair;
         internal VoyageAudio Audio => _audio;
+        internal OceanSystem Ocean => _boat != null ? _boat.Waves?.Ocean : null;
         public NetStation Net => _net;
 
         internal bool Docking { get; private set; }
