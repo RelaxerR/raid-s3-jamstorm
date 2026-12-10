@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using SecondCatch.Application;
 using SecondCatch.Boat;
@@ -47,6 +48,17 @@ namespace SecondCatch.Tests
                     foreach (var root in roots)
                         foreach (var component in root.GetComponentsInChildren<Transform>(true))
                             Assert.AreEqual(0, GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(component.gameObject));
+                    Assert.AreEqual(1, roots.SelectMany(root => root.GetComponentsInChildren<AudioListener>())
+                        .Count(listener => listener.isActiveAndEnabled), scene.name);
+                    if (expected[i] == GameScenes.SEA || expected[i] == GameScenes.TUTORIAL)
+                    {
+                        using var port = new SerializedObject(FindInActiveScene<HomePortController>());
+                        var trade = port.FindProperty("_tradeAudio").objectReferenceValue as AudioSource;
+                        Assert.NotNull(trade, scene.name);
+                        Assert.AreEqual("SFX", trade.outputAudioMixerGroup.name, scene.name);
+                        Assert.AreEqual("sfx_coins_sell", port.FindProperty("_sellSound").objectReferenceValue.name);
+                        Assert.AreEqual("sfx_purchase", port.FindProperty("_purchaseSound").objectReferenceValue.name);
+                    }
                     if (expected[i] == GameScenes.MENU)
                         Assert.IsTrue(Array.Exists(roots, root => root.TryGetComponent<UnityEngine.Camera>(out var camera)
                             && camera.isActiveAndEnabled), $"Для отрисовки IMGUI в Player нужна камера в {scene.name}");

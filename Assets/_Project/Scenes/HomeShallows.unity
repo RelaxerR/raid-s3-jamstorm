@@ -134,6 +134,7 @@ GameObject:
   - component: {fileID: 1104}
   - component: {fileID: 1103}
   - component: {fileID: 1105}
+  - component: {fileID: 1106}
   m_Layer: 0
   m_Name: HomeShallowsRoot
   m_TagString: Untagged
@@ -239,11 +240,53 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3350e0821d740d9b075977f985ff952, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runtime::SecondCatch.Application.HomePortController
-  _tradeAudio: {fileID: 0}
-  _sellSound: {fileID: 0}
-  _purchaseSound: {fileID: 0}
+  _tradeAudio: {fileID: 1106}
+  _sellSound: {fileID: 8300000, guid: 5cba09be1113848e0b52b0dfad0fe219, type: 3}
+  _purchaseSound: {fileID: 8300000, guid: 24a91c32c048343f5940b4b3dfc5024b, type: 3}
   _musicPort: {fileID: 8300000, guid: 01e81baa668ab9545a06a9bbb6b7d09c, type: 3}
   _musicGroup: {fileID: -1413524046376438169, guid: 92fa3c2fef6394f7fa54a4f7f5995576, type: 2}
+--- !u!82 &1106
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: -2311519291785982467, guid: 92fa3c2fef6394f7fa54a4f7f5995576, type: 2}
+  m_audioClip: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 0.6
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 6
+  MaxDistance: 24
+  Pan2D: 0
+  rolloffMode: 1
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
 --- !u!82 &1105
 AudioSource:
   m_ObjectHideFlags: 0

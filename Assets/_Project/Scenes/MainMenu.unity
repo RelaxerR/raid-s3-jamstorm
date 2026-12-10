@@ -136,6 +136,7 @@ GameObject:
   - component: {fileID: 1100}
   - component: {fileID: 1101}
   - component: {fileID: 1200}
+  - component: {fileID: 1201}
   m_Layer: 0
   m_Name: MainMenuRoot
   m_TagString: Untagged
@@ -196,3 +197,11 @@ Camera:
   m_TargetEye: 3
   m_HDR: 1
   m_AllowMSAA: 1
+--- !u!81 &1201
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
