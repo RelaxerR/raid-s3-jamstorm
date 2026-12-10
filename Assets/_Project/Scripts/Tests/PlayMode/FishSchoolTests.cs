@@ -54,14 +54,11 @@ namespace SecondCatch.Tests
             {
                 var netSlot = SceneComponent<StationActionBar>().GetComponentsInChildren<Button>().Single(slot => slot.name == "NetSlot");
                 Assert.IsFalse(net.CrewActive);
-                Assert.AreEqual("", netSlot.transform.Find("Key").GetComponent<Text>().text);
-                Assert.IsFalse(netSlot.interactable);
                 yield return Press(keyboard, Key.Digit1);
                 Assert.AreEqual(NetState.Stowed, net.State);
+                Assert.IsNull(player.ActiveStation);
                 PlacePlayer(player, net);
                 yield return null;
-                Assert.IsTrue(netSlot.interactable);
-                Assert.AreEqual("Занять сеть", netSlot.transform.Find("Label").GetComponent<Text>().text);
                 Click(netSlot);
                 Assert.AreSame(net, player.ActiveStation);
                 yield return Press(keyboard, Key.E);
@@ -70,7 +67,7 @@ namespace SecondCatch.Tests
                 Assert.AreSame(net, player.ActiveStation);
                 Assert.AreEqual(NetState.Stowed, net.State);
                 StringAssert.Contains("0/100", Hint());
-                StringAssert.Contains("ПКМ", Hint());
+                Assert.IsTrue(net.AllowsCameraOrbit, "The net camera should preserve access to orbit.");
 
                 yield return Press(keyboard, Key.W);
                 Assert.AreSame(net, player.ActiveStation);

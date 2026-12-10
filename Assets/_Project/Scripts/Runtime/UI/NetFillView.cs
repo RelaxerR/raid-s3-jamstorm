@@ -96,8 +96,6 @@ namespace SecondCatch.UI
                 : new Color(0.3f, 0.8f, 0.6f);
             string loss = _net.SpilledThisHaul > 0 ? $" · ушло на ходу: {_net.SpilledThisHaul}" : "";
             _label.text = $"Сеть {count}/{capacity}" + loss;
-            if (_net.State == NetState.Stowed && !_net.CrewActive)
-                _label.text += _net.Operator != null ? "\nW — опустить сеть" : "\nУ сети: E — занять, W — опустить";
             if (_net.Deployed && count > 0)
                 _label.text += spilling ? "\nУлов уходит! S на станции сети" : "\nПоднять улов: S на станции сети";
             if (_net.LacksFlow)

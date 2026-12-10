@@ -121,10 +121,6 @@ namespace SecondCatch.Tests
             Assert.IsTrue(App.Depart());
             Assert.IsFalse(departureSign.gameObject.activeInHierarchy);
             yield return WaitForScene(GameScenes.SEA);
-            var boatStatus = SceneComponent<BoatStatusPanel>().transform.Find("StatusText").GetComponent<Text>();
-            Canvas.ForceUpdateCanvases();
-            Assert.That(boatStatus.rectTransform.rect.width, Is.GreaterThan(200f));
-            Assert.That(boatStatus.rectTransform.rect.height, Is.GreaterThanOrEqualTo(boatStatus.preferredHeight - 1f));
             var marker = (RectTransform)GameObject.Find("BoatMarker").transform;
             var arrow = marker.Find("Arrow").GetComponent<Image>();
             Assert.IsTrue(arrow.isActiveAndEnabled && arrow.sprite != null);

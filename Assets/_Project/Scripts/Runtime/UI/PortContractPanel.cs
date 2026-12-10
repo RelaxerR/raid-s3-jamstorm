@@ -11,7 +11,6 @@ namespace SecondCatch.UI
         [SerializeField] private Button _action;
         [SerializeField] private Text _actionLabel;
         private HomePortController _port;
-        private Image _fishIcon;
 
         private void Awake() => _action.onClick.AddListener(UseContract);
 
@@ -47,10 +46,6 @@ namespace SecondCatch.UI
             if (session == null) return;
 
             var contract = session.Contract;
-            if (_fishIcon == null)
-                _fishIcon = UiSprites.CreateFishIcon((RectTransform)transform, new Vector2(0.5f, 0.5f), new Vector2(-89f, 57f), 34f);
-            _fishIcon.sprite = UiSprites.FishIcon(contract.FishId);
-            _fishIcon.enabled = contract.State != FishContractState.Closed;
             _terms.text = $"{contract.DisplayName} рыба · {contract.TargetCount} шт. · награда {contract.Reward} монет";
             switch (session.Contract.State)
             {

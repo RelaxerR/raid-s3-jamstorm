@@ -88,8 +88,7 @@ namespace SecondCatch.UI
         }
 
         // Точки доступных косяков и подсказка ближайшего (#97): маршрут к рыбе читается со схемы, без обхода карты наугад.
-        public void RenderSchools(System.Collections.Generic.IReadOnlyList<Vector3> positions, int nearest, string nearestLabel,
-            System.Collections.Generic.IReadOnlyList<bool> contractSchools = null, Sprite targetIcon = null)
+        public void RenderSchools(System.Collections.Generic.IReadOnlyList<Vector3> positions, int nearest, string nearestLabel)
         {
             if (_mapArea == null) return;
             if (_schoolRoot == null)
@@ -128,11 +127,7 @@ namespace SecondCatch.UI
                 Vector2 position = new Vector2(offset.x / Mathf.Max(1f, _worldSize.x) * size.x,
                     offset.z / Mathf.Max(1f, _worldSize.y) * size.y);
                 _schoolDots[i].rectTransform.anchoredPosition = new Vector2(Mathf.Clamp(position.x, -limit.x, limit.x), Mathf.Clamp(position.y, -limit.y, limit.y));
-                bool target = targetIcon != null && contractSchools != null && i < contractSchools.Count && contractSchools[i];
-                _schoolDots[i].sprite = target ? targetIcon : DotSprite();
-                _schoolDots[i].preserveAspect = true;
-                _schoolDots[i].rectTransform.sizeDelta = Vector2.one * (target ? 21f : 8f);
-                _schoolDots[i].color = target ? Color.white : i == nearest ? new Color(1f, 0.88f, 0.48f, 1f) : new Color(1f, 1f, 1f, 0.45f);
+                _schoolDots[i].color = i == nearest ? new Color(1f, 0.88f, 0.48f, 1f) : new Color(1f, 1f, 1f, 0.45f);
             }
             // Статичная строка ближайшего косяка живёт в панели под мини-картой (ГД 2026-12-09), не на самой карте.
             NearestSchoolLabel = nearest >= 0 && nearestLabel != null

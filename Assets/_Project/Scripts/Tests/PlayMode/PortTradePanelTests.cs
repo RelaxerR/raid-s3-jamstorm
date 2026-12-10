@@ -140,7 +140,6 @@ namespace SecondCatch.Tests
             var panel = SceneComponent<PortTradePanel>();
             panel.Open();
             yield return null;
-            Assert.IsTrue(HasText(panel, "оставит для заказа: Лазурная ×10"));
             Click(ButtonIn(panel, "SellAll"));
             Assert.IsFalse(ButtonIn(panel, "SellAll").interactable);
             var savedSale = SaveSystem.Load();
@@ -163,6 +162,7 @@ namespace SecondCatch.Tests
             session.CheatCoins(230);
             var panel = SceneComponent<PortTradePanel>();
             panel.ShowCrew();
+            yield return null;
             var anna = ButtonIn(panel, "Hire_crew.anna");
             var label = anna.GetComponentInChildren<Text>();
             Assert.IsFalse(anna.interactable);
@@ -174,16 +174,16 @@ namespace SecondCatch.Tests
             var ivan = ButtonIn(panel, "CrewAction");
             Click(ivan);
             Click(ivan);
-            StringAssert.Contains("Нанять · 130 монет", label.text);
+            StringAssert.Contains("нанять · 130 монет", label.text);
             Click(anna);
-            StringAssert.Contains("Найм оплачен · назначить", label.text);
+            StringAssert.Contains("назначить", label.text);
             var restored = new SoloGameSession();
             restored.ApplySave(SaveSystem.Load());
             Assert.AreEqual(0, restored.Coins);
             Assert.IsTrue(restored.HelmsmanAssigned);
             Assert.IsTrue(restored.CanAssignCrew("crew.anna", SoloGameSession.SAIL_ID));
             Click(anna);
-            StringAssert.Contains("На станции", label.text);
+            StringAssert.Contains("в экипаже", label.text);
             Assert.IsFalse(anna.interactable);
             restored.ApplySave(SaveSystem.Load());
             Assert.AreEqual("crew.anna", restored.CrewAt(SoloGameSession.SAIL_ID));

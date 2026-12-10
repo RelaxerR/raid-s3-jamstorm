@@ -63,7 +63,8 @@ namespace SecondCatch.Application
             _boat.Health.BindVoyage(_session.Boat, ApplyDamage);
             ApplyUpgradeScales(_boat, _session.Boat);
             SecondCatch.UI.PauseMenu.Ensure();
-            SecondCatch.UI.DevCheatPanel.Ensure();
+            if (Debug.isDebugBuild || UnityEngine.Application.isEditor)
+                SecondCatch.UI.DevCheatPanel.Ensure();
             SecondCatch.UI.ArtelProgressPanel.Ensure();
             SecondCatch.Camera.CameraOcclusionMask.Ensure();
         }

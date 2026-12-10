@@ -45,29 +45,14 @@ namespace SecondCatch.UI
             var toggle = gameObject.AddComponent<Button>();
             toggle.transition = Selectable.Transition.None;
             toggle.onClick.AddListener(() => _collapsed = !_collapsed);
-            rootImage.pixelsPerUnitMultiplier = 5f;
-            var ink = new Color(0.14f, 0.09f, 0.05f);
-            _header = CreateChildText("Header", 20, Vector2.zero, Vector2.zero);
-            var headerRect = _header.rectTransform;
-            headerRect.anchorMin = new Vector2(0f, 1f);
-            headerRect.anchorMax = Vector2.one;
-            headerRect.offsetMin = new Vector2(20f, -42f);
-            headerRect.offsetMax = new Vector2(-20f, -12f);
+            _header = CreateChildText("Header", 18, new Vector2(8f, -8f), new Vector2(-8f, -32f));
             _header.alignment = TextAnchor.UpperLeft;
             _header.fontStyle = FontStyle.Bold;
-            _header.color = ink;
+            _header.color = Color.white;
             if (_status != null)
             {
-                var rect = _status.rectTransform;
-                rect.anchorMin = Vector2.zero;
-                rect.anchorMax = Vector2.one;
-                rect.offsetMin = new Vector2(20f, 14f);
-                rect.offsetMax = new Vector2(-20f, -44f);
-                _status.alignment = TextAnchor.UpperLeft;
-                _status.fontSize = 19;
-                _status.color = ink;
-                _status.resizeTextForBestFit = false;
-                _status.horizontalOverflow = HorizontalWrapMode.Wrap;
+                _status.rectTransform.offsetMin = new Vector2(8f, 8f);
+                _status.rectTransform.offsetMax = new Vector2(-8f, -36f);
             }
         }
 
@@ -138,13 +123,13 @@ namespace SecondCatch.UI
             _status.gameObject.SetActive(!_collapsed);
             if (_collapsed)
             {
-                _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 50f);
+                _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 36f);
                 return;
             }
             if (boat == null)
             {
                 _status.text = "Лодка недоступна";
-                _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _status.preferredHeight + 60f);
+                _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _status.preferredHeight + 44f);
                 return;
             }
             bool sail = boat.SailSpeedContribution > 0f;
@@ -170,12 +155,12 @@ namespace SecondCatch.UI
             string damage = health != null && health.DamageFeedbackActive ? $" · −{health.LastDamage:0} HP" : "";
             string movement = boat.IsRespawning ? "Лодка возвращается в порт"
                 : boat.Wind != null && boat.Wind.IsInOuterCalm ? "К острову на вёслах · W у руля" : $"Движение {source}";
-            string helmsman = boat.HelmActive ? "игрок" : boat.Helm != null && boat.Helm.CrewSteering ? "Иван держит угол руля" : "свободен";
+            string helmsman = boat.HelmActive ? "игрок" : boat.Helm != null && boat.Helm.CrewSteering ? "Иван" : "свободен";
             _status.text = $"Скорость {boat.LongitudinalSpeed:+0.0;-0.0;0.0} · ход {boat.CurrentSpeed:0.0} ед/с{damage}\n" +
                 $"Парус {sailPosition} · {boat.SailAngle:+0;-0;0}°\n" +
                 $"Эффективность вперёд {boat.SailEfficiency:0%}\n{wind}\n" +
                 $"{movement}\n{boat.RowingAvailabilityText}\nРуль · {helmsman} · {steering} {boat.RudderAngle:+0;-0;0}°";
-            _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _status.preferredHeight + 60f);
+            _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _status.preferredHeight + 44f);
         }
     }
 }

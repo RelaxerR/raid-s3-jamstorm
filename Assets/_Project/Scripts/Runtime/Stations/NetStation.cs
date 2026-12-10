@@ -113,10 +113,15 @@ namespace SecondCatch.Stations
             }
         }
 
-        /// <summary>Удалённое управление сетью с руля (action bar): только при нанятом сетевике (ГД 2026-12-08). Ручное у станции (W/S) не затрагивается.</summary>
+        /// <summary>Экипаж управляет сетью издалека. Без экипажа команда занимает ближайшую станцию сети.</summary>
         public void RemoteToggle()
         {
-            if (_voyage == null || !_voyage.Voyaging || !CrewActive) return;
+            if (_voyage == null || !_voyage.Voyaging || Time.timeScale <= 0f) return;
+            if (!CrewActive)
+            {
+                if (Operator == null && Boat != null) TryEnter(Boat.GetComponentInChildren<PlayerController>());
+                return;
+            }
             if (State == NetState.Stowed)
             {
                 State = NetState.Lowering;

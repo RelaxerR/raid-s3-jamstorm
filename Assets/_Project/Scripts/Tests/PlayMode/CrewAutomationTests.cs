@@ -178,14 +178,14 @@ namespace SecondCatch.Tests
             yield return WaitForScene(GameScenes.SEA);
 
             var boat = SceneComponent<BoatController>();
-            var target = GameObject.Find("CrimsonFish");
+            var harpoon = SceneComponent<HarpoonStation>();
+            Transform target = harpoon.FishTarget;
             boat.transform.rotation = Quaternion.LookRotation(Vector3.back);
-            Vector3 position = target.transform.position - boat.transform.forward * 12f;
+            Vector3 position = target.position - boat.transform.forward * 12f;
             position.y = boat.transform.position.y;
             PlaceBoat(boat, position);
             boat.Wind.SetWind(Vector3.forward, 0f, 1f);
-            var harpoon = SceneComponent<HarpoonStation>();
-            Assert.Less(Vector3.Distance(harpoon.Muzzle, target.transform.position), 20f);
+            Assert.Less(Vector3.Distance(harpoon.Muzzle, target.position), 20f);
         }
 
         private static void DeliverOne(SoloGameSession session)

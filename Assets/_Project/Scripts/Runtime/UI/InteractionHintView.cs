@@ -58,18 +58,16 @@ namespace SecondCatch.UI
             if (stationFeedback?.RecentLoss is string loss) lossHint += loss + " · ";
             if (player.ActiveStation is NetStation net)
             {
-                return lossHint + net.Status + "\n" + net.ActionHint + " · E — выйти" + CameraHint;
+                return lossHint + net.Status + "\n" + net.ActionHint + " · E — выйти";
             }
             switch (player.ControlMode)
             {
                 case PlayerControlMode.Helm:
                     // Колесо паруса доступно только с нанятым парусником (ГД 2026-12-09); зум в игре не упоминаем.
                     string sailControl = player.Boat.Sail != null && player.Boat.Sail.CrewActive
-                        ? "ЛКМ по «Парус» или колесо — сменить парус" : "ЛКМ по «Парус» — сменить парус";
-                    string drive = player.Boat.RowingAvailable
-                        ? "W — грести вперёд · S — назад" : "Ход под ветром · сложите парус для гребли";
-                    return lossHint + player.Boat.RowingAvailabilityText + "\n" + drive + "\nA/D — руль · "
-                        + player.Boat.Helm.ExitHint + "\n" + sailControl + CameraHint;
+                        ? "↕ или колесо — парус" : "↕ — парус";
+                    return lossHint + "W/S — гребля · A/D — руль · " + player.Boat.RowingAvailabilityText
+                        + "\n" + player.Boat.Helm.ExitHint + "\n" + sailControl + " · ПКМ — обзор · V — вернуть камеру";
                 case PlayerControlMode.Sail:
                     return lossHint + SailHint(player.Boat)
                         + "\nW/S или колесо — поднять / сложить · авто-трим · Esc / E — выйти" + CameraHint;
@@ -81,8 +79,6 @@ namespace SecondCatch.UI
                 : station is NetStation ? "\nE — занять станцию сетей" : "\nE — взаимодействовать";
             CargoHold barrel = player.GetAvailableBarrel();
             if (barrel != null) action = "\n" + barrel.ReleaseHint;
-            if (player.Boat.Helm != null && player.Boat.Helm.CrewSteering)
-                action += "\nИван держит угол руля. E у руля — взять управление";
             if (deckCatch != null && deckCatch.Count > 0)
             {
                 string catchHint = deckCatch.Feedback ?? $"Клик по рыбе — в бочку · На палубе {deckCatch.Count}";

@@ -13,7 +13,6 @@ namespace SecondCatch.UI
     {
         private RectTransform _root;
         private Text _contract;
-        private Image _fishIcon;
         private Text _hints;
         private float _nextRotate;
         private int _index;
@@ -35,8 +34,6 @@ namespace SecondCatch.UI
             skin.pixelsPerUnitMultiplier = 5f;
             skin.color = Color.white;
             _contract = CreateText("Contract", 23, 0.37f, 1f);
-            _fishIcon = UiSprites.CreateFishIcon(_root, new Vector2(0f, 1f), new Vector2(41f, -38f), 42f);
-            _contract.rectTransform.offsetMin = new Vector2(68f, _contract.rectTransform.offsetMin.y);
             _hints = CreateText("Hints", 21, 0f, 0.37f);
         }
 
@@ -67,8 +64,6 @@ namespace SecondCatch.UI
             if (session != null)
             {
                 var contract = session.Contract;
-                _fishIcon.sprite = UiSprites.FishIcon(contract.FishId);
-                _fishIcon.enabled = contract.State != FishContractState.Closed;
                 string line = contract.State switch
                 {
                     FishContractState.Active => $"Контракт: {contract.DisplayName} {session.ContractProgress}/{contract.TargetCount}\nНаграда {contract.Reward} монет",
