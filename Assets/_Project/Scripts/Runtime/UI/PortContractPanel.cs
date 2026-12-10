@@ -15,11 +15,14 @@ namespace SecondCatch.UI
         private void Awake()
         {
             _action.onClick.AddListener(UseContract);
-            // Окно контрактов — в центр экрана и общий масштаб порта −33% (ГД 2026-12-10).
             var rect = (RectTransform)transform;
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = Vector2.zero;
-            rect.localScale = new Vector3(0.67f, 0.67f, 1f);
+            PortTradePanel.UnifyWindow(rect);
+            PortTradePanel.SetBox((RectTransform)rect.Find("ContractTitle"), 0f, 254f, 660f, 60f);
+            PortTradePanel.SetBox((RectTransform)rect.Find("HarborMasterPortrait"), 0f, 139f, 120f, 120f);
+            PortTradePanel.SetBox(_terms.rectTransform, 0f, -42f, 652f, 202f);
+            PortTradePanel.SetLabel(_terms, 30);
+            _terms.alignment = TextAnchor.MiddleCenter;
+            PortTradePanel.PlaceButton(_action, -151f, -255f, 290f, 64f, 26);
         }
 
         internal void AddCloseButton(Button template, UnityEngine.Events.UnityAction closePanel)
@@ -28,9 +31,8 @@ namespace SecondCatch.UI
             close.name = "CloseContract";
             close.onClick = new Button.ButtonClickedEvent();
             close.onClick.AddListener(closePanel);
-            var actionRect = (RectTransform)_action.transform;
-            actionRect.anchoredPosition = new Vector2(-114f, actionRect.anchoredPosition.y);
-            ((RectTransform)close.transform).anchoredPosition = new Vector2(114f, actionRect.anchoredPosition.y);
+            PortTradePanel.PlaceButton(close, 151f, -255f, 250f, 64f, 26);
+            close.GetComponentInChildren<Text>(true).text = "Закрыть";
             close.gameObject.SetActive(true);
         }
 
