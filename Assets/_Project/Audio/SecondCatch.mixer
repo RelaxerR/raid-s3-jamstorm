@@ -86,6 +86,10 @@ AudioMixerController:
     name: AmbienceVolume
   - guid: 620f1d66723c44b1ab72eea6591d0271
     name: MusicVolume
+  - guid: 035da5b3ca3544451b10679a06106487
+    name: EffectsVolume
+  - guid: 94c3df581df3d4673a075becb1482334
+    name: InterfaceVolume
   m_AudioMixerGroupViews:
   - guids:
     - 48eacbd35af47401c95b732032120845

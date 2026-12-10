@@ -34,6 +34,8 @@ namespace SecondCatch.Tests
             Click(ButtonNamed(tutorial, "Next"));
             Assert.AreEqual(1f, Time.timeScale);
 
+            var startingPlayer = SceneComponent<PlayerController>();
+            Assert.AreSame(boat.Helm, startingPlayer.GetAvailableStation(), "The tutorial helm must be reachable from spawn");
             yield return PassBuoys(tutorial, boat);
             Assert.AreEqual(TutorialController.Step.Sail, tutorial.CurrentStep);
             Assert.IsTrue(tutorial.GetComponentsInChildren<Text>().Any(label => label.text.Contains("↕")));
@@ -69,6 +71,10 @@ namespace SecondCatch.Tests
             }
             Assert.IsTrue(tutorial.SailorSaved, "Моряк должен присоединиться к команде");
             Assert.AreEqual("crew.anna", session.CrewAt(SoloGameSession.SAIL_ID));
+            Transform crewModel = boat.transform.Find("crew.anna");
+            Assert.IsNotNull(crewModel, "The rescued sailor appears aboard.");
+            Assert.IsTrue(crewModel.GetComponentInChildren<Animator>().isHuman);
+            Assert.IsFalse(GameObject.Find("SailorPOI").transform.Find("Sailor").gameObject.activeSelf);
             Assert.AreEqual(TutorialController.Step.Fishing, tutorial.CurrentStep);
             Assert.IsTrue(tutorial.GetComponentsInChildren<Text>().Any(label => label.text.Contains("Колесо вверх")));
             Click(ButtonNamed(tutorial, "Next"));

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using NUnit.Framework;
 using SecondCatch.Application;
+using SecondCatch.Solo;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -16,8 +17,13 @@ namespace SecondCatch.Tests
             var port = SceneComponent<HomePortController>();
             var portAmbience = FindLoop(port, "amb_port_quiet");
             Assert.AreEqual("Ambience", portAmbience.outputAudioMixerGroup.name);
+            var mixer = portAmbience.outputAudioMixerGroup.audioMixer;
+            foreach (var volume in new[] { "MusicVolume", "AmbienceVolume", "EffectsVolume", "InterfaceVolume" })
+                Assert.IsTrue(mixer.GetFloat(volume, out _), $"Mixer parameter {volume} is unavailable");
+            var portMusic = FindLoop(port, "mus_port_theme");
+            Assert.AreEqual("Music", portMusic.outputAudioMixerGroup.name);
             Assert.IsTrue(SceneComponent<AudioListener>().isActiveAndEnabled);
-            yield return WaitFor(() => portAmbience.isPlaying, "Port ambience did not start");
+            yield return WaitFor(() => portAmbience.isPlaying && portMusic.isPlaying, "Port loops did not start");
 
             port.Depart();
             yield return WaitForScene(GameScenes.SEA);
@@ -27,11 +33,21 @@ namespace SecondCatch.Tests
             var shore = FindLoop(voyage, "amb_shore_waves");
             Assert.AreEqual("Ambience", ocean.outputAudioMixerGroup.name);
             Assert.AreEqual("Ambience", shore.outputAudioMixerGroup.name);
-            yield return WaitFor(() => ocean.isPlaying && shore.isPlaying, "Sea ambience did not start at departure");
+            var seaMusic = FindLoop(voyage, "mus_sea_theme");
+            Assert.AreEqual("Music", seaMusic.outputAudioMixerGroup.name);
+            yield return WaitFor(() => ocean.isPlaying && shore.isPlaying && seaMusic.isPlaying, "Sea loops did not start at departure");
             yield return new WaitForSecondsRealtime(0.25f);
             Assert.That(ocean.volume, Is.EqualTo(0.018f).Within(0.0001f));
             AssertCreakSource(voyage.transform.Find("Port Creak"), -1);
             AssertCreakSource(voyage.transform.Find("Starboard Creak"), 1);
+
+            var pursuitMusic = FindLoop(voyage, "mus_spirit_theme_02");
+            Assert.AreSame(seaMusic.outputAudioMixerGroup, pursuitMusic.outputAudioMixerGroup);
+            Assert.IsFalse(pursuitMusic.isPlaying);
+            while (App.Session.Cargo.Count < App.Session.Cargo.Capacity)
+                Assert.IsTrue(App.Session.CatchFish(FishCargo.AzureFish));
+            yield return WaitFor(() => pursuitMusic.isPlaying && !seaMusic.isPlaying,
+                "The approaching spirit must replace the sea theme");
         }
 
         private static void AssertCreakSource(Transform emitter, int side)

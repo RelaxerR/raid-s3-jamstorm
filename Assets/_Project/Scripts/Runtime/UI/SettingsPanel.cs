@@ -3,12 +3,15 @@ using UnityEngine.UI;
 
 namespace SecondCatch.UI
 {
-    /// <summary>Попап настроек по центру: слайдеры окружения/музыки и mute.</summary>
+    /// <summary>Настройки громкости игры и звуковых шин.</summary>
     public sealed class SettingsPanel : MonoBehaviour
     {
         private static SettingsPanel _instance;
+        private Slider _master;
         private Slider _ambience;
         private Slider _music;
+        private Slider _effects;
+        private Slider _interface;
         private Toggle _mute;
 
         public static bool IsOpen => _instance != null && _instance.gameObject.activeSelf;
@@ -39,25 +42,31 @@ namespace SecondCatch.UI
             var dim = UiFactory.CreatePanel(root, "Dim", Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.6f));
             UiFactory.Stretch(dim.rectTransform);
             dim.raycastTarget = true;
-            // Координаты ГД 2026-12-10 (Play-подбор): панель pivot Bottom Left, дети относительно центра панели.
-            var panel = UiFactory.CreatePanel(root, "Panel", new Vector2(-390.5f, -206f), new Vector2(620f, 380f), new Color(0.08f, 0.08f, 0.1f, 0.97f));
+            // Структура v0.3.4 (5 шин громкости) + шрифт Templegarten ГД 2026-12-10.
+            var panel = UiFactory.CreatePanel(root, "Panel", Vector2.zero, new Vector2(620f, 500f), new Color(0.05f, 0.05f, 0.07f, 0.97f));
             var pr = panel.rectTransform;
-            pr.pivot = new Vector2(0f, 0f);
             UiFactory.CreateText(pr, "Title", "Настройки", 40, TextAnchor.MiddleCenter, Color.white, font)
-                .rectTransform.anchoredPosition = new Vector2(0f, 150f);
+                .rectTransform.anchoredPosition = new Vector2(0f, 205f);
 
-            Label(pr, "Громкость окружения", new Vector2(-150f, 9.2f), font);
-            _ambience = UiFactory.CreateSlider(pr, "Ambience", new Vector2(255.5f, 9.2f), new Vector2(300f, 24f),
-                GameSettings.Ambience, v => GameSettings.Set(v, GameSettings.Music, GameSettings.Mute));
-            Label(pr, "Громкость музыки", new Vector2(-150f, -46.7f), font);
-            _music = UiFactory.CreateSlider(pr, "Music", new Vector2(255.5f, -46.7f), new Vector2(300f, 24f),
-                GameSettings.Music, v => GameSettings.Set(GameSettings.Ambience, v, GameSettings.Mute));
-            _mute = UiFactory.CreateToggle(pr, "Mute", "Без звука", new Vector2(-40.5f, -111.9f),
-                GameSettings.Mute, m => GameSettings.Set(GameSettings.Ambience, GameSettings.Music, m), font, 30);
-            var muteLabel = _mute.GetComponentInChildren<Text>();
-            if (muteLabel != null) muteLabel.rectTransform.anchoredPosition = new Vector2(188.3f, 0f);
-            UiFactory.CreateButton(pr, "Close", "Закрыть", new Vector2(80.5f, -168.6f), new Vector2(240f, 50f), Hide, 30, font);
+            _master = VolumeRow(pr, "Master", "Общая громкость", 140f, GameSettings.Master, font);
+            _music = VolumeRow(pr, "Music", "Громкость музыки", 85f, GameSettings.Music, font);
+            _ambience = VolumeRow(pr, "Ambience", "Громкость окружения", 30f, GameSettings.Ambience, font);
+            _effects = VolumeRow(pr, "Effects", "Игровые звуки", -25f, GameSettings.Effects, font);
+            _interface = VolumeRow(pr, "Interface", "Звуки интерфейса", -80f, GameSettings.Interface, font);
+            _mute = UiFactory.CreateToggle(pr, "Mute", "Без звука", new Vector2(-130f, -135f),
+                GameSettings.Mute, _ => SaveValues(), font, 30);
+            UiFactory.CreateButton(pr, "Close", "Закрыть", new Vector2(0f, -205f), new Vector2(240f, 50f), Hide, 30, font);
         }
+
+        private Slider VolumeRow(RectTransform parent, string name, string label, float y, float value, Font font)
+        {
+            Label(parent, label, new Vector2(-150f, y), font);
+            return UiFactory.CreateSlider(parent, name, new Vector2(135f, y), new Vector2(275f, 24f),
+                value, _ => SaveValues());
+        }
+
+        private void SaveValues() => GameSettings.Set(
+            _master.value, _ambience.value, _music.value, _effects.value, _interface.value, _mute.isOn);
 
         private static void Label(RectTransform parent, string text, Vector2 pos, Font font)
         {
@@ -69,6 +78,9 @@ namespace SecondCatch.UI
 
         private void Refresh()
         {
+            _master.SetValueWithoutNotify(GameSettings.Master);
+            _effects.SetValueWithoutNotify(GameSettings.Effects);
+            _interface.SetValueWithoutNotify(GameSettings.Interface);
             _ambience.SetValueWithoutNotify(GameSettings.Ambience);
             _music.SetValueWithoutNotify(GameSettings.Music);
             _mute.SetIsOnWithoutNotify(GameSettings.Mute);

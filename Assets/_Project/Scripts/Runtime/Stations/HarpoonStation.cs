@@ -15,6 +15,8 @@ namespace SecondCatch.Stations
         [SerializeField] private UnityEngine.Camera _camera;
         [SerializeField] private Transform _launcher;
         [SerializeField] private Collider _target;
+        [SerializeField] private Transform _patrolBody;
+        [SerializeField] private SchoolFishModels _fishModels;
         private Collider _patrolFish;
         private RaycastHit[] _fishHits = new RaycastHit[32];
         [SerializeField] private GameObject _carcass;
@@ -22,6 +24,7 @@ namespace SecondCatch.Stations
         [SerializeField] private Material _lineMaterial;
         [SerializeField] private AudioSource _feedbackAudio;
         [SerializeField] private AudioClip _lossSound;
+        [SerializeField] private AudioClip _lineSnapSound;
         [SerializeField] private AudioClip _aimSound;
         [SerializeField] private AudioClip _shotSound;
         [SerializeField] private AudioClip _hitSound;
@@ -35,6 +38,8 @@ namespace SecondCatch.Stations
         private HarpoonLine _fight;
         private float _openingDistanceLeft;
         private Vector3 _openingDirection;
+        private SkinnedMeshRenderer _bow;
+        private int _drawShape;
         private LineRenderer _line;
         private LineRenderer _shotHead;
         private Color _normalLineColor;
@@ -101,6 +106,10 @@ namespace SecondCatch.Stations
 
             _patrolCenter = _target.transform.position;
             _patrolFish = _target;
+            if (_patrolBody != null) _fishModels?.AttachSwimmer(_patrolBody, 0);
+            _bow = _launcher.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            _drawShape = _bow != null ? _bow.sharedMesh.GetBlendShapeIndex("Key 1") : -1;
+            if (_drawShape >= 0) _bow.SetBlendShapeWeight(_drawShape, 100f);
             _lineProperties = new MaterialPropertyBlock();
             _line = gameObject.AddComponent<LineRenderer>();
             _line.sharedMaterial = _lineMaterial;
@@ -156,6 +165,11 @@ namespace SecondCatch.Stations
             // Гарпун виден только после покупки в верфи (ГД 2026-12-08).
             bool owned = session?.HarpoonOwned == true;
             if (_launcher != null && _launcher.gameObject.activeSelf != owned) _launcher.gameObject.SetActive(owned);
+            if (owned && _drawShape >= 0)
+            {
+                float draw = _bow.GetBlendShapeWeight(_drawShape);
+                if (draw < 100f) _bow.SetBlendShapeWeight(_drawShape, Mathf.MoveTowards(draw, 100f, 100f * Time.deltaTime / ShotCooldown));
+            }
             _carcass.SetActive(session?.UniqueFishCount > 0);
             _target.gameObject.SetActive(voyaging
                 && (RecentLoss == null || Time.time >= _feedbackUntil));
@@ -309,8 +323,7 @@ namespace SecondCatch.Stations
                 && Vector3.Distance(muzzle, aimPoint) <= LineLength
                 && !TryHitObstacle(new Ray(muzzle, aimPoint - muzzle), Vector3.Distance(muzzle, aimPoint), out _);
             if (!shot || Time.time < _nextShot) return;
-            _nextShot = Time.time + ShotCooldown;
-            _traceUntil = Time.time + TraceSeconds;
+            BeginShot();
             _voyage.Audio?.Play(_shotSound, 0.5f);
             _shotOrigin = muzzle;
             _shotEnd = Vector3.MoveTowards(muzzle, aimPoint, LineLength);
@@ -413,15 +426,16 @@ namespace SecondCatch.Stations
             }
             else
             {
-                LoseFish(outcome == HarpoonOutcome.Broken ? "Леска оборвалась" : "Рыба сорвалась на пределе лески");
+                if (outcome == HarpoonOutcome.Broken) LoseFish("Леска оборвалась", _lineSnapSound);
+                else LoseFish("Рыба сорвалась на пределе лески");
             }
         }
 
-        private void LoseFish(string reason)
+        private void LoseFish(string reason, AudioClip sound = null)
         {
             RecentLoss = reason;
             SetFeedback(reason);
-            _feedbackAudio.PlayOneShot(_lossSound);
+            _feedbackAudio.PlayOneShot(sound != null ? sound : _lossSound);
             _target.gameObject.SetActive(false);
             _target = _patrolFish;
             LogTransition(reason);
@@ -456,12 +470,13 @@ namespace SecondCatch.Stations
 
         private void AutoShot()
         {
-            if (Time.time < _nextShot || !_target.gameObject.activeSelf) return;
+            if (_cast || WillReplace || Time.time < _nextShot || !_target.gameObject.activeSelf) return;
             Vector3 muzzle = Muzzle;
-            Vector3 fish = _target.transform.position;
-            if (Vector3.Distance(muzzle, fish) > LineLength) return;
-            _nextShot = Time.time + ShotCooldown;
-            _traceUntil = Time.time + TraceSeconds;
+            Vector3 fish = _target.bounds.center;
+            Vector3 shot = fish - muzzle;
+            if (shot.sqrMagnitude > LineLength * LineLength
+                || TryHitObstacle(new Ray(muzzle, shot), shot.magnitude, out _)) return;
+            BeginShot();
             _voyage.Audio?.Play(_shotSound, 0.5f);
             _shotOrigin = muzzle;
             _shotEnd = fish;
@@ -472,13 +487,12 @@ namespace SecondCatch.Stations
         private void AutoStow()
         {
             if (!Secured || !_voyage.Voyaging) return;
-            bool replacing = WillReplace;
-            if (!_voyage.Session.TryStowUniqueFish(replacing)) return;
+            if (!_voyage.Session.TryStowUniqueFish()) return;
             CardOpen = Secured = false;
             _nextShot = Time.time + ShotCooldown;
             _target.gameObject.SetActive(true);
             _carcass.SetActive(true);
-            SetFeedback(replacing ? "Туша заменена" : "Багряная рыба на палубе");
+            SetFeedback("Багряная рыба на палубе");
             LogTransition(_feedback);
         }
 
@@ -486,6 +500,13 @@ namespace SecondCatch.Stations
         {
             _feedback = feedback;
             _feedbackUntil = Time.time + 2.5f;
+        }
+
+        private void BeginShot()
+        {
+            _nextShot = Time.time + ShotCooldown;
+            _traceUntil = Time.time + TraceSeconds;
+            if (_drawShape >= 0) _bow.SetBlendShapeWeight(_drawShape, 0f);
         }
 
         private void RenderLine()

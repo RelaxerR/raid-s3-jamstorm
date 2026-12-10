@@ -235,6 +235,56 @@ namespace SecondCatch.Tests
             Assert.AreEqual(capacity - leak - azureCount - 15, session.Cargo.Count);
         }
 
+        [TestCase(4, 2)]
+        [TestCase(6, 4)]
+        [TestCase(9, 7)]
+        public void SellAllKeepsTheActiveOrderAcrossBarrelsAndPaysOnlyForTheSurplus(int first, int second)
+        {
+            var session = new SoloGameSession();
+            session.ApplySave(new SessionSave
+            {
+                saveVersion = 1, contractState = (int)FishContractState.Active,
+                b0id = FishCargo.AzureFish, b0 = first, b1id = FishCargo.AzureFish, b1 = second,
+                bxid = FishCargo.PredatorFish, bx = 2, uniqueFish = 1,
+            });
+            Assert.AreEqual(first, session.Cargo.First.Count);
+            Assert.AreEqual(second, session.Cargo.Second.Count);
+            int reserved = System.Math.Min(FishContract.Target, first + second);
+            long expected = 2L * SoloGameSession.PREDATOR_FISH_PRICE + SoloGameSession.UNIQUE_FISH_PRICE
+                + (first + second - reserved) * SoloGameSession.AZURE_FISH_PRICE;
+            Assert.AreEqual(expected, session.SaleValue);
+            Assert.IsTrue(session.Sell());
+            Assert.AreEqual(expected, session.Coins);
+            Assert.AreEqual(1, session.CrimsonFins);
+            Assert.AreEqual(reserved, session.ContractProgress);
+            Assert.AreEqual(reserved, session.Cargo.Count);
+            Assert.IsFalse(session.CanSell);
+            Assert.IsFalse(session.Sell());
+            Assert.AreEqual(reserved == FishContract.Target, session.DeliverContract());
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        public void SellAllReservesOneCrimsonTrophyAndItsFinForDelivery(int trophies)
+        {
+            var session = new SoloGameSession();
+            session.ApplySave(new SessionSave
+            {
+                saveVersion = 1, contractStage = 4, contractState = (int)FishContractState.Active,
+                contractsDelivered = 4, shipTier = 1, uniqueFish = trophies,
+            });
+            long extraValue = (trophies - 1) * SoloGameSession.UNIQUE_FISH_PRICE;
+            Assert.AreEqual(extraValue, session.SaleValue);
+            Assert.AreEqual(trophies > 1, session.Sell());
+            Assert.AreEqual(extraValue, session.Coins);
+            Assert.AreEqual(trophies - 1, session.CrimsonFins);
+            Assert.AreEqual(1, session.UniqueFishCount);
+            Assert.IsFalse(session.CanSell);
+            Assert.IsTrue(session.DeliverContract());
+            Assert.AreEqual(extraValue + 120, session.Coins);
+            Assert.AreEqual(trophies, session.CrimsonFins);
+        }
+
         [Test]
         public void SellingRequiredFishRemovesProgress()
         {

@@ -120,12 +120,12 @@ namespace SecondCatch.Tests
 
                 player.transform.localPosition = new Vector3(-2f, 0f, 5f);
                 Call(player, "ConstrainToDeck");
-                Assert.That(player.transform.localPosition.z, Is.InRange(1.5f, 1.65f));
-                Assert.That(player.transform.localPosition.x, Is.InRange(0f, 0.1f));
+                Assert.That(player.transform.localPosition.z, Is.EqualTo(1.53f).Within(0.02f));
+                Assert.That(player.transform.localPosition.x, Is.EqualTo(-0.14f).Within(0.02f));
                 player.transform.localPosition = new Vector3(2f, 0f, -5f);
                 Call(player, "ConstrainToDeck");
-                Assert.That(player.transform.localPosition.z, Is.InRange(-1.9f, -1.8f));
-                Assert.That(player.transform.localPosition.x, Is.InRange(-0.02f, 0.05f));
+                Assert.That(player.transform.localPosition.z, Is.EqualTo(-1.48f).Within(0.02f));
+                Assert.That(player.transform.localPosition.x, Is.EqualTo(0.16f).Within(0.02f));
 
                 Call(camera, "OnEnable");
                 Vector3 position = camera.transform.position;

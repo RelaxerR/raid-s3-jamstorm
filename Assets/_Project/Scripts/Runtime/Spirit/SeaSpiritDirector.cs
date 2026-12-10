@@ -27,6 +27,9 @@ namespace SecondCatch.Spirit
 
         private GameObject _activeSpirit;
         private AudioSource _spiritAudio;
+        private Animator _spiritAnimator;
+        private static readonly int AttackAnimation = Animator.StringToHash("Base Layer.Attack");
+        private static readonly int SwimAnimation = Animator.StringToHash("Base Layer.Swim");
         private float _nextAttackTime;
         private bool _spawnedThisVoyage;
         private float _spawnThresholdRatio;
@@ -122,6 +125,7 @@ namespace SecondCatch.Spirit
             _activeSpirit = Instantiate(_spiritPrefab, position,
                 Quaternion.LookRotation(direction, Vector3.up), transform);
             _spiritAudio = _activeSpirit.GetComponent<AudioSource>();
+            _spiritAnimator = _activeSpirit.GetComponentInChildren<Animator>();
             _nextAttackTime = Time.time;
             _spawnedThisVoyage = true;
             SpawnCount++;
@@ -140,6 +144,7 @@ namespace SecondCatch.Spirit
 
             if (offset.magnitude <= Mathf.Max(0.1f, _attackDistance) && Time.time >= _nextAttackTime)
             {
+                if (_spiritAnimator != null) _spiritAnimator.CrossFadeInFixedTime(AttackAnimation, 0.08f);
                 if (_spiritAudio != null && _attackSound != null)
                     _spiritAudio.PlayOneShot(_attackSound, 0.8f);
                 _boat.TakeDamage(Mathf.Max(1, _attackDamage));
@@ -151,6 +156,11 @@ namespace SecondCatch.Spirit
         private void StartRetreat()
         {
             _retreating = true;
+            if (_spiritAnimator != null)
+            {
+                _spiritAnimator.updateMode = AnimatorUpdateMode.UnscaledTime;
+                _spiritAnimator.CrossFadeInFixedTime(SwimAnimation, 0.08f);
+            }
             _retreatRemaining = Mathf.Max(0f, _retreatSeconds);
             Vector2 dir = Random.insideUnitCircle.normalized;
             if (dir.sqrMagnitude < 0.001f) dir = Vector2.right;
@@ -180,6 +190,7 @@ namespace SecondCatch.Spirit
             Destroy(_activeSpirit);
             _activeSpirit = null;
             _spiritAudio = null;
+            _spiritAnimator = null;
         }
     }
 }

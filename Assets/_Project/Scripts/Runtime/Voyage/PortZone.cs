@@ -14,7 +14,9 @@ namespace SecondCatch.Application
         [SerializeField] private Collider _hull;
         [SerializeField] private Material _markerMaterial;
         [SerializeField] private Transform _pierDeck;
+        [SerializeField] private Renderer[] _berthVisuals;
         private BoxCollider _zone;
+        private readonly Transform[] _endMarkers = new Transform[2];
         private Vector3 _seaDir = Vector3.forward;
         private bool _dockPress;
         private bool _boatInZone;
@@ -33,6 +35,36 @@ namespace SecondCatch.Application
             _zone = GetComponent<BoxCollider>();
             FitToPier();
             CreateMarker();
+        }
+
+        internal Vector3 KeepClearOfPier(Transform boat, Vector3 position, Quaternion rotation)
+        {
+            if (_pierDeck == null || (!_boatInZone && !_voyage.Docking)) return position;
+            // Under helm control only the stern-first approach needs the extra rudder clearance.
+            // Bow-first and side-on navigation keep the existing coast sweep.
+            if (!_voyage.Docking && Vector3.Dot(rotation * Vector3.forward, _seaDir) <= 0f) return position;
+            Vector3 edge = transform.position - _seaDir * (_zone.size.z * 0.5f);
+            if (Vector3.Dot(boat.position - edge, _seaDir) < 0f) return position;
+
+            // Project the authored hull, rudder and lamp at the proposed pose. Their differing
+            // widths matter on angled approaches near the ends of the pier.
+            Quaternion turn = rotation * Quaternion.Inverse(boat.rotation);
+            Vector3 along = transform.right;
+            float correction = 0f;
+            foreach (var part in _berthVisuals)
+            {
+                Bounds local = part.localBounds;
+                var t = part.transform;
+                Vector3 center = position + turn * (t.TransformPoint(local.center) - boat.position) - edge;
+                Vector3 x = turn * t.TransformVector(Vector3.right * local.extents.x);
+                Vector3 y = turn * t.TransformVector(Vector3.up * local.extents.y);
+                Vector3 z = turn * t.TransformVector(Vector3.forward * local.extents.z);
+                float Reach(Vector3 axis) => Mathf.Abs(Vector3.Dot(axis, x)) + Mathf.Abs(Vector3.Dot(axis, y))
+                    + Mathf.Abs(Vector3.Dot(axis, z));
+                if (Mathf.Abs(Vector3.Dot(center, along)) < _zone.size.x * 0.5f + Reach(along))
+                    correction = Mathf.Max(correction, Reach(_seaDir) - Vector3.Dot(center, _seaDir) + 0.025f);
+            }
+            return position + _seaDir * correction;
         }
 
         // Зона растягивается вдоль дека со стороны моря; при сдвиге дека ГД зона следует за ним.
@@ -75,17 +107,34 @@ namespace SecondCatch.Application
 
         private void CreateMarker()
         {
-            var marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            marker.name = "DockZoneMarker";
-            marker.transform.SetParent(transform, false);
-            marker.transform.localPosition = _zone.center;
-            marker.transform.localScale = new Vector3(_zone.size.x, 0.15f, _zone.size.z);
-            var collider = marker.GetComponent<Collider>();
-            collider.enabled = false;
-            Destroy(collider);
-            var renderer = marker.GetComponent<Renderer>();
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.sharedMaterial = _markerMaterial;
+            for (int i = 0; i < _endMarkers.Length; i++)
+            {
+                var marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                marker.name = i == 0 ? "DockZoneLeftEdge" : "DockZoneRightEdge";
+                marker.transform.SetParent(transform, false);
+                float x = (i - 0.5f) * _zone.size.x;
+                marker.transform.localPosition = _zone.center + Vector3.right * x;
+                marker.transform.localScale = new Vector3(0.12f, 0.02f, _zone.size.z);
+                var collider = marker.GetComponent<Collider>();
+                collider.enabled = false;
+                Destroy(collider);
+                var renderer = marker.GetComponent<Renderer>();
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.sharedMaterial = _markerMaterial;
+                _endMarkers[i] = marker.transform;
+            }
+        }
+
+        private void LateUpdate()
+        {
+            var ocean = _voyage != null ? _voyage.Ocean : null;
+            if (ocean == null) return;
+            foreach (var marker in _endMarkers)
+            {
+                Vector3 position = marker.position;
+                position.y = ocean.GetWaterHeight(position, out _, out _) + 0.04f;
+                marker.position = position;
+            }
         }
 
         private void FixedUpdate()

@@ -28,7 +28,11 @@ namespace SecondCatch.Stations
         public virtual bool AllowsCameraOrbit => true;
         public Vector3 InteractionPosition => _interactionPoint != null ? _interactionPoint.position : transform.position;
 
-        public float DistanceSquared(PlayerController player) => (player.transform.position - InteractionPosition).sqrMagnitude;
+        public float DistanceSquared(PlayerController player)
+        {
+            Vector3 offset = player.transform.position - InteractionPosition;
+            return Vector3.ProjectOnPlane(offset, player.Boat.transform.up).sqrMagnitude;
+        }
 
         public virtual bool CanEnter(PlayerController player) => isActiveAndEnabled && _boat != null && _boat.isActiveAndEnabled && !_boat.IsRespawning
             && player != null && player.isActiveAndEnabled && player.Boat == _boat && Operator == null

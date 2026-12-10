@@ -180,12 +180,12 @@ namespace SecondCatch.Tests
             Set(Boat, "_propulsionVelocity", Vector3.forward);
             Set(Boat, "_movementResistance", 0f);
             Call(Boat, "AdvancePropulsion", 0.1f);
-            float withoutResistance = Boat.CurrentSpeed;
+            float withoutResistance = Boat.LongitudinalSpeed;
             Assert.That(withoutResistance, Is.InRange(0.9f, 0.9999f));
             Set(Boat, "_propulsionVelocity", Vector3.forward);
             Set(Boat, "_movementResistance", 2f);
             Call(Boat, "AdvancePropulsion", 0.1f);
-            Assert.Less(Boat.CurrentSpeed, withoutResistance);
+            Assert.Less(Boat.LongitudinalSpeed, withoutResistance);
         }
 
         [Test]

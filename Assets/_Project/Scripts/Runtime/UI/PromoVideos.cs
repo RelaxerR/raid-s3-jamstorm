@@ -135,12 +135,20 @@ namespace SecondCatch.UI
             player.targetTexture = rt;
             player.isLooping = true;
             player.playOnAwake = true;
-            // Громкость через AudioSource надёжнее, чем audioOutputMode.None; 0 — немой фон.
-            player.audioOutputMode = VideoAudioOutputMode.AudioSource;
-            var audio = raw.gameObject.AddComponent<AudioSource>();
-            audio.volume = withAudio ? 1f : 0f;
-            audio.playOnAwake = false;
-            player.SetTargetAudioSource(0, audio);
+            if (withAudio)
+            {
+                // Озвученный фон меню (ГД 2026-12-10): звук ролика через AudioSource.
+                player.audioOutputMode = VideoAudioOutputMode.AudioSource;
+                var audio = raw.gameObject.AddComponent<AudioSource>();
+                audio.volume = 1f;
+                audio.playOnAwake = false;
+                player.SetTargetAudioSource(0, audio);
+            }
+            else
+            {
+                player.audioOutputMode = VideoAudioOutputMode.None;
+                player.controlledAudioTrackCount = 0;
+            }
             player.Play();
             Backgrounds.Add(raw.gameObject);
             return raw.gameObject;

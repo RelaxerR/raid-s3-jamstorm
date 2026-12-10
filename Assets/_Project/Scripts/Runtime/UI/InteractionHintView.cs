@@ -29,17 +29,19 @@ namespace SecondCatch.UI
         public void Render(PlayerController player, DeckCatch deckCatch = null, HarpoonStation stationFeedback = null)
         {
             if (_label == null) return;
-            // Панель скейлится под текст, чтобы строки не выходили за края (ГД 2026-12-10).
-            var root = transform as RectTransform;
-            if (root == null) root = gameObject.AddComponent<RectTransform>();
-            root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _label.preferredHeight + 16f);
-            if (player == null) { _label.text = "Управление недоступно"; return; }
+            _label.text = GetHint(player, deckCatch, stationFeedback);
+            if (transform is RectTransform panel)
+                panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _label.preferredHeight + 16f);
+        }
+
+        private static string GetHint(PlayerController player, DeckCatch deckCatch, HarpoonStation stationFeedback)
+        {
+            if (player == null) return "Управление недоступно";
             if (player.CanDock)
             {
                 string tap = player.ActiveStation != null ? "Короткое E / Esc — выйти со станции"
                     : player.GetAvailableStation() != null ? "Короткое E — занять станцию" : "WASD — перемещение";
-                _label.text = "Удержание E — пришвартоваться\n" + tap;
-                return;
+                return "Удержание E — пришвартоваться\n" + tap;
             }
             if (player.ActiveStation is HarpoonStation harpoon)
             {
@@ -50,15 +52,13 @@ namespace SecondCatch.UI
                     : harpoon.CardOpen ? "Выберите действие"
                     : harpoon.Secured ? "ЛКМ по рыбе — открыть карточку"
                     : "ЛКМ — выстрел";
-                _label.text = harpoon.Status + "\n" + controls + " · Esc / E — выйти";
-                return;
+                return harpoon.Status + "\n" + controls + " · Esc / E — выйти";
             }
             string lossHint = deckCatch != null && deckCatch.HasRecentLoss ? "Рыба упала за борт · " : "";
             if (stationFeedback?.RecentLoss is string loss) lossHint += loss + " · ";
             if (player.ActiveStation is NetStation net)
             {
-                _label.text = lossHint + net.Status + "\n" + net.ActionHint + " · E — выйти";
-                return;
+                return lossHint + net.Status + "\n" + net.ActionHint + " · E — выйти";
             }
             switch (player.ControlMode)
             {
@@ -66,13 +66,11 @@ namespace SecondCatch.UI
                     // Колесо паруса доступно только с нанятым парусником (ГД 2026-12-09); зум в игре не упоминаем.
                     string sailControl = player.Boat.Sail != null && player.Boat.Sail.CrewActive
                         ? "↕ или колесо — парус" : "↕ — парус";
-                    _label.text = lossHint + "W/S — гребля · A/D — руль · " + player.Boat.RowingAvailabilityText
+                    return lossHint + "W/S — гребля · A/D — руль · " + player.Boat.RowingAvailabilityText
                         + "\n" + player.Boat.Helm.ExitHint + "\n" + sailControl + " · ПКМ — обзор · V — вернуть камеру";
-                    return;
                 case PlayerControlMode.Sail:
-                    _label.text = lossHint + SailHint(player.Boat)
+                    return lossHint + SailHint(player.Boat)
                         + "\nW/S или колесо — поднять / сложить · авто-трим · Esc / E — выйти" + CameraHint;
-                    return;
             }
             StationInteraction station = player.GetAvailableStation();
             string action = station == null ? "" : station is HelmStation ? "\nE — управлять рулём"
@@ -84,10 +82,9 @@ namespace SecondCatch.UI
             if (deckCatch != null && deckCatch.Count > 0)
             {
                 string catchHint = deckCatch.Feedback ?? $"Клик по рыбе — в бочку · На палубе {deckCatch.Count}";
-                _label.text = lossHint + "WASD — перемещение" + action + "\n" + catchHint + CameraHint;
-                return;
+                return lossHint + "WASD — перемещение" + action + "\n" + catchHint + CameraHint;
             }
-            _label.text = lossHint + "WASD — перемещение" + action + CameraHint;
+            return lossHint + "WASD — перемещение" + action + CameraHint;
         }
     }
 }
