@@ -132,6 +132,57 @@ namespace SecondCatch.Tests
         }
 
         [Test]
+        public void OldActiveFinalOrderMigratesToNewFinalAndUnlocksBarkas()
+        {
+            // v0.3.2: семь сдач, активный финальный заказ на багряный трофей (старая стадия 7).
+            var old = new SessionSave
+            {
+                contractStage = 7, contractState = (int)FishContractState.Active, contractsDelivered = 7,
+                uniqueFish = 1,
+            };
+            var session = new SoloGameSession();
+            session.ApplySave(old);
+            Assert.AreEqual(9, session.Contract.Stage);
+            Assert.AreEqual(FishContractState.Active, session.Contract.State);
+            Assert.AreEqual(9, session.ContractsDelivered);
+            Assert.AreEqual(SoloGameSession.UNIQUE_FISH_ID, session.Contract.FishId);
+
+            Assert.IsTrue(session.DeliverContract(), "Перенесённый финал сдаётся один раз");
+            Assert.AreEqual(10, session.ContractsDelivered);
+            Assert.AreEqual(FishContractState.Closed, session.Contract.State);
+            Assert.IsTrue(session.TierUnlocked(1), "Баркас открыт после сдачи перенесённого финала");
+
+            var reloaded = new SoloGameSession();
+            reloaded.ApplySave(SaveSystem.Deserialize(UnityEngine.JsonUtility.ToJson(session.ToSave())));
+            Assert.AreEqual(FishContractState.Closed, reloaded.Contract.State);
+            Assert.AreEqual(10, reloaded.ContractsDelivered);
+            Assert.IsTrue(reloaded.TierUnlocked(1));
+        }
+
+        [Test]
+        public void OldCompletedEightStageChainDoesNotResellTheFinalTrophy()
+        {
+            // v0.3.2: цепочка из 8 контрактов завершена, финал уже оплачен.
+            var old = new SessionSave
+            {
+                contractStage = 7, contractState = (int)FishContractState.Closed, contractsDelivered = 8,
+            };
+            var session = new SoloGameSession();
+            session.ApplySave(old);
+            Assert.AreEqual(9, session.Contract.Stage);
+            Assert.AreEqual(FishContractState.Closed, session.Contract.State);
+            Assert.AreEqual(10, session.ContractsDelivered, "Завершённая старая цепочка засчитывает всю новую");
+            Assert.IsTrue(session.TierUnlocked(1), "Баркас открыт без повторной сдачи финала");
+            Assert.IsFalse(session.CanAcceptContract);
+
+            var reloaded = new SoloGameSession();
+            reloaded.ApplySave(SaveSystem.Deserialize(UnityEngine.JsonUtility.ToJson(session.ToSave())));
+            Assert.AreEqual(FishContractState.Closed, reloaded.Contract.State);
+            Assert.AreEqual(10, reloaded.ContractsDelivered);
+            Assert.IsFalse(reloaded.CanAcceptContract);
+        }
+
+        [Test]
         public void SellingRequiredFishRemovesProgress()
         {
             var session = new SoloGameSession();

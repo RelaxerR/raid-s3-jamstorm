@@ -28,44 +28,47 @@ namespace SecondCatch.EditorTools
                 originalScenes.Add(sc.path);
             }
             string activePath = EditorSceneManager.GetActiveScene().path;
-            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-
-            // OceanSystem строит сетку и материал в Awake, который в edit-mode не вызывается — без этого кадр остаётся без воды.
-            foreach (var wave in Object.FindObjectsByType<WaveController>(FindObjectsSortMode.None))
-            {
-                if (wave.Ocean == null) continue;
-                var so = new SerializedObject(wave);
-                wave.Ocean.ConfigureAmplitudeField(wave.Center,
-                    so.FindProperty("_calmRadius").floatValue,
-                    so.FindProperty("_maximumForceRadius").floatValue,
-                    so.FindProperty("_centerAmplitude").floatValue,
-                    so.FindProperty("_outerAmplitude").floatValue);
-            }
-            foreach (var ocean in Object.FindObjectsByType<OceanSystem>(FindObjectsSortMode.None))
-                ocean.BuildOcean();
-
-            var port = GameObject.Find("PortBuildings");
-            Bounds bounds = port != null ? RendererBounds(port) : new Bounds(Vector3.zero, new Vector3(24f, 6f, 24f));
-            Vector3 center = bounds.center;
-
-            var camGO = new GameObject("DiaryCam");
-            var cam = camGO.AddComponent<UnityEngine.Camera>();
-            cam.fieldOfView = 55f;
-            cam.nearClipPlane = 0.3f;
-            cam.farClipPlane = 2000f;
-            cam.clearFlags = CameraClearFlags.Skybox;
-            // Шейдер воды берёт глубину камеры для пены у берега и градиента глубины.
-            cam.depthTextureMode |= DepthTextureMode.Depth;
-            cam.transform.position = center + new Vector3(-6f, bounds.size.y * 0.5f + 13f, bounds.size.z * 0.5f + 18f);
-            cam.transform.LookAt(center + Vector3.up * 1.5f);
 
             var labelRotations = new List<(Transform transform, Quaternion rotation)>();
             var canvasStates = new List<(Canvas canvas, bool enabled)>();
             RenderTexture previousActive = RenderTexture.active;
+            GameObject camGO = null;
+            UnityEngine.Camera cam = null;
             RenderTexture rt = null;
             Texture2D tex = null;
             try
             {
+                EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+
+                // OceanSystem строит сетку и материал в Awake, который в edit-mode не вызывается — без этого кадр остаётся без воды.
+                foreach (var wave in Object.FindObjectsByType<WaveController>(FindObjectsSortMode.None))
+                {
+                    if (wave.Ocean == null) continue;
+                    var so = new SerializedObject(wave);
+                    wave.Ocean.ConfigureAmplitudeField(wave.Center,
+                        so.FindProperty("_calmRadius").floatValue,
+                        so.FindProperty("_maximumForceRadius").floatValue,
+                        so.FindProperty("_centerAmplitude").floatValue,
+                        so.FindProperty("_outerAmplitude").floatValue);
+                }
+                foreach (var ocean in Object.FindObjectsByType<OceanSystem>(FindObjectsSortMode.None))
+                    ocean.BuildOcean();
+
+                var port = GameObject.Find("PortBuildings");
+                Bounds bounds = port != null ? RendererBounds(port) : new Bounds(Vector3.zero, new Vector3(24f, 6f, 24f));
+                Vector3 center = bounds.center;
+
+                camGO = new GameObject("DiaryCam");
+                cam = camGO.AddComponent<UnityEngine.Camera>();
+                cam.fieldOfView = 55f;
+                cam.nearClipPlane = 0.3f;
+                cam.farClipPlane = 2000f;
+                cam.clearFlags = CameraClearFlags.Skybox;
+                // Шейдер воды берёт глубину камеры для пены у берега и градиента глубины.
+                cam.depthTextureMode |= DepthTextureMode.Depth;
+                cam.transform.position = center + new Vector3(-6f, bounds.size.y * 0.5f + 13f, bounds.size.z * 0.5f + 18f);
+                cam.transform.LookAt(center + Vector3.up * 1.5f);
+
                 // Подписи зданий — legacy TextMesh: читаемая сторона противоположна +Z, поэтому разворачиваем +Z от камеры кадра.
                 foreach (var comp in Object.FindObjectsByType<Component>(FindObjectsSortMode.None))
                 {
@@ -107,9 +110,9 @@ namespace SecondCatch.EditorTools
                 // Сцена после снимка остаётся неотличимой от исходной, иначе правки попадут в ассет при следующем сохранении.
                 foreach (var (transform, rotation) in labelRotations) transform.rotation = rotation;
                 foreach (var (canvas, enabled) in canvasStates) canvas.enabled = enabled;
-                cam.targetTexture = null;
+                if (cam != null) cam.targetTexture = null;
                 RenderTexture.active = previousActive;
-                Object.DestroyImmediate(camGO);
+                if (camGO != null) Object.DestroyImmediate(camGO);
                 if (rt != null) { rt.Release(); Object.DestroyImmediate(rt); }
                 if (tex != null) Object.DestroyImmediate(tex);
 

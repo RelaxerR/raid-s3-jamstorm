@@ -556,6 +556,10 @@ namespace SecondCatch.Solo
                 // иначе финал закроет цепочку раньше 10 сдач и Баркас не откроется.
                 if ((FishContractState)s.contractState != FishContractState.Closed)
                     delivered = Math.Max(delivered, stage);
+                else if (stage == FishContract.StageCount - 1)
+                    // Завершённая восьмиэтапная цепочка v0.3.2: финал уже оплачен — засчитываем всю новую цепочку,
+                    // иначе игрок повторно сдаёт багряный трофей ради Баркаса.
+                    delivered = FishContract.StageCount;
             }
             Contract.Restore(stage, (FishContractState)s.contractState);
             ContractsDelivered = delivered;
