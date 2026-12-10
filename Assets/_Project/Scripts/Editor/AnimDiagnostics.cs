@@ -21,24 +21,66 @@ namespace SecondCatch.EditorTools
             sb.AppendLine("MODEL mapped human bones=" + hd.human.Length);
             foreach (var h in hd.human) sb.AppendLine("  " + h.humanName + " -> " + h.boneName);
 
-            Sample(sb, "CURRENT_RENAMED_HUMANOID", "Assets/_Project/Art/Models/Fisherman/Animations/Dwarf Walk.fbx");
+            try
+            {
+                Sample(sb, "CURRENT_DWARF_WALK", "Assets/_Project/Art/Models/Fisherman/Animations/Dwarf Walk.fbx");
+                SampleExternal(sb, "-diagnosticNativeWalk", compareRigTypes: true);
+                SampleExternal(sb, "-diagnosticReferenceWalk", compareRigTypes: false);
+            }
+            finally
+            {
+                Debug.Log("ANIMDIAG_BEGIN\n" + sb + "ANIMDIAG_END");
+            }
+        }
 
-            const string tmpDir = "Assets/_Project/Art/TempDiag";
-            Directory.CreateDirectory(tmpDir);
-            File.Copy(@"C:\Users\Пользователь\Downloads\Walking (1).fbx", tmpDir + "/walk1_native.fbx", true);
-            AssetDatabase.ImportAsset(tmpDir + "/walk1_native.fbx");
-            var imp = (ModelImporter)AssetImporter.GetAtPath(tmpDir + "/walk1_native.fbx");
-            imp.animationType = ModelImporterAnimationType.Generic;
-            imp.SaveAndReimport();
-            Sample(sb, "NATIVE_GENERIC", tmpDir + "/walk1_native.fbx");
-            imp.animationType = ModelImporterAnimationType.Human;
-            imp.SaveAndReimport();
-            Sample(sb, "NATIVE_HUMANOID", tmpDir + "/walk1_native.fbx");
-            File.Copy(@"C:\Users\Пользователь\Desktop\Raid3\raid-s3-jamstorm\.qwen\tmp\dwarfwalk_old_good.fbx", tmpDir + "/old_good.fbx", true);
-            AssetDatabase.ImportAsset(tmpDir + "/old_good.fbx");
-            Sample(sb, "OLD_GOOD_HUMANOID", tmpDir + "/old_good.fbx");
+        private static void SampleExternal(StringBuilder report, string option, bool compareRigTypes)
+        {
+            var args = System.Environment.GetCommandLineArgs();
+            int index = System.Array.IndexOf(args, option);
+            if (index < 0) return;
+            if (index + 1 >= args.Length || !File.Exists(args[index + 1]))
+            {
+                report.AppendLine(option + ": sample file not found");
+                return;
+            }
 
-            Debug.Log("ANIMDIAG_BEGIN\n" + sb + "ANIMDIAG_END");
+            string folder = "AnimationDiagnostic-" + System.Guid.NewGuid().ToString("N");
+            string path = "Assets/" + folder;
+            AssetDatabase.CreateFolder("Assets", folder);
+            try
+            {
+                string sample = path + "/Sample.fbx";
+                File.Copy(args[index + 1], sample);
+                AssetDatabase.ImportAsset(sample, ImportAssetOptions.ForceSynchronousImport);
+                if (!compareRigTypes)
+                {
+                    Sample(report, "REFERENCE_WALK", sample);
+                    return;
+                }
+                if (AssetImporter.GetAtPath(sample) is not ModelImporter importer)
+                {
+                    report.AppendLine(option + ": no model importer");
+                    return;
+                }
+                importer.animationType = ModelImporterAnimationType.Generic;
+                importer.SaveAndReimport();
+                Sample(report, "NATIVE_GENERIC", sample);
+                importer.animationType = ModelImporterAnimationType.Human;
+                importer.SaveAndReimport();
+                Sample(report, "NATIVE_HUMANOID", sample);
+            }
+            catch (IOException exception)
+            {
+                report.AppendLine(option + ": " + exception.Message);
+            }
+            catch (System.UnauthorizedAccessException exception)
+            {
+                report.AppendLine(option + ": " + exception.Message);
+            }
+            finally
+            {
+                AssetDatabase.DeleteAsset(path);
+            }
         }
 
         private static void Sample(StringBuilder sb, string label, string clipPath)
