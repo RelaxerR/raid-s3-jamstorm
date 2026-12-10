@@ -456,9 +456,10 @@ namespace SecondCatch.Solo
             {
                 long value = UniqueSaleValue;
                 foreach (FishBarrel barrel in Cargo.Barrels) value += (long)barrel.Count * PriceOf(barrel.FishId);
-                return value;
+                return value - (long)ReservedForBulkSale * PriceOf(Contract.FishId);
             }
         }
+        private int ReservedForBulkSale => Contract.State == FishContractState.Active ? ContractProgress : 0;
         private long UniqueSaleValue => (long)UniqueFishCount * UNIQUE_FISH_PRICE;
         public bool CanBuySpeedUpgrade => InPort && Boat.SpeedLevel < BoatState.MaxSpeedLevel
             && Coins >= SpeedUpgradePrices[Boat.SpeedLevel];
@@ -468,9 +469,16 @@ namespace SecondCatch.Solo
         {
             if (!CanSell) return false;
             Coins += SaleValue;
-            CrimsonFins += UniqueFishCount;
-            Cargo.Clear();
-            UniqueFishCount = 0;
+            int reserved = ReservedForBulkSale;
+            int reservedTrophies = Contract.Kind == ContractKind.Unique ? reserved : 0;
+            CrimsonFins += UniqueFishCount - reservedTrophies;
+            UniqueFishCount = reservedTrophies;
+            foreach (FishBarrel barrel in Cargo.Barrels)
+            {
+                int keep = barrel.FishId == Contract.FishId ? Math.Min(barrel.Count, reserved) : 0;
+                barrel.Remove(barrel.Count - keep);
+                reserved -= keep;
+            }
             Revision++;
             return true;
         }
@@ -519,7 +527,8 @@ namespace SecondCatch.Solo
 
         public SessionSave ToSave() => new SessionSave
         {
-            saveVersion = 1,
+            saveVersion = 2,
+            portCrew = SavePortCrew(),
             coins = Coins, wood = Wood, speedLevel = Boat.SpeedLevel, hullLevel = Boat.HullLevel,
             shipTier = Boat.ShipTier, uniqueFish = UniqueFishCount, crimsonFins = CrimsonFins, scales = Scales,
             extraBarrel = Cargo.HasExtraBarrel, lineUpgraded = HarpoonLineUpgraded, lineLevel = LineLevel,
@@ -530,6 +539,16 @@ namespace SecondCatch.Solo
             contractStage = Contract.Stage, contractState = (int)Contract.State,
             contractsDelivered = ContractsDelivered
         };
+
+        private CrewReservation[] SavePortCrew()
+        {
+            if (!InPort || _hired.Count == 0) return null;
+            var reservations = new List<CrewReservation>(_hired.Count);
+            foreach (CrewMember member in CrewRoster.All)
+                if (IsHired(member.Id))
+                    reservations.Add(new CrewReservation { id = member.Id, assigned = CrewAt(member.StationId) == member.Id });
+            return reservations.ToArray();
+        }
 
         public void ApplySave(SessionSave s)
         {
@@ -543,9 +562,9 @@ namespace SecondCatch.Solo
             if (s.secondBarrel || s.b1 > 0 || !string.IsNullOrEmpty(s.b1id)) Cargo.AddSecondBarrel();
             if (s.extraBarrel || s.bx > 0 || !string.IsNullOrEmpty(s.bxid)) Cargo.AddExtraBarrel();
             Cargo.Clear();
-            if (s.b0 > 0 && s.b0id != null) Cargo.Add(s.b0id, s.b0, out _);
-            if (s.b1 > 0 && s.b1id != null) Cargo.Add(s.b1id, s.b1, out _);
-            if (s.bx > 0 && s.bxid != null) Cargo.Add(s.bxid, s.bx, out _);
+            if (s.b0 > 0 && FishCargo.SpeciesIndex(s.b0id) >= 0) Cargo.First.Add(s.b0id, s.b0);
+            if (s.b1 > 0 && FishCargo.SpeciesIndex(s.b1id) >= 0) Cargo.Second.Add(s.b1id, s.b1);
+            if (s.bx > 0 && FishCargo.SpeciesIndex(s.bxid) >= 0) Cargo.Extra.Add(s.bxid, s.bx);
             // Миграция цепочки v0.3.2 (8 стадий): зубатка вставлена на 5 и 8 — старый заказ сохраняет идентичность.
             int stage = s.contractStage;
             int delivered = s.contractsDelivered;
@@ -566,8 +585,15 @@ namespace SecondCatch.Solo
             // Миграция: старая завершённая цепочка (5 контрактов) — открываем следующий новый контракт, сохраняя сдачи.
             if (Contract.State == FishContractState.Closed && ContractsDelivered < FishContract.StageCount)
                 Contract.Restore(ContractsDelivered, FishContractState.Available);
-            // Найм действует на рейс: сохранение в порту означает полный пул таверны без нанятых.
             ReleaseVoyageCrew();
+            if (s.portCrew != null)
+                foreach (CrewReservation reservation in s.portCrew)
+                {
+                    CrewMember member = CrewRoster.Member(reservation?.id);
+                    if (member == null) continue;
+                    _hired.Add(member.Id);
+                    if (reservation.assigned) _crewStations.Assign(member.Id, member.StationId);
+                }
             Phase = VoyagePhase.InPort;
             Revision++;
         }

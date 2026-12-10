@@ -131,8 +131,13 @@ namespace SecondCatch.Application
         public bool ReturnToPort()
         {
             if (IsLoading || _voyage == null || !_voyage.TryDock()) return false;
-            if (!IsTutorial) SaveSystem.Save(Session);
+            SavePortState();
             return true;
+        }
+
+        internal void SavePortState()
+        {
+            if (!IsTutorial && Session?.InPort == true) SaveSystem.Save(Session);
         }
 
         private bool Navigate(string scene, Action commit)

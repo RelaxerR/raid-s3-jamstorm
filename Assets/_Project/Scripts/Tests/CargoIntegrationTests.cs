@@ -22,7 +22,7 @@ namespace SecondCatch.Tests
 
             var panel = LoadPrefab<PortTradePanel>("UI/PortTradePanel");
             using var panelData = new SerializedObject(panel);
-            foreach (string property in new[] { "_tradeBody", "_cargo", "_coins", "_speedUpgrade",
+            foreach (string property in new[] { "_tradeBody", "_cargo", "_coins", "_saleHint",
                 "_open", "_close", "_sellFish", "_sellAll", "_buyUpgrade", "_depart", "_menu" })
                 Assert.NotNull(panelData.FindProperty(property).objectReferenceValue, property);
 

@@ -42,7 +42,7 @@ namespace SecondCatch.Application
             }
         }
 
-        public bool AcceptContract() => Session?.AcceptContract() == true;
+        public bool AcceptContract() => ConfirmTrade(Session?.AcceptContract() == true);
         public bool DeliverContract() => ConfirmTrade(Session?.DeliverContract() == true, _sellSound);
         public void Depart() => GameApplication.Instance?.Depart();
         public void OpenMenu() => GameApplication.Instance?.OpenMenu();
@@ -62,14 +62,14 @@ namespace SecondCatch.Application
         }
 
         public bool HireHelmsman() => ConfirmTrade(Session?.HireHelmsman() == true, _purchaseSound);
-        public bool AssignHelmsman() => Session?.AssignHelmsman() == true;
+        public bool AssignHelmsman() => AssignCrew(SoloGameSession.HELMSMAN_ID, SoloGameSession.HELM_ID);
         public void SelectSailor()
         {
             if (Session?.HasSailor == true) AssignSailor();
             else HireSailor();
         }
         public bool HireSailor() => ConfirmTrade(Session?.HireSailor() == true, _purchaseSound);
-        public bool AssignSailor() => Session?.AssignSailor() == true;
+        public bool AssignSailor() => AssignCrew(SoloGameSession.SAILOR_ID, SoloGameSession.BARREL_ID);
         public void SelectCrew(string crewId)
         {
             var member = CrewRoster.Member(crewId);
@@ -78,13 +78,15 @@ namespace SecondCatch.Application
             else HireCrew(crewId);
         }
         public bool HireCrew(string crewId) => ConfirmTrade(Session?.HireCrew(crewId) == true, _purchaseSound);
-        public bool AssignCrew(string crewId, string stationId) => Session?.AssignCrew(crewId, stationId) == true;
+        public bool AssignCrew(string crewId, string stationId) => ConfirmTrade(Session?.AssignCrew(crewId, stationId) == true);
         public bool BuyWood() => ConfirmTrade(Session?.BuyWood() == true, _purchaseSound);
 
-        private bool ConfirmTrade(bool completed, AudioClip sound)
+        private bool ConfirmTrade(bool completed, AudioClip sound = null)
         {
-            if (completed && _tradeAudio != null && sound != null) _tradeAudio.PlayOneShot(sound);
-            return completed;
+            if (!completed) return false;
+            GameApplication.Instance.SavePortState();
+            if (_tradeAudio != null && sound != null) _tradeAudio.PlayOneShot(sound);
+            return true;
         }
     }
 }

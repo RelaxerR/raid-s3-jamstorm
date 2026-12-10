@@ -72,20 +72,31 @@ namespace SecondCatch.Tests
         }
 
         [Test]
-        public void SavedSessionRestoresTheFullTavernPool()
+        public void PreDepartureSaveKeepsPaidCrewAndOnlyTheirChosenAssignments()
         {
             var session = new SoloGameSession();
-            DeliverContracts(session, 2);
-            Earn(session, 300);
-            Assert.IsTrue(session.HireCrew(SoloGameSession.HELMSMAN_ID));
-            Assert.IsTrue(session.AssignCrew(SoloGameSession.HELMSMAN_ID, SoloGameSession.HELM_ID));
-            SessionSave save = session.ToSave();
+            session.CheatSetContracts(2);
+            session.CheatCoins(230);
+            Assert.IsTrue(session.HireHelmsman());
+            Assert.IsTrue(session.AssignHelmsman());
+            Assert.IsTrue(session.HireCrew("crew.anna"));
+
             var restored = new SoloGameSession();
-            restored.ApplySave(save);
-            Assert.IsFalse(restored.HasHelmsman);
-            Assert.IsFalse(restored.HelmsmanAssigned);
-            Assert.AreEqual(session.Coins, restored.Coins);
-            Assert.IsTrue(restored.CanHireCrew(SoloGameSession.HELMSMAN_ID));
+            restored.ApplySave(session.ToSave());
+            Assert.AreEqual(0, restored.Coins);
+            Assert.IsTrue(restored.HelmsmanAssigned);
+            Assert.IsTrue(restored.IsHired("crew.anna"));
+            Assert.IsTrue(restored.CanAssignCrew("crew.anna", SoloGameSession.SAIL_ID));
+            Assert.IsFalse(restored.HireCrew("crew.anna"));
+            Assert.IsTrue(restored.AssignCrew("crew.anna", SoloGameSession.SAIL_ID));
+            restored.Depart();
+            Assert.AreEqual("crew.anna", restored.CrewAt(SoloGameSession.SAIL_ID));
+            restored.Dock();
+            var afterVoyage = new SoloGameSession();
+            afterVoyage.ApplySave(restored.ToSave());
+            Assert.IsFalse(afterVoyage.IsHired("crew.anna"));
+            Assert.IsFalse(afterVoyage.HasHelmsman);
+            Assert.IsNull(afterVoyage.CrewAt(SoloGameSession.SAIL_ID));
         }
 
         private static void DeliverOne(SoloGameSession session)

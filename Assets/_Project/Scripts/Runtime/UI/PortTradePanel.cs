@@ -21,7 +21,7 @@ namespace SecondCatch.UI
         [SerializeField] private Text _wood;
         [SerializeField] private Text _buyWoodLabel;
         [SerializeField] private Text _buyUpgradeLabel;
-        [SerializeField] private Text _speedUpgrade;
+        [SerializeField] private Text _saleHint;
         [SerializeField] private Button _open;
         [SerializeField] private Button _close;
         [SerializeField] private Button _sellFish;
@@ -66,7 +66,7 @@ namespace SecondCatch.UI
             _buyUpgrade.gameObject.SetActive(false);
             _buyBarrel.gameObject.SetActive(false);
             _buyHarpoonLine.gameObject.SetActive(false);
-            if (_speedUpgrade != null) _speedUpgrade.gameObject.SetActive(false);
+            _saleHint.gameObject.SetActive(false);
             // При 1000×620 вторая строка ресурсов обрезалась vertical truncate (#87).
             if (_wood != null)
             {
@@ -299,8 +299,9 @@ namespace SecondCatch.UI
         {
             if (!_hubMode || _port.Session?.InPort != true) return;
             Close();
-            _crewCoins.text = _coins.text;
             _crewBody.gameObject.SetActive(true);
+            _renderedRevision = long.MinValue;
+            Refresh();
         }
 
         public void ShowContract() => _contract.gameObject.SetActive(true);
@@ -392,7 +393,10 @@ namespace SecondCatch.UI
             if (_crewCoins != null) _crewCoins.text = _coins.text;
             _wood.text = $"Древесина: {session.Wood} · Плавники: {session.CrimsonFins} · Чешуя: {session.Scales}";
             _buyWoodLabel.text = $"Купить древесину · {session.WoodPrice} монет";
-            _speedUpgrade.text = $"Скорость {session.Boat.SpeedLevel}/{BoatState.MaxSpeedLevel} · тяга ×{session.Boat.SpeedMultiplier:0.00}";
+            bool hasOrder = session.Contract.State == FishContractState.Active;
+            _saleHint.gameObject.SetActive(hasOrder);
+            if (hasOrder)
+                _saleHint.text = $"«Продать всё» оставит для заказа: {session.Contract.DisplayName} ×{session.ContractProgress}";
             _buyUpgradeLabel.text = session.Boat.SpeedLevel < BoatState.MaxSpeedLevel
                 ? $"Купить · {SoloGameSession.SpeedUpgradePrices[session.Boat.SpeedLevel]} монет"
                 : "Куплено";
@@ -406,18 +410,19 @@ namespace SecondCatch.UI
             {
                 bool can = session.CanHireCrew(row.member.Id)
                     || session.CanAssignCrew(row.member.Id, row.member.StationId);
-                row.button.interactable = can;
-                row.button.image.color = can ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.7f);
-                string status = !session.IsUnlocked(row.member)
-                    ? $"Нужен контракт {row.member.UnlockContracts}"
-                    : row.member.StationId == SoloGameSession.HARPOON_ID && !session.HarpoonOwned
-                        ? "Нужен гарпун"
-                        : !session.IsHired(row.member.Id)
-                            ? $"нанять · {row.member.Price} монет"
-                            : session.CrewAt(row.member.StationId) == row.member.Id
-                                ? "в экипаже ✓" : "назначить";
-                row.label.text = $"{row.member.Name} · {row.member.StationLabel} · {status}\n{row.member.Description}";
+                SetAvailable(row.button, can);
+                row.label.text = $"{row.member.Name} · {row.member.StationLabel} · {CrewStatus(session, row.member)}\n{row.member.Description}";
             }
+        }
+
+        private static string CrewStatus(SoloGameSession session, CrewMember member)
+        {
+            if (!session.IsUnlocked(member)) return $"Нужен контракт {member.UnlockContracts}";
+            if (member.StationId == SoloGameSession.HARPOON_ID && !session.HarpoonOwned) return "Нужен гарпун";
+            if (session.IsHired(member.Id))
+                return session.CrewAt(member.StationId) == member.Id ? "На станции" : "Найм оплачен · назначить";
+            if (session.Coins < member.Price) return $"Не хватает {member.Price - session.Coins} монет";
+            return $"Нанять · {member.Price} монет";
         }
     }
 }

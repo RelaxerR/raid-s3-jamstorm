@@ -8,6 +8,7 @@ using SecondCatch.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using SecondCatch.Solo;
@@ -124,6 +125,72 @@ namespace SecondCatch.Tests
         }
 
         [UnityTest]
+        public IEnumerator BulkSaleAndContractDeliveryPersistBeforeLeavingThePort()
+        {
+            yield return StartNewGame();
+            var session = App.Session;
+            session.ApplySave(new SessionSave
+            {
+                saveVersion = 1, b0id = FishCargo.AzureFish, b0 = 12,
+                b1id = FishCargo.PredatorFish, b1 = 2,
+            });
+            var port = SceneComponent<HomePortController>();
+            Assert.IsTrue(port.AcceptContract());
+            Assert.AreEqual((int)FishContractState.Active, SaveSystem.Load().contractState);
+            var panel = SceneComponent<PortTradePanel>();
+            panel.Open();
+            yield return null;
+            Assert.IsTrue(HasText(panel, "оставит для заказа: Лазурная ×10"));
+            Click(ButtonIn(panel, "SellAll"));
+            Assert.IsFalse(ButtonIn(panel, "SellAll").interactable);
+            var savedSale = SaveSystem.Load();
+            Assert.AreEqual(FishContract.Target, savedSale.b0);
+            Assert.AreEqual(0, savedSale.b1);
+            Assert.AreEqual(30, savedSale.coins);
+            Assert.IsTrue(port.DeliverContract());
+            var savedDelivery = SaveSystem.Load();
+            Assert.AreEqual(66, savedDelivery.coins);
+            Assert.AreEqual(0, savedDelivery.b0);
+            Assert.AreEqual(1, savedDelivery.contractsDelivered);
+            Assert.AreEqual((int)FishContractState.Available, savedDelivery.contractState);
+        }
+
+        [UnityTest]
+        public IEnumerator AnnaShowsTheContractLockThenHiresOnceAndAssignsAlongsideIvan()
+        {
+            yield return StartNewGame();
+            var session = App.Session;
+            session.CheatCoins(230);
+            var panel = SceneComponent<PortTradePanel>();
+            panel.ShowCrew();
+            var anna = ButtonIn(panel, "Hire_crew.anna");
+            var label = anna.GetComponentInChildren<Text>();
+            Assert.IsFalse(anna.interactable);
+            StringAssert.Contains("Нужен контракт 1", label.text);
+            ExecuteEvents.Execute(anna.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
+            Assert.AreEqual(230, session.Coins);
+            session.CheatSetContracts(2);
+            yield return null;
+            var ivan = ButtonIn(panel, "CrewAction");
+            Click(ivan);
+            Click(ivan);
+            StringAssert.Contains("Нанять · 130 монет", label.text);
+            Click(anna);
+            StringAssert.Contains("Найм оплачен · назначить", label.text);
+            var restored = new SoloGameSession();
+            restored.ApplySave(SaveSystem.Load());
+            Assert.AreEqual(0, restored.Coins);
+            Assert.IsTrue(restored.HelmsmanAssigned);
+            Assert.IsTrue(restored.CanAssignCrew("crew.anna", SoloGameSession.SAIL_ID));
+            Click(anna);
+            StringAssert.Contains("На станции", label.text);
+            Assert.IsFalse(anna.interactable);
+            restored.ApplySave(SaveSystem.Load());
+            Assert.AreEqual("crew.anna", restored.CrewAt(SoloGameSession.SAIL_ID));
+            Assert.AreEqual(0, restored.Coins);
+        }
+
+        [UnityTest]
         public IEnumerator AllFiveSaleButtonsAndTheirLabelsFitInsideTheShop()
         {
             yield return StartNewGame();
@@ -221,6 +288,10 @@ namespace SecondCatch.Tests
             Click(ButtonIn(panel, "BuyWood"));
             Assert.AreEqual(15, session.Coins);
             Assert.AreEqual(1, session.Wood);
+            var savedPurchase = SaveSystem.Load();
+            Assert.AreEqual(15, savedPurchase.coins);
+            Assert.AreEqual(1, savedPurchase.wood);
+            Assert.AreEqual(0, savedPurchase.b0);
             Assert.IsTrue(HasText(panel, "Древесина: 1"));
             Assert.IsTrue(App.Depart());
 
@@ -287,9 +358,12 @@ namespace SecondCatch.Tests
             Assert.AreEqual(0, session.Coins);
             yard.Close();
 
-            Assert.IsTrue(App.OpenMenu());
+            // Simulate a fresh process without triggering the save on OpenMenu.
+            Object.Destroy(App.gameObject);
+            yield return null;
+            yield return SceneManager.LoadSceneAsync(GameScenes.Path(GameScenes.BOOT));
             yield return WaitForScene(GameScenes.MENU);
-            Assert.IsTrue(App.ContinueSaved());
+            SceneComponent<MainMenuController>().ContinueGame();
             yield return WaitForPort();
             Assert.AreNotSame(session, App.Session);
             Assert.IsTrue(App.Depart());

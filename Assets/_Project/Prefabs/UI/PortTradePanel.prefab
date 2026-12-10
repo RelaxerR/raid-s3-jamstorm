@@ -982,7 +982,7 @@ MonoBehaviour:
   _wood: {fileID: 2013}
   _buyWoodLabel: {fileID: 2033}
   _buyUpgradeLabel: {fileID: 8344744268995909638}
-  _speedUpgrade: {fileID: 1154194112947729013}
+  _saleHint: {fileID: 1154194112947729013}
   _open: {fileID: 8603290553980528424}
   _close: {fileID: 3437772117346494674}
   _sellFish: {fileID: 1327544074377451363}
@@ -1608,7 +1608,7 @@ GameObject:
   - component: {fileID: 5493670747212403153}
   - component: {fileID: 1154194112947729013}
   m_Layer: 5
-  m_Name: Upgrade
+  m_Name: SaleHint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1630,7 +1630,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -26}
+  m_AnchoredPosition: {x: 0, y: -43}
   m_SizeDelta: {x: 460, y: 27}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5493670747212403153
@@ -1674,7 +1674,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u0423\u043B\u0443\u0447\u0448\u0435\u043D\u0438\u0435 \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0438"
+  m_Text: ""
 --- !u!1 &8897943218069537096
 GameObject:
   m_ObjectHideFlags: 0
