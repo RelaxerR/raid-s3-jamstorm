@@ -270,10 +270,18 @@ namespace SecondCatch.Boat
 
         // Boat speed is horizontal. The slope of a rock above the waterline must not reduce
         // the measured closing speed of a head-on impact.
-        private float ClosingSpeed(Vector3 normal)
+        internal float ClosingSpeed(Vector3 normal)
         {
             Vector3 horizontal = Vector3.ProjectOnPlane(normal, Vector3.up);
-            return horizontal.sqrMagnitude > 0.01f ? -Vector3.Dot(Velocity, horizontal.normalized) : 0f;
+            if (horizontal.sqrMagnitude <= 0.01f) return 0f;
+            float closing = -Vector3.Dot(Velocity, horizontal.normalized);
+            // A sustained forward stroke is rated through the water. Count it even against
+            // the ordinary counter-current, provided the vessel is making headway into the face.
+            float stroke = ForwardRowingContribution;
+            if (RowingInput >= 0.98f && stroke > 0f && _longitudinalSpeed >= 0.95f * stroke
+                && Vector3.Dot(Velocity, HullDirection) >= 0.8f * stroke && closing >= 0.7f * Velocity.magnitude)
+                return Mathf.Max(closing, stroke);
+            return closing;
         }
 
         private Vector3 SeparateFromShore(Transform hull, Vector3 center, Vector3 halfSize)

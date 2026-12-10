@@ -100,6 +100,54 @@ namespace SecondCatch.Tests
         }
 
         [UnityTest]
+        public IEnumerator StarterOarsStrikeASceneReefOnceAndBackOut()
+        {
+            yield return StartTutorial();
+            var tutorial = SceneComponent<TutorialController>();
+            Click(ButtonNamed(tutorial, "Next"));
+            var boat = SceneComponent<BoatController>();
+            var player = SceneComponent<PlayerController>();
+            var reef = tutorial.GetComponentsInChildren<BoatDamageSource>().First();
+            var rock = reef.GetComponent<BoxCollider>();
+            Assert.IsFalse(rock.isTrigger);
+            // Approach an actual flat face with the local drift, starting clear of its neighbors.
+            Vector3 heading = reef.transform.forward;
+            if (Vector3.Dot(heading, boat.Waves.DriftVelocityAt(reef.transform.position)) < 0f) heading = -heading;
+            Vector3 start = reef.transform.position - heading * 10f;
+            start.y = boat.transform.position.y;
+            PlaceBoat(boat, start);
+            boat.transform.rotation = Quaternion.LookRotation(heading);
+            PlacePlayer(player, boat.Helm);
+            Assert.IsTrue(boat.Helm.TryEnter(player));
+            float hp = boat.HitPoints;
+            int sounds = 0;
+            boat.Health.ObstacleHit += type => { if (type == BoatObstacleType.Reef) sounds++; };
+            using var input = new GameViewInputScope();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            Time.timeScale = 2f;
+            try
+            {
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W));
+                yield return WaitFor(() => sounds > 0, "Full rowing stroke did not hit the authored reef");
+                Assert.Less(boat.HitPoints, hp);
+                Assert.AreEqual(1, sounds);
+                hp = boat.HitPoints;
+                yield return new WaitForSeconds(2.2f);
+                Vector3 stopped = boat.transform.position;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.S));
+                yield return WaitFor(() => Vector3.Dot(boat.transform.position - stopped, heading) < -0.7f,
+                    "The starter boat could not reverse from the reef");
+                Assert.AreEqual(1, sounds);
+                Assert.AreEqual(hp, boat.HitPoints);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+                Time.timeScale = 1f;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator DeathRespawnsAtCheckpointInsteadOfPort()
         {
             yield return StartTutorial();
