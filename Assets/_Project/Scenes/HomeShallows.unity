@@ -2397,7 +2397,7 @@ MonoBehaviour:
   _schoolId: 111
   _optionalGround: 1
   _alternateSpots:
-  - {x: -22, y: 28}
+  - {x: -18, y: 28}
   _portion: 12
   _respawnSeconds: 600
   _captureSeconds: 0.4
@@ -3039,7 +3039,7 @@ MonoBehaviour:
   _schoolId: 15
   _optionalGround: 1
   _alternateSpots:
-  - {x: 89, y: -23}
+  - {x: 93, y: -23}
   _portion: 45
   _respawnSeconds: 1200
   _captureSeconds: 0.4
@@ -10663,7 +10663,7 @@ MonoBehaviour:
   _schoolId: 11
   _optionalGround: 1
   _alternateSpots:
-  - {x: -13, y: -76}
+  - {x: -19, y: -76}
   _portion: 45
   _respawnSeconds: 1200
   _captureSeconds: 0.4
@@ -11319,7 +11319,7 @@ MonoBehaviour:
   _schoolId: 12
   _optionalGround: 1
   _alternateSpots:
-  - {x: 64, y: -68}
+  - {x: 58, y: -68}
   _portion: 45
   _respawnSeconds: 1200
   _captureSeconds: 0.4
