@@ -23,7 +23,7 @@ namespace SecondCatch.Boat
 
         private readonly Transform[] _locks = new Transform[2];
         private readonly Wake[] _wake = new Wake[20];
-        private readonly MaterialPropertyBlock _properties = new();
+        private MaterialPropertyBlock _properties;
         private BoatController _boat;
         private Vector3 _previous;
         private int _nextWake;
@@ -34,6 +34,7 @@ namespace SecondCatch.Boat
         private void Awake()
         {
             _boat = GetComponent<BoatController>();
+            _properties = new MaterialPropertyBlock();
             for (int i = 0; i < _locks.Length; i++)
             {
                 int side = i == 0 ? -1 : 1;
