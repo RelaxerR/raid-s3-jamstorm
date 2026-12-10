@@ -34,7 +34,7 @@ namespace SecondCatch.Application
         private void Awake()
         {
             _zone = GetComponent<BoxCollider>();
-            _boat = _hull != null ? _hull.GetComponentInParent<BoatController>() : null;
+            _boat = _hull != null ? _hull.GetComponentInParent<BoatController>(true) : null;
             FitToPier();
             CreateMarker();
         }

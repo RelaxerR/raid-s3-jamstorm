@@ -17,8 +17,6 @@ namespace SecondCatch.UI
             _action.onClick.AddListener(UseContract);
             var rect = (RectTransform)transform;
             PortTradePanel.UnifyWindow(rect);
-            PortTradePanel.SetBox((RectTransform)rect.Find("ContractTitle"), 0f, 254f, 660f, 60f);
-            PortTradePanel.SetBox((RectTransform)rect.Find("HarborMasterPortrait"), 0f, 139f, 120f, 120f);
             PortTradePanel.SetBox(_terms.rectTransform, 0f, -42f, 652f, 202f);
             PortTradePanel.SetLabel(_terms, 30);
             _terms.alignment = TextAnchor.MiddleCenter;

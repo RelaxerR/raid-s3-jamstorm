@@ -125,19 +125,14 @@ namespace SecondCatch.UI
 
         private void ArrangeShop()
         {
-            var body = _tradeBody.transform;
-            SetBox((RectTransform)body.Find("TradeTitle"), 0f, 264f, 660f, 52f);
             SetLabel(_cargo, 24);
             SetBox(_cargo.rectTransform, 20f, 150f, 610f, 152f);
-            SetBox((RectTransform)body.Find("CargoIcon"), -315f, 150f, 36f, 36f);
             SetLabel(_coins, 25);
             SetBox(_coins.rectTransform, -218f, 32f, 208f, 60f);
             _coins.alignment = TextAnchor.MiddleCenter;
-            SetBox((RectTransform)_coins.transform.Find("CoinIcon"), -105f, 0f, 28f, 28f);
             SetLabel(_wood, 23);
             SetBox(_wood.rectTransform, 118f, 32f, 434f, 72f);
             _wood.alignment = TextAnchor.MiddleCenter;
-            SetBox((RectTransform)_wood.transform.Find("WoodIcon"), -220f, 0f, 28f, 28f);
 
             var buttons = new[] { _sellFish, _sellAmber, _sellPredator, _sellUnique, _sellAll };
             for (int i = 0; i < buttons.Length; i++)
@@ -156,7 +151,6 @@ namespace SecondCatch.UI
             SetLabel(_crewDescription, 19);
             PlaceButton(_close, 0f, -286f, 285f, 52f, 26);
             _close.GetComponentInChildren<Text>(true).text = "Закрыть";
-            SetBox((RectTransform)_close.transform.Find("CloseIcon"), -100f, 0f, 35f, 35f);
         }
 
         private (Button button, Text label) ClonePurchaseButton(string name, Vector2 position, float width)
