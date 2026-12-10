@@ -25,6 +25,7 @@ namespace SecondCatch.Solo
 
         // v1 added the ten-stage contract chain. v2 stored port reservations. v3 stores paid crew with absolute UTC expiry.
         public int saveVersion;
+        public int voyageLayoutSeed;
         public CrewReservation[] portCrew;
         public long coins;
         public int wood, netFish, speedLevel, hullLevel, shipTier, uniqueFish, crimsonFins;

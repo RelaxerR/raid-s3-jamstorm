@@ -1047,6 +1047,9 @@ MonoBehaviour:
   _fishId: fish.amber
   _markerMaterial: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
   _schoolId: 14
+  _optionalGround: 1
+  _alternateSpots:
+  - {x: 58, y: 77}
   _portion: 45
   _respawnSeconds: 1200
   _captureSeconds: 0.4
@@ -2392,6 +2395,9 @@ MonoBehaviour:
   _fishId: fish.amber
   _markerMaterial: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
   _schoolId: 111
+  _optionalGround: 1
+  _alternateSpots:
+  - {x: -22, y: 28}
   _portion: 12
   _respawnSeconds: 600
   _captureSeconds: 0.4
@@ -3030,6 +3036,9 @@ MonoBehaviour:
   _fishId: fish.predator
   _markerMaterial: {fileID: 2100000, guid: b47e2f9a1c3d58e6a9f0b2c4d6e8f1a3, type: 2}
   _schoolId: 15
+  _optionalGround: 1
+  _alternateSpots:
+  - {x: 89, y: -23}
   _portion: 45
   _respawnSeconds: 1200
   _captureSeconds: 0.4
@@ -3181,6 +3190,9 @@ MonoBehaviour:
   _fishId: fish.predator
   _markerMaterial: {fileID: 2100000, guid: b47e2f9a1c3d58e6a9f0b2c4d6e8f1a3, type: 2}
   _schoolId: 8
+  _optionalGround: 0
+  _alternateSpots:
+  - {x: -69, y: 46}
   _portion: 45
   _respawnSeconds: 1200
   _captureSeconds: 0.4
@@ -6816,6 +6828,9 @@ MonoBehaviour:
   _fishId: fish.amber
   _markerMaterial: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
   _schoolId: 9
+  _optionalGround: 1
+  _alternateSpots:
+  - {x: -92, y: -48}
   _portion: 45
   _respawnSeconds: 1200
   _captureSeconds: 0.4
@@ -8801,6 +8816,9 @@ MonoBehaviour:
   _fishId: fish.predator
   _markerMaterial: {fileID: 2100000, guid: b47e2f9a1c3d58e6a9f0b2c4d6e8f1a3, type: 2}
   _schoolId: 13
+  _optionalGround: 1
+  _alternateSpots:
+  - {x: -23, y: 63}
   _portion: 45
   _respawnSeconds: 1200
   _captureSeconds: 0.4
@@ -10521,6 +10539,9 @@ MonoBehaviour:
   _fishId: fish.amber
   _markerMaterial: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
   _schoolId: 10
+  _optionalGround: 1
+  _alternateSpots:
+  - {x: 78, y: 12}
   _portion: 45
   _respawnSeconds: 1200
   _captureSeconds: 0.4
@@ -10617,6 +10638,9 @@ MonoBehaviour:
   _fishId: fish.predator
   _markerMaterial: {fileID: 2100000, guid: b47e2f9a1c3d58e6a9f0b2c4d6e8f1a3, type: 2}
   _schoolId: 11
+  _optionalGround: 1
+  _alternateSpots:
+  - {x: -13, y: -76}
   _portion: 45
   _respawnSeconds: 1200
   _captureSeconds: 0.4
@@ -11270,6 +11294,9 @@ MonoBehaviour:
   _fishId: fish.amber
   _markerMaterial: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
   _schoolId: 12
+  _optionalGround: 1
+  _alternateSpots:
+  - {x: 64, y: -68}
   _portion: 45
   _respawnSeconds: 1200
   _captureSeconds: 0.4
@@ -16006,6 +16033,9 @@ MonoBehaviour:
   _fishId: fish.amber
   _markerMaterial: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
   _schoolId: 112
+  _optionalGround: 1
+  _alternateSpots:
+  - {x: -33, y: 38}
   _portion: 12
   _respawnSeconds: 600
   _captureSeconds: 0.4
@@ -25131,6 +25161,10 @@ PrefabInstance:
       value: 104
       objectReference: {fileID: 0}
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _optionalGround
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _markerMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
@@ -25354,6 +25388,10 @@ PrefabInstance:
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _schoolId
       value: 105
+      objectReference: {fileID: 0}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _optionalGround
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _markerMaterial
@@ -25585,6 +25623,10 @@ PrefabInstance:
       value: 106
       objectReference: {fileID: 0}
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _optionalGround
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _markerMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
@@ -25808,6 +25850,10 @@ PrefabInstance:
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _schoolId
       value: 107
+      objectReference: {fileID: 0}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _optionalGround
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _markerMaterial
@@ -26039,6 +26085,10 @@ PrefabInstance:
       value: 108
       objectReference: {fileID: 0}
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _optionalGround
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _markerMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
@@ -26262,6 +26312,10 @@ PrefabInstance:
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _schoolId
       value: 109
+      objectReference: {fileID: 0}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _optionalGround
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _markerMaterial
@@ -26493,6 +26547,10 @@ PrefabInstance:
       value: 110
       objectReference: {fileID: 0}
     - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
+      propertyPath: _optionalGround
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8026184327704064569, guid: 8bc782853c69e42d5bb09b74b7a9f6b9, type: 3}
       propertyPath: _markerMaterial
       value: 
       objectReference: {fileID: 2100000, guid: 27ebc668da1a04dab9da78ec7b7eae4d, type: 2}
@@ -26554,6 +26612,18 @@ MonoBehaviour:
   _launcher: {fileID: 570327414}
   _target: {fileID: 2820040012}
   _patrolBody: {fileID: 2820040111}
+  _crimsonGrounds:
+  - {fileID: 245416675}
+  - {fileID: 1995016064}
+  - {fileID: 162644746}
+  - {fileID: 1162667724}
+  - {fileID: 1665059010}
+  - {fileID: 365677792}
+  - {fileID: 2113456561}
+  - {fileID: 1182932813}
+  - {fileID: 1357029925}
+  - {fileID: 1893989253}
+  - {fileID: 860972333}
   _fishModels: {fileID: 11400000, guid: 07fffdb31665482aaed3801f6e453adf, type: 2}
   _carcass: {fileID: 2820040020}
   _ocean: {fileID: 2500000001}

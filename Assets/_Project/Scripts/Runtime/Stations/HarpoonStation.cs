@@ -17,6 +17,10 @@ namespace SecondCatch.Stations
         [SerializeField] private Collider _target;
         [SerializeField] private Transform _patrolBody;
         [SerializeField] private SchoolFishModels _fishModels;
+        [Tooltip("Optional large fish on grounds placed by the level designer. The primary patrol is always available.")]
+        [SerializeField] private Collider[] _crimsonGrounds = System.Array.Empty<Collider>();
+        private Vector3[] _crimsonCenters;
+        private int? _groundSeed;
         private Collider _patrolFish;
         private RaycastHit[] _fishHits = new RaycastHit[32];
         [SerializeField] private GameObject _carcass;
@@ -106,6 +110,14 @@ namespace SecondCatch.Stations
 
             _patrolCenter = _target.transform.position;
             _patrolFish = _target;
+            _crimsonCenters = new Vector3[_crimsonGrounds.Length];
+            for (int i = 0; i < _crimsonGrounds.Length; i++)
+            {
+                var spot = _crimsonGrounds[i].transform;
+                _crimsonCenters[i] = spot.position;
+                if (spot.childCount > 0) _fishModels?.AttachSwimmer(spot.GetChild(0), i);
+                spot.gameObject.SetActive(false);
+            }
             if (_patrolBody != null) _fishModels?.AttachSwimmer(_patrolBody, 0);
             _bow = _launcher.GetComponentInChildren<SkinnedMeshRenderer>(true);
             _drawShape = _bow != null ? _bow.sharedMesh.GetBlendShapeIndex("Key 1") : -1;
@@ -177,6 +189,9 @@ namespace SecondCatch.Stations
             {
                 if (_wasVoyaging)
                 {
+                    foreach (var fish in _crimsonGrounds) fish.gameObject.SetActive(false);
+                    _target = _patrolFish;
+                    _groundSeed = null;
                     _fight = null;
                     _openingDistanceLeft = 0f;
                     Secured = CardOpen = _cast = false;
@@ -189,7 +204,25 @@ namespace SecondCatch.Stations
                 return;
             }
 
+            if (_groundSeed != session.VoyageLayoutSeed)
+            {
+                _groundSeed = session.VoyageLayoutSeed;
+                _target = _patrolFish;
+                for (int i = 0; i < _crimsonGrounds.Length; i++)
+                {
+                    bool present = session.FishingSpotRoll(20000 + i) % 100 < session.OptionalCrimsonPercent;
+                    _crimsonGrounds[i].gameObject.SetActive(present);
+                }
+            }
             _wasVoyaging = true;
+            for (int i = 0; i < _crimsonGrounds.Length; i++)
+            {
+                var fish = _crimsonGrounds[i];
+                if (!fish.gameObject.activeSelf || (fish == _target && (_cast || TakingLine || Fighting || Secured))) continue;
+                float phase = Time.time * 0.7f + i;
+                Vector3 offset = new Vector3(Mathf.Sin(phase), 0f, 0.8f * Mathf.Cos(phase));
+                MoveFish(_crimsonCenters[i] + offset, new Vector3(Mathf.Cos(phase), 0f, -0.8f * Mathf.Sin(phase)), fish.transform);
+            }
             if (Time.time >= _feedbackUntil) RecentLoss = null;
             if (TakingLine) AdvanceOpeningRun();
             else if (Fighting) AdvanceFight();
@@ -262,7 +295,7 @@ namespace SecondCatch.Stations
             for (int i = 0; i < count; i++)
             {
                 var h = _fishHits[i];
-                bool isFish = (_patrolFish != null && h.collider == _patrolFish)
+                bool isFish = h.collider == _patrolFish || System.Array.IndexOf(_crimsonGrounds, h.collider) >= 0
                     || h.collider.GetComponentInParent<LeviathanSwimmer>() != null;
                 if (!isFish || !h.collider.gameObject.activeSelf) continue;
                 if (h.distance < best) { best = h.distance; impact = h; found = true; }

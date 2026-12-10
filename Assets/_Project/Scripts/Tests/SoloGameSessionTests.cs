@@ -8,6 +8,27 @@ namespace SecondCatch.Tests
     public sealed class SoloGameSessionTests
     {
         [Test]
+        public void FishingLayoutIsStableThroughSaveAndChangesOnTheNextDeparture()
+        {
+            var session = new SoloGameSession();
+            Assert.IsTrue(session.Depart());
+            int first = session.VoyageLayoutSeed;
+            uint firstRoll = session.FishingSpotRoll(11);
+            var restored = new SoloGameSession();
+            restored.ApplySave(session.ToSave());
+            Assert.AreEqual(firstRoll, restored.FishingSpotRoll(11));
+            Assert.IsTrue(restored.Depart());
+            Assert.AreNotEqual(first, restored.VoyageLayoutSeed);
+            Assert.AreNotEqual(firstRoll, restored.FishingSpotRoll(11));
+            int initialSchoolRate = restored.OptionalSchoolPercent;
+            int initialCrimsonRate = restored.OptionalCrimsonPercent;
+            restored.CheatAddSecondBarrel();
+            restored.CheatUnlockHarpoon();
+            Assert.Greater(restored.OptionalSchoolPercent, initialSchoolRate);
+            Assert.Greater(restored.OptionalCrimsonPercent, initialCrimsonRate);
+        }
+
+        [Test]
         public void InterruptedPortWriteKeepsTheLastCommittedSnapshotAndAllowsTheNextSave()
         {
             SaveSystem.BeginTestProfile();

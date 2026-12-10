@@ -31,6 +31,25 @@ namespace SecondCatch.Solo
         private readonly int[] _netFish = new int[FishCargo.SpeciesCount];
         private readonly List<LooseFish> _deckFish = new();
         internal IReadOnlyList<LooseFish> DeckFish => _deckFish;
+        public int VoyageLayoutSeed { get; private set; }
+
+        // Independent streams keep school availability stable when another spot is added.
+        internal uint FishingSpotRoll(int spotId)
+        {
+            unchecked
+            {
+                uint value = (uint)VoyageLayoutSeed + (uint)spotId * 2654435761u;
+                value ^= value >> 16;
+                value *= 2246822519u;
+                value ^= value >> 13;
+                value *= 3266489917u;
+                return value ^ (value >> 16);
+            }
+        }
+
+        internal int OptionalSchoolPercent => Cargo.HasExtraBarrel ? 90 : Cargo.HasSecondBarrel ? 78 : 60;
+        internal int OptionalCrimsonPercent => HarpoonOwned ? 65 + LineLevel * 8 : 48;
+
         internal float VoyageSeconds { get; private set; }
 
         public int NetFishCount
@@ -250,6 +269,8 @@ namespace SecondCatch.Solo
         {
             if (!InPort) return false;
             ReleaseFinishedCrew(includeExpired: true);
+            VoyageLayoutSeed = VoyageLayoutSeed == 0 ? Guid.NewGuid().GetHashCode() | 1
+                : unchecked(VoyageLayoutSeed * 1664525 + 1013904223);
             _collectedSchools.Clear();
             _schoolCatch.Clear();
             VoyageSeconds = 0f;
@@ -573,7 +594,7 @@ namespace SecondCatch.Solo
         public SessionSave ToSave() => new SessionSave
         {
             saveVersion = SessionSave.CurrentVersion,
-            portCrew = SavePortCrew(),
+            portCrew = SavePortCrew(), voyageLayoutSeed = VoyageLayoutSeed,
             coins = Coins, wood = Wood, speedLevel = Boat.SpeedLevel, hullLevel = Boat.HullLevel,
             shipTier = Boat.ShipTier, uniqueFish = UniqueFishCount, crimsonFins = CrimsonFins, scales = Scales,
             extraBarrel = Cargo.HasExtraBarrel, lineUpgraded = HarpoonLineUpgraded, lineLevel = LineLevel,
@@ -602,6 +623,7 @@ namespace SecondCatch.Solo
         public void ApplySave(SessionSave s)
         {
             if (s == null) return;
+            VoyageLayoutSeed = s.voyageLayoutSeed;
             Coins = s.coins; Wood = s.wood;
             Boat.RestoreLevels(s.speedLevel, s.hullLevel, s.shipTier);
             UniqueFishCount = s.uniqueFish; CrimsonFins = s.crimsonFins; Scales = s.scales;

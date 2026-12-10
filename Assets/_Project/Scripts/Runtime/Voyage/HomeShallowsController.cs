@@ -100,7 +100,7 @@ namespace SecondCatch.Application
             ApplyUpgradeScales(_boat, _session.Boat);
             SetBoatPhase();
             foreach (FishSchool school in _schools)
-                school.RefreshAvailability();
+                school.StartVoyage(_session);
             _port.SetPortVisible(false);
             return true;
         }

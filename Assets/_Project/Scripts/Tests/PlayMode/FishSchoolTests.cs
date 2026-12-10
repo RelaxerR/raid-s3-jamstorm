@@ -21,6 +21,33 @@ namespace SecondCatch.Tests
     public sealed class FishSchoolTests : VoyageTestFixture
     {
         [UnityTest]
+        public IEnumerator VoyageAppliesTheSameLayoutToSchoolTriggersAndCrimsonGrounds()
+        {
+            yield return StartNewGame();
+            var session = App.Session;
+            session.ApplySave(new SessionSave { voyageLayoutSeed = 41 });
+            Assert.IsTrue(App.Depart());
+            yield return null;
+            yield return null;
+            var schools = Schools();
+            foreach (var school in schools.Where(s => s.SchoolId >= 9 && s.SchoolId <= 15))
+            {
+                bool expected = session.FishingSpotRoll(school.SchoolId) % 100 < session.OptionalSchoolPercent;
+                Assert.AreEqual(expected, school.gameObject.activeInHierarchy, school.name);
+                Vector3 position = school.transform.position;
+                school.StartVoyage(session);
+                Assert.AreEqual(position, school.transform.position, school.name);
+                Assert.AreEqual(expected, school.gameObject.activeInHierarchy, school.name);
+            }
+            foreach (int id in new[] { 1, 8, 101, 102 })
+                Assert.IsTrue(schools.Single(s => s.SchoolId == id).gameObject.activeInHierarchy);
+            for (int i = 0; i < 11; i++)
+                Assert.AreEqual(session.FishingSpotRoll(20000 + i) % 100 < session.OptionalCrimsonPercent,
+                    GameObject.Find($"CrimsonFish ({i + 1})") != null);
+            Assert.IsNotNull(GameObject.Find("CrimsonFish"));
+        }
+
+        [UnityTest]
         public IEnumerator BootVoyageUsesNetAndMouseOnTheMovingBoatAndReturnsToPort()
         {
             yield return StartNewGame();
