@@ -240,6 +240,15 @@ namespace SecondCatch.Boat
             Vector3 direction = displacement / distance;
             Vector3 center = hull.TransformPoint(_coastHull.center);
             if (_reefContacts.Count > 0) ReleaseSeparatedReefs(center, halfSize, hull.rotation);
+            // Waves can tilt a corner into the coast between two sweeps. PhysX's single-hit
+            // sweep can miss a collider it already overlaps. Push just that contact clear
+            // before sweeping so rowing away and turning work from the same position.
+            Vector3 separation = SeparateFromShore(hull, center, halfSize);
+            if (separation.sqrMagnitude > 0f)
+            {
+                transform.position += separation;
+                center += separation;
+            }
             if (Physics.BoxCast(center, halfSize, direction, out RaycastHit hit,
                 hull.rotation, distance + CoastSkin, _coastLayers, QueryTriggerInteraction.Ignore))
             {
@@ -259,13 +268,37 @@ namespace SecondCatch.Boat
             return displacement;
         }
 
+        private Vector3 SeparateFromShore(Transform hull, Vector3 center, Vector3 halfSize)
+        {
+            int count = NearbyCoast(center, halfSize, hull.rotation, QueryTriggerInteraction.Ignore);
+            Vector3 shift = Vector3.zero;
+            for (int i = 0; i < count; i++)
+            {
+                Collider other = _nearbyCoast[i];
+                if (!Physics.ComputePenetration(_coastHull, hull.position + shift, hull.rotation,
+                    other, other.transform.position, other.transform.rotation, out Vector3 normal, out float depth))
+                    continue;
+
+                Vector3 horizontal = Vector3.ProjectOnPlane(normal, Vector3.up);
+                // Buoyancy owns vertical clearance above submerged ground.
+                if (horizontal.sqrMagnitude < 0.25f) continue;
+                shift += horizontal * ((depth + CoastSkin) / horizontal.sqrMagnitude);
+            }
+            return shift;
+        }
+
+        private int NearbyCoast(Vector3 center, Vector3 halfSize, Quaternion rotation, QueryTriggerInteraction triggers)
+        {
+            int count;
+            while ((count = Physics.OverlapBoxNonAlloc(center, halfSize, _nearbyCoast, rotation, _coastLayers, triggers)) == _nearbyCoast.Length)
+                System.Array.Resize(ref _nearbyCoast, count * 2);
+            return count;
+        }
+
         private void ReleaseSeparatedReefs(Vector3 center, Vector3 halfSize, Quaternion rotation)
         {
             // BoxCast stops a skin width short of the surface. Keep the latch across that gap.
-            int count;
-            while ((count = Physics.OverlapBoxNonAlloc(center, halfSize + Vector3.one * (2f * CoastSkin),
-                _nearbyCoast, rotation, _coastLayers, QueryTriggerInteraction.Collide)) == _nearbyCoast.Length)
-                System.Array.Resize(ref _nearbyCoast, count * 2);
+            int count = NearbyCoast(center, halfSize + Vector3.one * (2f * CoastSkin), rotation, QueryTriggerInteraction.Collide);
             for (int contact = _reefContacts.Count - 1; contact >= 0; contact--)
             {
                 bool touching = false;

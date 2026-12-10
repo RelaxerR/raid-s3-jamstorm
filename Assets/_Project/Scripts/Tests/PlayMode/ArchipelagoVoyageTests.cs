@@ -267,6 +267,67 @@ namespace SecondCatch.Tests
         }
 
         [UnityTest]
+        public IEnumerator RowingAtTheCaveIslandStopsOutsideTheShoreAndAllowsTurningAway()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            var boat = SceneComponent<BoatController>();
+            var island = GameObject.Find("TERR_ne_cave");
+            var surface = island.GetComponent<MeshCollider>();
+            var shore = island.GetComponents<BoxCollider>();
+            var player = SceneComponent<PlayerController>();
+            var start = new Vector3(-80f, boat.transform.position.y, -31f);
+            boat.transform.rotation = Quaternion.Euler(0f, 123f, 0f);
+            PlaceBoat(boat, start);
+            boat.SetSailRaised(false);
+            PlacePlayer(player, boat.Helm);
+            Assert.IsTrue(boat.Helm.TryEnter(player));
+            Vector3 direction = boat.HullDirection;
+
+            // The northern lip is above the water but below the height of the deck collider.
+            // The same shoreline should stop the hull across the old and raised waterline.
+            foreach (float height in new[] { 1.63f, 2.06f })
+            {
+                var ray = new Ray(new Vector3(start.x, height, start.z), direction);
+                Assert.IsTrue(shore.Any(box => box.Raycast(ray, out _, 7f)), $"Passed the shallow lip at hull height {height}");
+            }
+
+            using var input = new GameViewInputScope();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            Time.timeScale = 3f;
+            try
+            {
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W));
+                float until = Time.time + 20f;
+                while (Time.time < until)
+                {
+                    var underHull = new Ray(boat.transform.position + Vector3.up * 12f, Vector3.down);
+                    Assert.IsFalse(surface.Raycast(underHull, out _, 20f), $"The hull crossed the visible shore at {boat.transform.position}");
+                    yield return null;
+                }
+                Vector3 stop = boat.transform.position;
+                float traveled = Vector3.Dot(stop - start, direction);
+                TestContext.WriteLine($"Cave approach stopped after {traveled:F2} m, hull at {stop}");
+                Assert.Greater(traveled, 0.5f, "The boat never started the approach");
+                yield return new WaitForSeconds(1f);
+                Assert.Less(Vector3.ProjectOnPlane(boat.transform.position - stop, Vector3.up).magnitude, 0.35f,
+                    "The bow kept advancing into the island");
+
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.S));
+                yield return WaitFor(() => Vector3.Dot(boat.transform.position - stop, direction) < -1f,
+                    "The boat could not back out from the shoreline");
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.S, Key.D));
+                yield return WaitFor(() => Vector3.Angle(boat.HullDirection, direction) > 12f,
+                    "The cleared stern could not turn away from the island");
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                InputSystem.RemoveDevice(keyboard);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator PortRouteUsesArchipelagoFishingAndSceneSky()
         {
             yield return StartNewGame();
