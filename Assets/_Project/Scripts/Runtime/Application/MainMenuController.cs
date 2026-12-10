@@ -1,5 +1,6 @@
 using SecondCatch.UI;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -10,14 +11,23 @@ namespace SecondCatch.Application
     public sealed class MainMenuController : MonoBehaviour
     {
         [SerializeField] private AudioClip _menuMusic;
+        [SerializeField] private AudioMixerGroup _musicGroup;
         private Button _tutorial;
         private Button _continue;
         private GameObject _credits;
+        private RectTransform _menuControls;
+        private ScrollRect _creditScroll;
         private GameObject _menuVideo;
         private GameObject _creditsVideo;
 
         private void Awake() { Build(); }
         private void OnEnable() { Refresh(); }
+
+        private void Start()
+        {
+            GameSettings.RegisterMixer(_musicGroup != null ? _musicGroup.audioMixer : null);
+            MenuAudio.Play(_menuMusic, _musicGroup);
+        }
 
         private void Build()
         {
@@ -29,18 +39,20 @@ namespace SecondCatch.Application
             UiFactory.Stretch(bg.rectTransform);
             // Зацикленный видеофон меню без звука; музыка саунддизайнера — через MenuAudio (ГД 2026-12-09, #103).
             _menuVideo = PromoVideos.AttachBackgroundLoop("InMainMenu", root);
-            MenuAudio.Play(_menuMusic);
-            var title = UiFactory.CreateText(root, "Title", "ВТОРОЙ УЛОВ", 60, TextAnchor.MiddleLeft, new Color(0.9f, 0.85f, 0.7f));
+            _menuControls = new GameObject("MenuControls", typeof(RectTransform)).GetComponent<RectTransform>();
+            _menuControls.SetParent(root, false);
+            UiFactory.Stretch(_menuControls);
+            var title = UiFactory.CreateText(_menuControls, "Title", "ВТОРОЙ УЛОВ", 60, TextAnchor.MiddleLeft, new Color(0.9f, 0.85f, 0.7f));
             var tr = title.rectTransform;
             tr.anchorMin = tr.anchorMax = new Vector2(0f, 1f); tr.pivot = new Vector2(0f, 1f);
             tr.anchoredPosition = new Vector2(80f, -70f);
 
-            _tutorial = LeftButton(root, "Tutorial", "Обучение", 150f, () => GameApplication.Instance?.StartTutorial());
-            _continue = LeftButton(root, "Continue", "Продолжить", 70f, () => GameApplication.Instance?.ContinueAny());
-            LeftButton(root, "NewGame", "Новая игра", -10f, () => GameApplication.Instance?.NewGame());
-            LeftButton(root, "Settings", "Настройки", -90f, () => SettingsPanel.Show());
-            LeftButton(root, "Credits", "Разработчики", -170f, OpenCredits);
-            LeftButton(root, "Exit", "Выход из игры", -250f, () => UnityEngine.Application.Quit());
+            _tutorial = LeftButton(_menuControls, "Tutorial", "Обучение", 150f, () => GameApplication.Instance?.StartTutorial());
+            _continue = LeftButton(_menuControls, "Continue", "Продолжить", 70f, () => GameApplication.Instance?.ContinueAny());
+            LeftButton(_menuControls, "NewGame", "Новая игра", -10f, () => GameApplication.Instance?.NewGame());
+            LeftButton(_menuControls, "Settings", "Настройки", -90f, () => SettingsPanel.Show());
+            LeftButton(_menuControls, "Credits", "Разработчики", -170f, OpenCredits);
+            LeftButton(_menuControls, "Exit", "Выход из игры", -250f, () => UnityEngine.Application.Quit());
 
             // Титры на полный экран: видеофон InTitle, возврат по ESC или кнопкой слева сверху (ГД 2026-12-09).
             _credits = UiFactory.CreatePanel(root, "Credits", Vector2.zero, Vector2.zero, new Color(0.04f, 0.06f, 0.08f, 1f)).gameObject;
@@ -48,8 +60,41 @@ namespace SecondCatch.Application
             UiFactory.Stretch(cr);
             var shade = UiFactory.CreatePanel(cr, "CreditsShade", Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.55f));
             UiFactory.Stretch(shade.rectTransform);
+            BuildCredits(cr);
+            var back = UiFactory.CreateButton(cr, "Back", "← В меню", Vector2.zero, new Vector2(220f, 52f), CloseCredits);
+            var backRect = (RectTransform)back.transform;
+            backRect.anchorMin = backRect.anchorMax = new Vector2(0f, 1f);
+            backRect.pivot = new Vector2(0f, 1f);
+            backRect.anchoredPosition = new Vector2(24f, -24f);
+            _credits.SetActive(false);
+        }
+
+        private void BuildCredits(RectTransform root)
+        {
+            var viewport = UiFactory.CreatePanel(root, "CreditsViewport", Vector2.zero, Vector2.zero,
+                new Color(0f, 0f, 0f, 0.72f)).rectTransform;
+            viewport.anchorMin = new Vector2(0.42f, 0f);
+            viewport.anchorMax = Vector2.one;
+            viewport.offsetMin = new Vector2(0f, 50f);
+            viewport.offsetMax = new Vector2(-50f, -50f);
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            var content = new GameObject("CreditsContent", typeof(RectTransform)).GetComponent<RectTransform>();
+            content.SetParent(viewport, false);
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = Vector2.one;
+            content.pivot = new Vector2(0.5f, 1f);
+            content.sizeDelta = Vector2.zero;
+            content.anchoredPosition = Vector2.zero;
+            var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(28, 28, 24, 24);
+            layout.spacing = 24f;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandHeight = false;
+            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
             // Список и порядок строк согласованы ГД 2026-12-09 (#101).
-            var text = UiFactory.CreateText(cr, "CreditsText",
+            var text = UiFactory.CreateText(content, "CreditsText",
                 "Разработчики\n\nJamstorm\n\n"
                 + "Вячеслав Хазов — идея, геймдизайн, архитектура, программирование, промо\n"
                 + "Вячеслав Киселёв (RelaxerR) — программирование\n"
@@ -59,37 +104,35 @@ namespace SecondCatch.Application
                 + "Ольга Лунева — 2D-ассеты и UI\n"
                 + "Антон Кармацкий — звук и музыка\n"
                 + "Марина Лебоутова — геймдизайн, промо-материалы\n\n"
-                + "Raid3 · 2026", 22, TextAnchor.UpperLeft, Color.white);
-            // Текст слева, блок в правом верхнем углу с отступами 50 px (ГД 2026-12-10).
-            var textRect = text.rectTransform;
-            textRect.anchorMin = textRect.anchorMax = new Vector2(1f, 1f);
-            textRect.pivot = new Vector2(1f, 1f);
-            textRect.anchoredPosition = new Vector2(-50f, -50f);
-            textRect.sizeDelta = new Vector2(760f, 640f);
+                + "Raid3 · 2026", 28, TextAnchor.UpperLeft, Color.white);
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            // Логотипы myindie под блоком текста; логотип Raid ГД передаст отдельно.
-            var dino = new GameObject("LogoMyindieDino", typeof(RectTransform), typeof(UnityEngine.UI.Image));
-            dino.transform.SetParent(cr, false);
-            var dinoRect = (RectTransform)dino.transform;
-            dinoRect.anchorMin = dinoRect.anchorMax = new Vector2(1f, 1f);
-            dinoRect.pivot = new Vector2(1f, 1f);
-            dinoRect.anchoredPosition = new Vector2(-158f, -702f);
-            dinoRect.sizeDelta = new Vector2(96f, 96f);
-            dino.GetComponent<UnityEngine.UI.Image>().sprite = UiSprites.Get("logo_myindie_dino");
-            var mark = new GameObject("LogoMyindieMark", typeof(RectTransform), typeof(UnityEngine.UI.Image));
-            mark.transform.SetParent(cr, false);
-            var markRect = (RectTransform)mark.transform;
-            markRect.anchorMin = markRect.anchorMax = new Vector2(1f, 1f);
-            markRect.pivot = new Vector2(1f, 1f);
-            markRect.anchoredPosition = new Vector2(-50f, -702f);
-            markRect.sizeDelta = new Vector2(96f, 96f);
-            mark.GetComponent<UnityEngine.UI.Image>().sprite = UiSprites.Get("logo_myindie_light");
-            var back = UiFactory.CreateButton(cr, "Back", "← В меню", Vector2.zero, new Vector2(220f, 52f), CloseCredits);
-            var backRect = (RectTransform)back.transform;
-            backRect.anchorMin = backRect.anchorMax = new Vector2(0f, 1f);
-            backRect.pivot = new Vector2(0f, 1f);
-            backRect.anchoredPosition = new Vector2(24f, -24f);
-            _credits.SetActive(false);
+
+            var logos = new GameObject("CreditsLogos", typeof(RectTransform), typeof(LayoutElement));
+            logos.transform.SetParent(content, false);
+            logos.GetComponent<LayoutElement>().preferredHeight = 96f;
+            AddCreditsLogo(logos.transform, "logo_myindie_dino", -108f);
+            AddCreditsLogo(logos.transform, "logo_myindie_light", 0f);
+
+            _creditScroll = viewport.gameObject.AddComponent<ScrollRect>();
+            _creditScroll.viewport = viewport;
+            _creditScroll.content = content;
+            _creditScroll.horizontal = false;
+            _creditScroll.movementType = ScrollRect.MovementType.Clamped;
+            _creditScroll.scrollSensitivity = 36f;
+        }
+
+        private static void AddCreditsLogo(Transform parent, string sprite, float x)
+        {
+            var logo = new GameObject(sprite, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            logo.transform.SetParent(parent, false);
+            var rect = logo.rectTransform;
+            rect.anchorMin = rect.anchorMax = Vector2.one;
+            rect.pivot = Vector2.one;
+            rect.anchoredPosition = new Vector2(x, 0f);
+            rect.sizeDelta = new Vector2(96f, 96f);
+            logo.sprite = UiSprites.Get(sprite);
+            logo.preserveAspect = true;
+            logo.raycastTarget = false;
         }
 
         private void OpenCredits()
@@ -97,7 +140,10 @@ namespace SecondCatch.Application
             if (_credits == null) return;
             // Видео меню замолкает и останавливается; музыка плавно затухает (ГД 2026-12-09).
             PromoVideos.StopAllBackgrounds();
+            _menuControls.gameObject.SetActive(false);
             _credits.SetActive(true);
+            Canvas.ForceUpdateCanvases();
+            _creditScroll.verticalNormalizedPosition = 1f;
             if (_creditsVideo == null)
             {
                 _creditsVideo = PromoVideos.AttachBackgroundLoop("InTitle", (RectTransform)_credits.transform);
@@ -110,6 +156,7 @@ namespace SecondCatch.Application
         {
             if (_credits == null) return;
             _credits.SetActive(false);
+            _menuControls.gameObject.SetActive(true);
             if (_creditsVideo != null) { Destroy(_creditsVideo); _creditsVideo = null; }
             if (_menuVideo != null) _menuVideo.SetActive(true);
             MenuAudio.FadeTo(1f, 0.8f);

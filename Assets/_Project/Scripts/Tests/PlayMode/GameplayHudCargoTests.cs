@@ -90,7 +90,11 @@ namespace SecondCatch.Tests
             });
             Assert.IsTrue(App.Depart());
 
-            var hud = SceneComponent<GameplayHud>().transform.Find("VoyageHudPanels");
+            var map = (RectTransform)SceneComponent<MinimapView>().transform;
+            var hud = (RectTransform)map.Find("VoyageHudPanels");
+            var actual = RectTransformUtility.CalculateRelativeRectTransformBounds(map, hud);
+            Assert.Less(actual.max.y, map.rect.yMin, "The route panel must stay below the minimap at every resolution");
+            Assert.AreEqual(map.rect.xMax, actual.max.x, 0.1f);
             var contract = hud.Find("Contract").GetComponent<Text>();
             var hints = hud.Find("Hints").GetComponent<Text>();
             var boat = SceneComponent<BoatController>();
@@ -100,10 +104,53 @@ namespace SecondCatch.Tests
             yield return WaitFor(() => zone.CanDock && hints.text == "Удержание E — пришвартоваться",
                 "Expected the docking command without first leaving the berth");
             StringAssert.StartsWith("Все контракты выполнены", contract.text);
+            Assert.LessOrEqual(contract.preferredHeight, contract.rectTransform.rect.height);
+            Assert.LessOrEqual(hints.preferredHeight, hints.rectTransform.rect.height);
 
             PlaceBoat(boat, berth + zone.SeaDirection * 12f);
             yield return WaitFor(() => !zone.CanDock && hints.text == "Подойдите к главному пирсу со стороны моря",
                 "Expected the current approach hint after leaving the berth");
+        }
+
+        [UnityTest]
+        public IEnumerator MapDrawsTheMovingBoatAboveSchoolsAndSizesTheCurrentHint()
+        {
+            yield return StartNewGame();
+            var departureSign = SceneComponent<PortDepartureLabel>();
+            Assert.IsTrue(departureSign.GetComponent<Collider>().enabled);
+            Assert.IsTrue(App.Depart());
+            Assert.IsFalse(departureSign.gameObject.activeInHierarchy);
+            yield return WaitForScene(GameScenes.SEA);
+            var marker = (RectTransform)GameObject.Find("BoatMarker").transform;
+            var arrow = marker.Find("Arrow").GetComponent<Image>();
+            Assert.IsTrue(arrow.isActiveAndEnabled && arrow.sprite != null);
+            var dots = marker.parent.Find("SchoolMarkers");
+            Assert.Less(dots.GetSiblingIndex(), marker.GetSiblingIndex());
+            var boat = SceneComponent<BoatController>();
+            Vector2 start = marker.anchoredPosition;
+            boat.transform.rotation = Quaternion.Euler(0, 90, 0);
+            PlaceBoat(boat, boat.transform.position + Vector3.right * 10f);
+            yield return WaitFor(() => marker.anchoredPosition.x > start.x, "Map did not track the boat");
+            Assert.Less(Mathf.Abs(Mathf.DeltaAngle(marker.localEulerAngles.z, -boat.transform.eulerAngles.y)), 1f);
+
+            var panel = SceneComponent<InteractionHintView>();
+            var label = panel.GetComponentInChildren<Text>();
+            panel.Render(null);
+            Assert.AreEqual(label.preferredHeight + 16f, ((RectTransform)panel.transform).rect.height, 0.1f);
+            var player = SceneComponent<PlayerController>();
+            PlacePlayer(player, boat.Helm);
+            Assert.IsTrue(boat.Helm.TryEnter(player));
+            panel.Render(player);
+            StringAssert.Contains("A/D — руль", label.text);
+            var panelRect = (RectTransform)panel.transform;
+            Assert.AreEqual(panelRect.rect.width - 16f, label.rectTransform.rect.width, 0.1f);
+            Assert.GreaterOrEqual(label.rectTransform.rect.height + 0.1f, label.preferredHeight);
+            var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(panelRect, label.rectTransform);
+            Assert.IsTrue(panelRect.rect.Contains(bounds.min) && panelRect.rect.Contains(bounds.max));
+            Assert.AreEqual(label.preferredHeight + 16f, ((RectTransform)panel.transform).rect.height, 0.1f);
+            Assert.IsTrue(App.ReturnToPort());
+            yield return WaitForPort();
+            Assert.IsTrue(departureSign.gameObject.activeInHierarchy);
         }
 
         [UnityTest]

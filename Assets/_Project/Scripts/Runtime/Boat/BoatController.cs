@@ -37,6 +37,7 @@ namespace SecondCatch.Boat
         public Vector3 TotalBoatVelocity => _propulsionVelocity + WaveDrift;
         public Vector3 Velocity => TotalBoatVelocity;
         public Vector3 WaveDrift => _waveVelocity;
+        [Tooltip("Forward sail thrust above this value takes over from rowing.")]
         [SerializeField, Min(0f)] private float _sailThrustEpsilon = 0.001f;
         public float SailThrustEpsilon => Mathf.Max(0f, _sailThrustEpsilon);
         public float SailForwardThrust => SailSpeedContribution;
@@ -80,6 +81,7 @@ namespace SecondCatch.Boat
         [SerializeField, Min(0f)] private float _lateralResistance = 2.5f;
         [FormerlySerializedAs("_waveDriftResistance")]
         [SerializeField, Min(0.01f)] private float _waveDriftResponse = 1f;
+        private float _currentSpeed;
         private float _longitudinalSpeed;
         private float _yawSpeed;
         public float Mass => Mathf.Max(1f, _mass);
@@ -87,7 +89,7 @@ namespace SecondCatch.Boat
         private float MassRatio => Mass / Mathf.Max(1f, _referenceMass);
 
         public WindController Wind => _wind != null && _wind.isActiveAndEnabled ? _wind : null;
-        public float CurrentSpeed => Velocity.magnitude;
+        public float CurrentSpeed => _currentSpeed;
         public float LongitudinalSpeed => _longitudinalSpeed;
         public bool IsSailing => SailSpeedContribution > 0f || Mathf.Abs(RowingSpeedContribution) > 0f;
         public SailPosition SailPosition => _sail != null ? _sail.Position : SecondCatch.Stations.SailPosition.Folded;
@@ -203,25 +205,33 @@ namespace SecondCatch.Boat
 
         private void AdvanceMotion(float dt)
         {
-            if (IsRespawning || dt <= 0f || (Berth != null && Berth.HoldingDock)) return;
+            if (IsRespawning || dt <= 0f || (Berth != null && Berth.HoldingDock))
+            {
+                _currentSpeed = 0f;
+                return;
+            }
             // Состояния хода и волн независимы; визуальная поверхность не владеет скоростью лодки.
             AdvancePropulsion(dt);
             AdvanceYaw(dt);
             ApplyWaveField(dt);
             _lastHullDirection = HullDirection;
             _longitudinalSpeed = Vector3.Dot(_propulsionVelocity, _lastHullDirection);
-            MoveHull(Velocity * dt);
+            Vector3 displacement = Velocity * dt;
+            if (Berth != null)
+                displacement = Berth.KeepClearOfPier(transform, transform.position + displacement, transform.rotation) - transform.position;
+            Vector3 moved = MoveHull(displacement);
+            _currentSpeed = IsRespawning ? 0f : moved.magnitude / dt;
         }
 
         private Vector3 CoastHalfSize => Vector3.Scale(_coastHull.size, _coastHull.transform.lossyScale) * 0.5f;
 
-        private void MoveHull(Vector3 displacement)
+        private Vector3 MoveHull(Vector3 displacement)
         {
             float distance = displacement.magnitude;
             if (_coastHull == null || distance < 0.00001f)
             {
                 transform.position += displacement;
-                return;
+                return displacement;
             }
 
             // Проверяем весь путь корпуса до перемещения, чтобы не перескочить через тонкий пирс.
@@ -230,10 +240,20 @@ namespace SecondCatch.Boat
             Vector3 direction = displacement / distance;
             Vector3 center = hull.TransformPoint(_coastHull.center);
             if (_reefContacts.Count > 0) ReleaseSeparatedReefs(center, halfSize, hull.rotation);
+            // Waves can tilt a corner into the coast between two sweeps. PhysX's single-hit
+            // sweep can miss a collider it already overlaps. Push just that contact clear
+            // before sweeping so rowing away and turning work from the same position.
+            Vector3 separation = SeparateFromShore(hull, center, halfSize);
+            if (separation.sqrMagnitude > 0f)
+            {
+                transform.position += separation;
+                center += separation;
+            }
             if (Physics.BoxCast(center, halfSize, direction, out RaycastHit hit,
                 hull.rotation, distance + CoastSkin, _coastLayers, QueryTriggerInteraction.Ignore))
             {
-                transform.position += direction * Mathf.Max(0f, hit.distance - CoastSkin);
+                Vector3 allowed = direction * Mathf.Max(0f, hit.distance - CoastSkin);
+                transform.position += allowed;
                 if (hit.collider.TryGetComponent<BoatDamageSource>(out var hazard) && hazard.isActiveAndEnabled)
                 {
                     float closingSpeed = -Vector3.Dot(Velocity, hit.normal);
@@ -242,18 +262,43 @@ namespace SecondCatch.Boat
                 _propulsionVelocity = Vector3.zero;
                 _waveVelocity = Vector3.zero;
                 _longitudinalSpeed = 0f;
-                return;
+                return allowed;
             }
             transform.position += displacement;
+            return displacement;
+        }
+
+        private Vector3 SeparateFromShore(Transform hull, Vector3 center, Vector3 halfSize)
+        {
+            int count = NearbyCoast(center, halfSize, hull.rotation, QueryTriggerInteraction.Ignore);
+            Vector3 shift = Vector3.zero;
+            for (int i = 0; i < count; i++)
+            {
+                Collider other = _nearbyCoast[i];
+                if (!Physics.ComputePenetration(_coastHull, hull.position + shift, hull.rotation,
+                    other, other.transform.position, other.transform.rotation, out Vector3 normal, out float depth))
+                    continue;
+
+                Vector3 horizontal = Vector3.ProjectOnPlane(normal, Vector3.up);
+                // Buoyancy owns vertical clearance above submerged ground.
+                if (horizontal.sqrMagnitude < 0.25f) continue;
+                shift += horizontal * ((depth + CoastSkin) / horizontal.sqrMagnitude);
+            }
+            return shift;
+        }
+
+        private int NearbyCoast(Vector3 center, Vector3 halfSize, Quaternion rotation, QueryTriggerInteraction triggers)
+        {
+            int count;
+            while ((count = Physics.OverlapBoxNonAlloc(center, halfSize, _nearbyCoast, rotation, _coastLayers, triggers)) == _nearbyCoast.Length)
+                System.Array.Resize(ref _nearbyCoast, count * 2);
+            return count;
         }
 
         private void ReleaseSeparatedReefs(Vector3 center, Vector3 halfSize, Quaternion rotation)
         {
             // BoxCast stops a skin width short of the surface. Keep the latch across that gap.
-            int count;
-            while ((count = Physics.OverlapBoxNonAlloc(center, halfSize + Vector3.one * (2f * CoastSkin),
-                _nearbyCoast, rotation, _coastLayers, QueryTriggerInteraction.Collide)) == _nearbyCoast.Length)
-                System.Array.Resize(ref _nearbyCoast, count * 2);
+            int count = NearbyCoast(center, halfSize + Vector3.one * (2f * CoastSkin), rotation, QueryTriggerInteraction.Collide);
             for (int contact = _reefContacts.Count - 1; contact >= 0; contact--)
             {
                 bool touching = false;
@@ -287,7 +332,7 @@ namespace SecondCatch.Boat
         private void AdvanceYaw(float dt)
         {
             float steering = _helm != null ? _helm.CourseCorrection : 0f;
-            float authority = Mathf.Clamp01(CurrentSpeed / Mathf.Max(0.01f, _fullSteeringSpeed));
+            float authority = Mathf.Clamp01(Velocity.magnitude / Mathf.Max(0.01f, _fullSteeringSpeed));
             float reverseFactor = _longitudinalSpeed < 0f ? _reverseSteeringMultiplier : 1f;
             float inertia = Mathf.Max(0.01f, _turnInertiaMultiplier * MassRatio);
             float maximumYaw = Mathf.Max(0f, _turnSpeed) * TurnUpgradeScale / Mathf.Sqrt(inertia);
@@ -360,6 +405,7 @@ namespace SecondCatch.Boat
         public void ResetMotion()
         {
             if (_helm != null) _helm.ResetMotion();
+            _currentSpeed = 0f;
             _longitudinalSpeed = 0f;
             _yawSpeed = 0f;
             _waveVelocity = Vector3.zero;

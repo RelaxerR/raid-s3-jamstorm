@@ -18,6 +18,14 @@ namespace SecondCatch.Tests
             yield return new EnterPlayMode();
             var session = SessionWithDeckFish();
             var fish = CreateFish();
+            var animator = fish.GetComponentInChildren<Animator>();
+            Assert.NotNull(animator);
+            yield return null;
+            Assert.IsTrue(animator.GetCurrentAnimatorStateInfo(0).IsName("OutWater"));
+            var skin = fish.GetComponentInChildren<SkinnedMeshRenderer>();
+            Assert.NotNull(skin.sharedMaterial.mainTexture);
+            Assert.Greater(skin.bounds.size.z, 0.08f);
+            Assert.Less(skin.bounds.size.z, 0.38f, "The fish must remain within the original deck pickup footprint");
             long revision = session.Revision;
 
             Assert.AreEqual(DeckFishStoreResult.Stored, fish.TryStore(session));

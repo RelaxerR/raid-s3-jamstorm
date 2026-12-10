@@ -29,6 +29,12 @@ namespace SecondCatch.Application
             SecondCatch.UI.GameSettings.Load();
         }
         private void Start() { if (Instance == this) StartCoroutine(BootFlow()); }
+        private void Update()
+        {
+            if (!IsLoading && !IsTutorial && Session?.RefreshPortCrew() == true)
+                SavePortState();
+        }
+
         private IEnumerator BootFlow()
         {
             // Видео-логотип команды при включении билда (ГД 2026-12-09, #103).
@@ -64,6 +70,8 @@ namespace SecondCatch.Application
             {
                 Session = new SoloGameSession(_woodPrice);
                 Session.ApplySave(save);
+                // Persist the one-time v2 grace period before another restart can reset its start.
+                if (save.saveVersion == 2 && save.portCrew?.Length > 0) SaveSystem.Save(Session);
             });
         }
 
@@ -131,8 +139,13 @@ namespace SecondCatch.Application
         public bool ReturnToPort()
         {
             if (IsLoading || _voyage == null || !_voyage.TryDock()) return false;
-            if (!IsTutorial) SaveSystem.Save(Session);
+            SavePortState();
             return true;
+        }
+
+        internal void SavePortState()
+        {
+            if (!IsTutorial && Session?.InPort == true) SaveSystem.Save(Session);
         }
 
         private bool Navigate(string scene, Action commit)

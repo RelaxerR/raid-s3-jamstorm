@@ -30,6 +30,7 @@ namespace SecondCatch.UI
         private Vector3 _currentTarget;
         private bool _panelOpen;
         private TextMesh[] _labels;
+        private PortDepartureLabel _departureLabel;
 
         private void Awake()
         {
@@ -41,6 +42,7 @@ namespace SecondCatch.UI
             _labels = _buildingsRoot != null
                 ? _buildingsRoot.GetComponentsInChildren<TextMesh>(true)
                 : System.Array.Empty<TextMesh>();
+            _departureLabel = _buildingsRoot != null ? _buildingsRoot.GetComponentInChildren<PortDepartureLabel>(true) : null;
             ComputeOverview();
         }
 
@@ -67,6 +69,7 @@ namespace SecondCatch.UI
         internal void SetPortVisible(bool visible)
         {
             _panelOpen = false;
+            if (_departureLabel != null) _departureLabel.gameObject.SetActive(visible);
             _boatCamera.enabled = !visible;
             SetTradeVisible(visible);
             _trade.SetHubMode(true);

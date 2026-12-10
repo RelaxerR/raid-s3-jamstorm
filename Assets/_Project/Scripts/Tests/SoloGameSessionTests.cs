@@ -1,3 +1,4 @@
+using System.IO;
 using NUnit.Framework;
 using SecondCatch.Application;
 using SecondCatch.Solo;
@@ -6,6 +7,28 @@ namespace SecondCatch.Tests
 {
     public sealed class SoloGameSessionTests
     {
+        [Test]
+        public void InterruptedPortWriteKeepsTheLastCommittedSnapshotAndAllowsTheNextSave()
+        {
+            SaveSystem.BeginTestProfile();
+            try
+            {
+                var session = new SoloGameSession();
+                session.CheatCoins(30);
+                SaveSystem.Save(session);
+                string pending = SaveSystem.SavePath + ".tmp";
+                File.WriteAllText(pending, "{");
+                Assert.AreEqual(30, SaveSystem.Load().coins);
+                Assert.IsTrue(session.BuyWood());
+                SaveSystem.Save(session);
+                var committed = SaveSystem.Load();
+                Assert.AreEqual(1, committed.wood);
+                Assert.AreEqual(15, committed.coins);
+                Assert.IsFalse(File.Exists(pending));
+            }
+            finally { SaveSystem.EndTestProfile(); }
+        }
+
         [TestCase("{\"lineUpgraded\":false}", false, 0)]
         [TestCase("{\"lineUpgraded\":true}", true, 1)]
         [TestCase("{\"lineUpgraded\":true,\"harpoonOwned\":false}", false, 1)]

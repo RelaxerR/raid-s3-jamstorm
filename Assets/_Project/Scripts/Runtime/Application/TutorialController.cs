@@ -18,7 +18,7 @@ namespace SecondCatch.Application
         private const string SnakeText = "Узкий фарватер\nМежду рифами несколько путей. Держите ход и не задевайте камни.\nГибель вернёт на старт чекпоинта.";
         private const string SailorText = "Моряк на досках\nПодплывите к доскам и нажмите E.";
         private const string SailorDoneText = "Анна спасена и встала к парусу.\nКолесо вверх — поднять парус, вниз — опустить.";
-        private const string FishingText = "Промысел\nУ сети нажмите E. W опускает сеть, S поднимает.\nПройдите через косяк с опущенной сетью.\nПоднимите сеть и выйдите со станции.\nКлик по рыбе на палубе — в бочку.";
+        private const string FishingText = "Промысел\nУ сети нажмите E. W опускает сеть, S поднимает.\nПройдите через косяк с опущенной сетью.\nПоднимите сеть и выйдите со станции.\nЛКМ по рыбе на палубе — в бочку. В каждой бочке один вид.";
         private const string ReturnText = "Возвращение\nВернитесь в порт и пришвартуйтесь.";
         private const string DoneText = "Обучение пройдено!\nВ порту примите контракт мастера: контракты открывают найм экипажа и улучшения.\nКнопка «Обучение» в меню погаснет.";
         private const string DeathText = "Лодка погибла на рифах.\nРеспавн на старте чекпоинта.";
@@ -30,6 +30,7 @@ namespace SecondCatch.Application
         [SerializeField] private Transform[] _sail = new Transform[3];
         [SerializeField] private Transform[] _snake = new Transform[3];
         [SerializeField] private Transform _sailor;
+        [SerializeField] private GameObject _sailorVisual;
         [SerializeField] private Transform _fishing;
         [SerializeField, Min(1f)] private float _buoyRadius = 7f;
         [SerializeField, Min(1f)] private float _sailorRadius = 6f;
@@ -142,6 +143,7 @@ namespace SecondCatch.Application
         private void RescueSailor()
         {
             _sailorSaved = _voyage.Session.GrantCrew(RescuedSailorId, SoloGameSession.SAIL_ID);
+            if (_sailorSaved && _sailorVisual != null) _sailorVisual.SetActive(false);
             _checkpoint = BoatPose();
             _step = Step.Fishing;
             Show(SailorDoneText + "\n\n" + FishingText, null);

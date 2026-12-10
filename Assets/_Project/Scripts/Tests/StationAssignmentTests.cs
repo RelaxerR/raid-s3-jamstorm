@@ -5,7 +5,7 @@ namespace SecondCatch.Tests
     public sealed class StationAssignmentTests
     {
         [Test]
-        public void HiringLastsOneVoyageAndCrewReturnsToTheTavernPool()
+        public void ActiveHireSurvivesDockingAndWreckWithoutAnotherCharge()
         {
             var session = new SoloGameSession();
             Assert.IsFalse(session.AssignHelmsman());
@@ -30,7 +30,7 @@ namespace SecondCatch.Tests
             session.Depart();
             Assert.IsFalse(session.AssignHelmsman(), "Назначение доступно только в порту");
             session.Dock();
-            Assert.IsFalse(session.HasHelmsman, "После рейса нанятый возвращается в пул таверны");
+            Assert.IsTrue(session.HasHelmsman);
             Assert.IsFalse(session.HelmsmanAssigned);
 
             session.Depart();
@@ -46,16 +46,17 @@ namespace SecondCatch.Tests
                 Assert.AreEqual(SoloGameSession.HELM_ID, station);
                 assigned++;
             };
-            Assert.IsTrue(session.HireHelmsman());
+            Assert.IsFalse(session.HireHelmsman());
             Assert.IsTrue(session.AssignHelmsman());
             Assert.IsFalse(session.AssignHelmsman());
             Assert.AreEqual(1, assigned);
-            Assert.AreEqual(136, session.Coins);
+            Assert.AreEqual(236, session.Coins);
             session.Depart();
             Assert.IsTrue(session.HelmsmanAssigned);
             Assert.IsTrue(session.Damage(session.Boat.Hp));
-            Assert.IsFalse(session.HelmsmanAssigned, "Гибель судна возвращает экипаж в пул");
-            Assert.IsFalse(session.HasHelmsman);
+            Assert.IsTrue(session.HelmsmanAssigned);
+            Assert.IsTrue(session.Dock());
+            Assert.IsTrue(session.HelmsmanAssigned);
         }
 
         [Test]

@@ -8,6 +8,7 @@ using SecondCatch.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using SecondCatch.Solo;
@@ -60,8 +61,34 @@ namespace SecondCatch.Tests
             yield return WaitForPort();
             panel = SceneComponent<PortTradePanel>();
             panel.ShowCrew();
-            Assert.IsTrue(HasText(panel, "Нанять · 100 монет"), "После рейса Иван возвращается в пул таверны");
-            Assert.IsFalse(ButtonIn(panel, "CrewAction").interactable, "56 монет не хватает на повторный найм");
+            Assert.IsTrue(HasText(panel, "Иван на руле"));
+            Assert.IsFalse(ButtonIn(panel, "CrewAction").interactable);
+            Assert.AreEqual(56, session.Coins);
+        }
+
+        [UnityTest]
+        public IEnumerator ContinueMigratesPaidV2CrewAndStoresTheirDeadlineOnFirstLoad()
+        {
+            yield return StartNewGame();
+            var legacy = new SessionSave
+            {
+                saveVersion = 2, contractsDelivered = 2, coins = 17,
+                portCrew = new[] { new CrewReservation { id = SoloGameSession.HELMSMAN_ID, assigned = true } },
+            };
+            System.IO.File.WriteAllText(SaveSystem.SavePath, JsonUtility.ToJson(legacy));
+            long before = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            Assert.IsTrue(App.ContinueSaved());
+            yield return WaitForPort();
+            Assert.IsTrue(App.Session.HelmsmanAssigned);
+            var migrated = SaveSystem.Load();
+            Assert.AreEqual(3, migrated.saveVersion);
+            Assert.AreEqual(17, migrated.coins);
+            long expiry = migrated.portCrew.Single().expiresAtUtc;
+            Assert.That(expiry, Is.InRange(before + SoloGameSession.CrewHireSeconds,
+                System.DateTimeOffset.UtcNow.ToUnixTimeSeconds() + SoloGameSession.CrewHireSeconds));
+            Assert.IsTrue(App.ContinueSaved());
+            yield return WaitForPort();
+            Assert.AreEqual(expiry, App.Session.ToSave().portCrew.Single().expiresAtUtc);
         }
 
         [UnityTest]
@@ -121,6 +148,72 @@ namespace SecondCatch.Tests
             Assert.IsTrue(session.CanDeliverContract);
             Assert.IsFalse(predator.interactable);
             Assert.IsTrue(ButtonIn(panel, "SellFish").interactable);
+        }
+
+        [UnityTest]
+        public IEnumerator BulkSaleAndContractDeliveryPersistBeforeLeavingThePort()
+        {
+            yield return StartNewGame();
+            var session = App.Session;
+            session.ApplySave(new SessionSave
+            {
+                saveVersion = 1, b0id = FishCargo.AzureFish, b0 = 12,
+                b1id = FishCargo.PredatorFish, b1 = 2,
+            });
+            var port = SceneComponent<HomePortController>();
+            Assert.IsTrue(port.AcceptContract());
+            Assert.AreEqual((int)FishContractState.Active, SaveSystem.Load().contractState);
+            var panel = SceneComponent<PortTradePanel>();
+            panel.Open();
+            yield return null;
+            Click(ButtonIn(panel, "SellAll"));
+            Assert.IsFalse(ButtonIn(panel, "SellAll").interactable);
+            var savedSale = SaveSystem.Load();
+            Assert.AreEqual(FishContract.Target, savedSale.b0);
+            Assert.AreEqual(0, savedSale.b1);
+            Assert.AreEqual(30, savedSale.coins);
+            Assert.IsTrue(port.DeliverContract());
+            var savedDelivery = SaveSystem.Load();
+            Assert.AreEqual(66, savedDelivery.coins);
+            Assert.AreEqual(0, savedDelivery.b0);
+            Assert.AreEqual(1, savedDelivery.contractsDelivered);
+            Assert.AreEqual((int)FishContractState.Available, savedDelivery.contractState);
+        }
+
+        [UnityTest]
+        public IEnumerator AnnaShowsTheContractLockThenHiresOnceAndAssignsAlongsideIvan()
+        {
+            yield return StartNewGame();
+            var session = App.Session;
+            session.CheatCoins(230);
+            var panel = SceneComponent<PortTradePanel>();
+            panel.ShowCrew();
+            yield return null;
+            var anna = ButtonIn(panel, "Hire_crew.anna");
+            var label = anna.GetComponentInChildren<Text>();
+            Assert.IsFalse(anna.interactable);
+            StringAssert.Contains("Нужен контракт 1", label.text);
+            ExecuteEvents.Execute(anna.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
+            Assert.AreEqual(230, session.Coins);
+            session.CheatSetContracts(2);
+            yield return null;
+            var ivan = ButtonIn(panel, "CrewAction");
+            Click(ivan);
+            Click(ivan);
+            StringAssert.Contains("нанять · 130 монет", label.text);
+            Click(anna);
+            StringAssert.Contains("назначить", label.text);
+            var restored = new SoloGameSession();
+            restored.ApplySave(SaveSystem.Load());
+            Assert.AreEqual(0, restored.Coins);
+            Assert.IsTrue(restored.HelmsmanAssigned);
+            Assert.IsTrue(restored.CanAssignCrew("crew.anna", SoloGameSession.SAIL_ID));
+            Click(anna);
+            StringAssert.Contains("в экипаже", label.text);
+            Assert.IsFalse(anna.interactable);
+            restored.ApplySave(SaveSystem.Load());
+            Assert.AreEqual("crew.anna", restored.CrewAt(SoloGameSession.SAIL_ID));
+            Assert.AreEqual(0, restored.Coins);
         }
 
         [UnityTest]
@@ -221,6 +314,10 @@ namespace SecondCatch.Tests
             Click(ButtonIn(panel, "BuyWood"));
             Assert.AreEqual(15, session.Coins);
             Assert.AreEqual(1, session.Wood);
+            var savedPurchase = SaveSystem.Load();
+            Assert.AreEqual(15, savedPurchase.coins);
+            Assert.AreEqual(1, savedPurchase.wood);
+            Assert.AreEqual(0, savedPurchase.b0);
             Assert.IsTrue(HasText(panel, "Древесина: 1"));
             Assert.IsTrue(App.Depart());
 
@@ -262,6 +359,65 @@ namespace SecondCatch.Tests
             Assert.AreEqual(0, session.Cargo.Count);
             Assert.AreEqual(75, session.Coins);
             Assert.IsFalse(ButtonIn(panel, "SellAll").interactable);
+        }
+
+        [UnityTest]
+        public IEnumerator ShipyardPurchasesAffectTheBoatAfterLoadingTheSavedGame()
+        {
+            yield return StartNewGame();
+            var session = App.Session;
+            session.CheatSetContracts(4);
+            int speedPrice = SoloGameSession.SpeedUpgradePrices[0];
+            int hullPrice = SoloGameSession.HullUpgradePrices[0];
+            session.CheatCoins(speedPrice + hullPrice + SoloGameSession.SECOND_BARREL_PRICE);
+            var yard = SceneComponent<ShipyardPanel>();
+            yard.Open();
+            yield return null;
+            Click(ShipyardButton(yard, "Speed"));
+            Assert.AreEqual(hullPrice + SoloGameSession.SECOND_BARREL_PRICE, session.Coins);
+            Click(ShipyardButton(yard, "Hull"));
+            Assert.AreEqual(SoloGameSession.SECOND_BARREL_PRICE, session.Coins);
+            Click(ShipyardButton(yard, "Barrel"));
+            Assert.AreEqual(0, session.Coins);
+            Assert.IsFalse(ShipyardButton(yard, "Speed").interactable);
+            Assert.IsFalse(session.BuySpeedUpgrade());
+            Assert.AreEqual(0, session.Coins);
+            yard.Close();
+
+            // Simulate a fresh process without triggering the save on OpenMenu.
+            Object.Destroy(App.gameObject);
+            yield return null;
+            yield return SceneManager.LoadSceneAsync(GameScenes.Path(GameScenes.BOOT));
+            yield return WaitForScene(GameScenes.MENU);
+            SceneComponent<MainMenuController>().ContinueGame();
+            yield return WaitForPort();
+            Assert.AreNotSame(session, App.Session);
+            Assert.IsTrue(App.Depart());
+            yield return WaitForScene(GameScenes.SEA);
+            var boat = SceneComponent<BoatController>();
+            Assert.AreEqual(BoatState.BaseHp + BoatState.HullHpPerLevel, boat.MaxHitPoints);
+            Assert.AreEqual(200, App.Session.Cargo.Capacity);
+            Assert.AreEqual(BoatState.SpeedStepMultiplier, boat.PropulsionMultiplier, 0.0001f);
+            Assert.AreEqual(1.4f / 1.2f, boat.RowingUpgradeScale, 0.0001f);
+        }
+
+        [UnityTest]
+        public IEnumerator TraderResourceRowFitsZeroAndNonzeroFinBalances()
+        {
+            yield return StartNewGame();
+            var panel = SceneComponent<PortTradePanel>();
+            panel.Open();
+            var row = panel.GetComponentsInChildren<Text>().Single(t => t.name == "Wood");
+            foreach (int fins in new[] { 0, 123 })
+            {
+                App.Session.CheatFins(fins);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                StringAssert.Contains($"Плавники: {fins}", row.text);
+                Assert.LessOrEqual(row.preferredHeight, row.rectTransform.rect.height);
+                var text = row.cachedTextGenerator;
+                Assert.GreaterOrEqual(text.characterCountVisible, row.text.Length);
+            }
         }
 
         [UnityTest]

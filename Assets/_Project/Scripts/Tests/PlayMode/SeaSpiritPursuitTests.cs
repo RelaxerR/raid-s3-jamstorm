@@ -129,6 +129,12 @@ namespace SecondCatch.Tests
 
             yield return WaitFor(() => director.IsPursuing, "A full hold did not attract the spirit");
             var spirit = director.ActiveSpirit;
+            var animator = spirit.GetComponentInChildren<Animator>();
+            var skin = spirit.GetComponentInChildren<SkinnedMeshRenderer>();
+            Assert.NotNull(animator);
+            Assert.NotNull(skin.sharedMaterial.mainTexture);
+            Assert.IsTrue(animator.HasState(0, Animator.StringToHash("Base Layer.Attack")));
+            yield return WaitFor(() => animator.GetCurrentAnimatorStateInfo(0).IsName("Swim"), "Missing swim animation");
             spirit.transform.position = boat.transform.position + Vector3.up * 1.5f;
 
             int startingHp = session.Boat.MaxHp;
@@ -138,6 +144,7 @@ namespace SecondCatch.Tests
                 yield return WaitFor(() => session.Boat.Hp <= expectedHp,
                     $"Spirit attack {hit} did not lower the hull to {expectedHp} HP");
                 Assert.That(session.Boat.Hp, Is.EqualTo(expectedHp));
+                yield return WaitFor(() => animator.GetCurrentAnimatorStateInfo(0).IsName("Attack"), "Attack animation did not play");
                 if (hit >= 2)
                     Assert.That(session.Boat.GetZoneHp(BoatZone.Mast), Is.Zero);
             }

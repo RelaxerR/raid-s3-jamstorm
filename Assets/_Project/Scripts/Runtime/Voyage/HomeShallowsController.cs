@@ -29,6 +29,7 @@ namespace SecondCatch.Application
         internal System.Collections.Generic.IReadOnlyList<FishSchool> Schools => _schools ?? System.Array.Empty<FishSchool>();
         public BoatRepairController Repair => _repair;
         internal VoyageAudio Audio => _audio;
+        internal OceanSystem Ocean => _boat != null ? _boat.Waves?.Ocean : null;
         public NetStation Net => _net;
 
         internal bool Docking { get; private set; }
@@ -62,7 +63,8 @@ namespace SecondCatch.Application
             _boat.Health.BindVoyage(_session.Boat, ApplyDamage);
             ApplyUpgradeScales(_boat, _session.Boat);
             SecondCatch.UI.PauseMenu.Ensure();
-            SecondCatch.UI.DevCheatPanel.Ensure();
+            if (Debug.isDebugBuild || UnityEngine.Application.isEditor)
+                SecondCatch.UI.DevCheatPanel.Ensure();
             SecondCatch.UI.ArtelProgressPanel.Ensure();
             SecondCatch.Camera.CameraOcclusionMask.Ensure();
         }
@@ -148,6 +150,7 @@ namespace SecondCatch.Application
 
         private void PlaceBoat(Vector3 position, Quaternion rotation)
         {
+            if (Docking) position = _portZone.KeepClearOfPier(_boat.transform, position, rotation);
             _boat.transform.SetPositionAndRotation(position, rotation);
             if (_body == null) return;
             _body.position = position;

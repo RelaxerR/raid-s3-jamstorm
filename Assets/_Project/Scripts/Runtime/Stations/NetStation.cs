@@ -12,6 +12,8 @@ namespace SecondCatch.Stations
     {
         [SerializeField] private HomeShallowsController _voyage;
         [SerializeField] private Transform _netVisual;
+        [SerializeField] private Transform _hullModel;
+        [SerializeField] private GameObject[] _railNets;
         [SerializeField] private AudioClip _castSound;
         [SerializeField] private AudioClip _pullSound;
         [SerializeField] private AudioClip _fullSound;
@@ -26,6 +28,7 @@ namespace SecondCatch.Stations
 
         private const float CrewHaulDelay = 2.5f;
         private Vector3 _stowedPosition;
+        private SkinnedMeshRenderer[] _netSkins;
         private float _deployment;
         private float _raiseStartedAt;
         private float _movingWithFish;
@@ -49,12 +52,11 @@ namespace SecondCatch.Stations
         // Сеть ловит только при течении через неё: на полном штиле хода нет — подсказка новичку вместо молчания.
         public bool LacksFlow => State == NetState.Deployed && Boat != null && Boat.CurrentSpeed < _minimumCaptureSpeed;
         public Transform CameraAnchor => _netVisual;
-        public override bool AllowsCameraOrbit => false;
         public string Status => $"Сеть: {StateLabel} · {Count}/{_capacity}";
         public string ActionHint => State switch
         {
-            NetState.Stowed => "W — опустить сеть",
-            NetState.Deployed => "S — поднять сеть",
+            NetState.Stowed => "W — опустить · ПКМ — обзор",
+            NetState.Deployed => "S — поднять · ПКМ — обзор",
             _ => "Дождитесь завершения"
         };
         private string StateLabel => State switch
@@ -69,6 +71,19 @@ namespace SecondCatch.Stations
         private void Start()
         {
             if (_netVisual != null) _stowedPosition = _netVisual.localPosition;
+            if (_hullModel != null && _railNets != null)
+            {
+                // The artist exported the pair together, relative to the centre of BoatV1.
+                Vector3 netOriginInHull = new(-19.2f, 0f, 46f);
+                _netSkins = new SkinnedMeshRenderer[_railNets.Length];
+                for (int i = 0; i < _railNets.Length; i++)
+                {
+                    var rail = Instantiate(_railNets[i], _hullModel, false);
+                    rail.transform.localPosition += netOriginInHull;
+                    _netSkins[i] = rail.GetComponent<SkinnedMeshRenderer>();
+                }
+                UpdateVisual();
+            }
             if (Count == 0) return;
             // Возвращаем улов после продолжения рейса из меню.
             State = NetState.Deployed;
@@ -98,10 +113,15 @@ namespace SecondCatch.Stations
             }
         }
 
-        /// <summary>Удалённое управление сетью с руля (action bar): только при нанятом сетевике (ГД 2026-12-08). Ручное у станции (W/S) не затрагивается.</summary>
+        /// <summary>Экипаж управляет сетью издалека. Без экипажа команда занимает ближайшую станцию сети.</summary>
         public void RemoteToggle()
         {
-            if (_voyage == null || !_voyage.Voyaging || !CrewActive) return;
+            if (_voyage == null || !_voyage.Voyaging || Time.timeScale <= 0f) return;
+            if (!CrewActive)
+            {
+                if (Operator == null && Boat != null) TryEnter(Boat.GetComponentInChildren<PlayerController>());
+                return;
+            }
             if (State == NetState.Stowed)
             {
                 State = NetState.Lowering;
@@ -224,6 +244,10 @@ namespace SecondCatch.Stations
         private void UpdateVisual()
         {
             if (_netVisual != null) _netVisual.localPosition = _stowedPosition + _deployedOffset * _deployment;
+            if (_netSkins == null) return;
+            // Key 1 folds each net against the gunwale. The base mesh hangs in the water.
+            foreach (var skin in _netSkins)
+                skin.SetBlendShapeWeight(0, (1f - _deployment) * 100f);
         }
     }
 }

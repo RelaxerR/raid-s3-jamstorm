@@ -9,10 +9,19 @@ using UnityEngine;
 namespace SecondCatch.Solo
 {
     [Serializable]
+    public sealed class CrewReservation
+    {
+        public string id;
+        public bool assigned;
+        public long expiresAtUtc;
+    }
+
+    [Serializable]
     public sealed class SessionSave
     {
-        // 0 = легаси до цепочки из 10 стадий; 1 = цепочка с зубаткой на 5 и 8 (ГД 2026-12-09, #26).
+        // v1 added the ten-stage contract chain. v2 stored port reservations. v3 stores paid crew with absolute UTC expiry.
         public int saveVersion;
+        public CrewReservation[] portCrew;
         public long coins;
         public int wood, netFish, speedLevel, hullLevel, shipTier, uniqueFish, crimsonFins;
         public bool extraBarrel, lineUpgraded, harpoonOwned, secondBarrel;
@@ -73,7 +82,14 @@ namespace SecondCatch.Application
         public static void Save(Solo.SoloGameSession session)
         {
             if (session == null) return;
-            try { File.WriteAllText(SavePath, JsonUtility.ToJson(session.ToSave())); }
+            try
+            {
+                string path = SavePath;
+                string pending = path + ".tmp";
+                File.WriteAllText(pending, JsonUtility.ToJson(session.ToSave()));
+                if (File.Exists(path)) File.Replace(pending, path, null);
+                else File.Move(pending, path);
+            }
             catch (Exception e) { Debug.LogException(e); }
         }
 

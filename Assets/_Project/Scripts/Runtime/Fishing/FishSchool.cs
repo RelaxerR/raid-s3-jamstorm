@@ -15,6 +15,7 @@ namespace SecondCatch.Fishing
         [SerializeField] private NetStation _net;
         [SerializeField] private string _fishId = FishCargo.AzureFish;
         [SerializeField] private Material _markerMaterial;
+        [SerializeField] private SchoolFishModels _models;
         private bool _takenOnPass;
 
         [Tooltip("Unique positive ID among the schools in HomeShallows.")]
@@ -34,12 +35,26 @@ namespace SecondCatch.Fishing
         private Quaternion[] _restRot;
         private Vector3[] _restScale;
         private bool _capturing;
+        private MaterialPropertyBlock _rippleProperties;
+        private Vector3 _rippleFootprint;
 
         private void Awake()
         {
             if (_markerMaterial != null)
                 foreach (Renderer marker in GetComponentsInChildren<Renderer>())
                     marker.sharedMaterial = _markerMaterial;
+
+            var size = GetComponent<BoxCollider>().bounds.size;
+            _rippleFootprint = new Vector3(size.x, size.z, 1f);
+            _rippleProperties = new MaterialPropertyBlock();
+            Color tint = _fishId switch
+            {
+                FishCargo.AmberFish => new Color(1f, 0.76f, 0.34f),
+                FishCargo.PredatorFish => new Color(0.5f, 0.95f, 0.63f),
+                _ => new Color(0.53f, 0.87f, 1f)
+            };
+            _rippleProperties.SetColor("_Tint", tint);
+            _rippleProperties.SetFloat("_Phase", _schoolId * 0.17f);
 
             var children = new List<Transform>();
             foreach (Transform child in transform) children.Add(child);
@@ -49,6 +64,7 @@ namespace SecondCatch.Fishing
             _restScale = new Vector3[_fish.Length];
             for (int i = 0; i < _fish.Length; i++)
             {
+                _models?.AttachSwimmer(_fish[i], i);
                 _restPos[i] = _fish[i].localPosition;
                 // Rest-ротация маркеров всегда 0 (ГД 2026-12-09): углы анимации не запекаются в сцену при сохранении в Play.
                 _restRot[i] = Quaternion.identity;
@@ -83,6 +99,16 @@ namespace SecondCatch.Fishing
                 _fish[i].localRotation = _restRot[i] * Quaternion.Euler(Mathf.Sin(t * 5f + phase) * 4f,
                     Mathf.Sin(t * 3f + phase) * 12f, Mathf.Sin(t * 5.5f + phase) * 5f);
             }
+        }
+
+        private void LateUpdate()
+        {
+            if (_capturing || _models == null || _voyage == null || !_voyage.Voyaging) return;
+            var ocean = _voyage.Ocean;
+            if (ocean == null) return;
+            Vector3 point = transform.position;
+            point.y = ocean.GetWaterHeight(point, out Vector3 normal, out _) + 0.04f;
+            _models.DrawRipples(point, normal, _rippleFootprint, _rippleProperties);
         }
 
         private void OnTriggerEnter(Collider other) => TryCollect(other);

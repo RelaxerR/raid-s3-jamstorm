@@ -130,17 +130,13 @@ namespace SecondCatch.UI
             raw.texture = rt;
             raw.gameObject.AddComponent<RenderTextureCleanup>().Texture = rt;
             var player = raw.gameObject.AddComponent<VideoPlayer>();
+            player.audioOutputMode = VideoAudioOutputMode.None;
+            player.controlledAudioTrackCount = 0;
             player.clip = clip;
             player.renderMode = VideoRenderMode.RenderTexture;
             player.targetTexture = rt;
             player.isLooping = true;
             player.playOnAwake = true;
-            // Mute через AudioSource с нулевой громкостью: надёжнее, чем audioOutputMode.None.
-            player.audioOutputMode = VideoAudioOutputMode.AudioSource;
-            var audio = raw.gameObject.AddComponent<AudioSource>();
-            audio.volume = 0f;
-            audio.playOnAwake = false;
-            player.SetTargetAudioSource(0, audio);
             player.Play();
             Backgrounds.Add(raw.gameObject);
             return raw.gameObject;

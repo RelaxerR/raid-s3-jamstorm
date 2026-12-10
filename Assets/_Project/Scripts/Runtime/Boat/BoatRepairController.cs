@@ -18,6 +18,7 @@ namespace SecondCatch.Boat
             public BoatZone Id;
             public Vector3 LocalPoint;
             public Vector3 MarkSize;
+            public Vector3 MarkOffset;
             [NonSerialized] public GameObject DamageMark;
         }
 
@@ -63,7 +64,7 @@ namespace SecondCatch.Boat
             {
                 var mark = new GameObject(zone.Id + "Damage", typeof(MeshFilter), typeof(MeshRenderer));
                 mark.transform.SetParent(transform, false);
-                mark.transform.localPosition = zone.LocalPoint;
+                mark.transform.localPosition = zone.LocalPoint + zone.MarkOffset;
                 mark.transform.localScale = zone.MarkSize;
                 mark.GetComponent<MeshFilter>().sharedMesh = _markMesh;
                 var renderer = mark.GetComponent<MeshRenderer>();

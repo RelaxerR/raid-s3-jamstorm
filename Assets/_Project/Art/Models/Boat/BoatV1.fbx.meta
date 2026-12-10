@@ -3,7 +3,22 @@ guid: c73b4194a0e913446bbc15418c561d82
 ModelImporter:
   serializedVersion: 24501
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BoatBase
+    second: {fileID: 2100000, guid: d2b30fcb19ef5f7468e8c8257ebce09b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BoatLamp
+    second: {fileID: 2100000, guid: d2b30fcb19ef5f7468e8c8257ebce09b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BoatPaddle
+    second: {fileID: 2100000, guid: d2b30fcb19ef5f7468e8c8257ebce09b, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

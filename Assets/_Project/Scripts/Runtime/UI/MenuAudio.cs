@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace SecondCatch.UI
 {
@@ -22,10 +23,11 @@ namespace SecondCatch.UI
         }
 
         /// <summary>Запускает музыку меню с плавным нарастанием; null-клип — канал молчит.</summary>
-        public static void Play(AudioClip clip)
+        public static void Play(AudioClip clip, AudioMixerGroup group)
         {
             if (clip == null) return;
             Ensure();
+            _source.outputAudioMixerGroup = group;
             if (_source.clip != clip)
             {
                 _source.clip = clip;
