@@ -34,6 +34,8 @@ namespace SecondCatch.Tests
             Click(ButtonNamed(tutorial, "Next"));
             Assert.AreEqual(1f, Time.timeScale);
 
+            var startingPlayer = SceneComponent<PlayerController>();
+            Assert.AreSame(boat.Helm, startingPlayer.GetAvailableStation(), "The tutorial helm must be reachable from spawn");
             yield return PassBuoys(tutorial, boat);
             Assert.AreEqual(TutorialController.Step.Sail, tutorial.CurrentStep);
             Assert.IsTrue(tutorial.GetComponentsInChildren<Text>().Any(label => label.text.Contains("↕")));

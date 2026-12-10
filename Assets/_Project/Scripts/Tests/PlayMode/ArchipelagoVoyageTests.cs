@@ -24,7 +24,7 @@ namespace SecondCatch.Tests
             yield return WaitForScene(GameScenes.SEA);
             var player = SceneComponent<PlayerController>();
             var helm = SceneComponent<BoatController>().Helm;
-            PlacePlayer(player, helm);
+            Assert.AreSame(helm, player.GetAvailableStation(), "The starter helm must be reachable from spawn");
             var animator = player.GetComponentInChildren<Animator>();
             animator.SetFloat("Speed", 1f);
             animator.SetFloat("Strafe", -1f);

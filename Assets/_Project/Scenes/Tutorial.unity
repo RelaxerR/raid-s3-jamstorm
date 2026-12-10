@@ -4719,7 +4719,7 @@ Transform:
   m_GameObject: {fileID: 1592356770}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.12, y: 0.232, z: -1.68}
+  m_LocalPosition: {x: 0.21, y: 0, z: 0}
   m_LocalScale: {x: 0.41664, y: 0.41664, z: 0.41664}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6591,7 +6591,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 1592356771}
-  _interactionRadius: 0.55
+  _interactionRadius: 0.45
   _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 0
@@ -7832,7 +7832,7 @@ MonoBehaviour:
   _repairComplete: {fileID: 8300000, guid: 3a01aedb6554b49d9a8e5dc0d99da3bf, type: 3}
   _zones:
   - Id: 0
-    LocalPoint: {x: -0.33, y: 0.061, z: 0.78}
+    LocalPoint: {x: -0.21, y: -0.38, z: 1.29}
     MarkSize: {x: 0.2, y: 0.025, z: 0.35}
   - Id: 1
     LocalPoint: {x: 0.38, y: 0.061, z: 0.82}
@@ -8680,7 +8680,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runtime::SecondCatch.Stations.HarpoonStation
   _boat: {fileID: 2100000001}
   _interactionPoint: {fileID: 570327414}
-  _interactionRadius: 0.51
+  _interactionRadius: 0.38
   _cameraOffset: {x: 0, y: 0, z: 0}
   _cameraProfile:
     Azimuth: 0
