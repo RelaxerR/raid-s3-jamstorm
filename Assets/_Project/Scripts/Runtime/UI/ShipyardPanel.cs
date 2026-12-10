@@ -109,8 +109,8 @@ namespace SecondCatch.UI
             (_speed, _speedLabel) = CreateUpgradeRow(rootRect, "Speed", 0, "icon_upgrade_speed");
             (_hull, _hullLabel) = CreateUpgradeRow(rootRect, "Hull", 1, "icon_upgrade_hp");
             (_barrel, _barrelLabel) = CreateUpgradeRow(rootRect, "Barrel", 2, "icon_upgrade_cargo");
-            (_harpoon, _harpoonLabel) = CreateUpgradeRow(rootRect, "Harpoon", 3, "icon_upgrade_cargo");
-            (_line, _lineLabel) = CreateUpgradeRow(rootRect, "Line", 4, "icon_station_sail");
+            (_harpoon, _harpoonLabel) = CreateUpgradeRow(rootRect, "Harpoon", 3, "icon_station_harpoon");
+            (_line, _lineLabel) = CreateUpgradeRow(rootRect, "Line", 4, "icon_station_winch");
             _speed.onClick.AddListener(() => { _port?.BuyUpgrade(); Refresh(); });
             _hull.onClick.AddListener(() => { _port?.BuyHullUpgrade(); Refresh(); });
             _barrel.onClick.AddListener(() => { if (_port?.Session?.Cargo.HasSecondBarrel == true) _port?.BuyBarrel(); else _port?.BuySecondBarrel(); Refresh(); });
@@ -203,9 +203,9 @@ namespace SecondCatch.UI
                 : !session.HarpoonUnlocked ? "Гарпун\nнужно 3 контракта"
                 : $"Гарпун\n{SoloGameSession.HARPOON_PRICE} монет");
             Set(_line, _lineLabel, session.CanBuyHarpoonLineUpgrade,
-                !session.HarpoonOwned ? "Улучшение тросса\nнужен гарпун"
-                : session.LineLevel >= 3 ? "Улучшение тросса\nмаксимум"
-                : $"Улучшение тросса {session.LineLevel}/3\n{SoloGameSession.LineUpgradePrices[session.LineLevel]} плавник");
+                !session.HarpoonOwned ? "Улучшение троса\nнужен гарпун"
+                : session.LineLevel >= 3 ? "Улучшение троса\nмаксимум"
+                : $"Улучшение троса {session.LineLevel}/3\n{SoloGameSession.LineUpgradePrices[session.LineLevel]} плавник");
         }
 
         private static string TierPrice(int tier, string afterCoins) =>
