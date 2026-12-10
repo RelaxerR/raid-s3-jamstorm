@@ -160,6 +160,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78ae50db3340403b880677a780637fe7, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  _menuMusic: {fileID: 8300000, guid: 9a70deecf09237545a93d6e1888c8ce3, type: 3}
   _musicGroup: {fileID: -1413524046376438169, guid: 92fa3c2fef6394f7fa54a4f7f5995576, type: 2}
 --- !u!114 &1101
 MonoBehaviour:

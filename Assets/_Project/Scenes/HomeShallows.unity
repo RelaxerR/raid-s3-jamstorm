@@ -19530,6 +19530,8 @@ MonoBehaviour:
   _reefHit: {fileID: 8300000, guid: 0aa121ca0ccc94c0d80807298f68b778, type: 3}
   _rockHit: {fileID: 8300000, guid: 272886f17279f40f481afa95629ed21a, type: 3}
   _debrisHit: {fileID: 8300000, guid: 5fbf2fa4e1f2d48a59e242f8fbac2bf5, type: 3}
+  _spirit: {fileID: 1102}
+  _musicPursuit: {fileID: 8300000, guid: 45151f3ee8c84d1698ffa4a40add8d62, type: 3}
   _musicSea: {fileID: 8300000, guid: 9a70deecf09237545a93d6e1888c8ce3, type: 3}
   _musicGroup: {fileID: -1413524046376438169, guid: 92fa3c2fef6394f7fa54a4f7f5995576, type: 2}
 --- !u!82 &2500000025
@@ -26628,6 +26630,7 @@ MonoBehaviour:
   _ocean: {fileID: 2500000001}
   _lineMaterial: {fileID: 2100000, guid: dd78c0ee65d4d4dadbb3a89828f03115, type: 2}
   _feedbackAudio: {fileID: 2500000027}
+  _lineSnapSound: {fileID: 8300000, guid: d84558695eb34863b8b3783077b5f56e, type: 3}
   _lossSound: {fileID: 8300000, guid: cebad263fd9f41398e92598d4d576c36, type: 3}
   _aimSound: {fileID: 8300000, guid: 0e3c273221f1142eab6d204bbda4e5e0, type: 3}
   _shotSound: {fileID: 8300000, guid: dabfb414f3b114f259a5dd8b6f162753, type: 3}

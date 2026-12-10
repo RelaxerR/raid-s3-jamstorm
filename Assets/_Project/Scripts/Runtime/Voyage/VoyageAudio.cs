@@ -1,5 +1,6 @@
 using SecondCatch.Boat;
 using SecondCatch.Stations;
+using SecondCatch.Spirit;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -30,11 +31,14 @@ namespace SecondCatch.Application
         [SerializeField] private AudioClip _rockHit;
         [SerializeField] private AudioClip _debrisHit;
         [SerializeField] private AudioClip _musicSea;
+        [SerializeField] private AudioClip _musicPursuit;
+        [SerializeField] private SeaSpiritDirector _spirit;
         [SerializeField] private AudioMixerGroup _musicGroup;
 
         private readonly System.Random _random = new();
         private AudioSource _oceanSource;
         private AudioSource _musicSource;
+        private AudioSource _pursuitMusicSource;
         private AudioSource _shoreSource;
         private AudioSource _seagullSource;
         private AudioSource[] _winds;
@@ -54,7 +58,8 @@ namespace SecondCatch.Application
         {
             _oceanSource = CreateLoop(_ocean);
             _musicSource = CreateLoop(_musicSea);
-            if (_musicGroup != null) _musicSource.outputAudioMixerGroup = _musicGroup;
+            _pursuitMusicSource = CreateLoop(_musicPursuit);
+            _musicSource.outputAudioMixerGroup = _pursuitMusicSource.outputAudioMixerGroup = _musicGroup;
             _shoreSource = CreateLoop(_shore);
             _seagullSource = gameObject.AddComponent<AudioSource>();
             _seagullSource.playOnAwake = false;
@@ -81,6 +86,7 @@ namespace SecondCatch.Application
             if (_health != null) _health.ObstacleHit -= OnObstacleHit;
             Silence(_oceanSource);
             Silence(_musicSource);
+            Silence(_pursuitMusicSource);
             Silence(_shoreSource);
             _seagullSource.Stop();
             foreach (AudioSource source in _winds) Silence(source);
@@ -143,7 +149,9 @@ namespace SecondCatch.Application
             WindController wind = _boat.Wind;
             float offshore = Mathf.InverseLerp(0.1f, 0.45f, wind != null ? wind.NormalizedDistance : 0f);
             Fade(_oceanSource, underway ? 0.018f : 0f);
-            Fade(_musicSource, underway ? 0.22f : 0f);
+            bool pursued = underway && _spirit != null && _spirit.IsPursuing && _musicPursuit != null;
+            Fade(_musicSource, underway && !pursued ? 0.22f : 0f);
+            Fade(_pursuitMusicSource, pursued ? 0.22f : 0f);
             Fade(_shoreSource, underway ? 0.15f * (1f - offshore) : 0f);
 
             int windIndex = wind != null ? (int)wind.Type : (int)WindType.Calm;

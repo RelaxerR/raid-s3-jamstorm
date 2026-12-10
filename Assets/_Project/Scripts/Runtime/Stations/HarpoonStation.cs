@@ -22,6 +22,7 @@ namespace SecondCatch.Stations
         [SerializeField] private Material _lineMaterial;
         [SerializeField] private AudioSource _feedbackAudio;
         [SerializeField] private AudioClip _lossSound;
+        [SerializeField] private AudioClip _lineSnapSound;
         [SerializeField] private AudioClip _aimSound;
         [SerializeField] private AudioClip _shotSound;
         [SerializeField] private AudioClip _hitSound;
@@ -413,15 +414,16 @@ namespace SecondCatch.Stations
             }
             else
             {
-                LoseFish(outcome == HarpoonOutcome.Broken ? "Леска оборвалась" : "Рыба сорвалась на пределе лески");
+                if (outcome == HarpoonOutcome.Broken) LoseFish("Леска оборвалась", _lineSnapSound);
+                else LoseFish("Рыба сорвалась на пределе лески");
             }
         }
 
-        private void LoseFish(string reason)
+        private void LoseFish(string reason, AudioClip sound = null)
         {
             RecentLoss = reason;
             SetFeedback(reason);
-            _feedbackAudio.PlayOneShot(_lossSound);
+            _feedbackAudio.PlayOneShot(sound != null ? sound : _lossSound);
             _target.gameObject.SetActive(false);
             _target = _patrolFish;
             LogTransition(reason);
