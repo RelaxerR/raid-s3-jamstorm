@@ -14,11 +14,11 @@ namespace SecondCatch.Application
         public enum Step { Rowing, Sail, Snake, Sailor, Fishing, Return, Done }
 
         private const string IntroText = "Обучение · Вёсла\nW/S — гребля, A/D — поворот.\nПройдите буи А, Б, В.";
-        private const string SailText = "Парус и рифы\nКнопка ↕ внизу экрана меняет положение паруса.\nУ станции паруса (E): W/S или колесо мыши.\nПКМ + мышь — обзор камеры.\nВетер толкает лодку, волны дрейфуют к острову.\nПройдите буи А, Б, В между рифами. Пробоины чинятся древесиной на станции ремонта.";
+        private static string SailText => $"Парус и рифы\nКнопка ↕ внизу экрана меняет положение паруса.\nУ станции паруса (E): {StationBindings.GetLabel(StationAction.RaiseSail)} — поднять, {StationBindings.GetLabel(StationAction.LowerSail)} — опустить, или колесо мыши.\nПКМ + мышь — обзор камеры.\nВетер толкает лодку, волны дрейфуют к острову.\nПройдите буи А, Б, В между рифами. Пробоины чинятся древесиной на станции ремонта.";
         private const string SnakeText = "Узкий фарватер\nМежду рифами несколько путей. Держите ход и не задевайте камни.\nГибель вернёт на старт чекпоинта.";
         private const string SailorText = "Моряк на досках\nПодплывите к доскам и нажмите E.";
         private const string SailorDoneText = "Анна спасена и встала к парусу.\nКолесо вверх — поднять парус, вниз — опустить.";
-        private const string FishingText = "Промысел\nУ сети нажмите E. W опускает сеть, S поднимает.\nПройдите через косяк с опущенной сетью.\nПоднимите сеть и выйдите со станции.\nЛКМ по рыбе на палубе — в бочку. В каждой бочке один вид.";
+        private static string FishingText => $"Промысел\nУ сети нажмите E. {StationBindings.GetLabel(StationAction.LowerNet)} опускает сеть, {StationBindings.GetLabel(StationAction.RaiseNet)} поднимает.\nПройдите через косяк с опущенной сетью.\nПоднимите сеть и выйдите со станции.\nЛКМ по рыбе на палубе — в бочку. В каждой бочке один вид.";
         private const string ReturnText = "Возвращение\nВернитесь в порт и пришвартуйтесь.";
         private const string DoneText = "Обучение пройдено!\nВ порту примите контракт мастера: контракты открывают найм экипажа и улучшения.\nКнопка «Обучение» в меню погаснет.";
         private const string DeathText = "Лодка погибла на рифах.\nРеспавн на старте чекпоинта.";

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
+using SecondCatch.Input;
 using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.Fishing;
@@ -173,7 +174,7 @@ namespace SecondCatch.Tests
                 Assert.AreSame(net, player.GetAvailableStation());
                 yield return Press(keyboard, Key.E);
                 Assert.AreSame(net, player.ActiveStation);
-                yield return Press(keyboard, Key.W);
+                yield return Press(keyboard, StationBindings.GetKey(StationAction.LowerNet));
                 yield return WaitFor(() => net.State == NetState.Deployed, "W did not lower the tutorial net");
 
                 // Approach the marked school from open water under the sail raised after rescuing Anna.
@@ -183,7 +184,7 @@ namespace SecondCatch.Tests
                 PlaceBoat(boat, school.transform.position - heading * 5f + Vector3.up);
                 yield return WaitFor(() => net.Count > 0, "Passing the tutorial school did not fill the deployed net");
                 Assert.AreEqual(0, session.Cargo.Count);
-                yield return Press(keyboard, Key.S);
+                yield return Press(keyboard, StationBindings.GetKey(StationAction.RaiseNet));
                 yield return WaitFor(() => net.State == NetState.Stowed && deck.GetComponentInChildren<FishOnDeck>() != null,
                     "S did not land the tutorial catch on deck");
                 yield return Press(keyboard, Key.E);

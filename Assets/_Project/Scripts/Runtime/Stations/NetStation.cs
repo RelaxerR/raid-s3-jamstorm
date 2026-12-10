@@ -1,5 +1,6 @@
 using SecondCatch.Application;
 using SecondCatch.Player;
+using SecondCatch.Input;
 using SecondCatch.Solo;
 using UnityEngine;
 
@@ -55,8 +56,8 @@ namespace SecondCatch.Stations
         public string Status => $"Сеть: {StateLabel} · {Count}/{_capacity}";
         public string ActionHint => State switch
         {
-            NetState.Stowed => "W — опустить · ПКМ — обзор",
-            NetState.Deployed => "S — поднять · ПКМ — обзор",
+            NetState.Stowed => $"{StationBindings.GetLabel(StationAction.LowerNet)} — опустить · ПКМ — обзор",
+            NetState.Deployed => $"{StationBindings.GetLabel(StationAction.RaiseNet)} — поднять · ПКМ — обзор",
             _ => "Дождитесь завершения"
         };
         private string StateLabel => State switch

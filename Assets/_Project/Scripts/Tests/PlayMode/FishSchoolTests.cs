@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using SecondCatch.Input;
 using SecondCatch.Application;
 using SecondCatch.Boat;
 using SecondCatch.Fishing;
@@ -98,7 +99,7 @@ namespace SecondCatch.Tests
                 StringAssert.Contains("0/100", Hint());
                 Assert.IsTrue(net.AllowsCameraOrbit, "The net camera should preserve access to orbit.");
 
-                yield return Press(keyboard, Key.W);
+                yield return Press(keyboard, StationBindings.GetKey(StationAction.LowerNet));
                 Assert.AreSame(net, player.ActiveStation);
                 Assert.AreEqual(NetState.Lowering, net.State);
                 yield return WaitFor(() => net.State == NetState.Deployed, "Net did not lower");
@@ -132,9 +133,9 @@ namespace SecondCatch.Tests
                 Assert.AreEqual(10, net.Count);
                 Assert.AreEqual(0, session.Cargo.Count);
                 Assert.AreEqual(0, session.DeckFishCount);
-                yield return Press(keyboard, Key.S);
+                yield return Press(keyboard, StationBindings.GetKey(StationAction.RaiseNet));
                 Assert.AreEqual(NetState.Raising, net.State);
-                yield return Press(keyboard, Key.S);
+                yield return Press(keyboard, StationBindings.GetKey(StationAction.RaiseNet));
                 Assert.AreEqual(NetState.Raising, net.State);
                 yield return Press(keyboard, Key.E);
                 Assert.AreEqual(PlayerControlMode.Walking, player.ControlMode);
@@ -709,7 +710,7 @@ namespace SecondCatch.Tests
                 // Ручное управление у станции: хоткей 1 с руля доступен только нанятому сетевику (ГД 2026-12-08).
                 PlacePlayer(player, net);
                 Assert.IsTrue(net.TryEnter(player));
-                yield return Press(keyboard, Key.W);
+                yield return Press(keyboard, StationBindings.GetKey(StationAction.LowerNet));
                 yield return WaitFor(() => net.Deployed, "W did not lower the net from the station");
                 player.ExitStation();
                 PlacePlayer(player, boat.Helm);

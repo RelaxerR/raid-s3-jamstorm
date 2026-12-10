@@ -28,6 +28,7 @@ namespace SecondCatch.Application
             Instance = this;
             DontDestroyOnLoad(gameObject);
             SecondCatch.UI.GameSettings.Load();
+            DisplaySettings.Load();
         }
         private void Start() { if (Instance == this) StartCoroutine(BootFlow()); }
         private void Update()

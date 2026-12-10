@@ -84,7 +84,12 @@ namespace SecondCatch.Player
                 else if (stationPressed && !_activeStation.TryInteract())
                     ExitStation();
                 else
-                    _activeStation.HandleInput(GameplayInput.Movement);
+                    _activeStation.HandleInput(ControlMode switch
+                    {
+                        PlayerControlMode.Net => Vector2.up * StationBindings.Axis(StationAction.LowerNet, StationAction.RaiseNet),
+                        PlayerControlMode.Sail => Vector2.up * StationBindings.Axis(StationAction.RaiseSail, StationAction.LowerSail),
+                        _ => GameplayInput.Movement
+                    });
                 return;
             }
             if (stationPressed)
