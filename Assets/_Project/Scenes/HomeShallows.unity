@@ -3130,6 +3130,10 @@ MonoBehaviour:
     Distance: 7
   _voyage: {fileID: 1100}
   _netVisual: {fileID: 1940369344}
+  _hullModel: {fileID: 59664726}
+  _railNets:
+  - {fileID: 919132149155446097, guid: ef6f4dece9c245cfb6631661077d6320, type: 3}
+  - {fileID: 919132149155446097, guid: eb047d5263f8464da6d301e9d85ba0fb, type: 3}
   _castSound: {fileID: 8300000, guid: ffff48e32d5fa46ab8f86c8f32fe33c5, type: 3}
   _pullSound: {fileID: 8300000, guid: 0b0ecd11d600f4d45b77c4eb29ce6524, type: 3}
   _fullSound: {fileID: 8300000, guid: b13e51073bc9542ba9100756d40a5bac, type: 3}
@@ -17088,7 +17092,7 @@ SphereCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
@@ -17099,7 +17103,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1940369343}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1

@@ -12,6 +12,8 @@ namespace SecondCatch.Stations
     {
         [SerializeField] private HomeShallowsController _voyage;
         [SerializeField] private Transform _netVisual;
+        [SerializeField] private Transform _hullModel;
+        [SerializeField] private GameObject[] _railNets;
         [SerializeField] private AudioClip _castSound;
         [SerializeField] private AudioClip _pullSound;
         [SerializeField] private AudioClip _fullSound;
@@ -26,6 +28,7 @@ namespace SecondCatch.Stations
 
         private const float CrewHaulDelay = 2.5f;
         private Vector3 _stowedPosition;
+        private SkinnedMeshRenderer[] _netSkins;
         private float _deployment;
         private float _raiseStartedAt;
         private float _movingWithFish;
@@ -68,6 +71,19 @@ namespace SecondCatch.Stations
         private void Start()
         {
             if (_netVisual != null) _stowedPosition = _netVisual.localPosition;
+            if (_hullModel != null && _railNets != null)
+            {
+                // The artist exported the pair together, relative to the centre of BoatV1.
+                Vector3 netOriginInHull = new(-19.2f, 0f, 46f);
+                _netSkins = new SkinnedMeshRenderer[_railNets.Length];
+                for (int i = 0; i < _railNets.Length; i++)
+                {
+                    var rail = Instantiate(_railNets[i], _hullModel, false);
+                    rail.transform.localPosition += netOriginInHull;
+                    _netSkins[i] = rail.GetComponent<SkinnedMeshRenderer>();
+                }
+                UpdateVisual();
+            }
             if (Count == 0) return;
             // Возвращаем улов после продолжения рейса из меню.
             State = NetState.Deployed;
@@ -223,6 +239,10 @@ namespace SecondCatch.Stations
         private void UpdateVisual()
         {
             if (_netVisual != null) _netVisual.localPosition = _stowedPosition + _deployedOffset * _deployment;
+            if (_netSkins == null) return;
+            // Key 1 folds each net against the gunwale. The base mesh hangs in the water.
+            foreach (var skin in _netSkins)
+                skin.SetBlendShapeWeight(0, (1f - _deployment) * 100f);
         }
     }
 }
