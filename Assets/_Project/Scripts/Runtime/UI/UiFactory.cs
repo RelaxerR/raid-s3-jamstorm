@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -12,11 +13,26 @@ namespace SecondCatch.UI
         /// <summary>Единый шрифт UI — Templegarten ГД (2026-12-10); fallback — встроенный.</summary>
         public static Font DefaultFont => GetFont("Templegarten");
 
+        private static readonly Dictionary<string, Font> Fonts = new();
+        private static Font _builtinFont;
+
         /// <summary>Шрифт из Resources (например Templegarten в UI/Fonts/Resources); fallback — встроенный.</summary>
         public static Font GetFont(string name)
         {
-            var font = Resources.Load<Font>(name);
-            return font != null ? font : DefaultFont;
+            if (!string.IsNullOrEmpty(name))
+            {
+                if (Fonts.TryGetValue(name, out var font)) return font;
+                font = Resources.Load<Font>(name);
+                if (font != null)
+                {
+                    Fonts[name] = font;
+                    return font;
+                }
+            }
+            if (_builtinFont == null)
+                _builtinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (!string.IsNullOrEmpty(name)) Fonts[name] = _builtinFont;
+            return _builtinFont;
         }
 
         /// <summary>Сцены меню и Boot не содержат EventSystem, без него uGUI-клики не обрабатываются.</summary>

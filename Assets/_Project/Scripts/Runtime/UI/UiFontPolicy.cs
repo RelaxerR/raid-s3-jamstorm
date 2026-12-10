@@ -11,29 +11,12 @@ namespace SecondCatch.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Init()
         {
-            SceneManager.sceneLoaded += (scene, _) => Apply(scene);
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
             for (int i = 0; i < SceneManager.sceneCount; i++) Apply(SceneManager.GetSceneAt(i));
-            var runner = new GameObject("UiFontPolicy");
-            Object.DontDestroyOnLoad(runner);
-            runner.AddComponent<Runner>();
         }
 
-        // Добор Text, созданных в runtime после загрузки сцены (панели, HUD-виджеты).
-        private sealed class Runner : MonoBehaviour
-        {
-            private float _next;
-            private void Update()
-            {
-                if (Time.unscaledTime < _next) return;
-                _next = Time.unscaledTime + 0.5f;
-                foreach (var text in Resources.FindObjectsOfTypeAll<Text>())
-                {
-                    var scene = text.gameObject.scene;
-                    if (!scene.IsValid() || !scene.isLoaded) continue;
-                    Normalize(text);
-                }
-            }
-        }
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode _) => Apply(scene);
 
         public static void Apply(Scene scene)
         {
@@ -46,7 +29,10 @@ namespace SecondCatch.UI
         public static void Normalize(Text text)
         {
             if (text == null) return;
-            text.font = UiFactory.DefaultFont;
+            var font = UiFactory.DefaultFont;
+            // Runtime widgets already use the shared font and choose sizes for their own bounds.
+            if (text.font == font) return;
+            text.font = font;
             text.resizeTextForBestFit = false;
             var custom = text.GetComponent<UiFontSize>();
             text.fontSize = custom != null ? custom.size

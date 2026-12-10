@@ -44,7 +44,7 @@ namespace SecondCatch.UI
             rootImage.color = Color.white;
             PortTradePanel.UnifyWindow(rootRect);
 
-            var title = CreateText(rootRect, "Title", new Vector2(0f, 300f), new Vector2(720f, 48f));
+            var title = CreateText(rootRect, "Title", new Vector2(0f, 309f), new Vector2(720f, 48f));
             title.text = "Верфь"; title.color = new Color(0.3f, 0.2f, 0.1f); title.fontStyle = FontStyle.Bold;
 
             // Тиры корабля: фон белый без прозрачности, имя под иконкой, цена в нижнем углу (ГД 2026-12-10).
@@ -56,20 +56,21 @@ namespace SecondCatch.UI
                 var rect = (RectTransform)icon.transform;
                 rect.SetParent(rootRect, false);
                 rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-                rect.anchoredPosition = new Vector2((i - 1) * 250f, 190f);
-                rect.sizeDelta = new Vector2(230f, 115f);
+                rect.anchoredPosition = new Vector2((i - 1) * 250f, 224f);
+                rect.sizeDelta = new Vector2(230f, 98f);
                 _tierIcons[i] = icon.GetComponent<Image>();
                 UiSprites.Apply(_tierIcons[i], "boat_tier_" + (i + 1));
                 _tierIcons[i].preserveAspect = true;
                 _tierIcons[i].color = Color.white;
                 _tierButtons[i] = icon.GetComponent<Button>();
                 _tierButtons[i].onClick.AddListener(() => { _port?.BuyShipTier(); Refresh(); });
-                var name = CreateText(rect, "Name", new Vector2(0f, -72f), new Vector2(220f, 30f));
-                name.text = BoatState.TierNames[i]; name.color = new Color(0.16f, 0.12f, 0.08f); name.fontStyle = FontStyle.Bold;
-                _tierPrices[i] = CreateText(rect, "Price", Vector2.zero, new Vector2(214f, 70f));
+                var name = CreateText(rect, "Name", new Vector2(0f, -66f), new Vector2(220f, 28f));
+                name.fontSize = 24; name.text = BoatState.TierNames[i]; name.color = new Color(0.16f, 0.12f, 0.08f); name.fontStyle = FontStyle.Bold;
+                _tierPrices[i] = CreateText(rect, "Price", Vector2.zero, new Vector2(214f, 83f));
                 _tierPrices[i].rectTransform.anchorMin = _tierPrices[i].rectTransform.anchorMax = new Vector2(0f, 0f);
                 _tierPrices[i].rectTransform.pivot = new Vector2(0f, 0f);
                 _tierPrices[i].rectTransform.anchoredPosition = new Vector2(8f, 6f);
+                _tierPrices[i].fontSize = 20;
                 _tierPrices[i].alignment = TextAnchor.LowerLeft;
                 _tierPrices[i].color = new Color(0.3f, 0.2f, 0.1f);
                 var hover = icon.AddComponent<ShipTierIcon>();
@@ -82,8 +83,8 @@ namespace SecondCatch.UI
             var statusRect = (RectTransform)statusRow.transform;
             statusRect.SetParent(rootRect, false);
             statusRect.anchorMin = statusRect.anchorMax = new Vector2(0.5f, 0.5f);
-            statusRect.anchoredPosition = new Vector2(0f, 75f);
-            statusRect.sizeDelta = new Vector2(720f, 40f);
+            statusRect.anchoredPosition = new Vector2(0f, 124f);
+            statusRect.sizeDelta = new Vector2(720f, 34f);
             _coinsText = ResourceGroup(statusRect, -240f, "icon_resource_coin");
             _finsText = ResourceGroup(statusRect, 0f, "icon_resource_fin");
             _scalesText = ResourceGroup(statusRect, 240f, "icon_resource_scales");
@@ -94,12 +95,13 @@ namespace SecondCatch.UI
             var popupRect = (RectTransform)popupGo.transform;
             popupRect.SetParent(rootRect, false);
             popupRect.anchorMin = popupRect.anchorMax = new Vector2(0.5f, 0.5f);
-            popupRect.anchoredPosition = new Vector2(0f, 40f);
-            popupRect.sizeDelta = new Vector2(740f, 110f);
+            popupRect.anchoredPosition = new Vector2(0f, 64f);
+            popupRect.sizeDelta = new Vector2(740f, 80f);
             var popupImage = popupGo.GetComponent<Image>();
             popupImage.color = new Color(0f, 0f, 0f, 0.78f);
             popupImage.raycastTarget = false;
-            _popup = CreateText(popupRect, "Text", Vector2.zero, new Vector2(720f, 100f));
+            _popup = CreateText(popupRect, "Text", Vector2.zero, new Vector2(720f, 76f));
+            _popup.fontSize = 22;
             _popup.color = Color.white;
             _popupRoot = popupGo;
             popupGo.SetActive(false);
@@ -114,7 +116,7 @@ namespace SecondCatch.UI
             _barrel.onClick.AddListener(() => { if (_port?.Session?.Cargo.HasSecondBarrel == true) _port?.BuyBarrel(); else _port?.BuySecondBarrel(); Refresh(); });
             _harpoon.onClick.AddListener(() => { _port?.BuyHarpoon(); Refresh(); });
             _line.onClick.AddListener(() => { _port?.BuyHarpoonLine(); Refresh(); });
-            UiFactory.CreateButton(rootRect, "CloseShipyard", "Закрыть", new Vector2(0f, -322f), new Vector2(240f, 44f), Close, 30);
+            UiFactory.CreateButton(rootRect, "CloseShipyard", "Закрыть", new Vector2(0f, -312f), new Vector2(240f, 40f), Close, 30);
             _root.SetActive(false);
         }
 
@@ -224,9 +226,9 @@ namespace SecondCatch.UI
             var rect = (RectTransform)go.transform;
             rect.SetParent(parent, false);
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            const float rowHeight = 70f;
+            const float rowHeight = 56f;
             const float gap = 4f;
-            const float firstRowTop = 45f;
+            const float firstRowTop = 18f;
             rect.anchoredPosition = new Vector2(0f, firstRowTop - rowHeight / 2f - row * (rowHeight + gap));
             rect.sizeDelta = new Vector2(700f, rowHeight);
             go.GetComponent<Image>().color = new Color(0.45f, 0.33f, 0.2f, 1f);
@@ -239,7 +241,8 @@ namespace SecondCatch.UI
             iconRect.anchoredPosition = new Vector2(-320f, 0f);
             UiSprites.Apply(icon.GetComponent<Image>(), iconSprite, 40f);
             icon.GetComponent<Image>().raycastTarget = false;
-            var label = CreateText(rect, "Label", new Vector2(35f, 0f), new Vector2(610f, 70f));
+            var label = CreateText(rect, "Label", new Vector2(35f, 0f), new Vector2(610f, rowHeight));
+            label.fontSize = 24;
             label.alignment = TextAnchor.MiddleLeft;
             label.color = Color.white;
             return (go.GetComponent<Button>(), label);
