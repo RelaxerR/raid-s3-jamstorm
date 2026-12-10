@@ -17,6 +17,16 @@ namespace SecondCatch.Fishing
             Graphics.RenderMesh(render, _surfaceQuad, 0, plane);
         }
 
+        internal static void ConfigureRigBounds(SkinnedMeshRenderer skin, Transform model)
+        {
+            // The legacy FBX rig converts centimetres on Fish_Rig. Use the model pivot
+            // so animated culling bounds stay in the same units as the imported mesh.
+            skin.rootBone = model;
+            Bounds bounds = skin.sharedMesh.bounds;
+            bounds.Expand(new Vector3(0.06f, 0.06f, 0.3f));
+            skin.localBounds = bounds;
+        }
+
         internal void AttachSwimmer(Transform marker, int index)
         {
             if (!marker.TryGetComponent(out MeshFilter mesh) || !marker.TryGetComponent(out MeshRenderer previous))
@@ -30,15 +40,10 @@ namespace SecondCatch.Fishing
                 var swimmer = Instantiate(model, marker, false);
                 var skin = swimmer.GetComponentInChildren<SkinnedMeshRenderer>();
                 skin.sharedMaterial = previous.sharedMaterial;
-                // These FBX rigs already convert centimetres on Fish_Rig. Use the model pivot
-                // as the culling origin so bounds stay in the same metres as the school marker.
-                skin.rootBone = swimmer.transform;
-                Bounds swimBounds = mesh.sharedMesh.bounds;
-                swimBounds.Expand(new Vector3(0.06f, 0.06f, 0.3f));
-                skin.localBounds = swimBounds;
+                ConfigureRigBounds(skin, swimmer.transform);
                 var swim = swimmer.GetComponent<Animation>();
-                swim.Play();
-                swim[swim.clip.name].normalizedTime = (index * 0.19f) % 1f;
+                swim.Play("Swim");
+                swim["Swim"].normalizedTime = (index * 0.19f) % 1f;
                 swim.Sample();
                 previous.enabled = false;
                 return;

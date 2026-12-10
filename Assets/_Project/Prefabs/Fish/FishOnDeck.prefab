@@ -68,6 +68,9 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Runtime::SecondCatch.Fishing.FishOnDeck
   _fishId: fish.greybox
+  _codModel: {fileID: 5965364419150073158}
+  _amberModel: {fileID: 919132149155446097, guid: b3dde63f07add4e58b160af02661086e, type: 3}
+  _predatorModel: {fileID: 919132149155446097, guid: 81ef8b877ee064248af6ebe0f0230670, type: 3}
 --- !u!1 &9092150954081794509
 GameObject:
   m_ObjectHideFlags: 0
