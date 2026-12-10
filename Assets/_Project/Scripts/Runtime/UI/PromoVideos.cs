@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.Video;
@@ -118,7 +119,8 @@ namespace SecondCatch.UI
         }
 
         /// <summary>Зацикленный фон меню/титров; withAudio — озвученный ролик (ГД 2026-12-10), иначе немой под отдельную музыку.</summary>
-        public static GameObject AttachBackgroundLoop(string clipName, RectTransform parent, bool withAudio = false)
+        public static GameObject AttachBackgroundLoop(
+            string clipName, RectTransform parent, bool withAudio = false, AudioMixerGroup audioGroup = null)
         {
             if (SkipAll || parent == null) return null;
             var clip = Resources.Load<VideoClip>(clipName);
@@ -135,13 +137,14 @@ namespace SecondCatch.UI
             player.targetTexture = rt;
             player.isLooping = true;
             player.playOnAwake = true;
-            if (withAudio)
+            if (withAudio && clip.audioTrackCount > 0)
             {
-                // Озвученный фон меню (ГД 2026-12-10): звук ролика через AudioSource.
                 player.audioOutputMode = VideoAudioOutputMode.AudioSource;
+                player.controlledAudioTrackCount = 1;
                 var audio = raw.gameObject.AddComponent<AudioSource>();
-                audio.volume = 1f;
                 audio.playOnAwake = false;
+                audio.outputAudioMixerGroup = audioGroup;
+                player.EnableAudioTrack(0, true);
                 player.SetTargetAudioSource(0, audio);
             }
             else
