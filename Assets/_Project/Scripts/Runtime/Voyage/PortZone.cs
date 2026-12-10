@@ -16,7 +16,7 @@ namespace SecondCatch.Application
         [SerializeField] private Transform _pierDeck;
         [SerializeField] private Renderer[] _berthVisuals;
         private BoxCollider _zone;
-        private SecondCatch.Stations.HelmStation _helm;
+        private BoatController _boat;
         private readonly Transform[] _endMarkers = new Transform[2];
         private Vector3 _seaDir = Vector3.forward;
         private bool _dockPress;
@@ -34,7 +34,7 @@ namespace SecondCatch.Application
         private void Awake()
         {
             _zone = GetComponent<BoxCollider>();
-            _helm = _hull != null ? _hull.GetComponentInParent<BoatController>()?.Helm : null;
+            _boat = _hull != null ? _hull.GetComponentInParent<BoatController>() : null;
             FitToPier();
             CreateMarker();
         }
@@ -53,10 +53,11 @@ namespace SecondCatch.Application
             Quaternion turn = rotation * Quaternion.Inverse(boat.rotation);
             Vector3 along = transform.right;
             float correction = 0f;
+            var helm = _boat != null ? _boat.Helm : null;
             foreach (var part in _berthVisuals)
             {
                 Bounds local = part.localBounds;
-                Matrix4x4 geometry = _helm != null ? _helm.BerthGeometry(part.transform) : part.localToWorldMatrix;
+                Matrix4x4 geometry = helm != null ? helm.BerthGeometry(part.transform) : part.localToWorldMatrix;
                 Vector3 center = position + turn * (geometry.MultiplyPoint3x4(local.center) - boat.position) - edge;
                 Vector3 x = turn * geometry.MultiplyVector(Vector3.right * local.extents.x);
                 Vector3 y = turn * geometry.MultiplyVector(Vector3.up * local.extents.y);
