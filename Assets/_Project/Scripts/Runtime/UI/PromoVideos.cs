@@ -14,9 +14,8 @@ namespace SecondCatch.UI
         public static bool SkipAll = UnityEngine.Application.isBatchMode;
 
         private static readonly List<GameObject> Backgrounds = new();
-        private const float SkipHoldSeconds = 1.5f;
 
-        /// <summary>Полноэкранная заставка со звуком ролика; удержание Space 1,5 с пропускает ролик.</summary>
+        /// <summary>Полноэкранная заставка со звуком ролика; нажатие Space пропускает ролик.</summary>
         public static IEnumerator Play(string clipName)
         {
             if (SkipAll) yield break;
@@ -46,7 +45,7 @@ namespace SecondCatch.UI
             fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             fitter.aspectRatio = clip.width / (float)Mathf.Max(1, clip.height);
 
-            // Подсказка пропуска в нижнем центральном углу + индикатор удержания.
+            // Подсказка пропуска в нижнем центральном углу.
             var hint = new GameObject("SkipHint", typeof(RectTransform)).AddComponent<Text>();
             hint.transform.SetParent(go.transform, false);
             var hintRect = hint.rectTransform;
@@ -61,35 +60,61 @@ namespace SecondCatch.UI
             hint.text = "Space — пропустить";
 
             var player = go.AddComponent<VideoPlayer>();
+            player.playOnAwake = false;
             player.clip = clip;
             player.renderMode = VideoRenderMode.RenderTexture;
             player.targetTexture = rt;
             player.audioOutputMode = VideoAudioOutputMode.AudioSource;
             var audio = go.AddComponent<AudioSource>();
             player.SetTargetAudioSource(0, audio);
-            bool failed = false;
+            bool playing = false;
             bool finished = false;
-            player.errorReceived += (_, __) => failed = true;
-            player.loopPointReached += _ => finished = true;
-            player.Prepare();
-            float prepareDeadline = Time.realtimeSinceStartup + 10f;
-            while (!player.isPrepared && !failed && Time.realtimeSinceStartup < prepareDeadline) yield return null;
-            if (!failed && player.isPrepared)
+            bool failed = false;
+            void OnError(VideoPlayer source, string reason)
             {
-                player.Play();
-                float deadline = Time.realtimeSinceStartup + (float)clip.length + 5f;
-                while (!finished && !failed && Time.realtimeSinceStartup < deadline)
+                if (failed) return;
+                failed = true;
+                Debug.LogWarning($"Promo clip '{clipName}' failed during {(playing ? "playback" : "preparation")}: {reason}");
+            }
+
+            player.errorReceived += OnError;
+            player.loopPointReached += _ => finished = true;
+            try
+            {
+                // Даём музыке меню затихнуть во время подготовки, прежде чем включать звук ролика.
+                MenuAudio.StopAfterFade();
+                player.Prepare();
+                double deadline = Time.realtimeSinceStartupAsDouble + 10.0;
+                while (!finished && !failed)
                 {
-                    var keyboard = Keyboard.current;
-                    if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame) break;
+                    double now = Time.realtimeSinceStartupAsDouble;
+                    if (Keyboard.current?.spaceKey.wasPressedThisFrame == true) break;
+
+                    if (!playing && player.isPrepared && !MenuAudio.IsPlaying)
+                    {
+                        playing = true;
+                        deadline = now + clip.length + 5.0;
+                        player.Play();
+                    }
+                    if (now >= deadline)
+                    {
+                        Debug.LogWarning($"Promo clip '{clipName}' timed out during {(playing ? "playback" : "preparation")}.");
+                        break;
+                    }
                     yield return null;
                 }
             }
-            player.Stop();
-            audio.Stop();
-            Object.Destroy(go);
-            rt.Release();
-            Object.Destroy(rt);
+            finally
+            {
+                player.errorReceived -= OnError;
+                player.Stop();
+                audio.Stop();
+                player.targetTexture = null;
+                raw.texture = null;
+                Object.Destroy(go);
+                rt.Release();
+                Object.Destroy(rt);
+            }
         }
 
         /// <summary>Зацикленный немой фон (музыка саунддизайнера играет отдельно): меню и титры.</summary>

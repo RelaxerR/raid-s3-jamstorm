@@ -64,9 +64,12 @@ namespace SecondCatch.UI
             if (session != null)
             {
                 var contract = session.Contract;
-                string line = contract.State == FishContractState.Active
-                    ? $"Контракт: {contract.DisplayName} {session.ContractProgress}/{contract.TargetCount}\nНаграда {contract.Reward} монет"
-                    : $"Контракт: {contract.DisplayName} ×{contract.TargetCount}\nПримите в порту";
+                string line = contract.State switch
+                {
+                    FishContractState.Active => $"Контракт: {contract.DisplayName} {session.ContractProgress}/{contract.TargetCount}\nНаграда {contract.Reward} монет",
+                    FishContractState.Available => $"Контракт: {contract.DisplayName} ×{contract.TargetCount}\nПримите в порту",
+                    _ => "Все контракты выполнены",
+                };
                 _contract.text = line + "\n" + schoolLine;
             }
             _pool.Clear();
@@ -74,9 +77,9 @@ namespace SecondCatch.UI
             {
                 if (boat != null && boat.HelmActive && !session.HelmsmanAssigned)
                     _pool.Add("Волна уведёт лодку с курса");
-                if (voyage.InBerth) _pool.Add("Удержание E — пришвартоваться");
-                else if (voyage.DockArmed) _pool.Add("Вернитесь между тумбами причала");
-                else _pool.Add("Для возврата сначала выведите лодку целиком за тумбы");
+                _pool.Add(voyage.CanDock
+                    ? "Удержание E — пришвартоваться"
+                    : "Подойдите к главному пирсу со стороны моря");
                 if (net != null && net.Deployed && net.LacksFlow)
                     _pool.Add("Мало хода: сеть не ловит — дайте лодке дрейфовать");
                 if (net != null && net.IsSpilling) _pool.Add("Улов уходит! S на станции сети");

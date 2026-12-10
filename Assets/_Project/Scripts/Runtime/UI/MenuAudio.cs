@@ -7,6 +7,7 @@ namespace SecondCatch.UI
     {
         private static GameObject _go;
         private static AudioSource _source;
+        internal static bool IsPlaying => _source != null && _source.isPlaying;
 
         private static void Ensure()
         {
