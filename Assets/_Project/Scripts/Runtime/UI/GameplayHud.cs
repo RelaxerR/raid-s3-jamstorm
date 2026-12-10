@@ -44,6 +44,8 @@ namespace SecondCatch.UI
         private StationActionBar _actionBar;
         private BarrelAutomation _barrelAutomation;
         private VoyageHudPanels _panels;
+        // Список позиций косяков переиспользуется каждый кадр, чтобы не выделять память в LateUpdate.
+        private readonly System.Collections.Generic.List<Vector3> _schoolPositions = new();
 
         /// <summary>Подключает prefab HUD к контроллерам другой сцены без поиска объектов.</summary>
         public void Bind(BoatController boat, PlayerController player, Transform mapCenter = null)
@@ -232,10 +234,11 @@ namespace SecondCatch.UI
             if (_minimap != null && _voyage != null && boatAvailable)
             {
                 var schools = _voyage.Schools;
-                var positions = new System.Collections.Generic.List<Vector3>();
+                var positions = _schoolPositions;
+                positions.Clear();
                 int nearest = -1;
                 float best = float.MaxValue;
-                string label = null;
+                FishSchool nearestSchool = null;
                 for (int i = 0; i < schools.Count; i++)
                 {
                     if (schools[i] == null || !schools[i].isActiveAndEnabled) continue;
@@ -246,9 +249,12 @@ namespace SecondCatch.UI
                     {
                         best = distance;
                         nearest = positions.Count - 1;
-                        label = $"{SecondCatch.Solo.FishCargo.SpeciesName(schools[i].FishId)} · {distance:0} м";
+                        nearestSchool = schools[i];
                     }
                 }
+                string label = nearestSchool != null
+                    ? $"{SecondCatch.Solo.FishCargo.SpeciesName(nearestSchool.FishId)} · {best:0} м"
+                    : null;
                 _minimap.RenderSchools(positions, nearest, label);
             }
             if (_panels != null)
