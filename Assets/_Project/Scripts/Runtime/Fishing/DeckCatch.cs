@@ -221,7 +221,7 @@ namespace SecondCatch.Fishing
             _feedback = result switch
             {
                 DeckFishStoreResult.Full => "Бочка заполнена",
-                DeckFishStoreResult.Incompatible => "Этот вид рыбы требует свободной бочки.\nОдна бочка — один вид. Продайте улов в порту.",
+                DeckFishStoreResult.Incompatible => "В бочке другой вид. Удерживайте E у бочки, чтобы выпустить улов.",
                 _ => null
             };
             _feedbackUntil = Time.time + 2.5f;

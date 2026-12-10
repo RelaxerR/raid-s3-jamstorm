@@ -55,8 +55,8 @@ namespace SecondCatch.Stations
         public string Status => $"Сеть: {StateLabel} · {Count}/{_capacity}";
         public string ActionHint => State switch
         {
-            NetState.Stowed => "W — опустить сеть",
-            NetState.Deployed => "S — поднять сеть",
+            NetState.Stowed => "W — опустить · ПКМ — обзор",
+            NetState.Deployed => "S — поднять · ПКМ — обзор",
             _ => "Дождитесь завершения"
         };
         private string StateLabel => State switch
