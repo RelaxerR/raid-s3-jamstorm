@@ -99,9 +99,13 @@ namespace SecondCatch.UI
             _sellPredator = Instantiate(_sellAmber, _sellAmber.transform.parent);
             _sellPredator.name = "SellPredator";
             _sellPredator.GetComponentInChildren<Text>(true).text = "Зубатка";
-            var icon = _sellPredator.transform.Find("SellAmberIcon").GetComponent<Image>();
-            icon.sprite = UiSprites.Get("icon_fish_predator");
-            icon.color = Color.white;
+            foreach (Transform child in _sellPredator.transform)
+            {
+                if (!child.TryGetComponent<Image>(out var icon)) continue;
+                icon.sprite = UiSprites.Get("icon_fish_predator");
+                icon.color = Color.white;
+                break;
+            }
             _sellPredator.onClick = new Button.ButtonClickedEvent();
             _sellPredator.onClick.AddListener(() => SellFish(FishCargo.PredatorFish));
 
