@@ -344,7 +344,8 @@ namespace SecondCatch.Tests
                 var visible = tutorial.GetComponentsInChildren<Transform>()
                     .Where(marker => marker.name == "TutorialBuoy").ToArray();
                 CollectionAssert.AreEqual(new[] { target }, visible);
-                Assert.AreEqual(i, tutorial.CurrentBuoy, "Each checkpoint requires a distinct approach.");
+                Assert.AreEqual((TutorialController.Step)(i / 3), tutorial.CurrentStep);
+                Assert.AreEqual(i % 3, tutorial.CurrentBuoy, "Each checkpoint requires a distinct approach.");
                 PlaceBoat(boat, target.position + Vector3.up * 3f);
                 yield return null;
                 yield return null;
