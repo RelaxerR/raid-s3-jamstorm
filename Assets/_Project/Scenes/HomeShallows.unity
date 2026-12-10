@@ -18195,9 +18195,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5925308fc4849309b9f0a62405b0ef6, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  _wood: {fileID: 2100000, guid: 2f0db03fd2c0c474e94ee4268e9086e2, type: 2}
-  _shaftMesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
-  _bladeMesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
   _waterQuad: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
   _foam: {fileID: 2100000, guid: b9b30d77e51a4ae29b858bc307edf7df, type: 2}
 --- !u!114 &2100000001

@@ -121,6 +121,39 @@ namespace SecondCatch.Tests
             Assert.AreEqual(0f, Helm.RudderAngle, 0.001f);
         }
 
+        [TestCase(1f)]
+        [TestCase(-1f)]
+        public void RowingSwingsOnlyTheExistingSternPaddle(float input)
+        {
+            Transform paddle = Create("BoatPaddle", Boat.transform).transform;
+            paddle.localRotation = Quaternion.Euler(18f, 0f, 5f);
+            Set(Helm, "_rudderVisual", paddle);
+            Call(Helm, "Awake");
+            Quaternion rest = paddle.localRotation;
+            Vector3 restingDirection = Vector3.ProjectOnPlane(rest * Vector3.forward, Vector3.up);
+            int children = Boat.transform.childCount;
+
+            Helm.SetActive(true);
+            Helm.SetRowing(input);
+            float left = 0f;
+            float right = 0f;
+            for (int i = 0; i < 150; i++)
+            {
+                Call(Helm, "Advance", 0.02f);
+                Vector3 direction = Vector3.ProjectOnPlane(paddle.localRotation * Vector3.forward, Vector3.up);
+                float swing = Vector3.SignedAngle(restingDirection, direction, Vector3.up);
+                left = Mathf.Min(left, swing);
+                right = Mathf.Max(right, swing);
+            }
+
+            Assert.Less(left, -15f);
+            Assert.Greater(right, 15f);
+            Assert.AreEqual(0f, Helm.RudderAngle);
+            Assert.AreEqual(children, Boat.transform.childCount);
+            Helm.ResetMotion();
+            Assert.Less(Quaternion.Angle(rest, paddle.localRotation), 0.1f);
+        }
+
         [Test]
         public void ActiveSailBlocksRowingButAllowsSteering()
         {
