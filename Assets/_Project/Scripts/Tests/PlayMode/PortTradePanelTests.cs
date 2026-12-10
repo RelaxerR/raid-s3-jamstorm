@@ -97,6 +97,33 @@ namespace SecondCatch.Tests
         }
 
         [UnityTest]
+        public IEnumerator SellingPredatorKeepsTheActiveContractsFish()
+        {
+            yield return StartNewGame();
+            var session = App.Session;
+            session.ApplySave(new SessionSave
+            {
+                saveVersion = 1, contractState = (int)FishContractState.Active,
+                b0id = FishCargo.AzureFish, b0 = FishContract.Target,
+                b1id = FishCargo.PredatorFish, b1 = 3,
+            });
+            var panel = SceneComponent<PortTradePanel>();
+            panel.Open();
+            yield return null;
+            var predator = ButtonIn(panel, "SellPredator");
+            Assert.AreEqual("Зубатка", predator.GetComponentInChildren<Text>().text);
+            Assert.IsTrue(session.CanDeliverContract);
+            Click(predator);
+
+            Assert.AreEqual(3 * SoloGameSession.PREDATOR_FISH_PRICE, session.Coins);
+            Assert.IsNull(session.Cargo.FindBarrel(FishCargo.PredatorFish));
+            Assert.AreEqual(FishContract.Target, session.ContractProgress);
+            Assert.IsTrue(session.CanDeliverContract);
+            Assert.IsFalse(predator.interactable);
+            Assert.IsTrue(ButtonIn(panel, "SellFish").interactable);
+        }
+
+        [UnityTest]
         public IEnumerator AllFiveSaleButtonsAndTheirLabelsFitInsideTheShop()
         {
             yield return StartNewGame();
