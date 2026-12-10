@@ -63,6 +63,14 @@ namespace SecondCatch.Solo
             _ => -1
         };
 
+        public static string SpeciesId(int index) => index switch
+        {
+            0 => AzureFish,
+            1 => AmberFish,
+            2 => PredatorFish,
+            _ => null
+        };
+
         public static string SpeciesName(string fishId) => fishId switch
         {
             AzureFish => "Лазурная",

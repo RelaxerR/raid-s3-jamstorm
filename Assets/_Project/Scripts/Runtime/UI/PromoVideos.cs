@@ -78,38 +78,66 @@ namespace SecondCatch.UI
             fill.color = Color.white;
 
             var player = go.AddComponent<VideoPlayer>();
+            player.playOnAwake = false;
             player.clip = clip;
             player.renderMode = VideoRenderMode.RenderTexture;
             player.targetTexture = rt;
             player.audioOutputMode = VideoAudioOutputMode.AudioSource;
             var audio = go.AddComponent<AudioSource>();
             player.SetTargetAudioSource(0, audio);
-            bool failed = false;
+            bool playing = false;
             bool finished = false;
-            player.errorReceived += (_, __) => failed = true;
-            player.loopPointReached += _ => finished = true;
-            player.Prepare();
-            float prepareDeadline = Time.realtimeSinceStartup + 10f;
-            while (!player.isPrepared && !failed && Time.realtimeSinceStartup < prepareDeadline) yield return null;
-            if (!failed && player.isPrepared)
+            bool failed = false;
+            void OnError(VideoPlayer source, string reason)
             {
-                player.Play();
-                float deadline = Time.realtimeSinceStartup + (float)clip.length + 5f;
-                float held = 0f;
-                while (!finished && !failed && Time.realtimeSinceStartup < deadline)
+                if (failed) return;
+                failed = true;
+                Debug.LogWarning($"Promo clip '{clipName}' failed during {(playing ? "playback" : "preparation")}: {reason}");
+            }
+
+            player.errorReceived += OnError;
+            player.loopPointReached += _ => finished = true;
+            try
+            {
+                // Даём музыке меню затихнуть во время подготовки, прежде чем включать звук ролика.
+                MenuAudio.StopAfterFade();
+                player.Prepare();
+                double deadline = Time.realtimeSinceStartupAsDouble + 10.0;
+                double? holdStarted = null;
+                while (!finished && !failed)
                 {
-                    var keyboard = Keyboard.current;
-                    held = keyboard != null && keyboard.spaceKey.isPressed ? held + Time.unscaledDeltaTime : 0f;
+                    double now = Time.realtimeSinceStartupAsDouble;
+                    if (Keyboard.current?.spaceKey.isPressed == true) holdStarted ??= now;
+                    else holdStarted = null;
+                    float held = (float)(now - (holdStarted ?? now));
                     fillRect.sizeDelta = new Vector2(300f * Mathf.Clamp01(held / SkipHoldSeconds), 0f);
                     if (held >= SkipHoldSeconds) break;
+
+                    if (!playing && player.isPrepared && !MenuAudio.IsPlaying)
+                    {
+                        playing = true;
+                        deadline = now + clip.length + 5.0;
+                        player.Play();
+                    }
+                    if (now >= deadline)
+                    {
+                        Debug.LogWarning($"Promo clip '{clipName}' timed out during {(playing ? "playback" : "preparation")}.");
+                        break;
+                    }
                     yield return null;
                 }
             }
-            player.Stop();
-            audio.Stop();
-            Object.Destroy(go);
-            rt.Release();
-            Object.Destroy(rt);
+            finally
+            {
+                player.errorReceived -= OnError;
+                player.Stop();
+                audio.Stop();
+                player.targetTexture = null;
+                raw.texture = null;
+                Object.Destroy(go);
+                rt.Release();
+                Object.Destroy(rt);
+            }
         }
 
         /// <summary>Зацикленный немой фон (музыка саунддизайнера играет отдельно): меню и титры.</summary>

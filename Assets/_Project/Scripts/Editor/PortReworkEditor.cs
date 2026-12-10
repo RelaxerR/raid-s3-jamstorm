@@ -160,7 +160,6 @@ public static class PortReworkEditor
         else log.AppendLine("MISSING FishPredator.mat");
 
         UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
-        System.IO.File.WriteAllText(@"C:\Users\Пользователь\Desktop\Raid3\raid-s3-jamstorm\.qwen\tmp\port_rework_log.txt", log.ToString());
         Debug.Log("PortRework done:\n" + log);
     }
 

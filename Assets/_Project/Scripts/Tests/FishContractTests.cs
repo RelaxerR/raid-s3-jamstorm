@@ -132,6 +132,106 @@ namespace SecondCatch.Tests
         }
 
         [Test]
+        public void OldActiveFinalOrderMigratesToNewFinal()
+        {
+            // v0.3.2: семь сдач, активный финальный заказ на багряный трофей (старая стадия 7).
+            var old = new SessionSave
+            {
+                contractStage = 7, contractState = (int)FishContractState.Active, contractsDelivered = 7,
+                uniqueFish = 1,
+            };
+            var session = new SoloGameSession();
+            session.ApplySave(old);
+            Assert.AreEqual(9, session.Contract.Stage);
+            Assert.AreEqual(FishContractState.Active, session.Contract.State);
+            Assert.AreEqual(9, session.ContractsDelivered);
+            Assert.AreEqual(SoloGameSession.UNIQUE_FISH_ID, session.Contract.FishId);
+
+            Assert.IsTrue(session.DeliverContract(), "Перенесённый финал сдаётся один раз");
+            Assert.AreEqual(10, session.ContractsDelivered);
+            Assert.AreEqual(FishContractState.Closed, session.Contract.State);
+
+            var reloaded = new SoloGameSession();
+            reloaded.ApplySave(SaveSystem.Deserialize(UnityEngine.JsonUtility.ToJson(session.ToSave())));
+            Assert.AreEqual(FishContractState.Closed, reloaded.Contract.State);
+            Assert.AreEqual(10, reloaded.ContractsDelivered);
+        }
+
+        [Test]
+        public void OldCompletedEightStageChainDoesNotResellTheFinalTrophy()
+        {
+            // v0.3.2: цепочка из 8 контрактов завершена, финал уже оплачен.
+            var old = new SessionSave
+            {
+                contractStage = 7, contractState = (int)FishContractState.Closed, contractsDelivered = 8,
+            };
+            var session = new SoloGameSession();
+            session.ApplySave(old);
+            Assert.AreEqual(9, session.Contract.Stage);
+            Assert.AreEqual(FishContractState.Closed, session.Contract.State);
+            Assert.AreEqual(10, session.ContractsDelivered, "Завершённая старая цепочка засчитывает всю новую");
+            Assert.IsFalse(session.CanAcceptContract);
+
+            var reloaded = new SoloGameSession();
+            reloaded.ApplySave(SaveSystem.Deserialize(UnityEngine.JsonUtility.ToJson(session.ToSave())));
+            Assert.AreEqual(FishContractState.Closed, reloaded.Contract.State);
+            Assert.AreEqual(10, reloaded.ContractsDelivered);
+            Assert.IsFalse(reloaded.CanAcceptContract);
+        }
+
+        [TestCase(5, 6, FishCargo.AzureFish)]
+        [TestCase(6, 7, FishCargo.AmberFish)]
+        public void OldActiveLargeOrderKeepsItsCatch(int oldStage, int stage, string fishId)
+        {
+            var old = new SessionSave
+            {
+                contractStage = oldStage, contractState = (int)FishContractState.Active,
+                contractsDelivered = oldStage, b0id = fishId, b0 = 40,
+            };
+            var session = new SoloGameSession();
+            session.ApplySave(old);
+            var reloaded = new SoloGameSession();
+            reloaded.ApplySave(SaveSystem.Deserialize(UnityEngine.JsonUtility.ToJson(session.ToSave())));
+            Assert.AreEqual(stage, reloaded.Contract.Stage);
+            Assert.AreEqual(fishId, reloaded.Contract.FishId);
+            Assert.AreEqual(40, reloaded.ContractProgress);
+            Assert.IsTrue(reloaded.DeliverContract());
+            Assert.AreEqual(stage + 1, reloaded.ContractsDelivered);
+        }
+
+        [TestCase(0, 3)]
+        [TestCase(4, 2)]
+        public void PredatorSchoolKeepsItsSpeciesFromNetToDelivery(int azureCount, int leak)
+        {
+            const int capacity = 22;
+            var session = new SoloGameSession();
+            session.ApplySave(new SessionSave
+            {
+                saveVersion = 1, contractStage = 5, contractsDelivered = 5, secondBarrel = true,
+            });
+            Assert.IsTrue(session.AcceptContract());
+            session.Depart();
+            if (azureCount > 0)
+                Assert.AreEqual(azureCount, session.TakeSchoolIntoNet(1, azureCount, capacity, FishCargo.AzureFish));
+            Assert.AreEqual(capacity - azureCount, session.TakeSchoolIntoNet(2, 30, capacity, FishCargo.PredatorFish));
+            Assert.AreEqual(capacity, session.NetFishCount);
+            Assert.AreEqual(0, session.TakeSchoolIntoNet(3, 5, capacity, FishCargo.AmberFish));
+            session.SpillNetFish(leak);
+            Assert.AreEqual(capacity - leak, session.NetFishCount);
+            session.LandNetCatch();
+            Assert.AreEqual(0, session.NetFishCount);
+            Assert.AreEqual(capacity - leak - azureCount, session.DeckCount(FishCargo.PredatorFish));
+            Assert.AreEqual(azureCount, session.DeckCount(FishCargo.AzureFish));
+            Assert.AreEqual(0, session.DeckCount(FishCargo.AmberFish));
+            while (session.DeckCount(FishCargo.PredatorFish) > 0)
+                Assert.AreEqual(DeckFishStoreResult.Stored, session.StoreDeckFish(FishCargo.PredatorFish));
+            session.Dock();
+            Assert.AreEqual(15, session.ContractProgress);
+            Assert.IsTrue(session.DeliverContract());
+            Assert.AreEqual(capacity - leak - azureCount - 15, session.Cargo.Count);
+        }
+
+        [Test]
         public void SellingRequiredFishRemovesProgress()
         {
             var session = new SoloGameSession();
