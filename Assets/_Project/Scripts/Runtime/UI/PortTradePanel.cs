@@ -92,7 +92,8 @@ namespace SecondCatch.UI
             var predatorLabel = _sellPredator.GetComponentInChildren<Text>(true);
             predatorLabel.text = "Зубатка";
             predatorLabel.rectTransform.anchoredPosition = Vector2.zero;
-            _sellPredator.transform.Find("SellAmberIcon").gameObject.SetActive(false);
+            foreach (Transform child in _sellPredator.transform)
+                if (child.TryGetComponent<Image>(out _)) child.gameObject.SetActive(false);
             _sellPredator.onClick = new Button.ButtonClickedEvent();
             _sellPredator.onClick.AddListener(() => SellFish(FishCargo.PredatorFish));
 
