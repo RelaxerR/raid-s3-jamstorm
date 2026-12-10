@@ -13,12 +13,13 @@ namespace SecondCatch.Solo
     {
         public string id;
         public bool assigned;
+        public long expiresAtUtc;
     }
 
     [Serializable]
     public sealed class SessionSave
     {
-        // v1 added the ten-stage contract chain. v2 also saves crew paid for the upcoming voyage.
+        // v1 added the ten-stage contract chain. v2 stored port reservations. v3 stores paid crew with absolute UTC expiry.
         public int saveVersion;
         public CrewReservation[] portCrew;
         public long coins;

@@ -67,7 +67,10 @@ namespace SecondCatch.Solo
         public int Wood { get; private set; }
         public int WoodPrice { get; }
         private readonly StationAssignment _crewStations = new();
-        private readonly HashSet<string> _hired = new();
+        private readonly Dictionary<string, long> _crewExpiresAt = new();
+        private readonly Func<long> _utcNow;
+        public const int CrewHireSeconds = 45 * 60;
+        private const long StoryCrew = 0;
         public const int HELMSMAN_PRICE = 100;
         public const string HELMSMAN_ID = "crew.ivan";
         public const string HELM_ID = "helm.1";
@@ -81,9 +84,28 @@ namespace SecondCatch.Solo
 
         public int ContractsDelivered { get; private set; }
 
-        /// <summary>Нанятые на текущий рейс; после порта или гибели возвращаются в пул таверны.</summary>
-        public bool IsHired(string crewId) => crewId != null && _hired.Contains(crewId);
-        public string CrewAt(string stationId) => _crewStations.OperatorAt(stationId);
+        public bool IsHired(string crewId) =>
+            crewId != null && _crewExpiresAt.TryGetValue(crewId, out long expiry)
+            && (!InPort || expiry == StoryCrew || expiry > _utcNow());
+
+        public string CrewAt(string stationId)
+        {
+            string member = _crewStations.OperatorAt(stationId);
+            return IsHired(member) ? member : null;
+        }
+
+        /// <summary>Paid crew only. After expiry at sea the station stays staffed until the next docking.</summary>
+        public bool TryGetCrewHireStatus(string crewId, out int remainingSeconds, out bool worksUntilDock)
+        {
+            remainingSeconds = 0;
+            worksUntilDock = false;
+            if (crewId == null || !_crewExpiresAt.TryGetValue(crewId, out long expiry) || expiry == StoryCrew)
+                return false;
+            remainingSeconds = (int)Math.Clamp(expiry - _utcNow(), 0L, (long)int.MaxValue);
+            worksUntilDock = !InPort && remainingSeconds == 0;
+            return remainingSeconds > 0 || worksUntilDock;
+        }
+
         public bool IsUnlocked(CrewMember member) => member != null && ContractsDelivered >= member.UnlockContracts;
 
         public bool CanHireCrew(string crewId)
@@ -104,8 +126,9 @@ namespace SecondCatch.Solo
         public bool HireCrew(string crewId)
         {
             if (!CanHireCrew(crewId)) return false;
+            ReleaseFinishedCrew(includeExpired: true);
             Coins -= CrewRoster.Member(crewId).Price;
-            _hired.Add(crewId);
+            _crewExpiresAt[crewId] = _utcNow() + CrewHireSeconds;
             Revision++;
             return true;
         }
@@ -118,10 +141,27 @@ namespace SecondCatch.Solo
             return true;
         }
 
-        private void ReleaseVoyageCrew()
+        private bool ReleaseFinishedCrew(bool includeExpired)
         {
-            foreach (CrewMember member in CrewRoster.All) _crewStations.Release(member.Id);
-            _hired.Clear();
+            if (_crewExpiresAt.Count == 0) return false;
+            bool changed = false;
+            long now = _utcNow();
+            foreach (CrewMember member in CrewRoster.All)
+            {
+                if (!_crewExpiresAt.TryGetValue(member.Id, out long expiry)) continue;
+                if (expiry != StoryCrew && (!includeExpired || expiry > now)) continue;
+                _crewStations.Release(member.Id);
+                _crewExpiresAt.Remove(member.Id);
+                changed = true;
+            }
+            return changed;
+        }
+
+        internal bool RefreshPortCrew()
+        {
+            if (!InPort || !ReleaseFinishedCrew(includeExpired: true)) return false;
+            Revision++;
+            return true;
         }
 
         public bool HasHelmsman => IsHired(HELMSMAN_ID);
@@ -198,13 +238,18 @@ namespace SecondCatch.Solo
             && Coins >= HullUpgradePrices[Boat.HullLevel];
 
         public SoloGameSession(int woodPrice = DEFAULT_WOOD_PRICE)
+            : this(() => DateTimeOffset.UtcNow.ToUnixTimeSeconds(), woodPrice) { }
+
+        internal SoloGameSession(Func<long> utcNow, int woodPrice = DEFAULT_WOOD_PRICE)
         {
+            _utcNow = utcNow;
             WoodPrice = Math.Max(1, woodPrice);
         }
 
         public bool Depart()
         {
             if (!InPort) return false;
+            ReleaseFinishedCrew(includeExpired: true);
             _collectedSchools.Clear();
             _schoolCatch.Clear();
             VoyageSeconds = 0f;
@@ -215,7 +260,7 @@ namespace SecondCatch.Solo
         {
             if (InPort) return false;
             ClearLooseFish();
-            ReleaseVoyageCrew();
+            ReleaseFinishedCrew(includeExpired: true);
             Phase = VoyagePhase.InPort; Revision++; return true;
         }
 
@@ -224,8 +269,8 @@ namespace SecondCatch.Solo
         {
             CrewMember member = CrewRoster.Member(crewId);
             if (member == null || !AtSea || member.StationId != stationId) return false;
-            _hired.Add(crewId);
             if (!_crewStations.Assign(crewId, stationId)) return false;
+            _crewExpiresAt.TryAdd(crewId, StoryCrew);
             Revision++;
             OnStationAssigned?.Invoke(crewId, stationId);
             return true;
@@ -527,7 +572,7 @@ namespace SecondCatch.Solo
 
         public SessionSave ToSave() => new SessionSave
         {
-            saveVersion = 2,
+            saveVersion = 3,
             portCrew = SavePortCrew(),
             coins = Coins, wood = Wood, speedLevel = Boat.SpeedLevel, hullLevel = Boat.HullLevel,
             shipTier = Boat.ShipTier, uniqueFish = UniqueFishCount, crimsonFins = CrimsonFins, scales = Scales,
@@ -542,11 +587,15 @@ namespace SecondCatch.Solo
 
         private CrewReservation[] SavePortCrew()
         {
-            if (!InPort || _hired.Count == 0) return null;
-            var reservations = new List<CrewReservation>(_hired.Count);
+            if (_crewExpiresAt.Count == 0) return null;
+            var reservations = new List<CrewReservation>(_crewExpiresAt.Count);
             foreach (CrewMember member in CrewRoster.All)
-                if (IsHired(member.Id))
-                    reservations.Add(new CrewReservation { id = member.Id, assigned = CrewAt(member.StationId) == member.Id });
+                if (_crewExpiresAt.TryGetValue(member.Id, out long expiry) && expiry != StoryCrew)
+                    reservations.Add(new CrewReservation
+                    {
+                        id = member.Id, assigned = _crewStations.OperatorAt(member.StationId) == member.Id,
+                        expiresAtUtc = expiry
+                    });
             return reservations.ToArray();
         }
 
@@ -585,13 +634,17 @@ namespace SecondCatch.Solo
             // Миграция: старая завершённая цепочка (5 контрактов) — открываем следующий новый контракт, сохраняя сдачи.
             if (Contract.State == FishContractState.Closed && ContractsDelivered < FishContract.StageCount)
                 Contract.Restore(ContractsDelivered, FishContractState.Available);
-            ReleaseVoyageCrew();
+            foreach (CrewMember member in CrewRoster.All) _crewStations.Release(member.Id);
+            _crewExpiresAt.Clear();
+            long now = _utcNow();
             if (s.portCrew != null)
                 foreach (CrewReservation reservation in s.portCrew)
                 {
                     CrewMember member = CrewRoster.Member(reservation?.id);
                     if (member == null) continue;
-                    _hired.Add(member.Id);
+                    long expiry = s.saveVersion == 2 ? now + CrewHireSeconds : reservation.expiresAtUtc;
+                    if (expiry <= now) continue;
+                    _crewExpiresAt[member.Id] = expiry;
                     if (reservation.assigned) _crewStations.Assign(member.Id, member.StationId);
                 }
             Phase = VoyagePhase.InPort;
@@ -696,7 +749,7 @@ namespace SecondCatch.Solo
         {
             foreach (CrewMember member in CrewRoster.All)
             {
-                _hired.Add(member.Id);
+                _crewExpiresAt[member.Id] = _utcNow() + CrewHireSeconds;
                 _crewStations.Assign(member.Id, member.StationId);
             }
             Revision++;
@@ -739,7 +792,7 @@ namespace SecondCatch.Solo
                 UniqueFishCount /= 2;
                 ClearLooseFish();
                 LastCargoLost = cargoBefore - Cargo.Count - UniqueFishCount;
-                ReleaseVoyageCrew();
+                ReleaseFinishedCrew(includeExpired: false);
                 Phase = VoyagePhase.AwaitingReturn;
             }
             Revision++; return sunk;

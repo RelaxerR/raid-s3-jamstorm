@@ -61,8 +61,34 @@ namespace SecondCatch.Tests
             yield return WaitForPort();
             panel = SceneComponent<PortTradePanel>();
             panel.ShowCrew();
-            Assert.IsTrue(HasText(panel, "Нанять · 100 монет"), "После рейса Иван возвращается в пул таверны");
-            Assert.IsFalse(ButtonIn(panel, "CrewAction").interactable, "56 монет не хватает на повторный найм");
+            Assert.IsTrue(HasText(panel, "Иван на руле"));
+            Assert.IsFalse(ButtonIn(panel, "CrewAction").interactable);
+            Assert.AreEqual(56, session.Coins);
+        }
+
+        [UnityTest]
+        public IEnumerator ContinueMigratesPaidV2CrewAndStoresTheirDeadlineOnFirstLoad()
+        {
+            yield return StartNewGame();
+            var legacy = new SessionSave
+            {
+                saveVersion = 2, contractsDelivered = 2, coins = 17,
+                portCrew = new[] { new CrewReservation { id = SoloGameSession.HELMSMAN_ID, assigned = true } },
+            };
+            System.IO.File.WriteAllText(SaveSystem.SavePath, JsonUtility.ToJson(legacy));
+            long before = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            Assert.IsTrue(App.ContinueSaved());
+            yield return WaitForPort();
+            Assert.IsTrue(App.Session.HelmsmanAssigned);
+            var migrated = SaveSystem.Load();
+            Assert.AreEqual(3, migrated.saveVersion);
+            Assert.AreEqual(17, migrated.coins);
+            long expiry = migrated.portCrew.Single().expiresAtUtc;
+            Assert.That(expiry, Is.InRange(before + SoloGameSession.CrewHireSeconds,
+                System.DateTimeOffset.UtcNow.ToUnixTimeSeconds() + SoloGameSession.CrewHireSeconds));
+            Assert.IsTrue(App.ContinueSaved());
+            yield return WaitForPort();
+            Assert.AreEqual(expiry, App.Session.ToSave().portCrew.Single().expiresAtUtc);
         }
 
         [UnityTest]

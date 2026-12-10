@@ -3,11 +3,11 @@ using SecondCatch.Solo;
 
 namespace SecondCatch.Tests
 {
-    /// <summary>Этап C: найм на рейс по всем станциям, разблокировки контрактами и возврат в пул таверны.</summary>
+    /// <summary>Найм, срок работы, станции и открытие экипажа контрактами.</summary>
     public sealed class CrewVoyageTests
     {
         [Test]
-        public void AllSixStationsTakeTheirOwnCrewForOneVoyage()
+        public void AllSixStationsKeepTheirPaidCrewAcrossShortVoyages()
         {
             var session = new SoloGameSession();
             DeliverContracts(session, 7);
@@ -30,8 +30,8 @@ namespace SecondCatch.Tests
             Assert.IsTrue(session.Dock());
             foreach (CrewMember member in CrewRoster.All)
             {
-                Assert.IsFalse(session.IsHired(member.Id), member.Id);
-                Assert.IsNull(session.CrewAt(member.StationId), member.Id);
+                Assert.IsTrue(session.IsHired(member.Id), member.Id);
+                Assert.AreEqual(member.Id, session.CrewAt(member.StationId), member.Id);
             }
         }
 
@@ -94,9 +94,72 @@ namespace SecondCatch.Tests
             restored.Dock();
             var afterVoyage = new SoloGameSession();
             afterVoyage.ApplySave(restored.ToSave());
-            Assert.IsFalse(afterVoyage.IsHired("crew.anna"));
-            Assert.IsFalse(afterVoyage.HasHelmsman);
-            Assert.IsNull(afterVoyage.CrewAt(SoloGameSession.SAIL_ID));
+            Assert.IsTrue(afterVoyage.IsHired("crew.anna"));
+            Assert.IsTrue(afterVoyage.HelmsmanAssigned);
+            Assert.AreEqual("crew.anna", afterVoyage.CrewAt(SoloGameSession.SAIL_ID));
+        }
+
+        [Test]
+        public void EachPaidMemberFinishesTheCurrentVoyageAndExpiresAtTheirOwnTime()
+        {
+            long now = 1_700_000_000;
+            var session = new SoloGameSession(() => now);
+            session.CheatSetContracts(2);
+            session.CheatCoins(360);
+            Assert.IsTrue(session.HireHelmsman());
+            Assert.IsTrue(session.AssignHelmsman());
+            now += 600;
+            Assert.IsTrue(session.HireCrew("crew.anna"));
+            Assert.IsTrue(session.AssignCrew("crew.anna", SoloGameSession.SAIL_ID));
+            Assert.IsTrue(session.Depart());
+            now += SoloGameSession.CrewHireSeconds - 600;
+            Assert.IsTrue(session.TryGetCrewHireStatus(SoloGameSession.HELMSMAN_ID, out int remaining, out bool untilDock));
+            Assert.AreEqual(0, remaining);
+            Assert.IsTrue(untilDock);
+            Assert.IsTrue(session.HelmsmanAssigned);
+            Assert.IsTrue(session.TryGetCrewHireStatus("crew.anna", out remaining, out untilDock));
+            Assert.AreEqual(600, remaining);
+            Assert.IsFalse(untilDock);
+
+            Assert.IsTrue(session.Dock());
+            Assert.IsFalse(session.HasHelmsman);
+            Assert.AreEqual("crew.anna", session.CrewAt(SoloGameSession.SAIL_ID));
+            now += 600;
+            Assert.IsFalse(session.IsHired("crew.anna"));
+            Assert.IsTrue(session.CanHireCrew("crew.anna"));
+            Assert.IsTrue(session.RefreshPortCrew());
+            Assert.IsFalse(session.RefreshPortCrew());
+            Assert.IsTrue(session.HireCrew("crew.anna"));
+            Assert.IsNull(session.CrewAt(SoloGameSession.SAIL_ID));
+            Assert.AreEqual(0, session.Coins);
+        }
+
+        [Test]
+        public void AtSeaSavePreservesAbsoluteDeadlineAndRestartInPortDischargesAnExpiredMember()
+        {
+            long now = 1_700_000_000;
+            var session = new SoloGameSession(() => now);
+            session.CheatSetContracts(2);
+            session.CheatCoins(100);
+            session.HireHelmsman();
+            session.AssignHelmsman();
+            session.Depart();
+            var atSea = session.ToSave();
+            long expiry = atSea.portCrew[0].expiresAtUtc;
+            now = expiry - 1;
+            var restored = new SoloGameSession(() => now);
+            restored.ApplySave(atSea);
+            Assert.IsTrue(restored.HelmsmanAssigned);
+            Assert.IsTrue(restored.TryGetCrewHireStatus(SoloGameSession.HELMSMAN_ID, out int remaining, out bool untilDock));
+            Assert.AreEqual(1, remaining);
+            Assert.IsFalse(untilDock);
+            now = expiry;
+            Assert.IsTrue(restored.Depart());
+            Assert.IsFalse(restored.HasHelmsman, "Expired in port immediately before departure");
+            restored.ApplySave(atSea);
+            Assert.IsFalse(restored.HasHelmsman);
+            Assert.IsFalse(restored.TryGetCrewHireStatus(SoloGameSession.HELMSMAN_ID, out _, out _));
+            Assert.AreEqual(0, restored.Coins);
         }
 
         private static void DeliverOne(SoloGameSession session)
