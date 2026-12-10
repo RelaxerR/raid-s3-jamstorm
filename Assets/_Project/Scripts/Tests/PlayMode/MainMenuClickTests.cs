@@ -63,6 +63,7 @@ namespace SecondCatch.Tests
             yield return null;
             Assert.AreEqual(backPosition, back.transform.position);
             Click(back);
+            yield return null;
 
             Assert.IsTrue(MenuButton(menu, "NewGame").gameObject.activeInHierarchy);
             Assert.IsTrue(MenuButton(menu, "Tutorial").gameObject.activeInHierarchy);
