@@ -16,7 +16,7 @@ namespace SecondCatch.EditorTools
         public static void Capture()
         {
             // Открытие в Single закрывает все загруженные сцены — запоминаем весь набор и возвращаем его после снимка.
-            var originalScenes = new List<string>();
+            var originalScenes = EditorSceneManager.GetSceneManagerSetup();
             for (int i = 0; i < EditorSceneManager.sceneCount; i++)
             {
                 var sc = EditorSceneManager.GetSceneAt(i);
@@ -25,9 +25,7 @@ namespace SecondCatch.EditorTools
                     Debug.LogWarning("Capture Dev Diary Shot: есть несохранённые сцены — сохраните их перед снимком, чтобы не потерять правки.");
                     return;
                 }
-                originalScenes.Add(sc.path);
             }
-            string activePath = EditorSceneManager.GetActiveScene().path;
 
             var labelRotations = new List<(Transform transform, Quaternion rotation)>();
             var canvasStates = new List<(Canvas canvas, bool enabled)>();
@@ -107,21 +105,24 @@ namespace SecondCatch.EditorTools
             }
             finally
             {
-                // Сцена после снимка остаётся неотличимой от исходной, иначе правки попадут в ассет при следующем сохранении.
-                foreach (var (transform, rotation) in labelRotations) transform.rotation = rotation;
-                foreach (var (canvas, enabled) in canvasStates) canvas.enabled = enabled;
-                if (cam != null) cam.targetTexture = null;
-                RenderTexture.active = previousActive;
-                if (camGO != null) Object.DestroyImmediate(camGO);
-                if (rt != null) { rt.Release(); Object.DestroyImmediate(rt); }
-                if (tex != null) Object.DestroyImmediate(tex);
-
-                // Возвращаем исходный набор сцен и активную сцену; сцена снимка не сохраняется.
-                EditorSceneManager.OpenScene(originalScenes[0], OpenSceneMode.Single);
-                for (int i = 1; i < originalScenes.Count; i++)
-                    EditorSceneManager.OpenScene(originalScenes[i], OpenSceneMode.Additive);
-                var active = EditorSceneManager.GetSceneByPath(activePath);
-                if (active.IsValid()) EditorSceneManager.SetActiveScene(active);
+                try
+                {
+                    // Сцена после снимка остаётся неотличимой от исходной, иначе правки попадут в ассет при следующем сохранении.
+                    foreach (var (transform, rotation) in labelRotations) transform.rotation = rotation;
+                    foreach (var (canvas, enabled) in canvasStates) canvas.enabled = enabled;
+                    if (cam != null) cam.targetTexture = null;
+                    RenderTexture.active = previousActive;
+                    if (camGO != null) Object.DestroyImmediate(camGO);
+                    if (rt != null) { rt.Release(); Object.DestroyImmediate(rt); }
+                    if (tex != null) Object.DestroyImmediate(tex);
+                }
+                finally
+                {
+                    // Принудительно перечитываем ассет кадра, даже если он входил в исходный набор.
+                    // RestoreSceneManagerSetup возвращает также порядок, активную и выгруженные сцены.
+                    try { EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single); }
+                    finally { EditorSceneManager.RestoreSceneManagerSetup(originalScenes); }
+                }
             }
         }
 
