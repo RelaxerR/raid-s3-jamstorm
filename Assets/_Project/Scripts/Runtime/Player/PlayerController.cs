@@ -119,6 +119,30 @@ namespace SecondCatch.Player
         private static readonly int MirrorStrafe = Animator.StringToHash("MirrorStrafe");
         private Animator _animator;
 
+        // Mixamo считает muscle-кривые от T-pose, а аватар клипа строится от A-pose rest модели:
+        // руки приводятся к торсу. Отведение плеч после Animator компенсирует это (ГД 2026-12-11, probe: Z -30).
+        [SerializeField, Range(0f, 60f)] private float _armAbduction = 30f;
+        private Transform _armL, _armR;
+
+        private void LateUpdate()
+        {
+            if (_animator == null) _animator = GetComponentInChildren<Animator>();
+            if (_animator == null || _armAbduction <= 0f) return;
+            var state = _animator.GetCurrentAnimatorStateInfo(0);
+            if (!state.IsName("Walk") && !state.IsName("Run")) return;
+            if (_armL == null)
+            {
+                foreach (var t in _animator.GetComponentsInChildren<Transform>(true))
+                {
+                    if (t.name == "arm_stretch.l") _armL = t;
+                    else if (t.name == "arm_stretch.r") _armR = t;
+                }
+            }
+            if (_armL == null || _armR == null) return;
+            _armL.localRotation = _armL.localRotation * Quaternion.Euler(0f, 0f, -_armAbduction);
+            _armR.localRotation = _armR.localRotation * Quaternion.Euler(0f, 0f, _armAbduction);
+        }
+
         private void Move(Vector2 input)
         {
             Vector3 forward = _movementReference != null ? Vector3.ProjectOnPlane(_movementReference.forward, Vector3.up).normalized : Vector3.forward;
