@@ -1,10 +1,11 @@
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Video;
+using SecondCatch.UI;
 
-// Настройка промо-роликов (ГД 2026-12-09, #103): отключение Unity-заставки и параметры клипов.
+// Настройка промо-роликов (ГД 2026-12-09, #103): отключение Unity-заставки и проверка файлов.
 public static class PromoSetupEditor
 {
     [MenuItem("Second Catch/Promo/Настроить заставки")]
@@ -32,9 +33,9 @@ public static class PromoSetupEditor
 
         foreach (var name in new[] { "LogoNEW", "InTutorialStart", "InTutorialEnd", "InNewGame", "InMainMenu", "InTitle" })
         {
-            var clip = Resources.Load<VideoClip>(name);
-            if (clip == null) { Debug.LogWarning("Promo clip missing: " + name); continue; }
-            Debug.Log($"Promo {name}: {clip.width}x{clip.height}, {clip.length:F1}s, {clip.frameRate:F1}fps, audioTracks={clip.audioTrackCount}");
+            string path = PromoVideos.ClipPath(name);
+            if (!File.Exists(path)) Debug.LogWarning("Promo clip missing: " + path);
+            else Debug.Log($"Promo {name}: {new FileInfo(path).Length} bytes");
         }
     }
 }
