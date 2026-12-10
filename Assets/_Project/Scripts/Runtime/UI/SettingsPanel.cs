@@ -63,6 +63,7 @@ namespace SecondCatch.UI
             // Задний фон настроек — панельный скин ГД (2026-12-10).
             UiSprites.Apply(panel, "panel_bg");
             panel.type = Image.Type.Sliced;
+            panel.pixelsPerUnitMultiplier = 5f;
             panel.color = Color.white;
             UiFactory.CreateText(pr, "Title", "Настройки", 40, TextAnchor.MiddleCenter, UiSprites.PanelInk, font)
                 .rectTransform.anchoredPosition = new Vector2(0f, 225f);
@@ -215,7 +216,7 @@ namespace SecondCatch.UI
         private Slider VolumeRow(RectTransform parent, string name, string label, float y, float value, Font font)
         {
             Label(parent, label, new Vector2(-150f, y), font);
-            return UiFactory.CreateSlider(parent, name, new Vector2(135f, y), new Vector2(275f, 24f),
+            return UiFactory.CreateSlider(parent, name, new Vector2(146f, y), new Vector2(254f, 24f),
                 value, _ => SaveValues());
         }
 

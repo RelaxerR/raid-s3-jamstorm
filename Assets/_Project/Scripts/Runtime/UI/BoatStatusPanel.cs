@@ -48,22 +48,23 @@ namespace SecondCatch.UI
             rootImage.raycastTarget = true;
             UiSprites.Apply(rootImage, "panel_bg");
             rootImage.type = Image.Type.Sliced;
+            rootImage.pixelsPerUnitMultiplier = 5f;
             rootImage.color = Color.white;
             var toggle = gameObject.AddComponent<Button>();
             toggle.transition = Selectable.Transition.None;
             toggle.onClick.AddListener(() => _collapsed = !_collapsed);
             _header = CreateChildText("Header", 28, Vector2.zero, Vector2.zero);
             _header.rectTransform.anchorMin = new Vector2(0f, 1f);
-            _header.rectTransform.offsetMin = new Vector2(18f, -46f);
-            _header.rectTransform.offsetMax = new Vector2(-18f, -4f);
+            _header.rectTransform.offsetMin = new Vector2(24f, -48f);
+            _header.rectTransform.offsetMax = new Vector2(-24f, -12f);
             _header.alignment = TextAnchor.UpperLeft;
             _header.fontStyle = FontStyle.Bold;
             _header.color = UiSprites.PanelInk;
             if (_status != null)
             {
                 UiFactory.Stretch(_status.rectTransform);
-                _status.rectTransform.offsetMin = new Vector2(18f, 14f);
-                _status.rectTransform.offsetMax = new Vector2(-18f, -46f);
+                _status.rectTransform.offsetMin = new Vector2(24f, 18f);
+                _status.rectTransform.offsetMax = new Vector2(-24f, -48f);
                 _status.alignment = TextAnchor.UpperLeft;
                 _status.color = UiSprites.PanelInk;
                 _status.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -138,13 +139,13 @@ namespace SecondCatch.UI
             _status.gameObject.SetActive(!_collapsed);
             if (_collapsed)
             {
-                _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 52f);
+                _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 60f);
                 return;
             }
             if (boat == null)
             {
                 _status.text = "Лодка недоступна";
-                _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Ceil(_status.preferredHeight) + 62f);
+                _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Ceil(_status.preferredHeight) + 68f);
                 return;
             }
             bool sail = boat.SailSpeedContribution > 0f;
@@ -176,7 +177,7 @@ namespace SecondCatch.UI
                 $"Парус {sailPosition} · {boat.SailAngle:+0;-0;0}°\n" +
                 $"Эффективность вперёд {boat.SailEfficiency:0%}\n{wind}\n" +
                 $"{movement}\n{boat.RowingAvailabilityText}\nРуль · {helmsman} · {steering} {boat.RudderAngle:+0;-0;0}°{_crewTimers}";
-            _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Ceil(_status.preferredHeight) + 62f);
+            _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Ceil(_status.preferredHeight) + 68f);
         }
         private void UpdateCrewTimers(SoloGameSession session)
         {
