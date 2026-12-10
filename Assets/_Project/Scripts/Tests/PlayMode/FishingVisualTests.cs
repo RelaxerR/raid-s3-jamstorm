@@ -45,12 +45,13 @@ namespace SecondCatch.Tests
             var animation = target.GetComponentInChildren<Animation>();
             Assert.IsTrue(animation.IsPlaying("Swim"));
             var skin = animation.GetComponentInChildren<SkinnedMeshRenderer>();
-            Assert.That(skin.bounds.size.magnitude, Is.InRange(0.5f, 2f));
+            Assert.AreEqual(animation.transform, skin.rootBone);
             Assert.Less(Vector3.Distance(skin.bounds.center, target.position), 0.5f);
             Vector3 start = target.position;
             yield return new WaitForSeconds(0.15f);
             Vector3 course = Vector3.ProjectOnPlane(target.position - start, Vector3.up).normalized;
             Vector3 nose = skin.bones[0].position - skin.bones[skin.bones.Length - 1].position;
+            Assert.That(nose.magnitude, Is.InRange(0.45f, 1.8f), "Patrol fish must retain its authored head-to-tail length in metres");
             Assert.Greater(Vector3.Dot(nose.normalized, course), 0.8f);
         }
     }
