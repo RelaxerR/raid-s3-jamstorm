@@ -90,7 +90,11 @@ namespace SecondCatch.Tests
             });
             Assert.IsTrue(App.Depart());
 
-            var hud = SceneComponent<GameplayHud>().transform.Find("VoyageHudPanels");
+            var map = (RectTransform)SceneComponent<MinimapView>().transform;
+            var hud = (RectTransform)map.Find("VoyageHudPanels");
+            var actual = RectTransformUtility.CalculateRelativeRectTransformBounds(map, hud);
+            Assert.Less(actual.max.y, map.rect.yMin, "The route panel must stay below the minimap at every resolution");
+            Assert.AreEqual(map.rect.xMax, actual.max.x, 0.1f);
             var contract = hud.Find("Contract").GetComponent<Text>();
             var hints = hud.Find("Hints").GetComponent<Text>();
             var boat = SceneComponent<BoatController>();

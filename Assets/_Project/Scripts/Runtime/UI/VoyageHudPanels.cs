@@ -23,34 +23,35 @@ namespace SecondCatch.UI
             var go = new GameObject("VoyageHudPanels", typeof(RectTransform), typeof(Image));
             go.layer = hudRoot.gameObject.layer;
             _root = (RectTransform)go.transform;
-            _root.SetParent(hudRoot, false);
-            _root.anchorMin = _root.anchorMax = new Vector2(1f, 1f);
+            _root.SetParent(minimap, false);
+            _root.anchorMin = new Vector2(0f, 0f);
+            _root.anchorMax = new Vector2(1f, 0f);
             _root.pivot = new Vector2(1f, 1f);
-            _root.anchoredPosition = new Vector2(minimap.anchoredPosition.x, minimap.anchoredPosition.y - minimap.rect.height - 12f);
-            _root.sizeDelta = new Vector2(minimap.rect.width, 200f);
+            _root.anchoredPosition = new Vector2(0f, -12f);
+            _root.sizeDelta = new Vector2(0f, 200f);
             var skin = go.GetComponent<Image>();
             UiSprites.Apply(skin, "panel_bg");
             skin.type = Image.Type.Sliced;
+            skin.pixelsPerUnitMultiplier = 5f;
             skin.color = Color.white;
-            _contract = CreateText("Contract", 16, new Vector2(8f, -96f), new Vector2(-8f, -8f));
-            _hints = CreateText("Hints", 15, new Vector2(8f, -8f), new Vector2(-8f, -104f));
-            _hints.color = new Color(1f, 0.9f, 0.6f, 1f);
+            _contract = CreateText("Contract", 16, 0.38f, 1f);
+            _hints = CreateText("Hints", 15, 0f, 0.38f);
         }
 
-        private Text CreateText(string name, int size, Vector2 offsetMin, Vector2 offsetMax)
+        private Text CreateText(string name, int size, float bottom, float top)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Text));
             go.layer = gameObject.layer;
             var rect = (RectTransform)go.transform;
             rect.SetParent(_root, false);
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = offsetMin;
-            rect.offsetMax = offsetMax;
+            rect.anchorMin = new Vector2(0f, bottom);
+            rect.anchorMax = new Vector2(1f, top);
+            rect.offsetMin = new Vector2(18f, bottom == 0f ? 16f : 2f);
+            rect.offsetMax = new Vector2(-18f, top == 1f ? -16f : -2f);
             var text = go.GetComponent<Text>();
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.fontSize = size;
-            text.color = Color.white;
+            text.color = new Color(0.14f, 0.09f, 0.05f);
             text.raycastTarget = false;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Overflow;
