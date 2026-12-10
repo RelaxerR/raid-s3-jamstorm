@@ -409,7 +409,8 @@ namespace SecondCatch.Solo
             if (species < 0) return DeckFishStoreResult.Incompatible;
             int index = FindDeckFish(fishId, selected);
             if (index < 0) return DeckFishStoreResult.Unavailable;
-            if (CatchFish(fishId, 1, out barrelIndex) == 0) return DeckFishStoreResult.Full;
+            if (CatchFish(fishId, 1, out barrelIndex) == 0)
+                return Cargo.IsFull ? DeckFishStoreResult.Full : DeckFishStoreResult.Incompatible;
             RemoveDeckFish(index);
             return DeckFishStoreResult.Stored;
         }

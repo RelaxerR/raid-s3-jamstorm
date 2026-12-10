@@ -62,6 +62,30 @@ namespace SecondCatch.Tests
         }
 
         [UnityTest]
+        public IEnumerator EveryCrimsonGroundSwimsHeadFirst()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            yield return null;
+            var station = SceneComponent<HarpoonStation>();
+            var targets = Object.FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(station.IsLargeFish).Select(fish => fish.transform).ToArray();
+            Assert.Greater(targets.Length, 1, "The voyage scene must include the optional grounds.");
+            foreach (Transform target in targets)
+                target.gameObject.SetActive(true);
+            yield return null;
+            var starts = targets.Select(target => target.position).ToArray();
+            yield return new WaitForSeconds(0.15f);
+            for (int i = 0; i < targets.Length; i++)
+            {
+                var skin = targets[i].GetComponentInChildren<SkinnedMeshRenderer>();
+                Vector3 course = Vector3.ProjectOnPlane(targets[i].position - starts[i], Vector3.up);
+                Vector3 nose = skin.bones[0].position - skin.bones[skin.bones.Length - 1].position;
+                Assert.Greater(Vector3.Dot(nose.normalized, course.normalized), 0.8f, targets[i].name);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator LargeFishTouchingTheDeployedMeshShowsOneHintAndRemainsInTheSea()
         {
             yield return StartNewGame();

@@ -22,6 +22,26 @@ namespace SecondCatch.Tests
     public sealed class FishSchoolTests : VoyageTestFixture
     {
         [UnityTest]
+        public IEnumerator AutoPickupSkipsAnotherSpeciesAndUsesTheSpaceInAPartlyFilledBarrel()
+        {
+            yield return StartNewGame();
+            Assert.IsTrue(App.Depart());
+            var session = App.Session;
+            var deck = SceneComponent<DeckCatch>();
+            Assert.IsTrue(session.CatchFish(FishCargo.AmberFish));
+            Assert.AreEqual(1, session.TakeSchoolIntoNet(1, 1, 100, FishCargo.AzureFish));
+            Assert.AreEqual(1, session.TakeSchoolIntoNet(2, 1, 100, FishCargo.AmberFish));
+            session.LandNetCatch();
+            yield return WaitFor(() => deck.GetComponentsInChildren<FishOnDeck>().Length == 2, "Catch did not land");
+
+            Assert.AreEqual(DeckFishStoreResult.Incompatible, session.StoreDeckFish(FishCargo.AzureFish));
+            Assert.IsTrue(deck.TryAutoStoreOne(), "The collector must skip azure and store amber.");
+            Assert.AreEqual(FishCargo.AmberFish, session.Cargo.First.FishId);
+            Assert.AreEqual(2, session.Cargo.First.Count);
+            Assert.AreEqual(1, session.DeckFishCount);
+        }
+
+        [UnityTest]
         public IEnumerator SchoolModelsIdentifyTheSpeciesThatCanBeCaught()
         {
             yield return StartNewGame();
