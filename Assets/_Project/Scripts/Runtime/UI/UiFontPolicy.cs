@@ -48,7 +48,9 @@ namespace SecondCatch.UI
             if (text == null) return;
             text.font = UiFactory.DefaultFont;
             text.resizeTextForBestFit = false;
-            text.fontSize = UiFactory.IsHeader(text.name) ? 40 : 30;
+            var custom = text.GetComponent<UiFontSize>();
+            text.fontSize = custom != null ? custom.size
+                : UiFactory.IsHeader(text.name) ? 40 : 30;
             text.verticalOverflow = VerticalWrapMode.Overflow;
         }
     }

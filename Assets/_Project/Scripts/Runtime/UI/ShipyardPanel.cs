@@ -13,6 +13,7 @@ namespace SecondCatch.UI
         private GameObject _root;
         private Text _coinsText, _finsText, _scalesText;
         private Text _popup;
+        private GameObject _popupRoot;
         private Button _speed, _hull, _barrel, _harpoon, _line;
         private Text _speedLabel, _hullLabel, _barrelLabel, _harpoonLabel, _lineLabel;
         private readonly Button[] _tierButtons = new Button[3];
@@ -86,12 +87,21 @@ namespace SecondCatch.UI
             _finsText = ResourceGroup(statusRect, 0f, "icon_resource_fin");
             _scalesText = ResourceGroup(statusRect, 240f, "icon_resource_scales");
 
-            _popup = CreateText(rootRect, "TierPopup", new Vector2(0f, 40f), new Vector2(740f, 110f));
-            _popup.color = Color.white;
-            var popupImage = _popup.gameObject.AddComponent<Image>();
+            // Подложка попапа — отдельный объект: на одном GameObject может быть только один Graphic.
+            var popupGo = new GameObject("TierPopup", typeof(RectTransform), typeof(Image));
+            popupGo.layer = gameObject.layer;
+            var popupRect = (RectTransform)popupGo.transform;
+            popupRect.SetParent(rootRect, false);
+            popupRect.anchorMin = popupRect.anchorMax = new Vector2(0.5f, 0.5f);
+            popupRect.anchoredPosition = new Vector2(0f, 40f);
+            popupRect.sizeDelta = new Vector2(740f, 110f);
+            var popupImage = popupGo.GetComponent<Image>();
             popupImage.color = new Color(0f, 0f, 0f, 0.78f);
             popupImage.raycastTarget = false;
-            _popup.gameObject.SetActive(false);
+            _popup = CreateText(popupRect, "Text", Vector2.zero, new Vector2(720f, 100f));
+            _popup.color = Color.white;
+            _popupRoot = popupGo;
+            popupGo.SetActive(false);
 
             (_speed, _speedLabel) = CreateUpgradeRow(rootRect, "Speed", 0, "icon_upgrade_speed");
             (_hull, _hullLabel) = CreateUpgradeRow(rootRect, "Hull", 1, "icon_upgrade_hp");
@@ -144,8 +154,12 @@ namespace SecondCatch.UI
             _popup.text = $"{BoatState.TierNames[tier]} · скорость ×{speed:0.00} · ёмкость +{cap}\n"
                 + $"Бочки: {barrels} · гарпуны: {harpoons} · уникальная рыба: {unique}{spirit}\n{price}";
             _popup.gameObject.SetActive(true);
+            if (_popupRoot != null) _popupRoot.SetActive(true);
         }
-        internal void HideTierPopup() { if (_popup != null) _popup.gameObject.SetActive(false); }
+        internal void HideTierPopup()
+        {
+            if (_popupRoot != null) _popupRoot.SetActive(false);
+        }
 
         private void Refresh()
         {
