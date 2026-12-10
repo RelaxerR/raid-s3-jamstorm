@@ -15,16 +15,20 @@ namespace SecondCatch.EditorTools
         [MenuItem("Second Catch/Capture Dev Diary Shot")]
         public static void Capture()
         {
-            var previousScene = EditorSceneManager.GetActiveScene();
-            if (previousScene.isDirty)
+            // Открытие в Single закрывает все загруженные сцены — запоминаем весь набор и возвращаем его после снимка.
+            var originalScenes = new List<string>();
+            for (int i = 0; i < EditorSceneManager.sceneCount; i++)
             {
-                Debug.LogWarning("Capture Dev Diary Shot: текущая сцена не сохранена — сохраните её перед снимком, чтобы не потерять правки.");
-                return;
+                var sc = EditorSceneManager.GetSceneAt(i);
+                if (sc.isDirty || string.IsNullOrEmpty(sc.path))
+                {
+                    Debug.LogWarning("Capture Dev Diary Shot: есть несохранённые сцены — сохраните их перед снимком, чтобы не потерять правки.");
+                    return;
+                }
+                originalScenes.Add(sc.path);
             }
-            bool switchBack = previousScene.IsValid() && !string.IsNullOrEmpty(previousScene.path)
-                && previousScene.path != ScenePath;
-            if (previousScene.path != ScenePath)
-                EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            string activePath = EditorSceneManager.GetActiveScene().path;
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
             // OceanSystem строит сетку и материал в Awake, который в edit-mode не вызывается — без этого кадр остаётся без воды.
             foreach (var wave in Object.FindObjectsByType<WaveController>(FindObjectsSortMode.None))
@@ -108,7 +112,13 @@ namespace SecondCatch.EditorTools
                 Object.DestroyImmediate(camGO);
                 if (rt != null) { rt.Release(); Object.DestroyImmediate(rt); }
                 if (tex != null) Object.DestroyImmediate(tex);
-                if (switchBack) EditorSceneManager.OpenScene(previousScene.path, OpenSceneMode.Single);
+
+                // Возвращаем исходный набор сцен и активную сцену; сцена снимка не сохраняется.
+                EditorSceneManager.OpenScene(originalScenes[0], OpenSceneMode.Single);
+                for (int i = 1; i < originalScenes.Count; i++)
+                    EditorSceneManager.OpenScene(originalScenes[i], OpenSceneMode.Additive);
+                var active = EditorSceneManager.GetSceneByPath(activePath);
+                if (active.IsValid()) EditorSceneManager.SetActiveScene(active);
             }
         }
 

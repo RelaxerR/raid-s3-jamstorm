@@ -548,10 +548,17 @@ namespace SecondCatch.Solo
             if (s.bx > 0 && s.bxid != null) Cargo.Add(s.bxid, s.bx, out _);
             // Миграция цепочки v0.3.2 (8 стадий): зубатка вставлена на 5 и 8 — старый заказ сохраняет идентичность.
             int stage = s.contractStage;
+            int delivered = s.contractsDelivered;
             if (s.saveVersion < 1 && stage >= 5)
+            {
                 stage = stage switch { 5 => 6, 6 => 7, 7 => 9, _ => stage };
+                // Вставленные стадии легаси-профиль не пересдаёт: счётчик выравниваем по перенесённой позиции,
+                // иначе финал закроет цепочку раньше 10 сдач и Баркас не откроется.
+                if ((FishContractState)s.contractState != FishContractState.Closed)
+                    delivered = Math.Max(delivered, stage);
+            }
             Contract.Restore(stage, (FishContractState)s.contractState);
-            ContractsDelivered = s.contractsDelivered;
+            ContractsDelivered = delivered;
             // Миграция: старая завершённая цепочка (5 контрактов) — открываем следующий новый контракт, сохраняя сдачи.
             if (Contract.State == FishContractState.Closed && ContractsDelivered < FishContract.StageCount)
                 Contract.Restore(ContractsDelivered, FishContractState.Available);
